@@ -8,6 +8,10 @@ con animaciones e interacciones (estilo Genially) en lugar de una página web co
   `tecnico/` y `tecnologo/`.
 - **No reemplaza al OVA original**, que sigue en su ruta de siempre.
 
+La portada [`index.html`](index.html) explica la propuesta a quien la revisa: qué cambia,
+las cinco familias con su piloto, lo que todos comparten y cómo está organizada la carpeta.
+Sus miniaturas están en `img/` (capturas de la primera diapositiva de cada piloto).
+
 ## Pilotos
 
 | Piloto | Familia | OVA original |
