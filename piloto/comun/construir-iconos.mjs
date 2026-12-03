@@ -12,6 +12,7 @@
      HTML:  <i class="ico" data-icono="rocket"></i>
      JS:    icono('star')            → '<svg class="ico">…</svg>'
             I('star') en el código de cada piloto (atajo de icono)
+            { icono: 'bus' } dentro de los datos de un piloto
    ========================================================= */
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -40,6 +41,8 @@ for (const a of archivos) {
   const txt = readFileSync(a, "utf8");
   for (const m of txt.matchAll(/data-icono="([a-z0-9-]+)"/g)) usados.add(m[1]);
   for (const m of txt.matchAll(/\b(?:I|icono)\(\s*'([a-z0-9-]+)'/g)) usados.add(m[1]);
+  // Íconos guardados en datos: { icono: 'bus' }
+  for (const m of txt.matchAll(/\bicono:\s*'([a-z0-9-]+)'/g)) usados.add(m[1]);
 }
 
 // 2. Leer cada SVG y quedarse con su contenido

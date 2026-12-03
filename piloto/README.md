@@ -15,6 +15,12 @@ con animaciones e interacciones (estilo Genially) en lugar de una página web co
 | [`bucles-iterativos/`](bucles-iterativos/) | 💻 Laboratorio de código | `tecnico/semestre-1/fundamentos-de-programacion/unidad-2/bucles-iterativos` |
 | [`estructura-app-nube/`](estructura-app-nube/) | 🛡️ Sala de máquinas | `tecnico/semestre-3/servicios-computacion-nube/unidad-1/estructura-de-una-app-en-la-nube` |
 | [`funciones/`](funciones/) | 📐 Pizarra viva | `tecnico/semestre-1/matematica-basica/unidad-1/funciones` |
+| [`simple-present/`](simple-present/) | 🗣️ Idiomas | `tecnico/semestre-1/ingles-i/unidad-1/simple-present` |
+
+> **Pronunciación en Idiomas.** El piloto de Simple Present usa la voz en inglés del
+> navegador (`speechSynthesis`) para el botón de escuchar de cada ejemplo, igual que el
+> OVA original. No es la lectura de la página (eso lo hace elens.js), así que no es la
+> «voz duplicada» que señala el validador en los OVAs normales.
 
 ## Tecnología del piloto
 
