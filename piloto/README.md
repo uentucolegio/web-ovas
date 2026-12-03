@@ -16,6 +16,7 @@ con animaciones e interacciones (estilo Genially) en lugar de una página web co
 | [`estructura-app-nube/`](estructura-app-nube/) | 🛡️ Sala de máquinas | `tecnico/semestre-3/servicios-computacion-nube/unidad-1/estructura-de-una-app-en-la-nube` |
 | [`funciones/`](funciones/) | 📐 Pizarra viva | `tecnico/semestre-1/matematica-basica/unidad-1/funciones` |
 | [`simple-present/`](simple-present/) | 🗣️ Idiomas | `tecnico/semestre-1/ingles-i/unidad-1/simple-present` |
+| [`lean-canvas/`](lean-canvas/) | 🧠 Taller de habilidades | `tecnico/semestre-3/innovacion-emprendimiento-digital/unidad-2/lean-startup-lean-canvas` |
 
 > **Pronunciación en Idiomas.** El piloto de Simple Present usa la voz en inglés del
 > navegador (`speechSynthesis`) para el botón de escuchar de cada ejemplo, igual que el
