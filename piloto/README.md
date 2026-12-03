@@ -14,6 +14,7 @@ con animaciones e interacciones (estilo Genially) en lugar de una página web co
 |---|---|---|
 | [`bucles-iterativos/`](bucles-iterativos/) | 💻 Laboratorio de código | `tecnico/semestre-1/fundamentos-de-programacion/unidad-2/bucles-iterativos` |
 | [`estructura-app-nube/`](estructura-app-nube/) | 🛡️ Sala de máquinas | `tecnico/semestre-3/servicios-computacion-nube/unidad-1/estructura-de-una-app-en-la-nube` |
+| [`funciones/`](funciones/) | 📐 Pizarra viva | `tecnico/semestre-1/matematica-basica/unidad-1/funciones` |
 
 ## Tecnología del piloto
 
@@ -23,6 +24,22 @@ con animaciones e interacciones (estilo Genially) en lugar de una página web co
 | Animaciones | [GSAP](https://gsap.com) 3.12.5 | Gratuita (licencia estándar de GSAP) |
 | Escena 3D | [Three.js](https://threejs.org) r160 | MIT |
 | Figuras isométricas | [Anatomy](https://github.com/wheresryan22/anatomy) (skill de Claude Code) | MIT |
+| Íconos | [Lucide](https://lucide.dev) 1.75.0, solo los usados, en `comun/iconos.js` | ISC |
+
+### Íconos (Lucide)
+
+Los pilotos usan íconos en lugar de emojis: se ven igual en todos los sistemas y
+toman el color del texto. En el HTML se escriben como `<i class="ico" data-icono="rocket"></i>`
+y en el código con `icono('star')`. `comun/iconos.js` se genera con **solo** los íconos que
+aparecen en los pilotos:
+
+```
+npm pack lucide-static@1.75.0 && tar -xzf lucide-static-1.75.0.tgz
+node piloto/comun/construir-iconos.mjs package/icons
+```
+
+Al agregar un ícono nuevo a un piloto hay que volver a ejecutarlo. La licencia está en
+`comun/LICENCIA-LUCIDE.txt`.
 
 ### La figura isométrica de Sala de máquinas
 
