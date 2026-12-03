@@ -10,6 +10,8 @@
     // Sin movimiento: todas las animaciones terminan de inmediato.
     if (!MOVIMIENTO) gsap.globalTimeline.timeScale(1000);
 
+    // Íconos Lucide (../comun/iconos.js)
+    const I = (nombre, clase = '') => (window.icono ? window.icono(nombre, clase) : '');
     const $ = (sel, raiz = document) => raiz.querySelector(sel);
     const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
 
@@ -35,7 +37,7 @@
         $$('[data-xp]').forEach(e => { e.textContent = estado.xp; });
         $$('[data-xp-barra]').forEach(e => { e.style.width = Math.min(100, estado.xp / XP_MAX * 100) + '%'; });
         const n = cuantosDescubrimientos();
-        $$('[data-desc-cuenta]').forEach(e => { e.textContent = `🔎 Descubrimientos ${n}/${DESC_CUENTAN}`; });
+        $$('[data-desc-cuenta]').forEach(e => { e.innerHTML = `${I('search')} Descubrimientos ${n}/${DESC_CUENTAN}`; });
         $$('[data-desc-numero]').forEach(e => { e.textContent = n; });
         $$('[data-insignia]').forEach(e => e.classList.toggle('ganada', !!estado.insignias[e.dataset.insignia]));
         $$('[data-mision-estado]').forEach(e => {
@@ -70,7 +72,7 @@
     function ganarInsignia(id, origen) {
         if (estado.insignias[id]) return;
         estado.insignias[id] = true; guardar(); refrescarProgreso();
-        setTimeout(() => celebrar(origen, '🏅 ¡Insignia!'), 700);
+        setTimeout(() => celebrar(origen, '¡Insignia!'), 700);
     }
 
     function descubrir(id, origen) {
@@ -175,7 +177,7 @@
                     if (!ok) break;
                     p.push({ linea: 1, vars: { i }, salida: `5 x ${i} = ${5 * i}`, vuelta: i, nota: `Vuelta ${i}: escribe 5 x ${i} = ${5 * i}.` });
                 }
-                p.push({ linea: 2, vars: { i: 11 }, fin: true, nota: '✅ Fin: el ciclo dio exactamente 10 vueltas, como indicaba «Hasta 10».' });
+                p.push({ linea: 2, vars: { i: 11 }, fin: true, nota: 'Fin: el ciclo dio exactamente 10 vueltas, como indicaba «Hasta 10».' });
                 return p;
             }
         },
@@ -201,7 +203,7 @@
                     i++;
                     p.push({ linea: 4, nodo: 'incr', vars: { i }, nota: `i aumenta a ${i} y vuelve a la condición.` });
                 }
-                p.push({ linea: 6, nodo: 'fin', vars: { i }, fin: true, nota: '✅ Fin: con i = 6 la condición fue falsa.' });
+                p.push({ linea: 6, nodo: 'fin', vars: { i }, fin: true, nota: 'Fin: con i = 6 la condición fue falsa.' });
                 return p;
             }
         }
@@ -260,13 +262,13 @@
         reproducir() {
             if (this.temporizador) { this.pausar(); return; }
             if (this.k >= this.pasos.length) this.reiniciar();
-            $('[data-traza="reproducir"]', this.raiz).textContent = '⏸ Pausar';
+            $('[data-traza="reproducir"]', this.raiz).innerHTML = `${I('pause')} Pausar`;
             this.paso();
             this.temporizador = setInterval(() => this.paso(), MOVIMIENTO ? 750 : 400);
         }
         pausar() {
             clearInterval(this.temporizador); this.temporizador = null;
-            const b = $('[data-traza="reproducir"]', this.raiz); if (b) b.textContent = '⏵ Reproducir';
+            const b = $('[data-traza="reproducir"]', this.raiz); if (b) b.innerHTML = `${I('play')} Reproducir`;
         }
         moverFicha(nodo, inmediato) {
             const n = $(`[data-nodo="${nodo}"]`, this.flujo), f = $('[data-ficha="flujo"]', this.flujo);
@@ -356,9 +358,9 @@
        ÁRBOL DE DECISIÓN
        ===================================================== */
     const RESULTADOS = {
-        para: '🔢 Usa el ciclo <b>Para</b>: el número de repeticiones se conoce de antemano.',
-        mientras: '🔃 Usa el ciclo <b>Mientras</b>: depende de una condición y puede que no se ejecute nunca.',
-        repetir: '🔂 Usa <b>Repetir Mientras Que</b>: garantiza al menos una ejecución antes de validar.'
+        para: `${I('hash')} Usa el ciclo <b>Para</b>: el número de repeticiones se conoce de antemano.`,
+        mientras: `${I('repeat')} Usa el ciclo <b>Mientras</b>: depende de una condición y puede que no se ejecute nunca.`,
+        repetir: `${I('repeat-1')} Usa <b>Repetir Mientras Que</b>: garantiza al menos una ejecución antes de validar.`
     };
     function arbol(boton) {
         const op = boton.dataset.arbol;
@@ -478,10 +480,10 @@
         const pct = Math.round(quiz.aciertos / quizData.length * 100);
         const estrellas = pct >= 80 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
         quiz.tarjeta.innerHTML = `<div class="quiz-final">
-            <div class="estrellas" aria-hidden="true">${'⭐'.repeat(estrellas)}${'☆'.repeat(3 - estrellas)}</div>
+            <div class="estrellas" aria-label="${estrellas} de 3 estrellas">${[0, 1, 2].map(i => I('star', i < estrellas ? 'llena' : 'apagada')).join('')}</div>
             <h3>Obtuviste ${quiz.aciertos} de ${quizData.length} (${pct}%)</h3>
             <p>${pct >= 80 ? '¡Dominas los bucles iterativos!' : pct >= 60 ? 'Vas bien: repasa los ciclos en los que fallaste.' : 'Repasa el contenido y vuelve a intentarlo.'}</p>
-            <button type="button" class="btn" data-quiz-otra>↺ Intentar de nuevo</button></div>`;
+            <button type="button" class="btn" data-quiz-otra>${I('rotate-ccw')} Intentar de nuevo</button></div>`;
         $('[data-quiz-otra]', quiz.tarjeta).addEventListener('click', quizIniciar);
         gsap.from($$('.quiz-final > *', quiz.tarjeta), { y: 30, opacity: 0, duration: .5, stagger: .12, ease: 'back.out(1.6)' });
         if (pct >= 60) celebrar($('.estrellas', quiz.tarjeta), `${pct}%`);

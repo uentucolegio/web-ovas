@@ -1,5 +1,5 @@
 /* =========================================================
-   Piloto OVA en diapositivas · Familia 🛡️ Sala de máquinas
+   Piloto OVA en diapositivas · Familia Sala de máquinas
    "Cómo se estructura una app en la nube"
    Reveal.js (diapositivas) + GSAP (animación) + figura isométrica
    (skill Anatomy) en figura/rack.html, que se maneja con postMessage.
@@ -11,6 +11,8 @@
     // Sin movimiento: todas las animaciones terminan de inmediato.
     if (!MOVIMIENTO) gsap.globalTimeline.timeScale(1000);
 
+    // Íconos Lucide (../comun/iconos.js)
+    const I = (nombre, clase = '') => (window.icono ? window.icono(nombre, clase) : '');
     const $ = (sel, raiz = document) => raiz.querySelector(sel);
     const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
     const miles = n => n.toLocaleString('es-CO');
@@ -33,7 +35,7 @@
         $$('[data-xp]').forEach(e => { e.textContent = estado.xp; });
         $$('[data-xp-barra]').forEach(e => { e.style.width = Math.min(100, estado.xp / XP_MAX * 100) + '%'; });
         const n = cuantosDescubrimientos();
-        $$('[data-desc-cuenta]').forEach(e => { e.textContent = `🔎 Descubrimientos ${n}/${DESCUBRIMIENTOS.length}`; });
+        $$('[data-desc-cuenta]').forEach(e => { e.innerHTML = `${I('search')} Descubrimientos ${n}/${DESCUBRIMIENTOS.length}`; });
         $$('[data-desc-numero]').forEach(e => { e.textContent = n; });
         $$('[data-insignia]').forEach(e => e.classList.toggle('ganada', !!estado.insignias[e.dataset.insignia]));
         $$('[data-mision-estado]').forEach(e => {
@@ -67,7 +69,7 @@
     function ganarInsignia(id, origen) {
         if (estado.insignias[id]) return;
         estado.insignias[id] = true; guardar(); refrescarProgreso();
-        setTimeout(() => celebrar(origen, '🏅 ¡Insignia!'), 700);
+        setTimeout(() => celebrar(origen, '¡Insignia!'), 700);
     }
     function descubrir(id, origen) {
         if (estado.descubrimientos[id]) return;
@@ -129,25 +131,26 @@
 
     /* ---------- Taller: desarmar e inspeccionar ---------- */
     const tallerRack = $('[data-taller]');
+    // iconos-usados: monitor router earth server cable scale shuffle cpu memory-stick hard-drive fan plug-zap network database archive sliders-horizontal wrench blocks user globe brain zap circle-check flame
     const ICONOS = {
-        navegador: '🖥️', router: '📡', region: '🌎', rack: '🗄️', bandeja: '🔌', balanceador: '⚖️', 'red-lb': '🔀',
-        servidor: '🖥️', cpu: '🧠', ram: '💾', ssd: '💽', ventiladores: '🌀', fuente: '⚡', nic: '🔗',
-        bd: '🗃️', discos: '🗄️', controlador: '🎛️'
+        navegador: 'monitor', router: 'router', region: 'earth', rack: 'server', bandeja: 'cable', balanceador: 'scale', 'red-lb': 'shuffle',
+        servidor: 'server', cpu: 'cpu', ram: 'memory-stick', ssd: 'hard-drive', ventiladores: 'fan', fuente: 'plug-zap', nic: 'network',
+        bd: 'database', discos: 'archive', controlador: 'sliders-horizontal'
     };
     const encontradas = new Set();
     function tallerMensaje(m) {
-        if (m.tipo === 'desarmado') $('[data-accion="taller-desarmar"]').textContent = m.valor ? '🧱 Armar' : '🔧 Desarmar';
+        if (m.tipo === 'desarmado') $('[data-accion="taller-desarmar"]').innerHTML = m.valor ? `${I('blocks')} Armar` : `${I('wrench')} Desarmar`;
         if (m.tipo !== 'seleccion') return;
         const p = m.parte, caja = $('[data-ficha]');
         if (!p) {
-            $('[data-ficha-icono]').textContent = '🔧';
+            $('[data-ficha-icono]').innerHTML = I('wrench');
             $('[data-ficha-capa]').textContent = 'Taller';
             $('[data-ficha-nombre]').textContent = 'Elige una pieza';
             $('[data-ficha-texto]').textContent = 'Toca cualquier pieza de la figura. También puedes usar las flechas del teclado sobre ella.';
             caja.classList.remove('activa');
             return;
         }
-        $('[data-ficha-icono]').textContent = ICONOS[p.clase] || '🔧';
+        $('[data-ficha-icono]').innerHTML = I(ICONOS[p.clase] || 'wrench');
         $('[data-ficha-capa]').textContent = p.capa;
         $('[data-ficha-nombre]').textContent = p.nombre;
         $('[data-ficha-texto]').textContent = p.texto;
@@ -174,7 +177,7 @@
             $('[data-esc-barra-cap]').style.width = Math.min(100, cap / this.VIS * 100) + '%';
             const e = $('[data-esc-estado]');
             e.classList.toggle('mal', !enLinea);
-            e.textContent = enLinea ? '✅ App EN LÍNEA' : '🔥 App SOBRECARGADA: ¡añade servidores!';
+            e.innerHTML = enLinea ? `${I('circle-check')} App EN LÍNEA` : `${I('flame')} App SOBRECARGADA: ¡añade servidores!`;
             if (enLinea && this.usuarios >= this.VIS) descubrir('escalado', e);
         },
         accion(tipo, boton) {
@@ -262,7 +265,7 @@
         });
         $('[data-mono-etq]').textContent = separar ? 'Microservicios: cada uno se despliega y escala por separado' : 'Monolito: un solo bloque';
         $('[data-mono-etq]').setAttribute('x', separar ? 210 : 150);
-        $('[data-accion="mono-alternar"]').textContent = separar ? '🧱 Volver a unir en un monolito' : '🔀 Separar en microservicios';
+        $('[data-accion="mono-alternar"]').innerHTML = separar ? `${I('blocks')} Volver a unir en un monolito` : `${I('shuffle')} Separar en microservicios`;
     }
 
     const ARQ = [
@@ -313,7 +316,7 @@
         }
         const fin = document.createElement('div'); fin.className = 'prompt'; fin.textContent = '# Salida de ejemplo: tu cuenta mostrará sus propios datos.'; t.appendChild(fin);
         t.scrollTop = t.scrollHeight;
-        terminalCorriendo = false; boton.disabled = false; boton.textContent = '↺ Ejecutar de nuevo';
+        terminalCorriendo = false; boton.disabled = false; boton.innerHTML = `${I('rotate-ccw')} Ejecutar de nuevo`;
         descubrir('terminal', boton);
     }
 
@@ -329,13 +332,15 @@
     const retro = (id, ok, html) => { const r = $(`[data-retro="${id}"]`); r.className = 'retro ' + (ok ? 'ok' : 'mal'); r.innerHTML = html; gsap.from(r, { y: 10, opacity: 0, duration: .35 }); };
 
     // Misión 1: ordenar el recorrido
-    const RUTA = ['👤 Usuario', '🌍 CDN', '⚖️ Balanceador', '🧠 Backend/API', '⚡ Caché', '🗄️ Base de datos', '✅ Respuesta'];
+    const RUTA = ['Usuario', 'CDN', 'Balanceador', 'Backend/API', 'Caché', 'Base de datos', 'Respuesta'];
+    const RUTA_ICONO = ['user', 'globe', 'scale', 'brain', 'zap', 'database', 'circle-check'];
+    const pieza = n => `${I(RUTA_ICONO[n])} ${RUTA[n]}`;
     const m1 = { k: 0 };
     function m1Iniciar() {
         m1.k = 0;
         $('[data-m1-ruta]').innerHTML = '';
         const mezcla = [...RUTA].sort(() => Math.random() - .5);
-        $('[data-m1-piezas]').innerHTML = mezcla.map(p => `<button type="button" data-m1="${RUTA.indexOf(p)}">${p}</button>`).join('');
+        $('[data-m1-piezas]').innerHTML = mezcla.map(p => `<button type="button" data-m1="${RUTA.indexOf(p)}">${pieza(RUTA.indexOf(p))}</button>`).join('');
         const r = $('[data-retro="m1"]'); r.className = 'retro'; r.textContent = '';
     }
     function m1Tocar(b) {
@@ -349,7 +354,7 @@
         b.disabled = true;
         const ruta = $('[data-m1-ruta]');
         if (m1.k) ruta.insertAdjacentHTML('beforeend', '<span class="flecha-ruta">→</span>');
-        const ficha = document.createElement('span'); ficha.className = 'ficha-ruta'; ficha.textContent = RUTA[n]; ruta.appendChild(ficha);
+        const ficha = document.createElement('span'); ficha.className = 'ficha-ruta'; ficha.innerHTML = pieza(n); ruta.appendChild(ficha);
         gsap.from(ficha, { scale: .4, opacity: 0, duration: .4, ease: 'back.out(2.5)' });
         m1.k++;
         if (m1.k === RUTA.length) {
@@ -433,10 +438,10 @@
         const pct = Math.round(quiz.aciertos / quizData.length * 100);
         const estrellas = pct >= 80 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
         quiz.tarjeta.innerHTML = `<div class="quiz-final">
-            <div class="estrellas" aria-hidden="true">${'⭐'.repeat(estrellas)}${'☆'.repeat(3 - estrellas)}</div>
+            <div class="estrellas" aria-label="${estrellas} de 3 estrellas">${[0, 1, 2].map(i => I('star', i < estrellas ? 'llena' : 'apagada')).join('')}</div>
             <h3>Obtuviste ${quiz.aciertos} de ${quizData.length} (${pct}%)</h3>
             <p>${pct >= 80 ? '¡Ya sabes leer la arquitectura de una app en la nube!' : pct >= 60 ? 'Vas bien: repasa las preguntas en las que fallaste.' : 'Repasa el contenido y vuelve a intentarlo.'}</p>
-            <button type="button" class="btn" data-quiz-otra>↺ Intentar de nuevo</button></div>`;
+            <button type="button" class="btn" data-quiz-otra>${I('rotate-ccw')} Intentar de nuevo</button></div>`;
         $('[data-quiz-otra]', quiz.tarjeta).addEventListener('click', quizIniciar);
         gsap.from($$('.quiz-final > *', quiz.tarjeta), { y: 30, opacity: 0, duration: .5, stagger: .12, ease: 'back.out(1.6)' });
         if (pct >= 60) celebrar($('.estrellas', quiz.tarjeta), `${pct}%`);
