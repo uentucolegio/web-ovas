@@ -39,9 +39,13 @@ Al migrar, el OVA original ya hizo este trabajo: conserva sus objetivos, activid
 
 ## Misiones
 
+- **El XP se gana solo cuando el OVA comprueba lo que hizo el estudiante.** Nunca por casillas que él mismo marca («ya lo hice») ni por abrir una lámina.
 - **Las que se resuelven dentro del OVA** (clasificar, completar, ordenar, decidir) dan XP y una insignia, y aparecen en el centro de misiones.
-- **Las que se entregan fuera** (un documento, un audio, un video para el aula virtual) van al final como «Reto para entregar», igual que en el piloto de Idiomas: instrucciones claras, criterios de lo que se espera, sin XP y sin contar en `xpMax`. No inventes casillas que el estudiante marca para ganar puntos.
-- Si todas las actividades de la guía son de entregar, convierte una parte de cada una en práctica dentro del OVA (por ejemplo, elegir los verbos que va a usar o armar una oración modelo), para que haya al menos dos misiones con XP.
+- **Las que se entregan fuera** (un documento, un audio, un video para el aula virtual) tienen dos caminos:
+  - Si el OVA puede revisar algo objetivo del trabajo, la actividad es una misión con XP. Un ejemplo es un texto escrito en el propio OVA, donde se cuentan oraciones afirmativas, negativas y preguntas, o se buscan las partes que pide la consigna. La lista de lo que se revisa se ve y se actualiza mientras escribe, el XP llega cuando cumple todo, y hay un botón para copiar el texto y entregarlo. Ejemplo: misiones 2 y 3 de `tecnico/semestre-2/ingles-ii/unidad-1/present-continuous-technical-work`.
+  - Si no hay nada objetivo que revisar (un video, una entrevista), va al final como «Reto para entregar», igual que en el piloto de Idiomas: instrucciones claras, criterios de lo que se espera, sin XP y sin contar en `xpMax`.
+- El XP es motivacional: hoy se guarda solo en el navegador del estudiante y no califica nada. Lo que mide el aprendizaje es la evaluación por objetivo.
+- Si todas las actividades de la guía son de entregar y ninguna se puede revisar, convierte una parte de cada una en práctica dentro del OVA (por ejemplo, elegir los verbos que va a usar o armar una oración modelo), para que haya al menos dos misiones con XP.
 - Si una actividad remite a algo que no está en el OVA (una lista, un anexo), búscalo en los recursos de la guía. Si no está, dilo en el resumen; no lo inventes.
 - Las láminas se apilan en vertical dentro de cada sección (`<section>` dentro de `<section>`): las flechas ← → saltan entre secciones y ↑ ↓ recorren la sección.
 - Lo que aparece por partes usa `class="fragment fade-up"`. Lo que entra con la lámina usa `class="entra"`.
