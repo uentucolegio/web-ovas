@@ -7,76 +7,19 @@
 (() => {
     'use strict';
 
-    const MOVIMIENTO = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Sin movimiento: todas las animaciones terminan de inmediato.
-    if (!MOVIMIENTO) gsap.globalTimeline.timeScale(1000);
-
-    // Íconos Lucide (../comun/iconos.js)
-    const I = (nombre, clase = '') => (window.icono ? window.icono(nombre, clase) : '');
-    const $ = (sel, raiz = document) => raiz.querySelector(sel);
-    const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
-    const miles = n => n.toLocaleString('es-CO');
-
     /* =====================================================
-       ESTADO Y GAMIFICACIÓN (XP, descubrimientos, insignias)
+       MOTOR COMÚN (comun/motor.js): progreso, XP, insignias,
+       navegación, modo celular y evaluación
        ===================================================== */
-    const CLAVE = 'piloto-estructura-app-nube-v1';
-    const XP_MAX = 170;
-    const DESCUBRIMIENTOS = ['viaje', 'taller', 'atajos', 'escalado', 'clasificar', 'terminal'];
-    const nuevoEstado = () => ({ xp: 0, misiones: {}, descubrimientos: {}, insignias: {} });
-    const estado = (() => {
-        try { return Object.assign(nuevoEstado(), JSON.parse(localStorage.getItem(CLAVE)) || {}); }
-        catch { return nuevoEstado(); }
-    })();
-    const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } };
-    const cuantosDescubrimientos = () => DESCUBRIMIENTOS.filter(d => estado.descubrimientos[d]).length;
-
-    function refrescarProgreso() {
-        $$('[data-xp]').forEach(e => { e.textContent = estado.xp; });
-        $$('[data-xp-barra]').forEach(e => { e.style.width = Math.min(100, estado.xp / XP_MAX * 100) + '%'; });
-        const n = cuantosDescubrimientos();
-        $$('[data-desc-cuenta]').forEach(e => { e.innerHTML = `${I('search')} Descubrimientos ${n}/${DESCUBRIMIENTOS.length}`; });
-        $$('[data-desc-numero]').forEach(e => { e.textContent = n; });
-        $$('[data-insignia]').forEach(e => e.classList.toggle('ganada', !!estado.insignias[e.dataset.insignia]));
-        $$('[data-mision-estado]').forEach(e => {
-            const id = e.dataset.misionEstado;
-            e.classList.toggle('hecha', id === 'desc' ? n === DESCUBRIMIENTOS.length : !!estado.misiones[id]);
-        });
-    }
-
-    function celebrar(origen, texto) {
-        const r = (origen && origen.getBoundingClientRect) ? origen.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
-        const x = r.left + r.width / 2, y = r.top;
-        const f = document.createElement('div');
-        f.className = 'flotante'; f.textContent = texto;
-        f.style.left = x + 'px'; f.style.top = y + 'px';
-        document.body.appendChild(f);
-        gsap.fromTo(f, { xPercent: -50, y: 0, opacity: 0, scale: .6 },
-            { y: -70, opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', onComplete: () => gsap.to(f, { opacity: 0, y: -110, duration: .6, delay: .5, onComplete: () => f.remove() }) });
-        if (!MOVIMIENTO) return;
-        const colores = ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9'];
-        for (let k = 0; k < 18; k++) {
-            const c = document.createElement('div');
-            c.className = 'chispa'; c.style.background = colores[k % colores.length];
-            c.style.left = x + 'px'; c.style.top = y + 'px';
-            document.body.appendChild(c);
-            const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 90;
-            gsap.to(c, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist - 30, rotation: Math.random() * 360, opacity: 0, duration: .9 + Math.random() * .4, ease: 'power2.out', onComplete: () => c.remove() });
-        }
-    }
-
-    function sumarXP(n, origen) { estado.xp += n; guardar(); refrescarProgreso(); celebrar(origen, `+${n} XP`); }
-    function ganarInsignia(id, origen) {
-        if (estado.insignias[id]) return;
-        estado.insignias[id] = true; guardar(); refrescarProgreso();
-        setTimeout(() => celebrar(origen, '¡Insignia!'), 700);
-    }
-    function descubrir(id, origen) {
-        if (estado.descubrimientos[id]) return;
-        estado.descubrimientos[id] = true;
-        sumarXP(10, origen);
-        if (cuantosDescubrimientos() === DESCUBRIMIENTOS.length) ganarInsignia('explorador', origen);
-    }
+    const ova = OVA.crear({
+        clave: 'piloto-estructura-app-nube-v1',
+        xpMax: 170,
+        descubrimientos: ['viaje', 'taller', 'atajos', 'escalado', 'clasificar', 'terminal'],
+        iconoDescubrimientos: 'search',
+        colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
+    });
+    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir, completarMision, retro, registrar } = ova;
+    const miles = n => n.toLocaleString('es-CO');
 
     /* =====================================================
        LA FIGURA ISOMÉTRICA (iframe figura/rack.html)
@@ -194,9 +137,6 @@
     /* =====================================================
        ANIMACIONES POR DIAPOSITIVA
        ===================================================== */
-    let activas = [];
-    const registrar = tl => { activas.push(tl); return tl; };
-    const detenerActivas = () => { activas.forEach(t => t.kill()); activas = []; };
 
     function animEscalar(slide) {
         const v = $('[data-vertical]', slide), vt = $('[data-vertical-txt]', slide);
@@ -226,15 +166,6 @@
 
     const ANIMACIONES = { escalar: animEscalar, monolito: animMonolito, herramientas: animHerramientas, cadena: animCadena };
 
-    function alEntrar(slide) {
-        detenerActivas();
-        const entra = $$('.entra', slide);
-        // fromTo (y no from): si la animación anterior se cortó a medias, igual termina visible.
-        if (entra.length) registrar(gsap.fromTo(entra, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .08, ease: 'power2.out', clearProps: 'transform,opacity' }));
-        const fn = ANIMACIONES[slide.dataset.anim];
-        if (fn) fn(slide);
-        activarRacks(slide);
-    }
 
     /* =====================================================
        ATAJOS: CDN y caché
@@ -323,13 +254,6 @@
     /* =====================================================
        MISIONES
        ===================================================== */
-    function completarMision(id, insignia, xp, origen) {
-        if (estado.misiones[id]) return false;
-        estado.misiones[id] = true; guardar();
-        sumarXP(xp, origen); ganarInsignia(insignia, origen);
-        return true;
-    }
-    const retro = (id, ok, html) => { const r = $(`[data-retro="${id}"]`); r.className = 'retro ' + (ok ? 'ok' : 'mal'); r.innerHTML = html; gsap.from(r, { y: 10, opacity: 0, duration: .35 }); };
 
     // Misión 1: ordenar el recorrido
     const RUTA = ['Usuario', 'CDN', 'Balanceador', 'Backend/API', 'Caché', 'Base de datos', 'Respuesta'];
@@ -387,79 +311,19 @@
     /* =====================================================
        EVALUACIÓN (cuestionario del OVA original, una pregunta a la vez)
        ===================================================== */
-    const quizData = [
-        { question: 'Cuando haces clic en una app web, ¿cuál es el orden típico del recorrido de tu petición?', options: ['Base de datos → backend → usuario', 'Usuario → frontend/CDN → backend/API → base de datos y de vuelta', 'Usuario → base de datos → frontend', 'Solo el navegador, sin servidores'], correct: 1 },
-        { question: '¿En qué consiste el escalado HORIZONTAL?', options: ['Hacer más grande un solo servidor (más CPU y RAM)', 'Añadir más servidores y repartir el tráfico entre ellos con un balanceador de carga', 'Borrar usuarios para reducir la carga', 'Cambiar de proveedor de nube'], correct: 1 },
-        { question: '¿Qué componente reparte el tráfico entrante entre varias instancias del backend?', options: ['La base de datos', 'El balanceador de carga (load balancer)', 'El CDN', 'La cola de mensajes'], correct: 1 },
-        { question: 'Una característica típica de una arquitectura de MICROSERVICIOS es:', options: ['Todo el código vive en un solo bloque', 'Cada parte se despliega y escala de forma independiente', 'Es siempre la mejor opción para proyectos pequeños', 'No necesita comunicación entre componentes'], correct: 1 },
-        { question: '¿Cuál herramienta usarías para integrar un servicio de nube directamente desde el código de tu app en Node.js?', options: ['La consola web', 'El SDK del proveedor', 'El balanceador de carga', 'El navegador'], correct: 1 },
-        { question: 'Para alguien que está aprendiendo, ¿cuál es la ruta recomendada para interactuar con la nube?', options: ['SDK → CLI → consola', 'Consola web → CLI → SDK', 'Solo usar la CLI desde el día uno', 'No usar ninguna herramienta'], correct: 1 }
+    const QUIZ = [
+        { pregunta: 'Cuando haces clic en una app web, ¿cuál es el orden típico del recorrido de tu petición?', opciones: ['Base de datos → backend → usuario', 'Usuario → frontend/CDN → backend/API → base de datos y de vuelta', 'Usuario → base de datos → frontend', 'Solo el navegador, sin servidores'], correcta: 1 },
+        { pregunta: '¿En qué consiste el escalado HORIZONTAL?', opciones: ['Hacer más grande un solo servidor (más CPU y RAM)', 'Añadir más servidores y repartir el tráfico entre ellos con un balanceador de carga', 'Borrar usuarios para reducir la carga', 'Cambiar de proveedor de nube'], correcta: 1 },
+        { pregunta: '¿Qué componente reparte el tráfico entrante entre varias instancias del backend?', opciones: ['La base de datos', 'El balanceador de carga (load balancer)', 'El CDN', 'La cola de mensajes'], correcta: 1 },
+        { pregunta: 'Una característica típica de una arquitectura de MICROSERVICIOS es:', opciones: ['Todo el código vive en un solo bloque', 'Cada parte se despliega y escala de forma independiente', 'Es siempre la mejor opción para proyectos pequeños', 'No necesita comunicación entre componentes'], correcta: 1 },
+        { pregunta: '¿Cuál herramienta usarías para integrar un servicio de nube directamente desde el código de tu app en Node.js?', opciones: ['La consola web', 'El SDK del proveedor', 'El balanceador de carga', 'El navegador'], correcta: 1 },
+        { pregunta: 'Para alguien que está aprendiendo, ¿cuál es la ruta recomendada para interactuar con la nube?', opciones: ['SDK → CLI → consola', 'Consola web → CLI → SDK', 'Solo usar la CLI desde el día uno', 'No usar ninguna herramienta'], correcta: 1 }
     ];
-    const quiz = { k: 0, aciertos: 0, resultados: [], puntos: $('[data-quiz-puntos]'), tarjeta: $('[data-quiz-tarjeta]') };
-    function quizPintarPuntos() {
-        quiz.puntos.innerHTML = quizData.map((_, n) => `<span class="${quiz.resultados[n] !== undefined ? (quiz.resultados[n] ? 'ok' : 'mal') : (n === quiz.k ? 'actual' : '')}"></span>`).join('');
-    }
-    function quizIniciar() { quiz.k = 0; quiz.aciertos = 0; quiz.resultados = []; quizMostrar(); }
-    function quizMostrar() {
-        quizPintarPuntos();
-        if (quiz.k >= quizData.length) return quizFinal();
-        const q = quizData[quiz.k];
-        quiz.tarjeta.innerHTML = '';
-        const h = document.createElement('h3'); h.textContent = `${quiz.k + 1}. ${q.question}`;
-        const ops = document.createElement('div'); ops.className = 'quiz-opciones';
-        q.options.forEach((t, n) => {
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion';
-            b.textContent = `${String.fromCharCode(65 + n)}. ${t}`;
-            b.addEventListener('click', () => quizResponder(n, b));
-            ops.appendChild(b);
-        });
-        const pie = document.createElement('div'); pie.className = 'fila-centro'; pie.innerHTML = '<p class="retro" data-quiz-retro aria-live="polite"></p>';
-        quiz.tarjeta.append(h, ops, pie);
-        gsap.fromTo(quiz.tarjeta, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: 'power2.out' });
-    }
-    function quizResponder(n, boton) {
-        const q = quizData[quiz.k], ok = n === q.correct;
-        const ops = $$('.quiz-opcion', quiz.tarjeta);
-        ops.forEach(b => { b.disabled = true; });
-        ops[q.correct].classList.add('ok');
-        if (!ok) { boton.classList.add('mal'); gsap.fromTo(boton, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); }
-        else gsap.fromTo(boton, { scale: 1.04 }, { scale: 1, duration: .4 });
-        quiz.resultados[quiz.k] = ok; if (ok) quiz.aciertos++;
-        const r = $('[data-quiz-retro]', quiz.tarjeta);
-        r.className = 'retro ' + (ok ? 'ok' : 'mal');
-        r.textContent = ok ? '¡Correcto!' : `La respuesta correcta es la ${String.fromCharCode(65 + q.correct)}.`;
-        const sig = document.createElement('button'); sig.type = 'button'; sig.className = 'btn';
-        sig.textContent = quiz.k === quizData.length - 1 ? 'Ver resultado' : 'Siguiente →';
-        sig.addEventListener('click', () => { quiz.k++; quizMostrar(); });
-        r.parentElement.appendChild(sig); sig.focus();
-        quizPintarPuntos();
-    }
-    function quizFinal() {
-        const pct = Math.round(quiz.aciertos / quizData.length * 100);
-        const estrellas = pct >= 80 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
-        quiz.tarjeta.innerHTML = `<div class="quiz-final">
-            <div class="estrellas" aria-label="${estrellas} de 3 estrellas">${[0, 1, 2].map(i => I('star', i < estrellas ? 'llena' : 'apagada')).join('')}</div>
-            <h3>Obtuviste ${quiz.aciertos} de ${quizData.length} (${pct}%)</h3>
-            <p>${pct >= 80 ? '¡Ya sabes leer la arquitectura de una app en la nube!' : pct >= 60 ? 'Vas bien: repasa las preguntas en las que fallaste.' : 'Repasa el contenido y vuelve a intentarlo.'}</p>
-            <button type="button" class="btn" data-quiz-otra>${I('rotate-ccw')} Intentar de nuevo</button></div>`;
-        $('[data-quiz-otra]', quiz.tarjeta).addEventListener('click', quizIniciar);
-        gsap.from($$('.quiz-final > *', quiz.tarjeta), { y: 30, opacity: 0, duration: .5, stagger: .12, ease: 'back.out(1.6)' });
-        if (pct >= 60) celebrar($('.estrellas', quiz.tarjeta), `${pct}%`);
-    }
 
     /* =====================================================
-       EVENTOS
+       EVENTOS PROPIOS DEL OVA
        ===================================================== */
-    const MOVIL = window.matchMedia('(max-width: 699px)').matches;
-    const SECCIONES = $$('.reveal .slides > section');
-    function irA(h) {
-        if (MOVIL) SECCIONES[h].scrollIntoView({ behavior: MOVIMIENTO ? 'smooth' : 'auto', block: 'start' });
-        else Reveal.slide(h, 0);
-    }
-
-    document.addEventListener('click', e => {
-        const b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.ir !== undefined) return irA(+b.dataset.ir);
+    function alClic(b) {
         if (b.dataset.atajo) return voltear(b);
         if (b.dataset.velocidad) {
             $$('[data-velocidad]').forEach(v => v.setAttribute('aria-pressed', String(v === b)));
@@ -468,70 +332,36 @@
         if (b.dataset.arq !== undefined) return clasificar(b);
         if (b.dataset.m1 !== undefined) return m1Tocar(b);
         if (b.dataset.opcion) return caso(b);
-        switch (b.dataset.accion) {
-            case 'viaje-enviar': return ordenRack(viajeRack, { tipo: 'enviar' });
-            case 'viaje-paso': return ordenRack(viajeRack, { tipo: 'paso' });
-            case 'viaje-reiniciar': $$('[data-paso]').forEach(li => li.classList.remove('actual', 'hecho')); $('[data-viaje-ms]').textContent = '0 ms'; return ordenRack(viajeRack, { tipo: 'reiniciar' });
-            case 'taller-desarmar': return ordenRack(tallerRack, { tipo: 'desarmar' });
-            case 'taller-soltar': return ordenRack(tallerRack, { tipo: 'seleccionar', id: null });
-            case 'esc-carga': return escala.accion('carga', b);
-            case 'esc-mas': return escala.accion('mas', b);
-            case 'esc-menos': return escala.accion('menos', b);
-            case 'esc-reiniciar': return escala.accion('reiniciar', b);
-            case 'mono-alternar': return monolito(!separados);
-            case 'terminal': return terminal(b);
-            case 'm1-reiniciar': return m1Iniciar();
-        }
-    });
+    }
 
     /* =====================================================
-       ARRANQUE: diapositivas (escritorio/tableta) o página (celular)
+       ARRANQUE
        ===================================================== */
-    function marcarNav(h) { $$('.barra-nav button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.ir === h))); }
-    function comun() { refrescarProgreso(); quizIniciar(); m1Iniciar(); escala.pintar(); }
-
-    function iniciarMovil() {
-        document.body.classList.add('modo-movil');
-        $$('.fragment').forEach(f => f.classList.add('visible'));
-        comun();
-        marcarNav(0);
-        // Cada lámina anima al entrar en pantalla (la primera vez) y activa su figura
-        const animada = new WeakSet();
-        const laminas = $$('.reveal .slides section').filter(s => !s.querySelector(':scope > section'));
-        const io = new IntersectionObserver(entradas => entradas.forEach(e => {
-            const s = e.target;
-            $$('[data-rack]', s).forEach(f => { if (e.isIntersecting) cargarRack(f); ordenRack(f, { tipo: 'activo', valor: e.isIntersecting }); });
-            if (!e.isIntersecting) return;
-            marcarNav(SECCIONES.indexOf(s.closest('.slides > section')));
-            if (!animada.has(s)) {
-                animada.add(s);
-                const fn = ANIMACIONES[s.dataset.anim]; if (fn) fn(s);
-            }
-        }), { threshold: 0.25 });
-        laminas.forEach(s => io.observe(s));
-    }
-
-    function iniciarReveal() {
-        Reveal.initialize({
-            embedded: true,
-            hash: true,
-            width: 1280,
-            height: 720,
-            margin: 0.04,
-            center: false,
-            controls: true,
-            controlsTutorial: true,
-            progress: true,
-            transition: MOVIMIENTO ? 'slide' : 'none',
-            backgroundTransition: MOVIMIENTO ? 'fade' : 'none',
-            scrollActivationWidth: 700
-        }).then(() => {
-            comun();
-            marcarNav(Reveal.getIndices().h);
-            alEntrar(Reveal.getCurrentSlide());
-        });
-        Reveal.on('slidechanged', e => { marcarNav(e.indexh); alEntrar(e.currentSlide); });
-    }
-
-    if (MOVIL) iniciarMovil(); else iniciarReveal();
+    ova.arrancar({
+        animaciones: ANIMACIONES,
+        acciones: {
+            'viaje-enviar': () => ordenRack(viajeRack, { tipo: 'enviar' }),
+            'viaje-paso': () => ordenRack(viajeRack, { tipo: 'paso' }),
+            'viaje-reiniciar': () => { $$('[data-paso]').forEach(li => li.classList.remove('actual', 'hecho')); $('[data-viaje-ms]').textContent = '0 ms'; ordenRack(viajeRack, { tipo: 'reiniciar' }); },
+            'taller-desarmar': () => ordenRack(tallerRack, { tipo: 'desarmar' }),
+            'taller-soltar': () => ordenRack(tallerRack, { tipo: 'seleccionar', id: null }),
+            'esc-carga': b => escala.accion('carga', b),
+            'esc-mas': b => escala.accion('mas', b),
+            'esc-menos': b => escala.accion('menos', b),
+            'esc-reiniciar': b => escala.accion('reiniciar', b),
+            'mono-alternar': () => monolito(!separados),
+            terminal,
+            'm1-reiniciar': () => m1Iniciar()
+        },
+        alClic,
+        // Solo se anima la figura de la diapositiva visible
+        alEntrar: slide => activarRacks(slide),
+        // En celular, cada figura se carga al verse y se pausa al salir de pantalla
+        alVisible: (s, visible) => $$('[data-rack]', s).forEach(f => { if (visible) cargarRack(f); ordenRack(f, { tipo: 'activo', valor: visible }); }),
+        alIniciar: () => { m1Iniciar(); escala.pintar(); },
+        quiz: {
+            preguntas: QUIZ,
+            mensajes: { alto: '¡Ya sabes leer la arquitectura de una app en la nube!' }
+        }
+    });
 })();

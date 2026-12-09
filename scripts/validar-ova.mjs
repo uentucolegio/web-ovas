@@ -19,14 +19,22 @@
  * Además, al final se imprime un bloque "PARA CORREGIR CON UN AGENTE DE IA":
  * un texto por OVA, listo para copiar y pegar en un agente para que lo arregle.
  *
- * Uso local:   node scripts/validar-ova.mjs
+ * Reconoce los DOS formatos de OVA que conviven durante la migración:
+ *   - Formato anterior: página con scroll y Tailwind horneado (tailwind.css).
+ *   - Formato nuevo: diapositivas por familias; su index.html carga
+ *     comun/motor.js y trae ova.js y ova.json (ver _plantillas/README.md).
+ * Las reglas comunes (ruta, secciones, créditos, accesibilidad…) se aplican a
+ * los dos; las de Tailwind solo al anterior y las de comun/ solo al nuevo.
+ *
+ * Uso local:   node scripts/validar-ova.mjs              (todo el repositorio)
+ *              node scripts/validar-ova.mjs <carpeta>…    (solo esos OVAs o carpetas)
  * En CI:       lo ejecuta .github/workflows/validar.yml en cada Pull Request.
  *
  * No usa dependencias externas (solo módulos nativos de Node).
  */
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 
 const ROOT = process.cwd();
 
@@ -34,8 +42,15 @@ const ROOT = process.cwd();
 const PROGRAMAS = ['tecnico', 'tecnologo']; // carpetas de programa permitidas
 const SECCIONES = ['introduccion', 'objetivos', 'contenido', 'actividades', 'evaluacion', 'recursos', 'bibliografia'];
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;   // minúsculas, números y guiones
-// "piloto" guarda prototipos del formato nuevo (diapositivas animadas): quedan fuera de la validación.
-const IGNORAR = new Set(['_template', 'node_modules', 'scripts', '.git', '.github', 'piloto']);
+// "piloto" guarda los prototipos de cada familia, "_plantillas" las plantillas del formato
+// nuevo y "comun" lo que comparten: no son OVAs, quedan fuera de la validación.
+const IGNORAR = new Set(['_template', '_plantillas', 'comun', 'node_modules', 'scripts', '.git', '.github', 'piloto']);
+// Formato nuevo
+const FAMILIAS = ['idiomas', 'laboratorio', 'pizarra', 'taller', 'sala'];
+const CDN = /https?:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.tailwindcss\.com|code\.jquery\.com|ajax\.googleapis\.com)/i;
+const MARCADOR = /\[\[[^\]]*\]\]/;         // lo que hay que reemplazar en las plantillas: [[…]]
+const clavesOva = new Map();               // clave de progreso → OVA (deben ser únicas)
+const formatoNuevo = new Map();            // OVA → true si está en el formato nuevo
 const HORNEAR = 'npx tailwindcss@3.4.17 -o tailwind.css --content "./**/*.{html,js}" --minify';
 
 // --- Utilidades -----------------------------------------------------------
@@ -118,8 +133,116 @@ function textoDeSeccion(dir, frag) {
   return texto;
 }
 
+/** Archivo .js del propio OVA (sin carpetas de terceros), para las reglas del formato nuevo. */
+const leerSiExiste = (ruta) => { try { return readFileSync(ruta, 'utf8'); } catch { return ''; } };
+
+/**
+ * Reglas del formato nuevo (diapositivas por familias). Devuelve el JS propio
+ * del OVA para que las reglas comunes lo usen.
+ */
+function reglasFormatoNuevo(dir, rel, html, partes) {
+  const PLANTILLA_FAM = '_plantillas/<familia>/';
+  const js = leerSiExiste(join(dir, 'ova.js'));
+  const htmlSinComentarios = html.replace(/<!--[\s\S]*?-->/g, '');
+
+  // N1) Archivos propios del OVA
+  if (!existsSync(join(dir, 'ova.js')))
+    err(rel, 'Falta el archivo ova.js (el código propio del OVA: evaluación, descubrimientos y animaciones).',
+      `Copia ova.js desde ${PLANTILLA_FAM} y complétalo, o pídele a la skill del repositorio que lo genere.`);
+  if (!/<script[^>]+src=["']ova\.js["']/i.test(html))
+    err(rel, 'El index.html no carga ova.js.',
+      'Agrega <script src="ova.js"></script> después de la línea que carga comun/motor.js.');
+
+  // N2) Ficha ova.json
+  let ficha = null;
+  if (!existsSync(join(dir, 'ova.json'))) {
+    err(rel, 'Falta la ficha del OVA (ova.json) con su materia, unidad, familia, origen y objetivos.',
+      `Copia ova.json desde ${PLANTILLA_FAM} y llena sus datos. Los objetivos deben ser los mismos de la lámina de objetivos.`);
+  } else {
+    try { ficha = JSON.parse(readFileSync(join(dir, 'ova.json'), 'utf8')); }
+    catch (e) {
+      err(rel, `La ficha ova.json no es un JSON válido (${e.message}).`,
+        'Revisa comas, comillas y llaves en ova.json. Puedes compararla con la de _plantillas/.');
+    }
+  }
+  const css = (html.match(/comun\/familias\/([a-z-]+)\.css/) || [])[1];
+  if (!css || !FAMILIAS.includes(css))
+    err(rel, 'El OVA no carga el estilo de ninguna familia (comun/familias/<familia>.css).',
+      `Enlaza en el <head> el CSS de su familia: ${FAMILIAS.map(f => f + '.css').join(', ')}.`);
+  if (ficha) {
+    if (!FAMILIAS.includes(ficha.familia))
+      err(rel, `La familia de ova.json ("${ficha.familia}") no es una de las cinco.`, `Usa una de estas: ${FAMILIAS.join(', ')}.`);
+    else if (css && css !== ficha.familia)
+      err(rel, `ova.json dice que la familia es "${ficha.familia}", pero el index.html carga el estilo de "${css}".`,
+        'Deja la misma familia en los dos lugares.');
+    if (partes.length === 5) {
+      const [prog, sem, mat, uni] = partes;
+      const nSem = Number((sem.match(/\d+/) || [])[0]), nUni = Number((uni.match(/\d+/) || [])[0]);
+      if (ficha.programa !== prog || Number(ficha.semestre) !== nSem || ficha.materia !== mat || Number(ficha.unidad) !== nUni)
+        err(rel, `Los datos de ova.json (programa, semestre, materia, unidad) no coinciden con la carpeta del OVA (${prog}, ${nSem}, ${mat}, ${nUni}).`,
+          'Corrige ova.json para que diga lo mismo que la ruta, o mueve el OVA a la carpeta correcta.');
+    }
+    const objetivos = Array.isArray(ficha.objetivos) ? ficha.objetivos : [];
+    if (!objetivos.length || objetivos.some(o => !o.id || !o.texto))
+      err(rel, 'ova.json no trae los objetivos completos (cada uno con id y texto).',
+        'Lista en ova.json los objetivos de la guía de aprendizaje: { "id": "o1", "verbo": "Identificar", "texto": "…" }.');
+    // Cada pregunta dice qué objetivo evalúa: así se mide el logro por objetivo
+    const ids = new Set(objetivos.map(o => o.id));
+    const usados = [...js.matchAll(/\bobjetivo\s*:\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
+    const desconocidos = [...new Set(usados.filter(u => !ids.has(u)))];
+    if (desconocidos.length)
+      err(rel, `Hay preguntas de la evaluación que apuntan a objetivos que no existen en ova.json: ${desconocidos.join(', ')}.`,
+        'Usa en cada pregunta (objetivo: \'o1\') un id de los objetivos de ova.json.');
+    const sinEvaluar = objetivos.filter(o => o.id && !usados.includes(o.id)).map(o => o.id);
+    if (usados.length && sinEvaluar.length)
+      warn(rel, `Hay objetivos que ninguna pregunta de la evaluación mide: ${sinEvaluar.join(', ')}.`,
+        'Agrega al menos una pregunta por objetivo, con objetivo: \'<id>\'.');
+  }
+
+  // N3) Librerías desde comun/, nunca desde un CDN
+  const requeridos = [['comun/vendor/reveal/reveal.js', 'Reveal.js'], ['comun/vendor/gsap/gsap.min.js', 'GSAP'],
+    ['comun/iconos.js', 'los íconos'], ['comun/motor.js', 'el motor común'], ['comun/vendor/fuentes/fuentes.css', 'las fuentes (Poppins)']];
+  for (const [ruta, nombre] of requeridos)
+    if (!html.includes(ruta))
+      err(rel, `El OVA no carga ${nombre} (${ruta}).`, `Copia el <head> y los <script> del final desde ${PLANTILLA_FAM}index.html.`);
+  // Las rutas relativas a comun/ deben llegar de verdad (si el OVA está en otro nivel, se rompen)
+  for (const m of html.matchAll(/(?:src|href)=["']((?:\.\.\/)+comun\/[^"'#?]+)["']/g)) {
+    if (!existsSync(resolve(dir, m[1]))) {
+      err(rel, `La ruta ${m[1]} no lleva a ningún archivo: el OVA se vería sin estilos o sin funcionar.`,
+        'Los OVAs van a cinco niveles de la raíz, así que comun/ se enlaza como ../../../../../comun/. Revisa que el OVA esté en programa/semestre-N/materia/unidad-N/ova/.');
+      break;
+    }
+  }
+  const externos = [...new Set([...(htmlSinComentarios + '\n' + js).matchAll(new RegExp(CDN.source, 'gi'))].map(m => m[0]))];
+  if (externos.length)
+    err(rel, `El OVA carga librerías o fuentes desde internet (${externos.join(', ')}). Si ese servicio cambia o se cae, el OVA se rompe (es lo que pasó con Tailwind).`,
+      'Usa las copias de comun/vendor/ (Reveal, GSAP, Three.js y las fuentes). Si falta una librería, agrégala allí con su licencia.');
+
+  // N4) Marcadores de plantilla sin reemplazar: [[…]]
+  for (const [nombre, texto] of [['index.html', htmlSinComentarios], ['ova.js', js.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')], ['ova.json', leerSiExiste(join(dir, 'ova.json'))]]) {
+    const m = texto.match(MARCADOR);
+    if (m) err(rel, `${nombre} todavía tiene textos de la plantilla sin reemplazar (por ejemplo ${m[0]}).`,
+      `Busca "[[" en ${nombre} y reemplaza cada marcador por el contenido real del OVA.`);
+  }
+
+  // N5) Clave de progreso única (si dos OVAs comparten clave, se pisan el progreso)
+  const clave = (js.match(/\bclave\s*:\s*['"]([^'"]+)['"]/) || [])[1];
+  if (!clave) err(rel, 'ova.js no define la clave de progreso (clave: \'ova-…-v1\' en OVA.crear).',
+    'Agrega en OVA.crear una clave única, por ejemplo clave: \'ova-<nombre-de-la-carpeta>-v1\'.');
+  else if (MARCADOR.test(clave)) { /* ya se reporta como marcador sin reemplazar */ }
+  else if (clavesOva.has(clave)) err(rel, `La clave de progreso "${clave}" ya la usa ${clavesOva.get(clave)}: los dos OVAs se pisarían el avance del estudiante.`,
+    'Cambia la clave en OVA.crear por una propia, por ejemplo ova-<nombre-de-la-carpeta>-v1.');
+  else clavesOva.set(clave, rel);
+
+  return { js, familia: ficha && ficha.familia };
+}
+
 // --- Validación -----------------------------------------------------------
-const ovas = encontrarOvas(ROOT);
+// Con argumentos se validan solo esas carpetas (un OVA, una unidad, una materia…)
+const pedidas = process.argv.slice(2).filter(a => !a.startsWith('-'));
+const ovas = pedidas.length
+  ? pedidas.flatMap(p => { const d = resolve(ROOT, p); return existsSync(join(d, 'index.html')) ? [d] : (existsSync(d) ? encontrarOvas(d) : []); })
+  : encontrarOvas(ROOT);
 
 if (ovas.length === 0) {
   console.log('ℹ️  No se encontraron OVAs para validar.');
@@ -155,8 +278,13 @@ for (const dir of ovas) {
   }
 
   const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  // Formato nuevo: diapositivas por familias, con el motor común
+  const nuevo = /comun\/motor\.js/.test(html);
+  formatoNuevo.set(rel, nuevo);
+  const fn = nuevo ? reglasFormatoNuevo(dir, rel, html, partes) : null;
 
-  // 2) Tailwind local (nunca CDN)
+  // 2) Tailwind local (nunca CDN) · solo formato anterior
+  if (!nuevo) {
   if (html.includes('cdn.tailwindcss.com'))
     err(rel,
       'El OVA carga los estilos Tailwind desde internet (cdn.tailwindcss.com). Ese servicio dejó de funcionar y por eso el OVA se ve "roto" (sin diseño).',
@@ -169,6 +297,7 @@ for (const dir of ovas) {
     err(rel,
       'Falta el archivo tailwind.css dentro de la carpeta del OVA (es el que le da el diseño).',
       `Parado en la carpeta del OVA, ejecuta este comando para generarlo: ${HORNEAR}`);
+  }
 
   // 3) Logo
   if (!existsSync(join(dir, 'img', 'logo.webp')))
@@ -228,10 +357,12 @@ for (const dir of ovas) {
   const htmlSinComentarios = html.replace(/<!--[\s\S]*?-->/g, '');
   // "Código" del OVA = HTML + su JavaScript local. Muchos OVAs guardan el quiz
   // y la gamificación en js/*.js; hay que mirarlos para no dar falsos positivos.
-  const codigoOva = htmlSinComentarios + '\n' + leerJsLocales(dir);
+  // En el formato nuevo el código propio es ova.js (comun/ es compartido y no cuenta).
+  const codigoOva = htmlSinComentarios + '\n' + (nuevo ? fn.js : leerJsLocales(dir));
 
-  // E1) Tipografía institucional: Poppins (OBLIGATORIA).
-  if (!/Poppins/i.test(html))
+  // E1) Tipografía institucional: Poppins (OBLIGATORIA). En el formato nuevo la
+  // aportan comun/vendor/fuentes y la hoja de la familia (se revisa en N3).
+  if (!nuevo && !/Poppins/i.test(html))
     err(rel,
       'No se usa la tipografía institucional Poppins. Es obligatoria para que todos los OVAs se vean consistentes.',
       "Carga la fuente Poppins (Google Fonts) y aplícala al <body> con font-family: 'Poppins', sans-serif.");
@@ -245,7 +376,8 @@ for (const dir of ovas) {
       'Cambia el <title> para que empiece con "OVA: " seguido del tema. Ejemplo: <title>OVA: ¿Qué es la nube?</title>.');
 
   // E3) Paleta de marca (verde / slate) OBLIGATORIA. Exigimos al menos clases verdes.
-  if (!/\b(?:text|bg|border|from|to|via)-green-\d{2,3}\b/.test(htmlSinComentarios))
+  // En el formato nuevo la paleta la define la hoja de la familia (comun/familias/).
+  if (!nuevo && !/\b(?:text|bg|border|from|to|via)-green-\d{2,3}\b/.test(htmlSinComentarios))
     err(rel,
       'No se detecta la paleta de color institucional (verde / gris slate). Es obligatoria para respetar la identidad visual.',
       'Usa clases de color de la marca, como text-green-800, bg-green-700 o border-slate-200.');
@@ -258,7 +390,9 @@ for (const dir of ovas) {
       'Agrega gamificación en las secciones Contenido y Actividades: por ejemplo puntos, misiones, insignias o una barra de progreso.');
 
   // E5) Controles de voz propios: elens.js ya aporta accesibilidad/voz.
-  if (/speechSynthesis|SpeechSynthesisUtterance/.test(codigoOva))
+  // Excepción: en la familia Idiomas la voz del navegador es el modelo de pronunciación
+  // de cada ejemplo (no la lectura de la página), así que se permite.
+  if (/speechSynthesis|SpeechSynthesisUtterance/.test(codigoOva) && !(nuevo && fn.familia === 'idiomas'))
     warn(rel,
       'El OVA trae su propia lectura por voz (speechSynthesis), que se duplica con el plugin de accesibilidad elens.js.',
       'Quita los botones/controles de voz propios (por ejemplo un archivo js/speech.js): la lectura por voz ya la aporta el plugin elens.js.');
@@ -281,8 +415,14 @@ for (const dir of ovas) {
   // Miramos codigoOva (HTML + JS local) y nos quedamos con el mayor conteo.
   let tieneQuiz = false, preguntas = 0;
 
+  // Formato nuevo: el motor común recibe las preguntas en ova.arrancar({ quiz: { preguntas } }).
+  if (nuevo && /\bquiz\s*:\s*\{[\s\S]*?\bpreguntas\s*:/.test(fn.js)) {
+    tieneQuiz = true;
+    preguntas = (fn.js.replace(/\/\*[\s\S]*?\*\//g, '').match(/\bpregunta\s*:/g) || []).length;
+  }
+
   // (a) y (c): cualquier arreglo JS de preguntas, se llame como se llame.
-  if (/\b(?:quizData|quizQuestions|preguntas|questions)\s*=\s*\[/.test(codigoOva) || /\bquizData\b/.test(codigoOva)) {
+  if (!nuevo && (/\b(?:quizData|quizQuestions|preguntas|questions)\s*=\s*\[/.test(codigoOva) || /\bquizData\b/.test(codigoOva))) {
     tieneQuiz = true;
     // La clave puede ir entre comillas ("question": …, estilo JSON) o ser la abreviada q: …
     preguntas = Math.max(preguntas, (codigoOva.match(/["']?\b(?:pregunta|question|prompt|enunciado|q)["']?\s*:/gi) || []).length);
@@ -324,7 +464,8 @@ for (const dir of ovas) {
       'No se encontró la autoevaluación en la sección de evaluación (ni un arreglo JS de preguntas ni respuestas marcadas con data-correct).',
       'Implementa el cuestionario con al menos 5 preguntas: un arreglo JS (quizData, quizQuestions…) o el motor con data-correct. Puedes guiarte por el _template.');
   } else if (preguntas > 0 && preguntas < 5) {
-    warn(rel,
+    // En el formato nuevo es obligatorio: los OVAs migrados nacen cumpliéndolo.
+    (nuevo ? err : warn)(rel,
       `La autoevaluación tiene solo ${preguntas} pregunta(s). Se recomiendan al menos 5.`,
       'Agrega más preguntas hasta llegar a 5 o más (en el arreglo de preguntas o en el motor con data-correct).');
   }
@@ -382,7 +523,9 @@ for (const dir of ovas) {
 
   // E13) Objetivos redactados con verbos de aprendizaje (taxonomía SOLO). Aproximado.
   const VERBOS_SOLO = /\b(identificar|reconocer|definir|enumerar|listar|nombrar|describir|comprender|explicar|clasificar|comparar|relacionar|analizar|aplicar|resolver|calcular|implementar|construir|dise[ñn]ar|evaluar|argumentar|justificar|crear|desarrollar|distinguir|interpretar|demostrar|utilizar|emplear|configurar|gestionar|administrar|programar|modelar)\b/i;
-  if (secObjetivos && !VERBOS_SOLO.test(aTexto(secObjetivos)))
+  // Los OVAs de inglés conservan los objetivos de su guía, que vienen en inglés.
+  const VERBOS_EN = /\b(identify|recognize|recognise|define|list|name|describe|understand|explain|classify|compare|relate|analy[sz]e|apply|solve|calculate|implement|build|design|evaluate|argue|justify|create|develop|distinguish|interpret|demonstrate|use|write|produce|read|listen|speak|talk|express|ask|answer|report|present|practice|practise|communicate)\b/i;
+  if (secObjetivos && !VERBOS_SOLO.test(aTexto(secObjetivos)) && !VERBOS_EN.test(aTexto(secObjetivos)))
     warn(rel,
       'Los objetivos no parecen redactarse con un verbo de aprendizaje (taxonomía SOLO).',
       'Redacta cada objetivo iniciando con un verbo en infinitivo (ej: Identificar…, Explicar…, Aplicar…, Diseñar…).');
@@ -415,12 +558,16 @@ function promptParaAgentes(lista) {
       const etq = p.nivel === 'error' ? '[CORREGIR OBLIGATORIO]' : '[Recomendado]';
       return `${i + 1}. ${etq} ${p.que}\n   Solución: ${p.arreglo}`;
     }).join('\n');
+    const nuevo = formatoNuevo.get(ova);
     bloques.push(
       `── OVA: ${ova} ──\n` +
-      `Eres un asistente que edita un Objeto Virtual de Aprendizaje (OVA). Trabaja sobre el archivo "${ova}/index.html" y su carpeta. ` +
+      `Eres un asistente que edita un Objeto Virtual de Aprendizaje (OVA). Trabaja sobre el archivo "${ova}/index.html" y su carpeta` +
+      (nuevo ? ' (formato de diapositivas: index.html, ova.js y ova.json; no edites comun/)' : '') + '. ' +
       `Corrige EXACTAMENTE los puntos de abajo, sin cambiar nada más y respetando las reglas de CONTRIBUTING.md del repositorio:\n` +
       puntos +
-      `\nAl terminar, si cambiaste clases de estilo, vuelve a generar el archivo tailwind.css parado en la carpeta del OVA con:\n${HORNEAR}`
+      (nuevo
+        ? '\nAl terminar, revisa el OVA en el navegador con: node scripts/revisar-ova.mjs ' + ova
+        : `\nAl terminar, si cambiaste clases de estilo, vuelve a generar el archivo tailwind.css parado en la carpeta del OVA con:\n${HORNEAR}`)
     );
   }
   return bloques.join('\n\n');

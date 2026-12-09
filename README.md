@@ -19,12 +19,20 @@ Los OVAs se organizan en una jerarquía fija de 5 niveles:
 │                   ├── tailwind.css
 │                   └── img/
 ├── tecnologo/
-├── _template/            ← plantilla oficial para nuevos OVAs
+├── comun/               ← formato de diapositivas: motor, estilos de familia, íconos y librerías
+├── _plantillas/         ← formato de diapositivas: una plantilla por familia
+├── piloto/              ← los cinco pilotos del formato de diapositivas
+├── _template/            ← plantilla del formato anterior
 ├── ENLACES-OVAS.md      ← enlace público de cada OVA, por programa y curso
-├── context.md           ← reglas detalladas para el agente de IA
+├── MIGRAR.md            ← cómo migrar o crear OVAs en el formato de diapositivas
+├── AGENTS.md            ← instrucciones para agentes de IA (Codex y otros)
+├── .claude/skills/ova/  ← la skill que migra, crea y revisa OVAs (Claude Code: /ova)
+├── context.md           ← reglas detalladas para el agente de IA (formato anterior)
 ├── CONTRIBUTING.md      ← cómo agregar un OVA (reglas obligatorias)
 ├── scripts/
-│   ├── validar-ova.mjs      ← validador automático de reglas
+│   ├── validar-ova.mjs      ← validador automático de reglas (los dos formatos)
+│   ├── revisar-ova.mjs      ← revisión visual en computador y celular (formato nuevo)
+│   ├── servir.mjs           ← servidor local para ver los OVAs mientras se trabaja
 │   └── generar-enlaces.mjs  ← genera ENLACES-OVAS.md
 └── .github/             ← validación en cada PR + plantilla de PR + CODEOWNERS
 ```
@@ -45,7 +53,9 @@ Todos los OVAs están publicados en <https://uentucolegio.github.io/web-ovas/>.
 
 ## ➕ ¿Quieres agregar un OVA?
 
-Lee **[`CONTRIBUTING.md`](CONTRIBUTING.md)**. En resumen:
+> 🆕 **Los OVAs se están migrando al formato de diapositivas por familias.** Para migrar uno o crear uno nuevo en ese formato, sigue **[`MIGRAR.md`](MIGRAR.md)**: lo hace un agente de IA con la skill del repositorio, y tú apruebas el guion y revisas el resultado.
+
+Para el formato anterior, lee **[`CONTRIBUTING.md`](CONTRIBUTING.md)**. En resumen:
 
 1. Copia `_template/` a la ruta correcta (`programa/semestre-N/materia/unidad-N/ova/`).
 2. Escribe el contenido y hornea el Tailwind local del OVA.

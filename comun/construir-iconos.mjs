@@ -1,14 +1,19 @@
 /* =========================================================
-   Genera piloto/comun/iconos.js con SOLO los íconos Lucide que
-   usan los pilotos (licencia ISC, ver LICENCIA-LUCIDE.txt).
+   Genera comun/iconos.js con SOLO los íconos Lucide que usan los
+   OVAs del formato nuevo, los pilotos y las plantillas
+   (licencia ISC, ver LICENCIA-LUCIDE.txt).
 
    Uso:
-     node piloto/comun/construir-iconos.mjs <carpeta icons de lucide-static>
-   Ejemplo:
+     node comun/construir-iconos.mjs <carpeta icons de lucide-static>
+   Ejemplo (fuera del repositorio, para no subir el paquete):
      npm pack lucide-static@1.75.0 && tar -xzf lucide-static-1.75.0.tgz
-     node piloto/comun/construir-iconos.mjs package/icons
+     node <repo>/comun/construir-iconos.mjs package/icons
 
-   Cómo se usan en un piloto:
+   Revisa piloto/, _plantillas/ y las carpetas de tecnico/ y tecnologo/
+   cuyo index.html carga comun/iconos.js: los OVAs del formato anterior
+   no usan estos íconos.
+
+   Cómo se usan en un OVA:
      HTML:  <i class="ico" data-icono="rocket"></i>
      JS:    icono('star')            → '<svg class="ico">…</svg>'
             I('star') en el código de cada piloto (atajo de icono)
@@ -20,23 +25,37 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
-const PILOTOS = dirname(AQUI);
+const RAIZ = dirname(AQUI);
 const LUCIDE = process.argv[2];
 if (!LUCIDE || !existsSync(LUCIDE)) {
-  console.error("Indica la carpeta icons de lucide-static: node piloto/comun/construir-iconos.mjs <ruta>");
+  console.error("Indica la carpeta icons de lucide-static: node comun/construir-iconos.mjs <ruta>");
   process.exit(1);
 }
 
-// 1. Buscar los íconos usados en los pilotos (index.html y .js, sin esta carpeta)
+// 1. Buscar los íconos usados (index.html y .js)
 const archivos = [];
-(function recorrer(dir) {
+const SALTAR = new Set(["node_modules", "figura", "img", "_capturas", ".git"]);
+function juntar(dir) {
   for (const n of readdirSync(dir)) {
     const ruta = join(dir, n);
-    if (ruta === AQUI || n === "node_modules" || n === "figura") continue;
-    if (statSync(ruta).isDirectory()) recorrer(ruta);
+    if (SALTAR.has(n)) continue;
+    if (statSync(ruta).isDirectory()) juntar(ruta);
     else if (/\.(html|js)$/.test(n)) archivos.push(ruta);
   }
-})(PILOTOS);
+}
+for (const d of ["piloto", "_plantillas"]) if (existsSync(join(RAIZ, d))) juntar(join(RAIZ, d));
+// En tecnico/ y tecnologo/, solo las carpetas de OVA que cargan comun/iconos.js
+function buscarOvas(dir) {
+  if (!existsSync(dir)) return;
+  const index = join(dir, "index.html");
+  if (existsSync(index) && readFileSync(index, "utf8").includes("comun/iconos.js")) return juntar(dir);
+  for (const n of readdirSync(dir)) {
+    const ruta = join(dir, n);
+    if (!SALTAR.has(n) && statSync(ruta).isDirectory()) buscarOvas(ruta);
+  }
+}
+buscarOvas(join(RAIZ, "tecnico"));
+buscarOvas(join(RAIZ, "tecnologo"));
 const usados = new Set();
 for (const a of archivos) {
   const txt = readFileSync(a, "utf8");
@@ -79,4 +98,4 @@ const salida = `/* Íconos Lucide (ISC, ver LICENCIA-LUCIDE.txt). Archivo genera
 writeFileSync(join(AQUI, "iconos.js"), salida);
 const lic = join(LUCIDE, "..", "LICENSE");
 if (existsSync(lic)) writeFileSync(join(AQUI, "LICENCIA-LUCIDE.txt"), readFileSync(lic, "utf8"));
-console.log(`iconos.js · ${usados.size} íconos de ${archivos.length} archivos (${relative(PILOTOS, AQUI)})`);
+console.log(`iconos.js · ${usados.size} íconos de ${archivos.length} archivos (${relative(RAIZ, AQUI)})`);

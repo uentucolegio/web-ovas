@@ -6,67 +6,20 @@
 (() => {
     'use strict';
 
-    const MOVIMIENTO = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    gsap.registerPlugin(MotionPathPlugin);
-    if (!MOVIMIENTO) gsap.globalTimeline.timeScale(1000);
-
-    const $ = (sel, raiz = document) => raiz.querySelector(sel);
-    const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
-    const I = (nombre, clase = '') => (window.icono ? window.icono(nombre, clase) : '');
-    const mezclar = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
-
     /* =====================================================
-       ESTADO Y GAMIFICACIÓN
+       MOTOR COMÚN (comun/motor.js): progreso, XP, insignias,
+       navegación, modo celular y evaluación
        ===================================================== */
-    const CLAVE = 'piloto-lean-canvas-v1';
-    const XP_MAX = 140;
-    // Ojo: los id no pueden llamarse como propiedades de Object (constructor, toString…)
-    const DESCUBRIMIENTOS = ['ciclo', 'canvas', 'tarjeta', 'simulador'];
-    const nuevoEstado = () => ({ xp: 0, misiones: {}, descubrimientos: {}, insignias: {} });
-    const estado = (() => { try { return Object.assign(nuevoEstado(), JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch { return nuevoEstado(); } })();
-    const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } };
-    const cuantosDescubrimientos = () => DESCUBRIMIENTOS.filter(d => Object.prototype.hasOwnProperty.call(estado.descubrimientos, d)).length;
-
-    function refrescarProgreso() {
-        $$('[data-xp]').forEach(e => { e.textContent = estado.xp; });
-        $$('[data-xp-barra]').forEach(e => { e.style.width = Math.min(100, estado.xp / XP_MAX * 100) + '%'; });
-        const n = cuantosDescubrimientos();
-        $$('[data-desc-cuenta]').forEach(e => { e.textContent = `Descubrimientos ${n}/${DESCUBRIMIENTOS.length}`; });
-        $$('[data-desc-numero]').forEach(e => { e.textContent = n; });
-        $$('[data-insignia]').forEach(e => e.classList.toggle('ganada', !!estado.insignias[e.dataset.insignia]));
-        $$('[data-mision-estado]').forEach(e => { const id = e.dataset.misionEstado; e.classList.toggle('hecha', id === 'desc' ? n === DESCUBRIMIENTOS.length : !!estado.misiones[id]); });
-    }
-    function celebrar(origen, texto) {
-        const r = (origen && origen.getBoundingClientRect) ? origen.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
-        const x = r.left + r.width / 2, y = r.top;
-        const f = document.createElement('div');
-        f.className = 'flotante'; f.textContent = texto; f.style.left = x + 'px'; f.style.top = y + 'px';
-        document.body.appendChild(f);
-        gsap.fromTo(f, { xPercent: -50, y: 0, opacity: 0, scale: .6 }, { y: -70, opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', onComplete: () => gsap.to(f, { opacity: 0, y: -110, duration: .6, delay: .5, onComplete: () => f.remove() }) });
-        if (!MOVIMIENTO) return;
+    const ova = OVA.crear({
+        clave: 'piloto-lean-canvas-v1',
+        xpMax: 140,
+        // Ojo: los id no pueden llamarse como propiedades de Object (constructor, toString…)
+        descubrimientos: ['ciclo', 'canvas', 'tarjeta', 'simulador'],
         // Confeti de notas adhesivas
-        const colores = ['#fef08a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe', '#7c3aed'];
-        for (let k = 0; k < 18; k++) {
-            const c = document.createElement('div');
-            c.className = 'chispa'; c.style.background = colores[k % colores.length]; c.style.left = x + 'px'; c.style.top = y + 'px';
-            document.body.appendChild(c);
-            const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 90;
-            gsap.to(c, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist - 30, rotation: Math.random() * 360, opacity: 0, duration: .9 + Math.random() * .4, ease: 'power2.out', onComplete: () => c.remove() });
-        }
-    }
-    function sumarXP(n, origen) { estado.xp += n; guardar(); refrescarProgreso(); celebrar(origen, `+${n} XP`); }
-    function ganarInsignia(id, origen) { if (estado.insignias[id]) return; estado.insignias[id] = true; guardar(); refrescarProgreso(); setTimeout(() => celebrar(origen, '¡Insignia!'), 700); }
-    function descubrir(id, origen) {
-        if (Object.prototype.hasOwnProperty.call(estado.descubrimientos, id)) return;
-        estado.descubrimientos[id] = true; sumarXP(10, origen);
-        if (cuantosDescubrimientos() === DESCUBRIMIENTOS.length) ganarInsignia('explorador', origen);
-    }
-    function completarMision(id, insignia, xp, origen) {
-        if (estado.misiones[id]) return false;
-        estado.misiones[id] = true; guardar(); sumarXP(xp, origen); ganarInsignia(insignia, origen);
-        return true;
-    }
-    const retro = (id, ok, html) => { const r = $(`[data-retro="${id}"]`); r.className = 'retro ' + (ok ? 'ok' : 'mal'); r.innerHTML = html; gsap.from(r, { y: 10, opacity: 0, duration: .35 }); };
+        colores: ['#fef08a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe', '#7c3aed']
+    });
+    const { MOVIMIENTO, $, $$, I, mezclar, descubrir, completarMision, retro, registrar } = ova;
+    gsap.registerPlugin(MotionPathPlugin);
 
     /* =====================================================
        DATOS: los 9 bloques del Lean Canvas (del OVA original)
@@ -114,9 +67,6 @@
     /* =====================================================
        ANIMACIONES POR DIAPOSITIVA
        ===================================================== */
-    let activas = [];
-    const registrar = tl => { if (tl) activas.push(tl); return tl; };
-    const detenerActivas = () => { activas.forEach(t => t.kill()); activas = []; };
 
     // Portada: las notas vuelan y se pegan en su bloque
     function animPortada(slide) {
@@ -309,94 +259,25 @@
 
     /* =====================================================
        EVALUACIÓN (cuestionario del OVA original)
+       En el OVA original la correcta siempre era la primera: el motor las mezcla.
        ===================================================== */
     const QUIZ = [
-        { q: 'Lean Startup busca principalmente:', ops: ['Reducir incertidumbre con experimentos y aprendizaje', 'Construir todo desde el inicio', 'Evitar escuchar a los usuarios', 'Diseñar logotipos'], ok: 'Correcto: construir, medir y aprender orienta decisiones.', ko: 'Lean Startup reduce riesgo aprendiendo antes de invertir demasiado.' },
-        { q: 'Una hipótesis crítica es:', ops: ['Un supuesto que, si es falso, compromete la solución', 'Una tarea de diseño visual', 'Un resultado inventado', 'Una lista de deseos'], ok: 'Correcto: por eso se valida primero.', ko: 'Una hipótesis crítica controla un riesgo central del proyecto.' },
-        { q: 'Un Lean Canvas sólido debe mostrar:', ops: ['Coherencia entre problema, segmento, valor, solución, canales, ingresos, costos, métricas y ventaja', 'Respuestas aisladas sin relación', 'Solo costos', 'Solo colores'], ok: 'Correcto: el Lean Canvas es un mapa de coherencia.', ko: 'El Lean Canvas no se llena por cumplir; debe orientar decisiones.' },
-        { q: 'Una métrica accionable es:', ops: ['Tiempo para completar una tarea o registros voluntarios', 'Número total de visitas sin contexto', 'Cantidad de colores usados', 'Opinión del equipo únicamente'], ok: 'Correcto: permite decidir qué mejorar.', ko: 'Evita métricas de vanidad que no orientan decisiones.' },
-        { q: 'Una validación ética debe:', ops: ['Solicitar solo datos necesarios e informar la finalidad', 'Recolectar datos por si acaso', 'Presionar respuestas favorables', 'Ocultar resultados negativos'], ok: 'Correcto: aprendizaje y cuidado van juntos.', ko: 'Validar con usuarios exige transparencia, consentimiento y datos mínimos.' }
+        { pregunta: 'Lean Startup busca principalmente:', opciones: ['Reducir incertidumbre con experimentos y aprendizaje', 'Construir todo desde el inicio', 'Evitar escuchar a los usuarios', 'Diseñar logotipos'], correcta: 0, bien: 'Correcto: construir, medir y aprender orienta decisiones.', mal: 'Lean Startup reduce riesgo aprendiendo antes de invertir demasiado.' },
+        { pregunta: 'Una hipótesis crítica es:', opciones: ['Un supuesto que, si es falso, compromete la solución', 'Una tarea de diseño visual', 'Un resultado inventado', 'Una lista de deseos'], correcta: 0, bien: 'Correcto: por eso se valida primero.', mal: 'Una hipótesis crítica controla un riesgo central del proyecto.' },
+        { pregunta: 'Un Lean Canvas sólido debe mostrar:', opciones: ['Coherencia entre problema, segmento, valor, solución, canales, ingresos, costos, métricas y ventaja', 'Respuestas aisladas sin relación', 'Solo costos', 'Solo colores'], correcta: 0, bien: 'Correcto: el Lean Canvas es un mapa de coherencia.', mal: 'El Lean Canvas no se llena por cumplir; debe orientar decisiones.' },
+        { pregunta: 'Una métrica accionable es:', opciones: ['Tiempo para completar una tarea o registros voluntarios', 'Número total de visitas sin contexto', 'Cantidad de colores usados', 'Opinión del equipo únicamente'], correcta: 0, bien: 'Correcto: permite decidir qué mejorar.', mal: 'Evita métricas de vanidad que no orientan decisiones.' },
+        { pregunta: 'Una validación ética debe:', opciones: ['Solicitar solo datos necesarios e informar la finalidad', 'Recolectar datos por si acaso', 'Presionar respuestas favorables', 'Ocultar resultados negativos'], correcta: 0, bien: 'Correcto: aprendizaje y cuidado van juntos.', mal: 'Validar con usuarios exige transparencia, consentimiento y datos mínimos.' }
     ];
-    const quiz = { k: 0, aciertos: 0, resultados: [], puntos: $('[data-quiz-puntos]'), tarjeta: $('[data-quiz-tarjeta]') };
-    const quizPuntos = () => { quiz.puntos.innerHTML = QUIZ.map((_, n) => `<span class="${quiz.resultados[n] !== undefined ? (quiz.resultados[n] ? 'ok' : 'mal') : (n === quiz.k ? 'actual' : '')}"></span>`).join(''); };
-    function quizIniciar() { quiz.k = 0; quiz.aciertos = 0; quiz.resultados = []; quizMostrar(); }
-    function quizMostrar() {
-        quizPuntos();
-        if (quiz.k >= QUIZ.length) return quizFinal();
-        const q = QUIZ[quiz.k];
-        quiz.tarjeta.innerHTML = '';
-        const h = document.createElement('h3'); h.textContent = `${quiz.k + 1}. ${q.q}`;
-        const ops = document.createElement('div'); ops.className = 'quiz-opciones';
-        // En el OVA original la correcta siempre era la primera: aquí se mezclan
-        mezclar(q.ops.map((t, i) => ({ t, i }))).forEach((o, n) => {
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion';
-            b.textContent = `${String.fromCharCode(65 + n)}. ${o.t}`; b.dataset.correcta = String(o.i === 0);
-            b.addEventListener('click', () => quizResponder(o.i === 0, b));
-            ops.appendChild(b);
-        });
-        const pie = document.createElement('div'); pie.className = 'fila-centro'; pie.innerHTML = '<p class="retro" data-quiz-retro aria-live="polite"></p>';
-        quiz.tarjeta.append(h, ops, pie);
-        gsap.fromTo(quiz.tarjeta, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: 'power2.out' });
-    }
-    function quizResponder(ok, boton) {
-        const q = QUIZ[quiz.k];
-        $$('.quiz-opcion', quiz.tarjeta).forEach(b => { b.disabled = true; if (b.dataset.correcta === 'true') b.classList.add('ok'); });
-        if (!ok) { boton.classList.add('mal'); gsap.fromTo(boton, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); }
-        quiz.resultados[quiz.k] = ok; if (ok) quiz.aciertos++;
-        const r = $('[data-quiz-retro]', quiz.tarjeta);
-        r.className = 'retro ' + (ok ? 'ok' : 'mal'); r.textContent = ok ? q.ok : q.ko;
-        const sig = document.createElement('button'); sig.type = 'button'; sig.className = 'btn';
-        sig.textContent = quiz.k === QUIZ.length - 1 ? 'Ver resultado' : 'Siguiente →';
-        sig.addEventListener('click', () => { quiz.k++; quizMostrar(); });
-        r.parentElement.appendChild(sig); sig.focus();
-        quizPuntos();
-    }
-    function quizFinal() {
-        const pct = Math.round(quiz.aciertos / QUIZ.length * 100);
-        const estrellas = pct >= 80 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
-        quiz.tarjeta.innerHTML = `<div class="quiz-final">
-            <div class="estrellas" aria-label="${estrellas} de 3 estrellas">${[0, 1, 2].map(i => I('star', i < estrellas ? '' : 'apagada')).join('')}</div>
-            <h3>Obtuviste ${quiz.aciertos} de ${QUIZ.length} (${pct}%)</h3>
-            <p>${pct >= 80 ? '¡Ya piensas como un equipo Lean: hipótesis, experimento y decisión!' : pct >= 60 ? 'Vas bien: repasa las preguntas en las que fallaste.' : 'Repasa el contenido y vuelve a intentarlo.'}</p>
-            <button type="button" class="btn" data-quiz-otra>${I('rotate-ccw')} Intentar de nuevo</button></div>`;
-        $('[data-quiz-otra]', quiz.tarjeta).addEventListener('click', quizIniciar);
-        gsap.from($$('.quiz-final > *', quiz.tarjeta), { y: 30, opacity: 0, duration: .5, stagger: .12, ease: 'back.out(1.6)' });
-        if (pct >= 60) celebrar($('.estrellas', quiz.tarjeta), `${pct}%`);
-    }
 
     /* =====================================================
-       ENTRADA A CADA DIAPOSITIVA
+       EVENTOS PROPIOS DEL OVA
        ===================================================== */
-    const ANIMACIONES = { portada: animPortada, simulador: simular };
-    function alEntrar(slide) {
-        detenerActivas();
-        const bv = $('[data-accion="vuelta"]'); if (bv) bv.disabled = false;
-        const entra = $$('.entra', slide);
-        if (entra.length) registrar(gsap.fromTo(entra, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .07, ease: 'power2.out', clearProps: 'transform,opacity' }));
-        const fn = Object.prototype.hasOwnProperty.call(ANIMACIONES, slide.dataset.anim) ? ANIMACIONES[slide.dataset.anim] : null;
-        if (fn) fn(slide);
-    }
-
-    /* =====================================================
-       EVENTOS
-       ===================================================== */
-    const MOVIL = window.matchMedia('(max-width: 699px)').matches;
-    const SECCIONES = $$('.reveal .slides > section');
-    function irA(h) { if (MOVIL) SECCIONES[h].scrollIntoView({ behavior: MOVIMIENTO ? 'smooth' : 'auto', block: 'start' }); else Reveal.slide(h, 0); }
-
-    document.addEventListener('click', e => {
-        const b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.ir !== undefined) return irA(+b.dataset.ir);
+    function alClic(b) {
         if (b.dataset.etapa !== undefined) return mostrarEtapa(+b.dataset.etapa);
         if (b.dataset.bloque) return abrirBloque(b);
         if (b.dataset.tarjeta) return elegirTarjeta(b);
         if (b.dataset.opMision !== undefined) return responderMision(b);
-        switch (b.dataset.accion) {
-            case 'vuelta': return darVuelta(b);
-            case 'copiar-canvas': return copiarCanvas(b);
-            case 'imprimir': return imprimirCanvas();
-        }
-    });
+    }
     document.addEventListener('input', e => {
         if (e.target.dataset.sim) simular();
         if (e.target.dataset.propio) contarPropio(true);
@@ -405,32 +286,16 @@
     /* =====================================================
        ARRANQUE
        ===================================================== */
-    function marcarNav(h) { $$('.barra-nav button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.ir === h))); }
-    function comun() { refrescarProgreso(); quizIniciar(); pintarLienzo(); pintarOpcionesTarjeta(); pintarMisiones(); pintarLienzoPropio(); simular(); }
-    function iniciarMovil() {
-        document.body.classList.add('modo-movil');
-        $$('.fragment').forEach(f => f.classList.add('visible'));
-        comun(); marcarNav(0);
-        const vista = new WeakSet();
-        const laminas = $$('.reveal .slides section').filter(s => !s.querySelector(':scope > section'));
-        const io = new IntersectionObserver(entradas => entradas.forEach(e => {
-            if (!e.isIntersecting) return;
-            const s = e.target;
-            marcarNav(SECCIONES.indexOf(s.closest('.slides > section')));
-            if (vista.has(s)) return;
-            vista.add(s);
-            if (s.dataset.anim === 'portada') animPortada(s);
-        }), { threshold: 0.25 });
-        laminas.forEach(s => io.observe(s));
-    }
-    function iniciarReveal() {
-        Reveal.initialize({
-            embedded: true, hash: true, width: 1280, height: 720, margin: 0.04, center: false,
-            controls: true, controlsTutorial: true, progress: true,
-            transition: MOVIMIENTO ? 'slide' : 'none', backgroundTransition: MOVIMIENTO ? 'fade' : 'none',
-            scrollActivationWidth: 700
-        }).then(() => { comun(); marcarNav(Reveal.getIndices().h); alEntrar(Reveal.getCurrentSlide()); });
-        Reveal.on('slidechanged', e => { marcarNav(e.indexh); alEntrar(e.currentSlide); });
-    }
-    if (MOVIL) iniciarMovil(); else iniciarReveal();
+    ova.arrancar({
+        animaciones: { portada: animPortada, simulador: simular },
+        acciones: { vuelta: darVuelta, 'copiar-canvas': copiarCanvas, imprimir: imprimirCanvas },
+        alClic,
+        alEntrar: () => { const bv = $('[data-accion="vuelta"]'); if (bv) bv.disabled = false; },
+        alIniciar: () => { pintarLienzo(); pintarOpcionesTarjeta(); pintarMisiones(); pintarLienzoPropio(); simular(); },
+        quiz: {
+            preguntas: QUIZ,
+            mezclarOpciones: true,
+            mensajes: { alto: '¡Ya piensas como un equipo Lean: hipótesis, experimento y decisión!' }
+        }
+    });
 })();

@@ -7,76 +7,20 @@
 (() => {
     'use strict';
 
-    const MOVIMIENTO = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Sin movimiento: todas las animaciones terminan de inmediato.
-    if (!MOVIMIENTO) gsap.globalTimeline.timeScale(1000);
-
-    const $ = (sel, raiz = document) => raiz.querySelector(sel);
-    const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
-    const I = (nombre, clase = '') => (window.icono ? window.icono(nombre, clase) : '');
+    /* =====================================================
+       MOTOR COMÚN (comun/motor.js): progreso, XP, insignias,
+       navegación, modo celular y evaluación
+       ===================================================== */
+    const ova = OVA.crear({
+        clave: 'piloto-funciones-v1',
+        xpMax: 150,
+        descubrimientos: ['maquina', 'lineal', 'exponencial', 'logaritmica', 'carrera'],
+        // Polvo de tiza de colores
+        colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
+    });
+    const { MOVIMIENTO, $, $$, I, descubrir, completarMision, retro, registrar } = ova;
     // Números con coma decimal, como se escriben en Colombia
     const num = (v, dec = 2) => (Number.isInteger(v) ? String(v) : v.toFixed(dec).replace(/\.?0+$/, '')).replace('.', ',');
-
-    /* =====================================================
-       ESTADO Y GAMIFICACIÓN (XP, descubrimientos, insignias)
-       ===================================================== */
-    const CLAVE = 'piloto-funciones-v1';
-    const XP_MAX = 150;
-    const DESCUBRIMIENTOS = ['maquina', 'lineal', 'exponencial', 'logaritmica', 'carrera'];
-    const nuevoEstado = () => ({ xp: 0, misiones: {}, descubrimientos: {}, insignias: {} });
-    const estado = (() => {
-        try { return Object.assign(nuevoEstado(), JSON.parse(localStorage.getItem(CLAVE)) || {}); }
-        catch { return nuevoEstado(); }
-    })();
-    const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } };
-    const cuantosDescubrimientos = () => DESCUBRIMIENTOS.filter(d => estado.descubrimientos[d]).length;
-
-    function refrescarProgreso() {
-        $$('[data-xp]').forEach(e => { e.textContent = estado.xp; });
-        $$('[data-xp-barra]').forEach(e => { e.style.width = Math.min(100, estado.xp / XP_MAX * 100) + '%'; });
-        const n = cuantosDescubrimientos();
-        $$('[data-desc-cuenta]').forEach(e => { e.textContent = `Descubrimientos ${n}/${DESCUBRIMIENTOS.length}`; });
-        $$('[data-desc-numero]').forEach(e => { e.textContent = n; });
-        $$('[data-insignia]').forEach(e => e.classList.toggle('ganada', !!estado.insignias[e.dataset.insignia]));
-        $$('[data-mision-estado]').forEach(e => {
-            const id = e.dataset.misionEstado;
-            e.classList.toggle('hecha', id === 'desc' ? n === DESCUBRIMIENTOS.length : !!estado.misiones[id]);
-        });
-    }
-
-    function celebrar(origen, texto) {
-        const r = (origen && origen.getBoundingClientRect) ? origen.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
-        const x = r.left + r.width / 2, y = r.top;
-        const f = document.createElement('div');
-        f.className = 'flotante'; f.textContent = texto;
-        f.style.left = x + 'px'; f.style.top = y + 'px';
-        document.body.appendChild(f);
-        gsap.fromTo(f, { xPercent: -50, y: 0, opacity: 0, scale: .6 },
-            { y: -70, opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', onComplete: () => gsap.to(f, { opacity: 0, y: -110, duration: .6, delay: .5, onComplete: () => f.remove() }) });
-        if (!MOVIMIENTO) return;
-        // Polvo de tiza de colores
-        const colores = ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2'];
-        for (let k = 0; k < 18; k++) {
-            const c = document.createElement('div');
-            c.className = 'chispa'; c.style.background = colores[k % colores.length];
-            c.style.left = x + 'px'; c.style.top = y + 'px';
-            document.body.appendChild(c);
-            const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 90;
-            gsap.to(c, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist - 30, rotation: Math.random() * 360, opacity: 0, duration: .9 + Math.random() * .4, ease: 'power2.out', onComplete: () => c.remove() });
-        }
-    }
-    function sumarXP(n, origen) { estado.xp += n; guardar(); refrescarProgreso(); celebrar(origen, `+${n} XP`); }
-    function ganarInsignia(id, origen) {
-        if (estado.insignias[id]) return;
-        estado.insignias[id] = true; guardar(); refrescarProgreso();
-        setTimeout(() => celebrar(origen, '¡Insignia!'), 700);
-    }
-    function descubrir(id, origen) {
-        if (estado.descubrimientos[id]) return;
-        estado.descubrimientos[id] = true;
-        sumarXP(10, origen);
-        if (cuantosDescubrimientos() === DESCUBRIMIENTOS.length) ganarInsignia('explorador', origen);
-    }
 
     /* =====================================================
        PLANO CARTESIANO EN LA PIZARRA (componente de la familia)
@@ -163,9 +107,6 @@
     /* =====================================================
        ANIMACIONES POR DIAPOSITIVA
        ===================================================== */
-    let activas = [];
-    const registrar = tl => { if (tl) activas.push(tl); return tl; };
-    const detenerActivas = () => { activas.forEach(t => t.kill()); activas = []; };
 
     // Portada: f(x) y las tres familias de curvas
     function animPortada(slide) {
@@ -445,13 +386,6 @@
     /* =====================================================
        MISIONES
        ===================================================== */
-    function completarMision(id, insignia, xp, origen) {
-        if (estado.misiones[id]) return false;
-        estado.misiones[id] = true; guardar();
-        sumarXP(xp, origen); ganarInsignia(insignia, origen);
-        return true;
-    }
-    const retro = (id, ok, html) => { const r = $(`[data-retro="${id}"]`); r.className = 'retro ' + (ok ? 'ok' : 'mal'); r.innerHTML = html; gsap.from(r, { y: 10, opacity: 0, duration: .35 }); };
 
     // Misión 2: los retos del OVA original
     const RESPUESTAS_M2 = ['70', '32', '4'];
@@ -490,112 +424,23 @@
     /* =====================================================
        EVALUACIÓN (cuestionario del OVA original, una pregunta a la vez)
        ===================================================== */
-    const quizData = [
-        { question: '¿Cuál es el resultado de la función polinómica ganancia(x) = 8x si vendes 6 huevos?', options: ['14', '48', '42', '36'], correct: 1, ok: '¡Correcto! 8 × 6 = 48, así calculas la ganancia polinómica.', mal: 'Recuerda que la ganancia es 8 × 6 = 48.' },
-        { question: '¿Cuál de las siguientes funciones representa un crecimiento exponencial?', options: ['f(x) = 2x + 1', 'f(x) = 2^x', 'f(x) = x^2', 'f(x) = log(x)'], correct: 1, ok: '¡Bien! f(x) = 2^x es exponencial porque la variable está en el exponente.', mal: 'Solo f(x) = 2^x es exponencial: la variable está en el exponente.' },
-        { question: 'Si tienes una función logarítmica f(x) = log2(x), ¿cuál es el valor de f(16)?', options: ['4', '8', '2', '16'], correct: 0, ok: '¡Exacto! log2(16) = 4 porque 2 × 2 × 2 × 2 = 16.', mal: 'log2(16) = 4, porque 2 elevado a 4 es 16.' },
-        { question: '¿Qué representa la gráfica de una función logarítmica?', options: ['Un crecimiento muy rápido al principio y luego lento', 'Una línea recta', 'Un crecimiento lento que se acelera mucho', 'Una curva que nunca baja'], correct: 0, ok: '¡Muy bien! La gráfica logarítmica crece rápido al principio y luego más lento.', mal: 'La gráfica logarítmica crece rápido y luego se aplana, como viste en la carrera.' },
-        { question: '¿Cuál es la principal diferencia entre una función exponencial y una logarítmica?', options: ['La exponencial muestra el tiempo necesario para alcanzar una cantidad y la logarítmica el crecimiento', 'La logarítmica muestra el tiempo necesario para alcanzar una cantidad y la exponencial el crecimiento', 'Ambas muestran lo mismo', 'Ninguna de las anteriores'], correct: 1, ok: '¡Perfecto! La logarítmica responde «cuánto tiempo»; la exponencial, «cuánto crece».', mal: 'La logarítmica indica «cuánto tiempo»; la exponencial, «cuánto crece».' }
+    const QUIZ = [
+        { pregunta: '¿Cuál es el resultado de la función polinómica ganancia(x) = 8x si vendes 6 huevos?', opciones: ['14', '48', '42', '36'], correcta: 1, bien: '¡Correcto! 8 × 6 = 48, así calculas la ganancia polinómica.', mal: 'Recuerda que la ganancia es 8 × 6 = 48.' },
+        { pregunta: '¿Cuál de las siguientes funciones representa un crecimiento exponencial?', opciones: ['f(x) = 2x + 1', 'f(x) = 2^x', 'f(x) = x^2', 'f(x) = log(x)'], correcta: 1, bien: '¡Bien! f(x) = 2^x es exponencial porque la variable está en el exponente.', mal: 'Solo f(x) = 2^x es exponencial: la variable está en el exponente.' },
+        { pregunta: 'Si tienes una función logarítmica f(x) = log2(x), ¿cuál es el valor de f(16)?', opciones: ['4', '8', '2', '16'], correcta: 0, bien: '¡Exacto! log2(16) = 4 porque 2 × 2 × 2 × 2 = 16.', mal: 'log2(16) = 4, porque 2 elevado a 4 es 16.' },
+        { pregunta: '¿Qué representa la gráfica de una función logarítmica?', opciones: ['Un crecimiento muy rápido al principio y luego lento', 'Una línea recta', 'Un crecimiento lento que se acelera mucho', 'Una curva que nunca baja'], correcta: 0, bien: '¡Muy bien! La gráfica logarítmica crece rápido al principio y luego más lento.', mal: 'La gráfica logarítmica crece rápido y luego se aplana, como viste en la carrera.' },
+        { pregunta: '¿Cuál es la principal diferencia entre una función exponencial y una logarítmica?', opciones: ['La exponencial muestra el tiempo necesario para alcanzar una cantidad y la logarítmica el crecimiento', 'La logarítmica muestra el tiempo necesario para alcanzar una cantidad y la exponencial el crecimiento', 'Ambas muestran lo mismo', 'Ninguna de las anteriores'], correcta: 1, bien: '¡Perfecto! La logarítmica responde «cuánto tiempo»; la exponencial, «cuánto crece».', mal: 'La logarítmica indica «cuánto tiempo»; la exponencial, «cuánto crece».' }
     ];
-    const quiz = { k: 0, aciertos: 0, resultados: [], puntos: $('[data-quiz-puntos]'), tarjeta: $('[data-quiz-tarjeta]') };
-    function quizPintarPuntos() {
-        quiz.puntos.innerHTML = quizData.map((_, n) => `<span class="${quiz.resultados[n] !== undefined ? (quiz.resultados[n] ? 'ok' : 'mal') : (n === quiz.k ? 'actual' : '')}"></span>`).join('');
-    }
-    function quizIniciar() { quiz.k = 0; quiz.aciertos = 0; quiz.resultados = []; quizMostrar(); }
-    function quizMostrar() {
-        quizPintarPuntos();
-        if (quiz.k >= quizData.length) return quizFinal();
-        const q = quizData[quiz.k];
-        quiz.tarjeta.innerHTML = '';
-        const h = document.createElement('h3'); h.textContent = `${quiz.k + 1}. ${q.question}`;
-        const ops = document.createElement('div'); ops.className = 'quiz-opciones';
-        q.options.forEach((t, n) => {
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion';
-            b.textContent = `${String.fromCharCode(65 + n)}. ${t}`;
-            b.addEventListener('click', () => quizResponder(n, b));
-            ops.appendChild(b);
-        });
-        const pie = document.createElement('div'); pie.className = 'fila-centro'; pie.innerHTML = '<p class="retro" data-quiz-retro aria-live="polite"></p>';
-        quiz.tarjeta.append(h, ops, pie);
-        gsap.fromTo(quiz.tarjeta, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: 'power2.out' });
-    }
-    function quizResponder(n, boton) {
-        const q = quizData[quiz.k], ok = n === q.correct;
-        const ops = $$('.quiz-opcion', quiz.tarjeta);
-        ops.forEach(b => { b.disabled = true; });
-        ops[q.correct].classList.add('ok');
-        if (!ok) { boton.classList.add('mal'); gsap.fromTo(boton, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); }
-        else gsap.fromTo(boton, { scale: 1.04 }, { scale: 1, duration: .4 });
-        quiz.resultados[quiz.k] = ok; if (ok) quiz.aciertos++;
-        const r = $('[data-quiz-retro]', quiz.tarjeta);
-        r.className = 'retro ' + (ok ? 'ok' : 'mal');
-        r.textContent = ok ? q.ok : q.mal;
-        const sig = document.createElement('button'); sig.type = 'button'; sig.className = 'btn';
-        sig.textContent = quiz.k === quizData.length - 1 ? 'Ver resultado' : 'Siguiente →';
-        sig.addEventListener('click', () => { quiz.k++; quizMostrar(); });
-        r.parentElement.appendChild(sig); sig.focus();
-        quizPintarPuntos();
-    }
-    function quizFinal() {
-        const pct = Math.round(quiz.aciertos / quizData.length * 100);
-        const estrellas = pct >= 80 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
-        const filas = [0, 1, 2].map(i => I('star', i < estrellas ? '' : 'apagada')).join('');
-        quiz.tarjeta.innerHTML = `<div class="quiz-final">
-            <div class="estrellas" aria-label="${estrellas} de 3 estrellas">${filas}</div>
-            <h3>Obtuviste ${quiz.aciertos} de ${quizData.length} (${pct}%)</h3>
-            <p>${pct >= 80 ? '¡Dominas las funciones polinómicas, exponenciales y logarítmicas!' : pct >= 60 ? 'Vas bien: repasa las preguntas en las que fallaste.' : 'Repasa el contenido y vuelve a intentarlo.'}</p>
-            <button type="button" class="btn" data-quiz-otra>${I('rotate-ccw')} Intentar de nuevo</button></div>`;
-        $('[data-quiz-otra]', quiz.tarjeta).addEventListener('click', quizIniciar);
-        gsap.from($$('.quiz-final > *', quiz.tarjeta), { y: 30, opacity: 0, duration: .5, stagger: .12, ease: 'back.out(1.6)' });
-        if (pct >= 60) celebrar($('.estrellas', quiz.tarjeta), `${pct}%`);
-    }
 
     /* =====================================================
-       ENTRADA A CADA DIAPOSITIVA
+       EVENTOS PROPIOS DEL OVA
        ===================================================== */
-    const ANIMACIONES = {
-        portada: animPortada,
-        lineal: s => lineal(s, true),
-        exponencial: s => exponencial(s, true),
-        logaritmica: s => logaritmica(s, true),
-        carrera: () => { if (!carrera.corriendo) prepararCarrera(); },
-        mision1: s => mision1(s, true)
-    };
-    function alEntrar(slide) {
-        detenerActivas();
-        carrera.corriendo = false;
-        const bc = $('[data-accion="carrera"]'); if (bc) bc.disabled = false;
-        loga.animando = false;
-        const entra = $$('.entra', slide);
-        if (entra.length) registrar(gsap.fromTo(entra, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .07, ease: 'power2.out', clearProps: 'transform,opacity' }));
-        const fn = ANIMACIONES[slide.dataset.anim];
-        if (fn) fn(slide);
-    }
-
-    /* =====================================================
-       EVENTOS
-       ===================================================== */
-    const MOVIL = window.matchMedia('(max-width: 699px)').matches;
-    const SECCIONES = $$('.reveal .slides > section');
-    function irA(h) {
-        if (MOVIL) SECCIONES[h].scrollIntoView({ behavior: MOVIMIENTO ? 'smooth' : 'auto', block: 'start' });
-        else Reveal.slide(h, 0);
-    }
-
-    document.addEventListener('click', e => {
-        const b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.ir !== undefined) return irA(+b.dataset.ir);
+    function alClic(b) {
         if (b.dataset.x !== undefined) return usarMaquina(+b.dataset.x, b);
         if (b.dataset.regla) return elegirRegla(b);
         if (b.dataset.exp) return cambiarExpo(b);
         if (b.dataset.opcion) return caso(b);
-        switch (b.dataset.accion) {
-            case 'reflejo': return reflejo(b);
-            case 'carrera': return correr(b);
-            case 'm1': return comprobarM1(b);
-            case 'm2': return mision2(b);
-        }
-    });
+    }
     document.addEventListener('input', e => {
         const t = e.target;
         if (t.dataset.lineal) { lin[t.dataset.lineal] = +t.value; if (lin.plano) pintarLineal(); if (lin.b > 0) descubrir('lineal', $('[data-nota-lineal]')); }
@@ -605,39 +450,28 @@
     });
 
     /* =====================================================
-       ARRANQUE: diapositivas (escritorio/tableta) o página (celular)
+       ARRANQUE
        ===================================================== */
-    function marcarNav(h) { $$('.barra-nav button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.ir === h))); }
-    function comun() { refrescarProgreso(); quizIniciar(); }
-
-    function iniciarMovil() {
-        document.body.classList.add('modo-movil');
-        $$('.fragment').forEach(f => f.classList.add('visible'));
-        comun();
-        marcarNav(0);
-        // Cada lámina se prepara y anima la primera vez que entra en pantalla
-        const vista = new WeakSet();
-        const laminas = $$('.reveal .slides section').filter(s => !s.querySelector(':scope > section'));
-        const io = new IntersectionObserver(entradas => entradas.forEach(e => {
-            if (!e.isIntersecting) return;
-            const s = e.target;
-            marcarNav(SECCIONES.indexOf(s.closest('.slides > section')));
-            if (vista.has(s)) return;
-            vista.add(s);
-            const fn = ANIMACIONES[s.dataset.anim]; if (fn) fn(s);
-        }), { threshold: 0.25 });
-        laminas.forEach(s => io.observe(s));
-    }
-
-    function iniciarReveal() {
-        Reveal.initialize({
-            embedded: true, hash: true, width: 1280, height: 720, margin: 0.04, center: false,
-            controls: true, controlsTutorial: true, progress: true,
-            transition: MOVIMIENTO ? 'slide' : 'none', backgroundTransition: MOVIMIENTO ? 'fade' : 'none',
-            scrollActivationWidth: 700
-        }).then(() => { comun(); marcarNav(Reveal.getIndices().h); alEntrar(Reveal.getCurrentSlide()); });
-        Reveal.on('slidechanged', e => { marcarNav(e.indexh); alEntrar(e.currentSlide); });
-    }
-
-    if (MOVIL) iniciarMovil(); else iniciarReveal();
+    ova.arrancar({
+        animaciones: {
+            portada: animPortada,
+            lineal: s => lineal(s, true),
+            exponencial: s => exponencial(s, true),
+            logaritmica: s => logaritmica(s, true),
+            carrera: () => { if (!carrera.corriendo) prepararCarrera(); },
+            mision1: s => mision1(s, true)
+        },
+        acciones: { reflejo, carrera: correr, m1: comprobarM1, m2: mision2 },
+        alClic,
+        // Al cambiar de diapositiva se detiene la carrera y la animación del logaritmo
+        alEntrar: () => {
+            carrera.corriendo = false;
+            const bc = $('[data-accion="carrera"]'); if (bc) bc.disabled = false;
+            loga.animando = false;
+        },
+        quiz: {
+            preguntas: QUIZ,
+            mensajes: { alto: '¡Dominas las funciones polinómicas, exponenciales y logarítmicas!' }
+        }
+    });
 })();
