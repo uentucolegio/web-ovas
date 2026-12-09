@@ -5,92 +5,27 @@
 (() => {
     'use strict';
 
-    const MOVIMIENTO = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     gsap.registerPlugin(MotionPathPlugin);
-    // Sin movimiento: todas las animaciones terminan de inmediato.
-    if (!MOVIMIENTO) gsap.globalTimeline.timeScale(1000);
-
-    // Íconos Lucide (../comun/iconos.js)
-    const I = (nombre, clase = '') => (window.icono ? window.icono(nombre, clase) : '');
-    const $ = (sel, raiz = document) => raiz.querySelector(sel);
-    const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
 
     /* =====================================================
-       ESTADO Y GAMIFICACIÓN (XP, descubrimientos, insignias)
+       MOTOR COMÚN (comun/motor.js): progreso, XP, insignias,
+       navegación, modo celular y evaluación
        ===================================================== */
-    const CLAVE = 'piloto-bucles-iterativos-v1';
-    const XP_MAX = 160;
-    const DESCUBRIMIENTOS = ['formas', 'para', 'escalera', 'mientras', 'repetir', 'comparar', 'arbol'];
-    const DESC_CUENTAN = 6; // 'formas' es solo de visita; cuentan los 6 interactivos
-    const nuevoEstado = () => ({ xp: 0, misiones: {}, descubrimientos: {}, insignias: {} });
-    const estado = (() => {
-        try { return Object.assign(nuevoEstado(), JSON.parse(localStorage.getItem(CLAVE)) || {}); }
-        catch { return nuevoEstado(); }
-    })();
-    const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } };
-
-    function cuantosDescubrimientos() {
-        return DESCUBRIMIENTOS.filter(d => d !== 'formas' && estado.descubrimientos[d]).length;
-    }
-
-    function refrescarProgreso() {
-        $$('[data-xp]').forEach(e => { e.textContent = estado.xp; });
-        $$('[data-xp-barra]').forEach(e => { e.style.width = Math.min(100, estado.xp / XP_MAX * 100) + '%'; });
-        const n = cuantosDescubrimientos();
-        $$('[data-desc-cuenta]').forEach(e => { e.innerHTML = `${I('search')} Descubrimientos ${n}/${DESC_CUENTAN}`; });
-        $$('[data-desc-numero]').forEach(e => { e.textContent = n; });
-        $$('[data-insignia]').forEach(e => e.classList.toggle('ganada', !!estado.insignias[e.dataset.insignia]));
-        $$('[data-mision-estado]').forEach(e => {
-            const id = e.dataset.misionEstado;
-            e.classList.toggle('hecha', id === 'desc' ? n === DESC_CUENTAN : !!estado.misiones[id]);
-        });
-    }
-
-    function celebrar(origen, texto) {
-        const r = (origen && origen.getBoundingClientRect) ? origen.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
-        const x = r.left + r.width / 2, y = r.top;
-        const f = document.createElement('div');
-        f.className = 'flotante'; f.textContent = texto;
-        f.style.left = x + 'px'; f.style.top = y + 'px';
-        document.body.appendChild(f);
-        gsap.fromTo(f, { xPercent: -50, y: 0, opacity: 0, scale: .6 },
-            { y: -70, opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', onComplete: () => gsap.to(f, { opacity: 0, y: -110, duration: .6, delay: .5, onComplete: () => f.remove() }) });
-        if (!MOVIMIENTO) return;
-        const colores = ['#22c55e', '#fbbf24', '#16a34a', '#f59e0b', '#86efac'];
-        for (let k = 0; k < 18; k++) {
-            const c = document.createElement('div');
-            c.className = 'chispa'; c.style.background = colores[k % colores.length];
-            c.style.left = x + 'px'; c.style.top = y + 'px';
-            document.body.appendChild(c);
-            const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 90;
-            gsap.to(c, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist - 30, rotation: Math.random() * 360, opacity: 0, duration: .9 + Math.random() * .4, ease: 'power2.out', onComplete: () => c.remove() });
-        }
-    }
-
-    function sumarXP(n, origen) { estado.xp += n; guardar(); refrescarProgreso(); celebrar(origen, `+${n} XP`); }
-
-    function ganarInsignia(id, origen) {
-        if (estado.insignias[id]) return;
-        estado.insignias[id] = true; guardar(); refrescarProgreso();
-        setTimeout(() => celebrar(origen, '¡Insignia!'), 700);
-    }
-
-    function descubrir(id, origen) {
-        if (estado.descubrimientos[id]) return;
-        estado.descubrimientos[id] = true;
-        if (id === 'formas') { guardar(); return; }
-        sumarXP(10, origen);
-        if (cuantosDescubrimientos() === DESC_CUENTAN) ganarInsignia('explorador', origen);
-    }
-    document.addEventListener('piloto:descubrir', e => descubrir(e.detail.id, e.detail.origen));
+    const ova = OVA.crear({
+        clave: 'piloto-bucles-iterativos-v1',
+        xpMax: 160,
+        // 'formas' es solo de visita: se guarda pero no cuenta; cuentan los 6 interactivos.
+        // La escena 3D (escalera-3d.js) descubre 'escalera' con el evento ova:descubrir.
+        descubrimientos: ['para', 'escalera', 'mientras', 'repetir', 'comparar', 'arbol'],
+        iconoDescubrimientos: 'search',
+        colores: ['#22c55e', '#fbbf24', '#16a34a', '#f59e0b', '#86efac'],
+        umbralMovil: 0.4
+    });
+    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir, completarMision, retro, registrar, detenerActivas } = ova;
 
     /* =====================================================
        ANIMACIONES POR DIAPOSITIVA
        ===================================================== */
-    let activas = [];                    // líneas de tiempo de la diapositiva visible
-    const registrar = tl => { activas.push(tl); return tl; };
-    const detenerActivas = () => { activas.forEach(t => t.kill()); activas = []; };
-
     function animPortada(slide) {
         const ruta = $('#anillo', slide), bola = $('.anillo-bola', slide), numero = $('[data-portada-i]', slide);
         let i = 1; numero.textContent = i;
@@ -147,16 +82,6 @@
     }
 
     const ANIMACIONES = { portada: animPortada, usos: animUsos, 'tres-formas': animFormas, anatomia: animAnatomia };
-
-    function alEntrar(slide) {
-        detenerActivas();
-        const entra = $$('.entra', slide);
-        // fromTo (y no from): si la animación anterior se cortó a medias, igual termina visible.
-        if (entra.length) registrar(gsap.fromTo(entra, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .09, ease: 'power2.out', clearProps: 'transform,opacity' }));
-        const fn = ANIMACIONES[slide.dataset.anim];
-        if (fn) fn(slide);
-        document.dispatchEvent(new CustomEvent('piloto:diapositiva', { detail: { slide } }));
-    }
 
     /* =====================================================
        VISUALIZADOR PASO A PASO (traza de ejecución)
@@ -375,13 +300,6 @@
     /* =====================================================
        MISIONES
        ===================================================== */
-    function completarMision(id, insignia, xp, origen) {
-        if (estado.misiones[id]) return false;
-        estado.misiones[id] = true; guardar();
-        sumarXP(xp, origen); ganarInsignia(insignia, origen);
-        return true;
-    }
-    const retro = (id, ok, html) => { const r = $(`[data-retro="${id}"]`); r.className = 'retro ' + (ok ? 'ok' : 'mal'); r.innerHTML = html; gsap.from(r, { y: 10, opacity: 0, duration: .35 }); };
     const norm = s => s.replace(/\s+/g, '').replace(/×/g, '*').toLowerCase();
 
     function mision1(boton) {
@@ -428,149 +346,48 @@
     /* =====================================================
        EVALUACIÓN (cuestionario del OVA original, una pregunta a la vez)
        ===================================================== */
-    const quizData = [
-        { question: 'En programación, una iteración se utiliza principalmente para:', options: ['Garantizar que una instrucción se ejecute solo una vez', 'Repetir un conjunto de instrucciones hasta cumplir una condición', 'Declarar variables dentro de un bloque de código', 'Establecer una relación entre dos valores lógicos'], correct: 1 },
-        { question: "Analiza: Para i = 1 Hasta 5 Con Paso 1 Hacer: resultado = 3 * i; Escribir 'i, resultado'. ¿Cuántas veces se ejecutará el ciclo y cuál será la última línea mostrada?", options: ["4 veces – '3 x 4 = 12'", "5 veces – '3 x 5 = 15'", "6 veces – '3 x 6 = 18'", "3 veces – '3 x 3 = 9'"], correct: 1 },
-        { question: '¿Qué ocurrirá con un ciclo Mientras x <= 4 Hacer que escribe x y luego hace x = x + 1, iniciando en x = 1?', options: ['Imprimirá los números del 1 al 3', 'Imprimirá los números del 1 al 4', 'Se ejecutará infinitamente', 'No imprimirá nada'], correct: 1 },
-        { question: '¿Cuál es la característica principal de un ciclo Repetir Mientras Que?', options: ['Se ejecuta solo si la condición inicial es verdadera', 'Evalúa la condición antes de ejecutar el bloque', 'Se ejecuta al menos una vez antes de verificar la condición', 'No puede incluir lecturas de datos'], correct: 2 },
-        { question: '¿Cuál de los siguientes ciclos es más adecuado si no se sabe cuántas veces se repetirá la acción, pero debe ejecutarse mientras una condición siga siendo verdadera?', options: ['Ciclo Para', 'Ciclo Mientras', 'Ninguno de los anteriores', 'Condicional Si-Entonces'], correct: 1 }
+    const QUIZ = [
+        { pregunta: 'En programación, una iteración se utiliza principalmente para:', opciones: ['Garantizar que una instrucción se ejecute solo una vez', 'Repetir un conjunto de instrucciones hasta cumplir una condición', 'Declarar variables dentro de un bloque de código', 'Establecer una relación entre dos valores lógicos'], correcta: 1 },
+        { pregunta: 'Analiza: Para i = 1 Hasta 5 Con Paso 1 Hacer: resultado = 3 * i; Escribir \'i, resultado\'. ¿Cuántas veces se ejecutará el ciclo y cuál será la última línea mostrada?', opciones: ['4 veces – \'3 x 4 = 12\'', '5 veces – \'3 x 5 = 15\'', '6 veces – \'3 x 6 = 18\'', '3 veces – \'3 x 3 = 9\''], correcta: 1 },
+        { pregunta: '¿Qué ocurrirá con un ciclo Mientras x <= 4 Hacer que escribe x y luego hace x = x + 1, iniciando en x = 1?', opciones: ['Imprimirá los números del 1 al 3', 'Imprimirá los números del 1 al 4', 'Se ejecutará infinitamente', 'No imprimirá nada'], correcta: 1 },
+        { pregunta: '¿Cuál es la característica principal de un ciclo Repetir Mientras Que?', opciones: ['Se ejecuta solo si la condición inicial es verdadera', 'Evalúa la condición antes de ejecutar el bloque', 'Se ejecuta al menos una vez antes de verificar la condición', 'No puede incluir lecturas de datos'], correcta: 2 },
+        { pregunta: '¿Cuál de los siguientes ciclos es más adecuado si no se sabe cuántas veces se repetirá la acción, pero debe ejecutarse mientras una condición siga siendo verdadera?', opciones: ['Ciclo Para', 'Ciclo Mientras', 'Ninguno de los anteriores', 'Condicional Si-Entonces'], correcta: 1 }
     ];
-    const quiz = { k: 0, aciertos: 0, puntos: $('[data-quiz-puntos]'), tarjeta: $('[data-quiz-tarjeta]') };
-
-    function quizPintarPuntos() {
-        // Ya respondida: verde o rojo. Sin responder: ámbar si es la actual.
-        quiz.puntos.innerHTML = quizData.map((_, n) => `<span class="${quiz.resultados[n] !== undefined ? (quiz.resultados[n] ? 'ok' : 'mal') : (n === quiz.k ? 'actual' : '')}"></span>`).join('');
-    }
-    function quizIniciar() { quiz.k = 0; quiz.aciertos = 0; quiz.resultados = []; quizMostrar(); }
-    function quizMostrar() {
-        quizPintarPuntos();
-        if (quiz.k >= quizData.length) return quizFinal();
-        const q = quizData[quiz.k];
-        quiz.tarjeta.innerHTML = '';
-        const h = document.createElement('h3'); h.textContent = `${quiz.k + 1}. ${q.question}`;
-        const ops = document.createElement('div'); ops.className = 'quiz-opciones';
-        q.options.forEach((t, n) => {
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion';
-            b.textContent = `${String.fromCharCode(65 + n)}. ${t}`;
-            b.addEventListener('click', () => quizResponder(n, b));
-            ops.appendChild(b);
-        });
-        const pie = document.createElement('div'); pie.className = 'fila-centro'; pie.innerHTML = '<p class="retro" data-quiz-retro aria-live="polite"></p>';
-        quiz.tarjeta.append(h, ops, pie);
-        gsap.fromTo(quiz.tarjeta, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: 'power2.out' });
-    }
-    function quizResponder(n, boton) {
-        const q = quizData[quiz.k], ok = n === q.correct;
-        const ops = $$('.quiz-opcion', quiz.tarjeta);
-        ops.forEach(b => { b.disabled = true; });
-        ops[q.correct].classList.add('ok');
-        if (!ok) { boton.classList.add('mal'); gsap.fromTo(boton, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); }
-        else gsap.fromTo(boton, { scale: 1.04 }, { scale: 1, duration: .4 });
-        quiz.resultados[quiz.k] = ok; if (ok) quiz.aciertos++;
-        const r = $('[data-quiz-retro]', quiz.tarjeta);
-        r.className = 'retro ' + (ok ? 'ok' : 'mal');
-        r.textContent = ok ? '¡Correcto!' : `La respuesta correcta es la ${String.fromCharCode(65 + q.correct)}.`;
-        const sig = document.createElement('button'); sig.type = 'button'; sig.className = 'btn';
-        sig.textContent = quiz.k === quizData.length - 1 ? 'Ver resultado' : 'Siguiente →';
-        sig.addEventListener('click', () => { quiz.k++; quizMostrar(); });
-        r.parentElement.appendChild(sig); sig.focus();
-        quizPintarPuntos();
-    }
-    function quizFinal() {
-        const pct = Math.round(quiz.aciertos / quizData.length * 100);
-        const estrellas = pct >= 80 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
-        quiz.tarjeta.innerHTML = `<div class="quiz-final">
-            <div class="estrellas" aria-label="${estrellas} de 3 estrellas">${[0, 1, 2].map(i => I('star', i < estrellas ? 'llena' : 'apagada')).join('')}</div>
-            <h3>Obtuviste ${quiz.aciertos} de ${quizData.length} (${pct}%)</h3>
-            <p>${pct >= 80 ? '¡Dominas los bucles iterativos!' : pct >= 60 ? 'Vas bien: repasa los ciclos en los que fallaste.' : 'Repasa el contenido y vuelve a intentarlo.'}</p>
-            <button type="button" class="btn" data-quiz-otra>${I('rotate-ccw')} Intentar de nuevo</button></div>`;
-        $('[data-quiz-otra]', quiz.tarjeta).addEventListener('click', quizIniciar);
-        gsap.from($$('.quiz-final > *', quiz.tarjeta), { y: 30, opacity: 0, duration: .5, stagger: .12, ease: 'back.out(1.6)' });
-        if (pct >= 60) celebrar($('.estrellas', quiz.tarjeta), `${pct}%`);
-    }
 
     /* =====================================================
-       EVENTOS DE BOTONES
+       EVENTOS PROPIOS DEL OVA
        ===================================================== */
-    // En celular no hay diapositivas: el OVA es una página con scroll (ver iniciarMovil).
-    const MOVIL = window.matchMedia('(max-width: 699px)').matches;
-    const SECCIONES = $$('.reveal .slides > section');
-    function irA(h) {
-        if (MOVIL) SECCIONES[h].scrollIntoView({ behavior: MOVIMIENTO ? 'smooth' : 'auto', block: 'start' });
-        else Reveal.slide(h, 0);
-    }
-
-    document.addEventListener('click', e => {
-        const b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.ir !== undefined) return irA(+b.dataset.ir);
+    function alClic(b) {
         if (b.dataset.arbol) return arbol(b);
         if (b.dataset.m3) return mision3(b);
-        switch (b.dataset.accion) {
-            case 'repetir-formas': detenerActivas(); return animFormas(b.closest('section'));
-            case 'repetir-enviar': return rep.enviar(b);
-            case 'repetir-reiniciar': return rep.reiniciar();
-            case 'comparar': return comparar(b);
-            case 'm1': return mision1(b);
-            case 'm2': return mision2(b);
-        }
-    });
+    }
 
     /* =====================================================
-       ARRANQUE: diapositivas (escritorio/tableta) o página (celular)
+       ARRANQUE
        ===================================================== */
-    function marcarNav(h) { $$('.barra-nav button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.ir === h))); }
-
-    function iniciarMovil() {
-        document.body.classList.add('modo-movil');
-        // Sin fragmentos: todo el contenido visible, con las partes del ciclo Para resaltadas
-        $$('.fragment').forEach(f => f.classList.add('visible'));
-        $$('[data-resalta]').forEach(f => resaltarParte(f, true));
-        refrescarProgreso();
-        quizIniciar();
-        marcarNav(0);
-        // Cada lámina anima al entrar en pantalla (la primera vez) y activa su contenido (la escena 3D)
-        const animada = new WeakSet();
-        const laminas = $$('.reveal .slides section').filter(s => !s.querySelector(':scope > section'));
-        const io = new IntersectionObserver(entradas => entradas.forEach(e => {
-            if (!e.isIntersecting) return;
-            const s = e.target;
-            marcarNav(SECCIONES.indexOf(s.closest('.slides > section')));
-            if (!animada.has(s)) { animada.add(s); alEntrar(s); }
-            else document.dispatchEvent(new CustomEvent('piloto:diapositiva', { detail: { slide: s } }));
-        }), { threshold: 0.4 });
-        laminas.forEach(s => io.observe(s));
-    }
-
-    function iniciarReveal() {
-    Reveal.initialize({
-        embedded: true,
-        hash: true,
-        width: 1280,
-        height: 720,
-        margin: 0.04,
-        center: false,
-        controls: true,
-        controlsTutorial: true,
-        progress: true,
-        transition: MOVIMIENTO ? 'slide' : 'none',
-        backgroundTransition: MOVIMIENTO ? 'fade' : 'none',
-        autoAnimate: MOVIMIENTO,
-        autoAnimateDuration: 0.8,
-        scrollActivationWidth: 700
-    }).then(() => {
-        refrescarProgreso();
-        quizIniciar();
-        marcarNav(Reveal.getIndices().h);
-        alEntrar(Reveal.getCurrentSlide());
+    ova.arrancar({
+        animaciones: ANIMACIONES,
+        acciones: {
+            'repetir-formas': b => { detenerActivas(); animFormas(b.closest('section')); },
+            'repetir-enviar': b => rep.enviar(b),
+            'repetir-reiniciar': () => rep.reiniciar(),
+            comparar,
+            m1: mision1,
+            m2: mision2
+        },
+        alClic,
+        // Al cambiar de diapositiva se pausan los visualizadores paso a paso
+        alEntrar: () => trazas.forEach(t => t.pausar()),
+        // En celular no hay fragmentos: las partes del ciclo Para se ven resaltadas
+        alIniciar: () => { if (MOVIL) $$('[data-resalta]').forEach(f => resaltarParte(f, true)); },
+        reveal: { autoAnimate: MOVIMIENTO, autoAnimateDuration: 0.8 },
+        alReveal: Reveal => {
+            Reveal.on('fragmentshown', e => resaltarParte(e.fragment, true));
+            Reveal.on('fragmenthidden', e => resaltarParte(e.fragment, false));
+        },
+        quiz: {
+            preguntas: QUIZ,
+            mensajes: { alto: '¡Dominas los bucles iterativos!', medio: 'Vas bien: repasa los ciclos en los que fallaste.' }
+        }
     });
-    Reveal.on('slidechanged', e => {
-        marcarNav(e.indexh);
-        trazas.forEach(t => t.pausar());
-        alEntrar(e.currentSlide);
-    });
-    Reveal.on('fragmentshown', e => resaltarParte(e.fragment, true));
-    Reveal.on('fragmenthidden', e => resaltarParte(e.fragment, false));
-    }
-
-    if (MOVIL) iniciarMovil(); else iniciarReveal();
 })();

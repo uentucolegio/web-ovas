@@ -5,7 +5,8 @@ con animaciones e interacciones (estilo Genially) en lugar de una página web co
 
 - **Queda fuera de las validaciones.** `scripts/validar-ova.mjs` ignora la carpeta
   `piloto/`, y `scripts/generar-enlaces.mjs` solo publica en el listado lo que está en
-  `tecnico/` y `tecnologo/`.
+  `tecnico/` y `tecnologo/`. La revisión visual sí sirve aquí:
+  `node scripts/revisar-ova.mjs piloto`.
 - **No reemplaza al OVA original**, que sigue en su ruta de siempre.
 
 La portada [`index.html`](index.html) explica la propuesta a quien la revisa: qué cambia,
@@ -46,11 +47,26 @@ aparecen en los pilotos:
 
 ```
 npm pack lucide-static@1.75.0 && tar -xzf lucide-static-1.75.0.tgz
-node piloto/comun/construir-iconos.mjs package/icons
+node comun/construir-iconos.mjs package/icons
 ```
 
 Al agregar un ícono nuevo a un piloto hay que volver a ejecutarlo. La licencia está en
 `comun/LICENCIA-LUCIDE.txt`.
+
+### Lo compartido vive en `comun/` (en la raíz del repositorio)
+
+Desde la herramienta de migración, los pilotos ya no traen su propio CSS ni su propio
+motor: usan lo mismo que usarán los OVAs migrados.
+
+| Archivo | Qué es |
+|---|---|
+| `comun/motor.js` | `window.OVA`: navegación, modo celular, progreso, insignias, misiones por casos y evaluación |
+| `comun/familias/<familia>.css` | el estilo de cada familia (idiomas, laboratorio, pizarra, taller, sala) |
+| `comun/iconos.js` | los íconos Lucide usados |
+| `comun/vendor/` | Reveal, GSAP, Three.js y las fuentes, con versión fija y su licencia (ver su README) |
+
+El JS de cada piloto (`idiomas.js`, `piloto.js`, `pizarra.js`, `taller.js`, `sala.js`) solo
+tiene lo propio de su tema. Las plantillas para OVAs nuevos están en [`_plantillas/`](../_plantillas/).
 
 ### La figura isométrica de Sala de máquinas
 
@@ -73,9 +89,9 @@ El script busca el kit en `~/.claude/skills/anatomy` (o en la ruta de la variabl
 `ANATOMY_KIT`). El HTML generado queda en el repositorio, así que solo hace falta
 regenerarlo si cambia la figura.
 
-Por ser un prototipo, las librerías se cargan desde un CDN (jsDelivr) con la versión
-fija. Si el formato se adopta, conviene **guardarlas dentro del repositorio** para no
-depender de un servicio externo (es la misma lección del CDN de Tailwind).
+Las librerías ya no se cargan desde un CDN: están guardadas en `comun/vendor/` con la
+versión fija, para no depender de un servicio externo (es la misma lección del CDN de
+Tailwind). La única carga externa es `elens.js`, que es obligatoria.
 
 ## Qué conserva de las reglas actuales
 

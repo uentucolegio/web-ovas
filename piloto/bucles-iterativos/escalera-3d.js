@@ -140,7 +140,7 @@ function subir() {
     const tl = gsap.timeline({
         onComplete: () => {
             animando = false;
-            document.dispatchEvent(new CustomEvent('piloto:descubrir', { detail: { id: 'escalera', origen: ui.subir } }));
+            document.dispatchEvent(new CustomEvent('ova:descubrir', { detail: { id: 'escalera', origen: ui.subir } }));
         }
     });
     for (let k = paso + 1; k <= ESCALONES; k++) {
@@ -189,7 +189,7 @@ document.addEventListener('click', e => {
 });
 
 // Arranca y se detiene según la diapositiva visible
-document.addEventListener('piloto:diapositiva', e => {
+document.addEventListener('ova:diapositiva', e => {
     const visible = e.detail.slide.contains(contenedor);
     if (visible) {
         iniciar();
@@ -200,5 +200,5 @@ document.addEventListener('piloto:diapositiva', e => {
 });
 // Por si la presentación abrió directamente en esta diapositiva
 if (window.Reveal && Reveal.isReady && Reveal.isReady() && Reveal.getCurrentSlide().contains(contenedor)) {
-    document.dispatchEvent(new CustomEvent('piloto:diapositiva', { detail: { slide: Reveal.getCurrentSlide() } }));
+    document.dispatchEvent(new CustomEvent('ova:diapositiva', { detail: { slide: Reveal.getCurrentSlide() } }));
 }

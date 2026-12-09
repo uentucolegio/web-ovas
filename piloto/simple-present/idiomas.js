@@ -9,15 +9,21 @@
 (() => {
     'use strict';
 
-    const MOVIMIENTO = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!MOVIMIENTO) gsap.globalTimeline.timeScale(1000);
-
-    const $ = (sel, raiz = document) => raiz.querySelector(sel);
-    const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
-    const I = (nombre, clase = '') => (window.icono ? window.icono(nombre, clase) : '');
-    const mezclar = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+    /* =====================================================
+       MOTOR COMÚN (comun/motor.js): progreso, XP, insignias,
+       navegación, modo celular y evaluación
+       ===================================================== */
+    const ova = OVA.crear({
+        clave: 'piloto-simple-present-v1',
+        xpMax: 140,
+        // Ojo: no usar 'constructor' como id: existe en todo objeto de JavaScript
+        descubrimientos: ['tercera', 'oraciones', 'auxiliar', 'frecuencia'],
+        textoInsignia: 'Badge!',
+        colores: ['#f4694b', '#fda98f', '#1e293b', '#22c55e', '#fb8a6e']
+    });
+    const { MOVIMIENTO, $, $$, I, mezclar, descubrir, completarMision, retro, registrar } = ova;
     // Compara ignorando mayúsculas y el tipo de apóstrofo (’ o ')
-    const norm = s => s.trim().toLowerCase().replace(/[’`´]/g, "'").replace(/\s+/g, ' ');
+    const norm = ova.normalizar;
 
     /* =====================================================
        PRONUNCIACIÓN (voz en inglés del navegador)
@@ -38,59 +44,12 @@
             }
         };
     })();
-    const textoDe = el => el.textContent.replace(/\s+/g, ' ').trim();
-
-    /* =====================================================
-       ESTADO Y GAMIFICACIÓN
-       ===================================================== */
-    const CLAVE = 'piloto-simple-present-v1';
-    const XP_MAX = 140;
-    // Ojo: no usar 'constructor' como id: existe en todo objeto de JavaScript
-    const DESCUBRIMIENTOS = ['tercera', 'oraciones', 'auxiliar', 'frecuencia'];
-    const nuevoEstado = () => ({ xp: 0, misiones: {}, descubrimientos: {}, insignias: {} });
-    const estado = (() => { try { return Object.assign(nuevoEstado(), JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch { return nuevoEstado(); } })();
-    const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch { /* sin almacenamiento */ } };
-    const cuantosDescubrimientos = () => DESCUBRIMIENTOS.filter(d => estado.descubrimientos[d]).length;
-
-    function refrescarProgreso() {
-        $$('[data-xp]').forEach(e => { e.textContent = estado.xp; });
-        $$('[data-xp-barra]').forEach(e => { e.style.width = Math.min(100, estado.xp / XP_MAX * 100) + '%'; });
-        const n = cuantosDescubrimientos();
-        $$('[data-desc-cuenta]').forEach(e => { e.textContent = `Descubrimientos ${n}/${DESCUBRIMIENTOS.length}`; });
-        $$('[data-desc-numero]').forEach(e => { e.textContent = n; });
-        $$('[data-insignia]').forEach(e => e.classList.toggle('ganada', !!estado.insignias[e.dataset.insignia]));
-        $$('[data-mision-estado]').forEach(e => { const id = e.dataset.misionEstado; e.classList.toggle('hecha', id === 'desc' ? n === DESCUBRIMIENTOS.length : !!estado.misiones[id]); });
-    }
-    function celebrar(origen, texto) {
-        const r = (origen && origen.getBoundingClientRect) ? origen.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
-        const x = r.left + r.width / 2, y = r.top;
-        const f = document.createElement('div');
-        f.className = 'flotante'; f.textContent = texto; f.style.left = x + 'px'; f.style.top = y + 'px';
-        document.body.appendChild(f);
-        gsap.fromTo(f, { xPercent: -50, y: 0, opacity: 0, scale: .6 }, { y: -70, opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)', onComplete: () => gsap.to(f, { opacity: 0, y: -110, duration: .6, delay: .5, onComplete: () => f.remove() }) });
-        if (!MOVIMIENTO) return;
-        const colores = ['#f4694b', '#fda98f', '#1e293b', '#22c55e', '#fb8a6e'];
-        for (let k = 0; k < 18; k++) {
-            const c = document.createElement('div');
-            c.className = 'chispa'; c.style.background = colores[k % colores.length]; c.style.left = x + 'px'; c.style.top = y + 'px';
-            document.body.appendChild(c);
-            const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 90;
-            gsap.to(c, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist - 30, rotation: Math.random() * 360, opacity: 0, duration: .9 + Math.random() * .4, ease: 'power2.out', onComplete: () => c.remove() });
-        }
-    }
-    function sumarXP(n, origen) { estado.xp += n; guardar(); refrescarProgreso(); celebrar(origen, `+${n} XP`); }
-    function ganarInsignia(id, origen) { if (estado.insignias[id]) return; estado.insignias[id] = true; guardar(); refrescarProgreso(); setTimeout(() => celebrar(origen, 'Badge!'), 700); }
-    function descubrir(id, origen) {
-        if (estado.descubrimientos[id]) return;
-        estado.descubrimientos[id] = true; sumarXP(10, origen);
-        if (cuantosDescubrimientos() === DESCUBRIMIENTOS.length) ganarInsignia('explorador', origen);
-    }
-    function completarMision(id, insignia, xp, origen) {
-        if (estado.misiones[id]) return false;
-        estado.misiones[id] = true; guardar(); sumarXP(xp, origen); ganarInsignia(insignia, origen);
-        return true;
-    }
-    const retro = (id, ok, html) => { const r = $(`[data-retro="${id}"]`); r.className = 'retro ' + (ok ? 'ok' : 'mal'); r.innerHTML = html; gsap.from(r, { y: 10, opacity: 0, duration: .35 }); };
+    // Las oraciones armadas son <span class="palabra"> pegados (sin espacios en el HTML):
+    // si se leyera textContent, la voz diría «Shedoesn'tdrink». Se unen palabra por palabra.
+    const textoDe = el => {
+        const palabras = $$('.palabra', el).filter(p => !p.parentElement.closest('.palabra'));
+        return (palabras.length ? palabras.map(p => p.textContent).join(' ') : el.textContent).replace(/\s+/g, ' ').trim();
+    };
 
     /* =====================================================
        GRAMÁTICA: tercera persona del singular
@@ -113,10 +72,6 @@
     /* =====================================================
        ANIMACIONES POR DIAPOSITIVA
        ===================================================== */
-    let activas = [];
-    const registrar = tl => { if (tl) activas.push(tl); return tl; };
-    const detenerActivas = () => { activas.forEach(t => t.kill()); activas = []; };
-
     function animPortada(slide) {
         registrar(gsap.fromTo($$('.v-portada', slide), { scale: .6, rotation: -6, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .6, stagger: .35, ease: 'back.out(1.8)', delay: .3, clearProps: 'transform' }));
     }
@@ -380,113 +335,30 @@
        EVALUACIÓN (las 18 preguntas del OVA original)
        ===================================================== */
     const QUIZ = [
-        { q: 'Elige la afirmativa correcta:', opts: ['He go to class.', 'He goes to class.', 'He going to class.', 'He is go to class.'], a: 'He goes to class.', ok: 'Correcto.', ko: 'Tercera persona: goes.' },
-        { q: 'Negativa correcta:', opts: ["She don't study.", "She doesn't study.", "She doesn't studies.", 'She not study.'], a: "She doesn't study.", ok: 'Bien.', ko: "Con doesn't el verbo va en forma base." },
-        { q: 'Pregunta Yes/No correcta:', opts: ['Do she study?', 'Does she study?', 'Does she studies?', 'She does study?'], a: 'Does she study?', ok: 'Exacto.', ko: 'Does + sujeto + verbo base.' },
-        { q: 'Completa: They ___ programming at night.', opts: ['study', 'studies', 'is study', 'are study'], a: 'study', ok: 'Correcto.', ko: 'They + verbo base.' },
-        { q: 'Completa: He ___ lunch at noon.', opts: ['have', 'has', 'having', 'haves'], a: 'has', ok: 'Muy bien.', ko: 'He/She/It → has.' },
-        { q: 'Traduce: «¿Dónde estudias?»', opts: ['Where do you study?', 'Where you study?', 'Where are you study?', 'Where does you study?'], a: 'Where do you study?', ok: 'Correcto.', ko: 'Wh- + do + you.' },
-        { q: 'Selecciona la negativa correcta:', opts: ["We doesn't go to class.", "We don't go to class.", 'We not go to class.', "We doesn't goes to class."], a: "We don't go to class.", ok: 'Bien.', ko: "We → don't." },
-        { q: 'Interrogativa correcta para Berástegui:', opts: ['Does he go to class in Berástegui?', 'Do he go to class in Berástegui?', 'Does he goes to class in Berástegui?', 'He does go to class in Berástegui?'], a: 'Does he go to class in Berástegui?', ok: 'Perfecto.', ko: 'Does + go (base).' },
-        { q: 'Completa: She ___ programming videos at night.', opts: ['watch', 'watches', 'watchs', 'is watch'], a: 'watches', ok: 'Correcto.', ko: 'Después de ch se agrega -es.' },
-        { q: 'Traduce: «Nosotros no estudiamos los domingos.»', opts: ["We don't study on Sundays.", "We doesn't study on Sundays.", 'We not study on Sundays.', 'We do not studies on Sundays.'], a: "We don't study on Sundays.", ok: 'Muy bien.', ko: "We → don't + base." },
-        { q: 'Elige la mejor opción:', opts: ['I studies programming.', 'I study programming.', 'I study programmings.', 'I am study programming.'], a: 'I study programming.', ok: 'Correcto.', ko: 'I + forma base.' },
-        { q: 'Traduce: «¿A qué hora almuerzas?»', opts: ['What time you have lunch?', 'What time do you have lunch?', 'At what time do you has lunch?', 'When do you has lunch?'], a: 'What time do you have lunch?', ok: 'Bien.', ko: 'Do you have (no has).' },
-        { q: '___ you check email at night?', cloze: true, a: 'Do', ok: 'Correcto.', ko: 'Con you: Do.' },
-        { q: 'He ___ go to class on Sundays.', cloze: true, a: "doesn't", ok: 'Bien.', ko: "He → doesn't + base." },
-        { q: '___ she study in Lorica?', cloze: true, a: 'Does', ok: 'Perfecto.', ko: 'She → Does.' },
-        { q: 'We ___ wake up at 6 a.m.', cloze: true, a: "don't", ok: 'Correcto.', ko: "We → don't." },
-        { q: 'She ___ lunch at noon.', cloze: true, a: 'has', ok: 'Exacto.', ko: 'She → has.' },
-        { q: 'Selecciona la opción natural:', opts: ['Do you study programming at night?', 'Are you study programming at night?', 'You study programming at night do?', 'Do you studies programming at night?'], a: 'Do you study programming at night?', ok: 'Excelente.', ko: 'Do + you + base.' }
+        { pregunta: 'Elige la afirmativa correcta:', opciones: ['He go to class.', 'He goes to class.', 'He going to class.', 'He is go to class.'], correcta: 1, bien: 'Correcto.', mal: 'Tercera persona: goes.' },
+        { pregunta: 'Negativa correcta:', opciones: ['She don\'t study.', 'She doesn\'t study.', 'She doesn\'t studies.', 'She not study.'], correcta: 1, bien: 'Bien.', mal: 'Con doesn\'t el verbo va en forma base.' },
+        { pregunta: 'Pregunta Yes/No correcta:', opciones: ['Do she study?', 'Does she study?', 'Does she studies?', 'She does study?'], correcta: 1, bien: 'Exacto.', mal: 'Does + sujeto + verbo base.' },
+        { pregunta: 'Completa: They ___ programming at night.', opciones: ['study', 'studies', 'is study', 'are study'], correcta: 0, bien: 'Correcto.', mal: 'They + verbo base.' },
+        { pregunta: 'Completa: He ___ lunch at noon.', opciones: ['have', 'has', 'having', 'haves'], correcta: 1, bien: 'Muy bien.', mal: 'He/She/It → has.' },
+        { pregunta: 'Traduce: «¿Dónde estudias?»', opciones: ['Where do you study?', 'Where you study?', 'Where are you study?', 'Where does you study?'], correcta: 0, bien: 'Correcto.', mal: 'Wh- + do + you.' },
+        { pregunta: 'Selecciona la negativa correcta:', opciones: ['We doesn\'t go to class.', 'We don\'t go to class.', 'We not go to class.', 'We doesn\'t goes to class.'], correcta: 1, bien: 'Bien.', mal: 'We → don\'t.' },
+        { pregunta: 'Interrogativa correcta para Berástegui:', opciones: ['Does he go to class in Berástegui?', 'Do he go to class in Berástegui?', 'Does he goes to class in Berástegui?', 'He does go to class in Berástegui?'], correcta: 0, bien: 'Perfecto.', mal: 'Does + go (base).' },
+        { pregunta: 'Completa: She ___ programming videos at night.', opciones: ['watch', 'watches', 'watchs', 'is watch'], correcta: 1, bien: 'Correcto.', mal: 'Después de ch se agrega -es.' },
+        { pregunta: 'Traduce: «Nosotros no estudiamos los domingos.»', opciones: ['We don\'t study on Sundays.', 'We doesn\'t study on Sundays.', 'We not study on Sundays.', 'We do not studies on Sundays.'], correcta: 0, bien: 'Muy bien.', mal: 'We → don\'t + base.' },
+        { pregunta: 'Elige la mejor opción:', opciones: ['I studies programming.', 'I study programming.', 'I study programmings.', 'I am study programming.'], correcta: 1, bien: 'Correcto.', mal: 'I + forma base.' },
+        { pregunta: 'Traduce: «¿A qué hora almuerzas?»', opciones: ['What time you have lunch?', 'What time do you have lunch?', 'At what time do you has lunch?', 'When do you has lunch?'], correcta: 1, bien: 'Bien.', mal: 'Do you have (no has).' },
+        { pregunta: '___ you check email at night?', respuesta: 'Do', bien: 'Correcto.', mal: 'Con you: Do.' },
+        { pregunta: 'He ___ go to class on Sundays.', respuesta: 'doesn\'t', bien: 'Bien.', mal: 'He → doesn\'t + base.' },
+        { pregunta: '___ she study in Lorica?', respuesta: 'Does', bien: 'Perfecto.', mal: 'She → Does.' },
+        { pregunta: 'We ___ wake up at 6 a.m.', respuesta: 'don\'t', bien: 'Correcto.', mal: 'We → don\'t.' },
+        { pregunta: 'She ___ lunch at noon.', respuesta: 'has', bien: 'Exacto.', mal: 'She → has.' },
+        { pregunta: 'Selecciona la opción natural:', opciones: ['Do you study programming at night?', 'Are you study programming at night?', 'You study programming at night do?', 'Do you studies programming at night?'], correcta: 0, bien: 'Excelente.', mal: 'Do + you + base.' }
     ];
-    const quiz = { k: 0, aciertos: 0, resultados: [], puntos: $('[data-quiz-puntos]'), tarjeta: $('[data-quiz-tarjeta]') };
-    const quizPuntos = () => { quiz.puntos.innerHTML = QUIZ.map((_, n) => `<span class="${quiz.resultados[n] !== undefined ? (quiz.resultados[n] ? 'ok' : 'mal') : (n === quiz.k ? 'actual' : '')}"></span>`).join(''); };
-    function quizIniciar() { quiz.k = 0; quiz.aciertos = 0; quiz.resultados = []; quizMostrar(); }
-    function quizMostrar() {
-        quizPuntos();
-        if (quiz.k >= QUIZ.length) return quizFinal();
-        const q = QUIZ[quiz.k];
-        quiz.tarjeta.innerHTML = '';
-        const h = document.createElement('h3');
-        const pie = document.createElement('div'); pie.className = 'fila-centro'; pie.innerHTML = '<p class="retro" data-quiz-retro aria-live="polite"></p>';
-        if (q.cloze) {
-            h.innerHTML = `${quiz.k + 1}. Completa: <span style="font-family:'Patrick Hand',cursive;font-size:1.2em;font-weight:400">${q.q.replace('___', '<input type="text" data-quiz-hueco aria-label="Palabra que falta" style="font:inherit;width:6em;padding:0 6px;border:2px solid #fda98f;border-radius:8px">')}</span>`;
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Comprobar';
-            b.addEventListener('click', () => quizResponder(norm($('[data-quiz-hueco]', quiz.tarjeta).value) === norm(q.a), b));
-            quiz.tarjeta.append(h, pie); pie.prepend(b);
-            $('[data-quiz-hueco]', quiz.tarjeta).addEventListener('keydown', e => { if (e.key === 'Enter') b.click(); });
-        } else {
-            h.textContent = `${quiz.k + 1}. ${q.q}`;
-            const ops = document.createElement('div'); ops.className = 'quiz-opciones';
-            q.opts.forEach((t, n) => {
-                const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion';
-                b.textContent = `${String.fromCharCode(65 + n)}. ${t}`; b.dataset.valor = t;
-                b.addEventListener('click', () => quizResponder(t === q.a, b));
-                ops.appendChild(b);
-            });
-            quiz.tarjeta.append(h, ops, pie);
-        }
-        gsap.fromTo(quiz.tarjeta, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: 'power2.out' });
-    }
-    function quizResponder(ok, boton) {
-        const q = QUIZ[quiz.k];
-        if (q.cloze) { const inp = $('[data-quiz-hueco]', quiz.tarjeta); inp.disabled = true; inp.style.borderColor = ok ? '#16a34a' : '#ef4444'; boton.remove(); }
-        else {
-            $$('.quiz-opcion', quiz.tarjeta).forEach(b => { b.disabled = true; if (b.dataset.valor === q.a) b.classList.add('ok'); });
-            if (!ok) { boton.classList.add('mal'); gsap.fromTo(boton, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); }
-        }
-        quiz.resultados[quiz.k] = ok; if (ok) quiz.aciertos++;
-        const r = $('[data-quiz-retro]', quiz.tarjeta);
-        r.className = 'retro ' + (ok ? 'ok' : 'mal');
-        r.textContent = ok ? q.ok : `${q.ko} Respuesta: ${q.a}`;
-        const sig = document.createElement('button'); sig.type = 'button'; sig.className = 'btn';
-        sig.textContent = quiz.k === QUIZ.length - 1 ? 'Ver resultado' : 'Siguiente →';
-        sig.addEventListener('click', () => { quiz.k++; quizMostrar(); });
-        r.parentElement.appendChild(sig); sig.focus();
-        quizPuntos();
-    }
-    function quizFinal() {
-        const pct = Math.round(quiz.aciertos / QUIZ.length * 100);
-        const estrellas = pct >= 80 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
-        quiz.tarjeta.innerHTML = `<div class="quiz-final">
-            <div class="estrellas" aria-label="${estrellas} de 3 estrellas">${[0, 1, 2].map(i => I('star', i < estrellas ? '' : 'apagada')).join('')}</div>
-            <h3>Obtuviste ${quiz.aciertos} de ${QUIZ.length} (${pct}%)</h3>
-            <p>${pct >= 80 ? 'Great job! Ya usas el Simple Present con seguridad.' : pct >= 60 ? 'Vas bien: repasa las preguntas en las que fallaste.' : 'Repasa el contenido y vuelve a intentarlo.'}</p>
-            <button type="button" class="btn" data-quiz-otra>${I('rotate-ccw')} Intentar de nuevo</button></div>`;
-        $('[data-quiz-otra]', quiz.tarjeta).addEventListener('click', quizIniciar);
-        gsap.from($$('.quiz-final > *', quiz.tarjeta), { y: 30, opacity: 0, duration: .5, stagger: .12, ease: 'back.out(1.6)' });
-        if (pct >= 60) celebrar($('.estrellas', quiz.tarjeta), `${pct}%`);
-    }
 
     /* =====================================================
-       ENTRADA A CADA DIAPOSITIVA
+       EVENTOS PROPIOS DEL OVA
        ===================================================== */
-    const ANIMACIONES = {
-        portada: animPortada,
-        historieta: animHistorieta,
-        constructor: () => pintarOracion(false),
-        auxiliar: animAuxiliar,
-        frecuencia: () => pintarFrecuencia(+$('[data-frecuencia]').value, false)
-    };
-    function alEntrar(slide) {
-        detenerActivas();
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
-        const entra = $$('.entra', slide);
-        if (entra.length) registrar(gsap.fromTo(entra, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .07, ease: 'power2.out', clearProps: 'transform,opacity' }));
-        const fn = ANIMACIONES[slide.dataset.anim];
-        if (fn) fn(slide);
-    }
-
-    /* =====================================================
-       EVENTOS
-       ===================================================== */
-    const MOVIL = window.matchMedia('(max-width: 699px)').matches;
-    const SECCIONES = $$('.reveal .slides > section');
-    function irA(h) { if (MOVIL) SECCIONES[h].scrollIntoView({ behavior: MOVIMIENTO ? 'smooth' : 'auto', block: 'start' }); else Reveal.slide(h, 0); }
-
-    document.addEventListener('click', e => {
-        const b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.ir !== undefined) return irA(+b.dataset.ir);
+    function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
         if (b.dataset.oirVineta !== undefined) return voz.hablar(textoDe($('.globo', b.closest('.vineta'))), b);
         if (b.hasAttribute('data-oir-oracion')) return voz.hablar(textoDe($('[data-oracion]')), b);
@@ -499,9 +371,7 @@
         if (b.dataset.modo) return elegirModo(b);
         if (b.dataset.elige) return elegirOpcion(b);
         if (b.hasAttribute('data-ficha')) return moverFicha(b);
-        if (b.dataset.accion === 'm4') return mision4(b);
-        if (b.dataset.accion === 'copiar') return copiarTexto(b);
-    });
+    }
     document.addEventListener('input', e => {
         if (e.target.hasAttribute('data-frecuencia')) pintarFrecuencia(+e.target.value, true);
         if (e.target.hasAttribute('data-escritura')) { try { localStorage.setItem(CLAVE_TEXTO, e.target.value); } catch { /* sin almacenamiento */ } contarOraciones(); }
@@ -510,36 +380,26 @@
     /* =====================================================
        ARRANQUE
        ===================================================== */
-    function marcarNav(h) { $$('.barra-nav button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.ir === h))); }
-    function comun() {
-        refrescarProgreso(); quizIniciar(); pintarMisiones(); pintarChips(); pintarTira(false);
-        $('[data-frases]').innerHTML = FRASES.map((f, i) => { const c = conjugar(f.verbo); return `<button type="button" data-frase="${i}" aria-pressed="${i === 0}">${f.suj} ${f.ter ? c.raiz + c.ter : f.verbo} ${f.resto}.</button>`; }).join('');
-        pintarAux(false); pintarOracion(false); pintarFrecuencia(2, false);
-    }
-    function iniciarMovil() {
-        document.body.classList.add('modo-movil');
-        $$('.fragment').forEach(f => f.classList.add('visible'));
-        comun(); marcarNav(0);
-        const vista = new WeakSet();
-        const laminas = $$('.reveal .slides section').filter(s => !s.querySelector(':scope > section'));
-        const io = new IntersectionObserver(entradas => entradas.forEach(e => {
-            if (!e.isIntersecting) return;
-            const s = e.target;
-            marcarNav(SECCIONES.indexOf(s.closest('.slides > section')));
-            if (vista.has(s)) return;
-            vista.add(s);
-            const fn = ANIMACIONES[s.dataset.anim]; if (fn) fn(s);
-        }), { threshold: 0.25 });
-        laminas.forEach(s => io.observe(s));
-    }
-    function iniciarReveal() {
-        Reveal.initialize({
-            embedded: true, hash: true, width: 1280, height: 720, margin: 0.04, center: false,
-            controls: true, controlsTutorial: true, progress: true,
-            transition: MOVIMIENTO ? 'slide' : 'none', backgroundTransition: MOVIMIENTO ? 'fade' : 'none',
-            scrollActivationWidth: 700
-        }).then(() => { comun(); marcarNav(Reveal.getIndices().h); alEntrar(Reveal.getCurrentSlide()); });
-        Reveal.on('slidechanged', e => { marcarNav(e.indexh); alEntrar(e.currentSlide); });
-    }
-    if (MOVIL) iniciarMovil(); else iniciarReveal();
+    ova.arrancar({
+        animaciones: {
+            portada: animPortada,
+            historieta: animHistorieta,
+            constructor: () => pintarOracion(false),
+            auxiliar: animAuxiliar,
+            frecuencia: () => pintarFrecuencia(+$('[data-frecuencia]').value, false)
+        },
+        acciones: { m4: mision4, copiar: copiarTexto },
+        alClic,
+        // Al cambiar de diapositiva se calla la voz
+        alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
+        alIniciar: () => {
+            pintarMisiones(); pintarChips(); pintarTira(false);
+            $('[data-frases]').innerHTML = FRASES.map((f, i) => { const c = conjugar(f.verbo); return `<button type="button" data-frase="${i}" aria-pressed="${i === 0}">${f.suj} ${f.ter ? c.raiz + c.ter : f.verbo} ${f.resto}.</button>`; }).join('');
+            pintarAux(false); pintarOracion(false); pintarFrecuencia(2, false);
+        },
+        quiz: {
+            preguntas: QUIZ,
+            mensajes: { alto: 'Great job! Ya usas el Simple Present con seguridad.' }
+        }
+    });
 })();
