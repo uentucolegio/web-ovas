@@ -2,6 +2,8 @@
 
 Este repositorio institucional aloja los **Objetos Virtuales de Aprendizaje (OVAs)** de los programas de formación. Para mantener la calidad y la coherencia, **todo aporte pasa por un Pull Request (PR)** y debe cumplir estas reglas.
 
+> 🆕 **Formato de diapositivas.** Los OVAs se están migrando a un formato nuevo de diapositivas por familias. Para migrar o crear en ese formato, sigue [`MIGRAR.md`](MIGRAR.md): lo hace un agente de IA con la skill del repositorio. Las reglas de las secciones 1, 2 y 4 valen para los dos formatos; la 3 (Tailwind) y el paso a paso de la 5 son del formato anterior.
+
 > ⚠️ **Las reglas se validan automáticamente.** Cuando abres un PR, un validador ([`scripts/validar-ova.mjs`](scripts/validar-ova.mjs)) revisa cada OVA. Si algo no cumple, **el PR no se puede fusionar** hasta corregirlo. Además, un responsable debe aprobar el PR. No hay forma de saltarse esto.
 
 ---
@@ -128,6 +130,20 @@ El validador reporta en **dos niveles**:
 | Objetivos | alineados a la izquierda (**sin** `text-center`) |
 | Bibliografía | con al menos una referencia real (no vacía) |
 | Sin relleno | sin texto de ejemplo ni marcadores de plantilla sin completar (`Lorem ipsum`, `[Objetivo 1]`, `[Apellido]`…) |
+
+En el **formato de diapositivas** (el `index.html` carga `comun/motor.js`), en lugar de Tailwind, Poppins y la paleta se comprueba:
+
+| Regla | Debe cumplirse |
+|---|---|
+| Archivos | `index.html`, `ova.js`, `ova.json` (JSON válido) e `img/logo.webp` |
+| Familia | el CSS de una de las cinco familias, la misma que dice `ova.json` |
+| Ficha | `ova.json` coincide con la ruta (programa, semestre, materia, unidad) y trae los objetivos con `id` y texto |
+| Librerías | Reveal, GSAP, íconos, motor y fuentes desde `comun/`, con rutas que existen, y **nada** desde un CDN |
+| Plantilla | ningún marcador `[[…]]` sin reemplazar |
+| Progreso | una `clave` de progreso propia (no repetida en otro OVA) |
+| Evaluación | **≥ 5 preguntas**, y cada `objetivo` de una pregunta existe en `ova.json` |
+
+La revisión de lo que se ve (contenido que se sale, scroll de lado en el celular, errores de JavaScript) la hace `node scripts/revisar-ova.mjs <ruta>`, en tu computador.
 
 ### ⚠️ Advertencias de estilo (no bloquean)
 
