@@ -56,6 +56,21 @@ Al migrar, el OVA original ya hizo este trabajo: conserva sus objetivos, activid
 - La retroalimentación es inmediata: si el estudiante acierta, se le dice por qué; si falla, una pista para intentarlo otra vez, no solo «incorrecto».
 - `xpMax` en `ova.js` es la suma de todos los XP posibles: misiones más descubrimientos. Si no cuadra, la barra nunca se llena.
 
+## Imágenes
+
+Antes de decidir qué hacer con una imagen, ábrela y mírala. Clasifícala así:
+
+| Tipo | Ejemplos | Qué hacer |
+|---|---|---|
+| Decorativa | foto de stock, adorno, fondo | se borra; la familia ya pone el ambiente |
+| Con contenido | diagrama, infografía, tabla, gráfica | se conserva en la lámina donde explica algo, con un `alt` que diga lo que muestra. Si se puede, se rehace como componente de la familia: una tabla en imagen pasa a tabla real, y una gráfica sencilla al pizarrón o a un SVG que se construye |
+| Captura de una herramienta | pantalla de Excel, de un programa o de un sitio | se conserva como figura con su `alt`; sirve para que el estudiante reconozca la herramienta |
+| Código QR | `qr-*.png` | se conserva si su recurso sigue en Recursos |
+
+- Una infografía con mucho texto no cabe en una lámina: toma sus ideas y repártelas en láminas, o úsala completa como recurso. No la achiques hasta que no se lea.
+- Ninguna imagen debe pesar más de 500 KB. Si pesa más, redúcela con `node scripts/reducir-imagenes.mjs <ruta del OVA>`: la deja en WebP de 1600 px como máximo y corrige los nombres en el OVA. El validador avisa de las imágenes pesadas y de las que el OVA no usa.
+- Nunca descargues imágenes de internet ni las generes: solo valen las del OVA original, las de la guía, las del material adicional y los QR.
+
 ## Recursos externos
 
 Si un video o un simulador ayudaría en el Contenido, **no lo incrustes ni inventes la URL**. Deja la tarjeta `recurso-ext-N` que viene comentada en la plantilla, con el tema y los términos de búsqueda sugeridos en el comentario. El docente encuentra el recurso y se lo pasa al agente.

@@ -29,23 +29,18 @@
    No usa dependencias externas.
    ========================================================= */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { abrirChrome, comprobarNode, espera, esperarHttp, puertoLibre, rutaChrome } from './chrome.mjs';
 
 const RAIZ = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2);
 const opcion = n => args.includes(n);
 const valor = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 const carpetas = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--chrome');
-const espera = ms => new Promise(r => setTimeout(r, ms));
 
-if (typeof WebSocket === 'undefined') {
-    console.error('Este script necesita Node 22 o superior (usa el WebSocket que trae Node). Tienes ' + process.version + '.');
-    process.exit(2);
-}
+comprobarNode();
 if (!carpetas.length) {
     console.error('Indica la carpeta del OVA. Ejemplo: node scripts/revisar-ova.mjs tecnico/semestre-2/ingles-ii/unidad-1/simple-past');
     process.exit(2);
@@ -76,53 +71,6 @@ const ovas = carpetas.flatMap(c => {
     return nuevo;
 });
 if (!ovas.length) { console.error('No hay OVAs del formato nuevo para revisar.'); process.exit(2); }
-
-/* ---------- Chrome ---------- */
-function rutaChrome() {
-    const pedida = valor('--chrome');
-    if (pedida) return pedida;
-    const candidatos = process.platform === 'win32' ? [
-        join(process.env.ProgramFiles || '', 'Google/Chrome/Application/chrome.exe'),
-        join(process.env['ProgramFiles(x86)'] || '', 'Google/Chrome/Application/chrome.exe'),
-        join(process.env.LOCALAPPDATA || '', 'Google/Chrome/Application/chrome.exe'),
-        join(process.env['ProgramFiles(x86)'] || '', 'Microsoft/Edge/Application/msedge.exe'),
-        join(process.env.ProgramFiles || '', 'Microsoft/Edge/Application/msedge.exe')
-    ] : process.platform === 'darwin' ? [
-        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-        '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'
-    ] : ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge'];
-    return candidatos.find(existsSync);
-}
-
-const puertoLibre = () => new Promise(r => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
-
-async function esperarHttp(url, intentos = 60) {
-    for (let i = 0; i < intentos; i++) {
-        try { const r = await fetch(url); if (r.ok) return r; } catch { /* aún no responde */ }
-        await espera(150);
-    }
-    throw new Error('No respondió ' + url);
-}
-
-/* Conexión mínima al protocolo de DevTools de una pestaña */
-function conectar(wsUrl) {
-    const ws = new WebSocket(wsUrl);
-    let id = 0;
-    const pendientes = new Map(), oyentes = [];
-    ws.onmessage = e => {
-        const m = JSON.parse(e.data);
-        if (m.id && pendientes.has(m.id)) {
-            const { ok, mal } = pendientes.get(m.id); pendientes.delete(m.id);
-            m.error ? mal(new Error(m.error.message)) : ok(m.result);
-        } else if (m.method) oyentes.forEach(f => f(m.method, m.params));
-    };
-    const listo = new Promise((ok, mal) => { ws.onopen = ok; ws.onerror = mal; });
-    return listo.then(() => ({
-        enviar: (method, params = {}) => new Promise((ok, mal) => { pendientes.set(++id, { ok, mal }); ws.send(JSON.stringify({ id, method, params })); }),
-        escuchar: f => oyentes.push(f),
-        cerrar: () => ws.close()
-    }));
-}
 
 /* ---------- Lo que se ejecuta dentro de la página ---------- */
 // Revisa la lámina visible. "zona" es el rectángulo donde debe caber el contenido.
@@ -281,26 +229,22 @@ figcaption{font-size:12px;color:#64748b;margin-top:4px}figcaption b{color:#b4530
 }
 
 /* ---------- Programa ---------- */
-const chrome = rutaChrome();
+const chrome = rutaChrome(valor('--chrome'));
 if (!chrome) { console.error('No encontré Google Chrome ni Microsoft Edge. Indica la ruta con --chrome <ruta>.'); process.exit(2); }
 
 const puertoWeb = await puertoLibre();
 const servidor = spawn(process.execPath, [join(RAIZ, 'scripts', 'servir.mjs'), String(puertoWeb)], { stdio: 'ignore' });
 const base = `http://127.0.0.1:${puertoWeb}`;
-const perfil = mkdtempSync(join(tmpdir(), 'revisar-ova-'));
-const puertoDev = await puertoLibre();
-const navegador = spawn(chrome, ['--headless=new', `--remote-debugging-port=${puertoDev}`, `--user-data-dir=${perfil}`, '--no-first-run',
-    '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
 
-let codigo = 0;
-const cerrarTodo = () => { try { navegador.kill(); } catch { } try { servidor.kill(); } catch { } setTimeout(() => { try { rmSync(perfil, { recursive: true, force: true }); } catch { } }, 500); };
+let codigo = 0, cerrarChrome = () => { };
+const cerrarTodo = () => { cerrarChrome(); try { servidor.kill(); } catch { } };
 process.on('SIGINT', () => { cerrarTodo(); process.exit(130); });
 
 try {
     await esperarHttp(base + '/');
-    await esperarHttp(`http://127.0.0.1:${puertoDev}/json/version`);
-    const nueva = await (await fetch(`http://127.0.0.1:${puertoDev}/json/new?about:blank`, { method: 'PUT' })).json();
-    const cdp = await conectar(nueva.webSocketDebuggerUrl);
+    const abierto = await abrirChrome(chrome);
+    cerrarChrome = abierto.cerrar;
+    const cdp = abierto.cdp;
     const oyentes = [];
     let alCargar = null;
     cdp.escuchar((m, p) => { if (m === 'Page.loadEventFired' && alCargar) { alCargar(); alCargar = null; } oyentes.forEach(f => f(m, p)); });

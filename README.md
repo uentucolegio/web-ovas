@@ -33,6 +33,8 @@ Los OVAs se organizan en una jerarquía fija de 5 niveles:
 ├── scripts/
 │   ├── validar-ova.mjs      ← validador automático de reglas (los dos formatos)
 │   ├── revisar-ova.mjs      ← revisión visual en computador y celular (formato nuevo)
+│   ├── reducir-imagenes.mjs ← reduce a WebP las imágenes de más de 500 KB (formato nuevo)
+│   ├── chrome.mjs           ← lo que comparten los dos scripts anteriores para usar Chrome
 │   ├── servir.mjs           ← servidor local para ver los OVAs mientras se trabaja
 │   └── generar-enlaces.mjs  ← genera ENLACES-OVAS.md
 └── .github/             ← validación en cada PR + plantilla de PR + CODEOWNERS
