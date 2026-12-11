@@ -26,7 +26,8 @@ Los OVAs se organizan en una jerarquía fija de 5 niveles:
 ├── ENLACES-OVAS.md      ← enlace público de cada OVA, por programa y curso
 ├── MIGRAR.md            ← cómo migrar o crear OVAs en el formato de diapositivas
 ├── AGENTS.md            ← instrucciones para agentes de IA (Codex y otros)
-├── .claude/skills/ova/  ← la skill que migra, crea y revisa OVAs (Claude Code: /ova)
+├── .claude/skills/asistente-ova/  ← el Asistente OVA: migra, crea y revisa OVAs (Claude Code: /asistente-ova)
+├── .agents/skills/asistente-ova/  ← la entrada del Asistente OVA en Codex ($asistente-ova)
 ├── context.md           ← reglas detalladas para el agente de IA (formato anterior)
 ├── CONTRIBUTING.md      ← cómo agregar un OVA (reglas obligatorias)
 ├── scripts/

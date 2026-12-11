@@ -32,9 +32,11 @@ El OVA migrado **reemplaza al anterior en la misma carpeta**, así que los enlac
 ## Migrar, paso a paso
 
 1. **Actualiza `main`** antes de empezar: `git checkout main` y `git pull`.
-2. **Abre el agente** en la carpeta del repositorio y pídele el trabajo:
-   - Claude Code: escribe `/ova`, o pide en palabras «migra la unidad 2 de Inglés II».
-   - Codex: «Migra la unidad 2 de Inglés II siguiendo AGENTS.md».
+2. **Abre el Asistente OVA** en la carpeta del repositorio y cuéntale qué necesitas, por ejemplo «Quiero migrar un OVA de Inglés II del segundo semestre técnico». No necesitas conocer la ruta: el asistente te ayuda a encontrar el material.
+   - Claude Code: escribe `/asistente-ova`, o pide el trabajo en palabras.
+   - Codex: selecciónalo en el selector de skills o escribe `$asistente-ova`.
+
+   Es el mismo asistente en los dos: la guía vive en `.claude/skills/asistente-ova/`, y `.agents/skills/asistente-ova/` solo le dice a Codex dónde leerla. Si no aparece después de actualizar el repositorio, reinicia el agente y vuelve a abrir el proyecto.
 3. **Responde el menú.** El agente te pregunta:
    - el modo: migrar, crear o revisar;
    - el alcance: un OVA, una unidad o la materia;

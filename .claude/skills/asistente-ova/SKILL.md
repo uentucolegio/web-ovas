@@ -1,11 +1,11 @@
 ---
-name: ova
-description: Migra OVAs del formato anterior (página con scroll y Tailwind) al formato de diapositivas por familias, crea OVAs nuevos desde una guía de aprendizaje o revisa un OVA del formato nuevo. Úsala cuando alguien del equipo pida migrar, convertir o pasar un OVA (o una unidad o materia entera) al formato nuevo, crear un OVA, o revisar o corregir uno de diapositivas, aunque no diga «skill».
+name: asistente-ova
+description: Asistente OVA. Migra OVAs del formato anterior (página con scroll y Tailwind) al formato de diapositivas por familias, crea OVAs nuevos desde una guía de aprendizaje o revisa un OVA del formato nuevo. Úsala cuando alguien del equipo pida migrar, convertir o pasar un OVA (o una unidad o materia entera) al formato nuevo, crear un OVA, o revisar o corregir uno de diapositivas, aunque no diga «skill».
 ---
 
-# OVAs en formato de diapositivas
+# Asistente OVA
 
-Esta skill guía tres trabajos sobre el repositorio de OVAs de CINTIA: **migrar**, **crear** y **revisar**. Todo lo que le escribas a la persona va en español, claro y sin jerga técnica: muchos miembros del equipo no son programadores.
+Esta guía la usan Claude Code (`/asistente-ova`) y Codex (`$asistente-ova`, que la lee desde `.agents/skills/asistente-ova/`). Guía tres trabajos sobre el repositorio de OVAs de CINTIA: **migrar**, **crear** y **revisar**. Todo lo que le escribas a la persona va en español, claro y sin jerga técnica: muchos miembros del equipo no son programadores.
 
 Antes de empezar, lee lo que vas a necesitar:
 
@@ -88,6 +88,17 @@ Para un OVA del formato nuevo:
 
 No corrijas nada sin que la persona lo pida. Si lo pide, corrige y vuelve a correr los dos scripts.
 
+## 6. Si el trabajo queda a medias
+
+Puede pasar: la persona te interrumpe, falta un dato, aparece un error que no sabes resolver o se acaba la conversación. Nunca termines en silencio. Antes de cerrar, dile a la persona:
+
+- en qué OVA y en qué paso quedaste (por ejemplo, «Migrar, paso 6: revisión visual»);
+- qué quedó hecho y qué falta, en una lista corta;
+- qué archivos cambiaron sin commit, y si se pueden conservar o conviene descartarlos;
+- si hay algo del formato anterior que todavía sobra (`tailwind.css`, `js/`, imágenes sin usar).
+
+Un OVA a medias conserva `estado: "borrador"` en `ova.json`. Si la persona quiere guardar el avance, haz un commit en la rama con un mensaje que empiece por «Borrador:», para que quien siga sepa que no está terminado.
+
 ## Lo que nunca se hace
 
 - Editar `comun/` (motor, estilos de familia, librerías) dentro de una migración. Lo que un OVA necesite aparte va en su propio `ova.css`, enlazado después del CSS de la familia. Si un componente sirve a toda la familia, propónlo en un PR aparte.
@@ -96,3 +107,4 @@ No corrijas nada sin que la persona lo pida. Si lo pide, corrige y vuelve a corr
 - Cambiar los objetivos de la guía o mencionar la guía ante el estudiante.
 - Cambiar la ruta del OVA al migrarlo.
 - Hacer push o abrir un PR sin que la persona lo pida, o trabajar sobre `main`.
+- Dejar un trabajo a medias sin decir en qué paso quedó y qué falta.
