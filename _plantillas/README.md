@@ -24,7 +24,7 @@ Todo lo demás (Reveal, GSAP, fuentes, íconos, el motor y el estilo de la famil
 
 ## Cómo se usa
 
-Lo normal es no copiarla a mano: la skill del repositorio (`/ova` en Claude Code, o [`AGENTS.md`](../AGENTS.md) en Codex) la copia, la llena y la revisa. Ver [`MIGRAR.md`](../MIGRAR.md).
+Lo normal es no copiarla a mano: el Asistente OVA (`/asistente-ova` en Claude Code, `$asistente-ova` en Codex) la copia, la llena y la revisa. Ver [`MIGRAR.md`](../MIGRAR.md).
 
 Si la usas a mano:
 

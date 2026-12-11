@@ -4,7 +4,7 @@ Este repositorio guarda los OVAs (Objetos Virtuales de Aprendizaje) de CINTIA, U
 
 ## Migrar, crear o revisar un OVA
 
-Si te piden migrar un OVA al formato nuevo, crear uno o revisar uno de diapositivas, **lee y sigue [`.claude/skills/ova/SKILL.md`](.claude/skills/ova/SKILL.md)** y sus referencias en `.claude/skills/ova/referencia/`. Es la misma guía que usa Claude Code con `/ova`. Empieza por el menú inicial (modo, alcance, familia y fuente) y respeta el punto de control: muestra el guion de láminas y espera el visto bueno antes de generar.
+Si te piden migrar un OVA al formato nuevo, crear uno o revisar uno de diapositivas, usa el **Asistente OVA**: **lee y sigue [`.claude/skills/asistente-ova/SKILL.md`](.claude/skills/asistente-ova/SKILL.md)** y sus referencias en `.claude/skills/asistente-ova/referencia/`. Es la misma guía que abre Claude Code con `/asistente-ova` y Codex con `$asistente-ova` (su entrada está en `.agents/skills/asistente-ova/`). Empieza por el menú inicial (modo, alcance, familia y fuente) y respeta el punto de control: muestra el guion de láminas y espera el visto bueno antes de generar.
 
 ## Los dos formatos
 

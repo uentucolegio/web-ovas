@@ -32,13 +32,17 @@ El OVA migrado **reemplaza al anterior en la misma carpeta**, así que los enlac
 ## Migrar, paso a paso
 
 1. **Actualiza `main`** antes de empezar: `git checkout main` y `git pull`.
-2. **Abre el agente** en la carpeta del repositorio y pídele el trabajo:
-   - Claude Code: escribe `/ova`, o pide en palabras «migra la unidad 2 de Inglés II».
-   - Codex: «Migra la unidad 2 de Inglés II siguiendo AGENTS.md».
+2. **Abre el Asistente OVA** en la carpeta del repositorio y cuéntale qué necesitas, por ejemplo «Quiero migrar un OVA de Inglés II del segundo semestre técnico». No necesitas conocer la ruta: el asistente te ayuda a encontrar el material.
+   - Claude Code: escribe `/asistente-ova`, o pide el trabajo en palabras.
+   - Codex: selecciónalo en el selector de skills o escribe `$asistente-ova`.
+
+   Es el mismo asistente en los dos: la guía vive en `.claude/skills/asistente-ova/`, y `.agents/skills/asistente-ova/` solo le dice a Codex dónde leerla. Si no aparece después de actualizar el repositorio, reinicia el agente y vuelve a abrir el proyecto.
 3. **Responde el menú.** El agente te pregunta:
    - el modo: migrar, crear o revisar;
    - el alcance: un OVA, una unidad o la materia;
    - la familia. Deja la automática salvo que haya una razón fuerte; si eliges otra, anota el motivo en el PR.
+
+   Al migrar, el agente mira cada imagen del OVA anterior y en el guion te dice qué hará con ella: usarla en una lámina, rehacerla como parte interactiva o borrarla porque es decorativa.
 4. **Aprueba el guion.** Antes de generar nada, el agente te muestra una tabla con las láminas de cada OVA: qué dice cada una y qué hace el estudiante ahí. Léela con calma. Este es el momento de pedir cambios («la misión 2 tiene que ser la actividad de la entrevista», «junta estas dos láminas»).
 5. **Espera.** El agente genera el OVA, lo valida y lo revisa en computador y en celular. Corrige lo que encuentre.
 6. **Revisa tú.** El agente te da la ruta de `_capturas/.../revision.html`: ábrela en el navegador y verás todas las láminas de un vistazo, con los problemas marcados en naranja. Para jugar el OVA de verdad:
@@ -46,19 +50,27 @@ El OVA migrado **reemplaza al anterior en la misma carpeta**, así que los enlac
    node scripts/servir.mjs
    ```
    y abre `http://localhost:8732/<ruta del OVA>/`. Prueba los descubrimientos, las misiones y la evaluación hasta el final.
-7. **Pide cambios** en palabras, como a una persona («el título de la portada es muy largo», «la pregunta 3 tiene dos respuestas correctas»). Cuando estés conforme, pídele que suba la rama y abra el Pull Request.
-8. **Pull Request.** El validador corre solo en GitHub. Una persona responsable revisa y fusiona.
+7. **Pide cambios** en palabras, como a una persona («el título de la portada es muy largo», «la pregunta 3 tiene dos respuestas correctas»).
+8. **Entrégalo para revisión.** Cuando estés conforme, el agente te pregunta si lo sube. Si dices que sí, sube tu rama y te da tres cosas: un enlace, el texto del Pull Request listo para copiar y los pasos. Abre el enlace, pega el texto y pulsa «Create pull request». El validador corre solo en GitHub, y una persona responsable revisa y fusiona.
 
 ## Crear un OVA nuevo
 
-Igual que migrar, pero en el menú eliges «crear» y le das al agente la **guía de aprendizaje** de la unidad (el PDF o el Word). El OVA conserva de la guía:
+### Qué tener a mano
 
-- los objetivos;
-- las actividades;
-- los recursos;
-- la bibliografía.
+- **La guía de aprendizaje de la unidad** (obligatoria), en PDF o Word. Sin guía no se crea un OVA.
+- **Material adicional** (opcional): una presentación del docente, notas, ejemplos propios o imágenes que quieras usar.
 
-El contenido complementario y la evaluación los escribe el agente, y tú los apruebas en el guion.
+Para entregárselos al agente, adjúntalos en el chat o déjalos en la carpeta `_fuentes/` del repositorio. Esa carpeta no se sube a GitHub. Si el agente no logra leer un Word o un PowerPoint, te pedirá que lo guardes como PDF.
+
+### Cómo va
+
+1. **Dónde va el OVA.** El agente te pregunta, una cosa a la vez, el programa, el semestre, la materia, la unidad y el nombre del tema. Te muestra las opciones que ya existen, así que no necesitas saber cómo se llaman las carpetas. Al final te muestra la ruta que armó para que la confirmes.
+2. **La guía y el material.** Se los entregas como dice arriba.
+3. **La ficha de la guía.** Antes de proponer láminas, el agente te muestra lo que entendió de la guía: los objetivos, las actividades, los recursos, la bibliografía y las imágenes. También te señala lo que falta o está incompleto. Revísala con cuidado: si algo está mal aquí, todo el OVA sale mal.
+4. **El guion.** Igual que al migrar: lo apruebas antes de que se genere nada.
+5. **Desde aquí, igual que migrar**: el agente genera, valida y revisa, tú lo pruebas y pides cambios, y al final te ayuda a entregarlo para revisión.
+
+El OVA conserva de la guía los objetivos, las actividades, los recursos y la bibliografía. El contenido complementario y la evaluación los escribe el agente, apoyándose en tu material adicional, y tú los apruebas en el guion. El agente nunca descarga imágenes de internet: solo usa las de la guía, las de tu material y los QR de los recursos.
 
 ## Revisar un OVA
 
@@ -82,5 +94,7 @@ Las dos aceptan la carpeta de un OVA, de una unidad o de una materia.
 **¿Puedo cambiar el estilo de una familia?** No dentro de una migración. Los cambios a `comun/` (motor, estilos y librerías) afectan a todos los OVAs y van en un PR aparte, revisado con más cuidado.
 
 **El validador dice que quedan textos `[[…]]`.** Son partes de la plantilla que el agente no llenó. Pídele que las complete.
+
+**El validador dice que hay imágenes pesadas o que sobran.** Las que sobran son del formato anterior y el OVA ya no las usa: se borran. Las pesadas tardan en cargar en el celular; pídele al agente que las reduzca, o ejecuta `node scripts/reducir-imagenes.mjs <ruta del OVA>`. Las deja en WebP y corrige los nombres en el OVA.
 
 **La revisión visual dice que algo «se sale de la lámina».** Hay más contenido del que cabe en la pantalla. La solución es dividirlo en dos láminas, no achicar la letra.

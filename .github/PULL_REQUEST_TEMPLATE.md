@@ -13,7 +13,7 @@
 
 - Formato: [ ] diapositivas (migrado) · [ ] diapositivas (nuevo) · [ ] anterior
 - Familia (solo diapositivas):
-  <!-- Si no es la de la materia según .claude/skills/ova/referencia/familias.md, explica por qué. -->
+  <!-- Si no es la de la materia según .claude/skills/asistente-ova/referencia/familias.md, explica por qué. -->
 
 ## Lista de verificación (obligatoria)
 

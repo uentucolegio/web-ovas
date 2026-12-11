@@ -44,11 +44,12 @@ const SECCIONES = ['introduccion', 'objetivos', 'contenido', 'actividades', 'eva
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;   // minúsculas, números y guiones
 // "piloto" guarda los prototipos de cada familia, "_plantillas" las plantillas del formato
 // nuevo y "comun" lo que comparten: no son OVAs, quedan fuera de la validación.
-const IGNORAR = new Set(['_template', '_plantillas', 'comun', 'node_modules', 'scripts', '.git', '.github', 'piloto']);
+const IGNORAR = new Set(['_template', '_plantillas', '_fuentes', '_capturas', 'comun', 'node_modules', 'scripts', '.git', '.github', 'piloto']);
 // Formato nuevo
 const FAMILIAS = ['idiomas', 'laboratorio', 'pizarra', 'taller', 'sala'];
 const CDN = /https?:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.tailwindcss\.com|code\.jquery\.com|ajax\.googleapis\.com)/i;
 const MARCADOR = /\[\[[^\]]*\]\]/;         // lo que hay que reemplazar en las plantillas: [[…]]
+const LIMITE_IMG_KB = 500;                 // desde aquí una imagen se considera pesada
 const clavesOva = new Map();               // clave de progreso → OVA (deben ser únicas)
 const formatoNuevo = new Map();            // OVA → true si está en el formato nuevo
 const HORNEAR = 'npx tailwindcss@3.4.17 -o tailwind.css --content "./**/*.{html,js}" --minify';
@@ -233,6 +234,26 @@ function reglasFormatoNuevo(dir, rel, html, partes) {
   else if (clavesOva.has(clave)) err(rel, `La clave de progreso "${clave}" ya la usa ${clavesOva.get(clave)}: los dos OVAs se pisarían el avance del estudiante.`,
     'Cambia la clave en OVA.crear por una propia, por ejemplo ova-<nombre-de-la-carpeta>-v1.');
   else clavesOva.set(clave, rel);
+
+  // N6) Imágenes: las que sobran del formato anterior y las que pesan demasiado
+  const carpetaImg = join(dir, 'img');
+  if (existsSync(carpetaImg)) {
+    const codigo = html + '\n' + js + '\n' + leerSiExiste(join(dir, 'ova.css'));
+    const sobran = [], pesadas = [];
+    for (const n of readdirSync(carpetaImg)) {
+      const ruta = join(carpetaImg, n);
+      if (!/\.(png|jpe?g|webp|gif|svg)$/i.test(n) || !statSync(ruta).isFile()) continue;
+      const kb = Math.round(statSync(ruta).size / 1024);
+      if (!codigo.includes('img/' + n)) sobran.push(`${n} (${kb} KB)`);
+      else if (kb > LIMITE_IMG_KB && !n.startsWith('qr-')) pesadas.push(`${n} (${kb} KB)`);
+    }
+    if (sobran.length)
+      warn(rel, `Hay imágenes en img/ que el OVA no usa: ${sobran.join(', ')}. Ocupan espacio en el repositorio sin servir para nada.`,
+        'Bórralas. Si alguna tiene contenido que valga la pena (un diagrama, una tabla), úsala en una lámina con su texto alternativo.');
+    if (pesadas.length)
+      warn(rel, `Hay imágenes de más de ${LIMITE_IMG_KB} KB: ${pesadas.join(', ')}. Tardan en cargar en el celular del estudiante.`,
+        `Redúcelas con: node scripts/reducir-imagenes.mjs ${rel}`);
+  }
 
   return { js, familia: ficha && ficha.familia };
 }
