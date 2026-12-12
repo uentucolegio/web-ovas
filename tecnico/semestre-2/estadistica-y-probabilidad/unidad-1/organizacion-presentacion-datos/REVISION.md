@@ -40,3 +40,41 @@ Se conservaron las 21 láminas, los objetivos, las siete secciones, la clave de 
 El validador de estructura pasó. Se usó la comprobación de láminas del revisor institucional en un ensayo focalizado con Chrome sin interfaz y anchos de 1280, 390 y 320 píxeles. Tras paginar la hoja se repitió la comprobación de la lámina 12. Sin desbordamientos detectados en los estados comprobados. La descarga de eLens se bloqueó deliberadamente al simular la falta de internet. Las pruebas de esta ronda no cubren los demás temas ni sustituyen las verificaciones pendientes de la guía oficial, eLens con conexión y dispositivos físicos.
 
 Evidencias en la subcarpeta local `ajustes/` de la galería. Las capturas generales de la ronda anterior son históricas.
+
+## Auditoría transversal de compatibilidad · OVA 2 · 12 de diciembre de 2026
+
+**Del dato al gráfico** · PR #101 · Base auditada 1edd769900e00e99ad5dcee56a46d0cd1b0e92d9. Se repitieron los recorridos con el ajuste local. Esta actualización local no informa una nueva comprobación de GitHub.
+
+### Evidencia directa
+
+- Chrome real en macOS sin interfaz. Recuento, tablas, laboratorio gráfico, hoja de cálculo, decisiones editoriales y descarga de La Voz del Aula en PNG.
+- WebKit mediante WKWebView temporal en macOS. Recorrido programado con servidor local y HTTPS externo bloqueado. Se recuperó el avance al recargar en la misma sesión.
+- En ambos entornos se comprobaron 21 láminas disponibles, 5 descubrimientos, 3 misiones, 170 XP, 4 insignias y 10/10 aciertos con respuestas conocidas. Se registró retroalimentación en los aciertos y se comprobó un error en Chrome durante la auditoría. El puntaje de prueba no corresponde a un estudiante.
+- Validadores institucionales de estructura y revisión visual sin errores. Dos avisos de descarga por bloqueo de la red externa, uno por perfil. No se repitieron pruebas combinatorias al permanecer intacto el JavaScript.
+
+### Emulación, accesibilidad y alcance
+
+Chrome con vistas de 1280 × 800, 768 × 1024, 390 × 844 y 320 × 844. Se recorrieron las láminas en los cuatro tamaños. Enter con foco y clic avanzaron desde la portada en computador. El toque emulado avanzó en los tres tamaños restantes. La activación programada del recorrido completo no sustituye una auditoría integral por método de entrada.
+
+### Carga y continuidad de la sesión
+
+| Medición | Contenido útil en bytes | Transferencia estimada en bytes | Carga en segundos |
+|---|---:|---:|---:|
+| Base auditada | 498.016 | 503.139 | 8,70 |
+| Ajuste local | 501.776 | 507.499 | 8,77 |
+
+Chrome a 1280 px en servidor local, caché desactivada, 512 kb/s de bajada, 128 kb/s de subida y 300 ms de latencia. Se incluyen motor, bibliotecas, estilos y fuentes compartidos. Se excluyen eLens bloqueado y los enlaces externos. La transferencia incluye cabeceras y la consulta auxiliar de favicon con respuesta 404. Son mediciones individuales, no garantías de rendimiento.
+
+Tras cortar la red con la página cargada se completó el recorrido y la evaluación y se descargó el PNG. La recarga desconectada falló. Al reconectar y volver al mismo origen se recuperaron los XP, descubrimientos, misiones e insignias. No se garantiza la conservación de todas las respuestas parciales.
+
+En la lámina 19 se sustituyó la carga diferida por carga inmediata. Los dos archivos originales (3.758 bytes en total) y sus enlaces de YouTube y Educaplay siguen idénticos. Antes, ambos QR quedaban en blanco al abrir Recursos tras el corte. Ahora los dos miden 150 px de ancho natural al cargar y al cortar. Core Image leyó ambos códigos desde las capturas de 1280 y 320 px. Poder leer el QR sin red no da acceso a su destino externo. La nota de la lámina 12 pasó de 12 a 22 px de margen CSS. En la vista de 768 px la separación renderizada pasó de unos 7 a 12,7 px sin el aviso anterior. Se midieron 22 px en los dos anchos de celular.
+
+### Evidencia indirecta y pendientes
+
+- Chrome aporta evidencia indirecta para Chromium y WebKit para Safari. Pendiente prueba directa de esta versión en Safari, Edge, Firefox, Samsung Internet, Windows, Android, iPhone, tabletas físicas y equipos de recursos limitados.
+- Pendientes eLens conectado, lectura audible y lector de pantalla, recorrido de teclado completo, contraste, cámara física, enlaces y destinos finales, conexión rural real y almacenamiento restringido. Mantener pendientes académicos, guía oficial y bibliografía hasta contraste documental.
+- Consultar con CINTIA el inicio sin conexión antes de proponer cambios en componentes compartidos. No se implementó almacenamiento adicional.
+
+### Estándar de trabajo para los nueve OVAs
+
+En cada entrega, diseñar un producto descargable que refleje el aprendizaje y la narrativa propios. Registrar compatibilidad por navegador, motor, dispositivo y método de entrada. Medir con red limitada, interrupción y reconexión. Optimizar recursos preservando calidad. Probar progreso persistente, premios sin duplicados, evaluación independiente y accesibilidad. Conservar evidencias visuales reales, registros y límites en REVISION.md. Este estándar no certifica retroactivamente las pruebas pendientes.
