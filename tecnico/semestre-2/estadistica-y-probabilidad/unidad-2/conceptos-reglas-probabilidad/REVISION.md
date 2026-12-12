@@ -67,3 +67,41 @@ Evidencias seleccionadas del recorrido de prueba
 - [Laboratorio de independencia](evidencias/independencia.jpg)
 - [Mi ruta con 120 XP y tres estados de misión](evidencias/mi-ruta.jpg)
 - [Pasaporte en celular con los cinco sellos](evidencias/pasaporte-movil.jpg)
+
+## Auditoría transversal de compatibilidad · OVA 4 · 12 de diciembre de 2026
+
+**Exploradores del azar** · PR #103 · Base auditada 0058b50ac3c13c6573bd1f542ae93342e2599dbb. Se repitieron los recorridos con el ajuste local. Esta actualización local no informa una nueva comprobación de GitHub.
+
+### Evidencia directa
+
+- Chrome real en macOS sin interfaz. Escala de probabilidad, ensayos aleatorios, cartas, independencia, misiones y bitácora en PNG.
+- WebKit mediante WKWebView temporal en macOS. Recorrido programado con servidor local y HTTPS externo bloqueado. Se recuperó el avance al recargar en la misma sesión.
+- En ambos entornos se comprobaron 23 láminas disponibles, 8 descubrimientos, 3 misiones, 190 XP, 5 insignias y 10/10 aciertos con respuestas conocidas. Se registró retroalimentación en los aciertos y se comprobó un error en Chrome durante la auditoría. El puntaje de prueba no corresponde a un estudiante.
+- Validadores institucionales de estructura y revisión visual sin errores. Dos avisos de descarga por bloqueo de la red externa, uno por perfil. No se repitieron pruebas combinatorias al permanecer intacto el JavaScript.
+
+### Emulación, accesibilidad y alcance
+
+Chrome con vistas de 1280 × 800, 768 × 1024, 390 × 844 y 320 × 844. Se recorrieron las láminas en los cuatro tamaños. Enter con foco y clic avanzaron desde la portada en computador. El toque emulado avanzó en los tres tamaños restantes. La activación programada del recorrido completo no sustituye una auditoría integral por método de entrada.
+
+### Carga y continuidad de la sesión
+
+| Medición | Contenido útil en bytes | Transferencia estimada en bytes | Carga en segundos |
+|---|---:|---:|---:|
+| Base auditada | 581.539 | 587.262 | 9,99 |
+| Ajuste local | 537.494 | 543.217 | 9,31 |
+
+Chrome a 1280 px en servidor local, caché desactivada, 512 kb/s de bajada, 128 kb/s de subida y 300 ms de latencia. Se incluyen motor, bibliotecas, estilos y fuentes compartidos. Se excluyen eLens bloqueado y los enlaces externos. La transferencia incluye cabeceras y la consulta auxiliar de favicon con respuesta 404. Son mediciones individuales, no garantías de rendimiento.
+
+Tras cortar la red con la página cargada se completó el recorrido y la evaluación y se descargó el PNG. La recarga desconectada falló. Al reconectar y volver al mismo origen se recuperaron los XP, descubrimientos, misiones e insignias. No se garantiza la conservación de todas las respuestas parciales.
+
+Lámina 21. Se recomprimieron los datos PNG sin cambiar cabecera ni flujo de píxeles descomprimido. Se conservaron 1000 × 1000 px, proporciones, contraste y transparencia. Video de 34.078 a 12.014 bytes y juego de 33.888 a 11.907 bytes. Ahorro de 44.045 bytes (64,8 % de los QR). Vision y Core Image leyeron antes y después los originales y copias de prueba a 250 px. Core Image leyó también ambos QR desde capturas a 320, 390, 768 y 1280 px. Direcciones codificadas idénticas, q.me-qr.com/hczvv4hu para el video y q.me-qr.com/hdyxh94n para el juego. No se verificó la redirección de ME-QR hasta los destinos finales ni el escaneo con una cámara física.
+
+### Evidencia indirecta y pendientes
+
+- Chrome aporta evidencia indirecta para Chromium y WebKit para Safari. Pendiente prueba directa de esta versión en Safari, Edge, Firefox, Samsung Internet, Windows, Android, iPhone, tabletas físicas y equipos de recursos limitados.
+- Pendientes eLens conectado, lectura audible y lector de pantalla, recorrido de teclado completo, contraste, cámara física, enlaces y destinos finales, conexión rural real y almacenamiento restringido. Mantener pendientes académicos, guía oficial y bibliografía hasta contraste documental.
+- Consultar con CINTIA el inicio sin conexión antes de proponer cambios en componentes compartidos. No se implementó almacenamiento adicional.
+
+### Estándar de trabajo para los nueve OVAs
+
+En cada entrega, diseñar un producto descargable que refleje el aprendizaje y la narrativa propios. Registrar compatibilidad por navegador, motor, dispositivo y método de entrada. Medir con red limitada, interrupción y reconexión. Optimizar recursos preservando calidad. Probar progreso persistente, premios sin duplicados, evaluación independiente y accesibilidad. Conservar evidencias visuales reales, registros y límites en REVISION.md. Este estándar no certifica retroactivamente las pruebas pendientes.
