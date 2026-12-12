@@ -194,10 +194,17 @@ function alClic(b){
  }
 }
 // El arrastre y la selección por teclado comparten la misma asignación.
+// El motor sigue siendo la única fuente de logros y XP.
+const expediente=ova.estado.expediente ||= {};
+const pruebas={};
 function mision(id,fichas,destinos,solucion){
  const root=$('#'+id),banco=$('.banco',root),zonas=$('.zonas',root),msg=$('.msg',root);
  let sel=null;
- const valores=Array(fichas.length).fill(-1);
+ const registro=expediente[id] ||= {};
+ const valida=a=>Array.isArray(a)&&a.length===fichas.length&&a.every(v=>Number.isInteger(v)&&v>=-1&&v<destinos.length);
+ const valores=valida(registro.borrador)?registro.borrador.slice():Array(fichas.length).fill(-1);
+ pruebas[id]={fichas,destinos,registro,valida};
+ function recordar(){registro.borrador=valores.slice();ova.guardar()}
  banco.innerHTML=fichas.map((s,i)=>boton(s,'draggable="true" data-f="'+i+'"')).join('');
  zonas.innerHTML=destinos.map((s,i)=>boton(s+'<span></span>','data-z="'+i+'"')).join('');
  function pintar(){
@@ -214,7 +221,7 @@ function mision(id,fichas,destinos,solucion){
  function mover(j){
   if(sel===null){msg.textContent='Primero selecciona una ficha.';return;}
   if(id==='m2'&&valores.includes(j))valores[valores.indexOf(j)]=-1;
-  valores[sel]=j;
+  valores[sel]=j;recordar();
   const razones=id==='m1'?[
    'La red preferida nombra una categoría sin orden.',
    'Los hermanos se cuentan en unidades enteras.',
@@ -243,10 +250,11 @@ function mision(id,fichas,destinos,solucion){
   b.ondragleave=()=>b.classList.remove('espera');
   b.ondrop=e=>{e.preventDefault();mover(j);};
  });
- $('[data-clear]',root).onclick=()=>{valores.fill(-1);sel=null;msg.textContent='Puedes intentarlo otra vez.';pintar();};
+ $('[data-clear]',root).onclick=()=>{valores.fill(-1);recordar();sel=null;msg.textContent='Puedes intentarlo otra vez.';pintar();};
  $('[data-check]',root).onclick=e=>{
   const i=valores.findIndex((v,i)=>v!==solucion[i]);
   if(i<0){
+   registro.confirmado=valores.slice();recordar();
    const nueva=completarMision(id,id,40,e.currentTarget);
    msg.textContent='¡Todo correcto! '+(nueva?'Ganaste 40 XP y una insignia.':'Ya recibiste esta recompensa.');
   }else if(id==='m2'){
@@ -397,10 +405,173 @@ document.addEventListener('ova:respuesta',({detail})=>{
 new MutationObserver(actualizarQuiz).observe(quizBox,{childList:true});
 
 
+// Expediente local. La previsualización y la descarga usan el mismo lienzo.
+const archivo=document.createElement('dialog');
+archivo.id='expediente';archivo.setAttribute('aria-labelledby','tituloCaso');
+archivo.innerHTML=`
+<header><h2 id="tituloCaso">Mi informe de investigación</h2><button type="button" id="cerrarCaso" autofocus>Cerrar ×</button></header>
+<div class="carpeta"><div class="fichaCaso">
+<div class="resumenCaso"><b id="avanceCaso"></b><progress aria-label="Experiencia de la investigación" max="140"></progress><span id="pistasCaso"></span></div>
+<div id="sinRegistro" hidden></div><label>Nombre opcional<input id="autorCaso" maxlength="80" autocomplete="off" placeholder="Tu nombre"></label>
+<div class="consejoCaso">${retrato}<span><b>Lía · Analista de campo</b>¿Qué investigarías en tu comunidad? Explica qué datos recogerías y cómo los clasificarías.</span></div>
+<label>Mi reflexión<textarea id="notaCaso" maxlength="600" rows="4" placeholder="En mi colegio investigaría…"></textarea></label>
+<small id="guardadoCaso"></small>
+<button type="button" id="pngCaso">Descargar expediente PNG</button>
+<div role="status" id="avisoCaso"></div>
+<details><summary>Consultar evidencias en texto</summary><div id="textoCaso"></div></details>
+</div><div class="vistaCaso"><button type="button" aria-pressed="false" id="zoomCaso">Ampliar vista previa</button>
+<div class="papelCaso" tabindex="0" aria-label="Vista previa desplazable"><canvas role="img" aria-label="Informe de nueve apartados. Disponible también en Consultar evidencias en texto."></canvas></div></div></div>`;
+document.body.append(archivo);
+const campo=s=>archivo.querySelector(s),autor=campo('#autorCaso'),nota=campo('#notaCaso'),papel=campo('canvas'),zoom=campo('#zoomCaso');
+const E=ova.estado;
+for(const n of [16,18]){
+ const lead=hojas[n-1].querySelector('.lead');
+ lead.classList.add('conCaso');
+ const label=document.createElement('span');
+ label.textContent=n===16?'Elige una parada. Cada pista vale 10 XP y cada misión, 40 XP.':'Elige o arrastra cada término a su pista. Sobra uno.';
+ const abrir=document.createElement('button');abrir.className='btn abrirCaso';abrir.type='button';abrir.textContent='Mi informe de investigación';abrir.setAttribute('aria-haspopup','dialog');
+ abrir.onclick=()=>{
+  autor.value='';nota.value=expediente.nota||'';zoom.setAttribute('aria-pressed','false');zoom.textContent='Ampliar vista previa';
+  campo('details').open=false;campo('#avisoCaso').textContent='';archivo.showModal();archivo.scrollTop=0;estadoNota();dibujarCaso();
+  campo('.papelCaso').scrollTo(0,0);
+ };
+ lead.replaceChildren(label,abrir);
+}
+campo('#cerrarCaso').onclick=()=>archivo.close();
+archivo.addEventListener('keydown',e=>e.stopPropagation());
+zoom.onclick=()=>{
+ const grande=zoom.getAttribute('aria-pressed')!=='true';
+ zoom.setAttribute('aria-pressed',grande);zoom.textContent=grande?'Reducir vista previa':'Ampliar vista previa';
+};
+function estadoNota(){
+ let guardada=false;
+ try{guardada=JSON.parse(localStorage.getItem('ova-conceptos-fundamentales-estadistica-v1'))?.expediente?.nota===nota.value}catch{}
+ campo('#guardadoCaso').textContent=nota.value.length+'/600 · '+(guardada?'Reflexión guardada en este navegador.':nota.value?'No se pudo guardar. Descarga tu copia.':'El nombre solo se usa en esta vista y el PNG.');
+}
+let esperaCaso;
+autor.oninput=nota.oninput=()=>{
+ expediente.nota=nota.value;ova.guardar();estadoNota();campo('#avisoCaso').textContent='';
+ clearTimeout(esperaCaso);esperaCaso=setTimeout(dibujarCaso,160);
+};
+const ilustracion=source=>new Promise(resolve=>{
+ const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source);
+});
+let arteCaso,versionCaso=0;
+async function dibujarCaso(){
+ const turno=++versionCaso;
+ arteCaso ||= Promise.all([retrato,...$$('.insignia svg').map(e=>e.outerHTML)].map(ilustracion));
+ const [lia,...sellos]=await arteCaso;
+ if(turno!==versionCaso)return;
+ const verdes='#103f35',verde='#126452',oro='#ffda70',tinta='#193f37',gris='#465e59',menta='#dcf1e7',crema='#fffbef';
+ const g=papel.getContext('2d'),res=[],cola=[];
+ const pct=(100*E.xp/140).toLocaleString('es-CO',{maximumFractionDigits:1})+' %';
+ const pistas=ruta.slice(0,6).map(([k,,s])=>[s,!!E.descubrimientos[k]]);
+ const ganadas=$$('.insignia').map(e=>[$('b',e).textContent,!!E.insignias[e.dataset.insignia]]);
+ const antiguas=['m1','m2'].filter(id=>E.misiones[id]&&!pruebas[id].valida(pruebas[id].registro.confirmado));
+ const avisoHistoria=campo('#sinRegistro');
+ avisoHistoria.hidden=!antiguas.length;
+ avisoHistoria.textContent='Logro conservado sin respuestas guardadas · '+antiguas.map(id=>id.toUpperCase()).join(' y ')+'. Puedes repetir la misión para documentarla sin sumar XP.';
+ const total=a=>a.filter(x=>x[1]).length;
+ campo('#avanceCaso').textContent=E.xp+' / 140 XP  ·  '+pct;campo('progress').value=E.xp;
+ campo('#pistasCaso').textContent=total(pistas)+'/6 pistas · '+['m1','m2'].filter(id=>E.misiones[id]).length+'/2 misiones · '+total(ganadas)+'/3 insignias';
+ const caja=(x,y,w,h,c,r=0)=>cola.push(()=>{g.fillStyle=c;g.beginPath();if(r&&g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fill()});
+ const letra=(s,b)=> (b?'bold ':'')+s+'px Arial, sans-serif';
+ const t=(str,x,y,s=26,c=tinta,b=false,align='left')=>cola.push(()=>{g.font=letra(s,b);g.fillStyle=c;g.textAlign=align;g.fillText(str,x,y)});
+ const img=(a,x,y,w)=>{if(a)cola.push(()=>g.drawImage(a,x,y,w,w))};
+ const lineas=(str,w,s)=>{
+  g.font=letra(s,false);let out=[];
+  for(const par of str.split(/\r?\n/)){
+   let row='';
+   for(const word of par.split(/\s+/)){
+    if(row&&g.measureText(row+' '+word).width>w){out.push(row);row=''}
+    if(row)row+=' ';
+    for(const ch of word){if(g.measureText(row+ch).width>w){out.push(row);row=''}row+=ch}
+   }
+   out.push(row)
+  }
+  return out
+ };
+ let y=0;
+ const titulo=(num,label)=>{caja(50,y,56,40,oro,10);t(num,78,y+29,24,tinta,true,'center');t(label,122,y+30,31,verdes,true);res.push('\n'+num+' · '+label);y+=60};
+ const fecha=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+ const nombre=autor.value.trim()||'Sin nombre';
+ const reflexion=nota.value.trim().replace(/\n{3,}/g,'\n\n')||'Reflexión pendiente.';
+ caja(0,0,1080,238,verdes);caja(48,26,410,43,oro,9);t('ARCHIVO   /   ESTADÍSTICA   01',67,56,23,tinta,true);
+ t('Informe del detective',48,132,57,'white',true);t('de datos',48,197,57,oro,true);
+ t('Montería · Córdoba',360,194,26,'#afe5ce');
+ const sello=E.xp===140?'RUTA COMPLETA':E.xp?'EN CURSO':'CASO ABIERTO';
+ cola.push(()=>{
+  g.save();g.translate(594,47);g.rotate(-.055);g.strokeStyle='#a2ead4';g.lineWidth=3;
+  g.strokeRect(-111,-22,222,44);g.setLineDash([4,5]);g.strokeRect(-105,-16,210,32);
+  g.fillStyle='#a2ead4';g.font=letra(20,true);g.textAlign='center';g.fillText(sello,0,7);g.restore()
+ });
+ // Carpeta, fichas y lupa sobre la pizarra.
+ caja(773,66,223,130,'#d99a30',16);caja(773,46,91,55,'#d99a30',13);caja(795,39,173,133,'white',9);
+ [45,75,58,89].forEach((h,i)=>caja(810+i*37,148-h,23,h,i%2?verde:'#ecaa38',4));
+ caja(756,132,240,70,oro,14);t('PISTAS',781,177,24,tinta,true);
+ cola.push(()=>{g.strokeStyle='#74dec2';g.lineWidth=17;g.beginPath();g.arc(928,105,58,0,Math.PI*2);g.moveTo(970,147);g.lineTo(1031,208);g.stroke()});
+ y=264;titulo('01','Ficha de investigación');t(fecha,1025,y-31,24,gris,false,'right');
+ res.push(nombre+' · '+fecha);
+ for(const line of lineas(nombre,947,31)){t(line,57,y+18,31);y+=39}
+ y+=18;titulo('02','Pistas del recorrido');
+ pistas.forEach(([s,ok],i)=>{const x=52+i%3*330,z=y+Math.floor(i/3)*85;
+ caja(x,z,314,74,ok?menta:'#e8e9df',12);caja(x,z,8,74,ok?verde:'#a8aea5',4);
+ t(s,x+24,z+30,26,tinta,true);t(ok?'Resuelta · 10 XP':'Pendiente',x+24,z+59,22,gris);res.push(s+' · '+(ok?'Resuelta':'Pendiente'))});
+ y+=191;
+ let counts=[0,0],origen='';
+ for(const id of ['m1','m2']){
+  const {registro,fichas,destinos,valida}=pruebas[id],primera=id==='m1',completa=!!E.misiones[id];
+  const acreditada=completa&&valida(registro.confirmado),borrador=valida(registro.borrador)&&registro.borrador.some(i=>i>=0);
+  const datos=acreditada?registro.confirmado:borrador?registro.borrador:null;
+  const estado=completa?'Completada · 40 XP':datos?'En progreso':'Pendiente';
+  titulo(primera?'03':'04',primera?'Misión 1 · Clasificación de variables':'Misión 2 · Definiciones');
+  t(estado,1026,y-30,24,verde,true,'right');res.push(estado);
+  const aviso=acreditada?'Última entrega correcta. Los reintentos no sustituyen esta evidencia.':completa?'Respuestas históricas sin registrar.'+(datos?' Se muestra el nuevo borrador.':'') :datos?'Borrador sin validar. Revisa las asignaciones antes de confirmar.':'Aún no hay respuestas registradas.';
+  t(aviso,55,y+9,23,gris);res.push(aviso);y+=29;
+  if(datos){
+   const filas=primera?fichas.map((f,i)=>[f,destinos[datos[i]]]):destinos.map((s,j)=>[s,fichas[datos.indexOf(j)]]);
+   filas.forEach(([l,r],i)=>{caja(52,y,976,43,i%2?'#f5efdf':'white',5);t(l,68,y+30,25);t(r||'Sin asignar',1006,y+30,24,r?verde:gris,true,'right');res.push(l+' · '+(r||'Sin asignar'));y+=44});
+   if(primera){counts=counts.map((_,i)=>datos.filter(k=>k===i).length);origen=acreditada?'Entrega validada':'Borrador'}
+  }
+  y+=24
+ }
+ titulo('05','Radiografía de mis clasificaciones');
+ if(origen){
+  const caption=origen+' · '+(counts[0]+counts[1])+' de 6 fichas asignadas. Cada barra cuenta fichas.';
+  t(caption,55,y+8,23,gris);res.push(caption);y+=27;
+  counts.forEach((v,i)=>{const name=pruebas.m1.destinos[i];t(name,57,y+26,25,tinta,true);caja(272,y,676,30,'#e5e6d9',8);if(v)caja(272,y,676*v/6,30,i?'#d58a23':verde,8);t(String(v),997,y+26,26,tinta,true,'center');res.push(name+' · '+v);y+=48});
+ }else{const msg='Sin clasificaciones registradas para graficar.';t(msg,55,y+10,25,gris);res.push(msg);y+=40}
+ y+=12;titulo('06','Insignias de investigación');
+ ganadas.forEach(([s,ok],i)=>{const x=52+330*i;caja(x,y,314,178,ok?menta:'#eaece6',16);
+ if(ok)img(sellos[i],x+111,y+4,92);else{caja(x+133,y+39,48,40,gris,6);cola.push(()=>{g.strokeStyle=gris;g.lineWidth=7;g.beginPath();g.arc(x+157,y+40,15,Math.PI,2*Math.PI);g.stroke()})}
+ t(s,x+157,y+124,23,tinta,true,'center');t(ok?'Obtenida':'Bloqueada',x+157,y+155,22,gris,false,'center');res.push(s+' · '+(ok?'Obtenida':'Bloqueada'))});
+ y+=202;titulo('07','Balance del expediente');
+ const balance=campo('#avanceCaso').textContent+'   /   '+campo('#pistasCaso').textContent;
+ caja(52,y,976,96,verdes,16);t(balance,78,y+40,25,'white',true);caja(80,y+61,920,14,'#66897d',7);if(E.xp)caja(80,y+61,920*E.xp/140,14,oro,7);res.push(balance);y+=130;
+ titulo('08','Mi reflexión');img(lia,54,y,82);t('Lía · ¿Qué datos recogerías en tu comunidad?',152,y+34,28,verde,true);t('Explica cómo los clasificarías y para qué servirían.',152,y+67,25,gris);y+=109;
+ const lines=lineas(reflexion.split('\n').length>33?reflexion.replace(/\s+/g,' '):reflexion,913,28);caja(52,y,976,lines.length*38+42,'white',14);caja(52,y,8,lines.length*38+42,oro,4);
+ lines.forEach((s,i)=>t(s,82,y+44+i*38,28));res.push(reflexion);y+=lines.length*38+74;
+ caja(0,y,1080,108,verdes);t('09    LA U EN TU COLEGIO   /   CINTIA',52,y+43,25,oro,true);t('Universidad de Córdoba · Estadística y Probabilidad',52,y+81,25,'white');res.push('09 · La U en tu Colegio · CINTIA · Universidad de Córdoba');
+ papel.width=1080;papel.height=y+108;g.fillStyle=crema;g.fillRect(0,0,1080,papel.height);
+ for(const draw of cola)draw();
+ campo('#textoCaso').textContent=res.join('\n');return true
+}
+campo('#pngCaso').onclick=async e=>{
+ const b=e.currentTarget;b.disabled=true;clearTimeout(esperaCaso);
+ try{
+  if(!await dibujarCaso())throw Error();
+  const blob=await new Promise(resolve=>papel.toBlob(resolve,'image/png'));if(!blob)throw Error();
+  const a=document.createElement('a');a.download='Informe-detective.png';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  campo('#avisoCaso').textContent='PNG generado. Consulta las descargas de tu navegador.';
+ }catch{campo('#avisoCaso').textContent='No se pudo generar la imagen. Vuelve a intentarlo.'}
+ finally{b.disabled=false}
+};
+
 ova.arrancar({
  alIniciar:progreso,
  alClic,
- reveal:{controls:true,scrollActivationWidth:0,keyboardCondition:e=>!e.target.closest('input,select,textarea')&&!(e.target.closest('button,a')&&['Enter',' '].includes(e.key))},
+ reveal:{controls:true,scrollActivationWidth:0,keyboardCondition:e=>!archivo.open&&!e.target.closest('input,select,textarea')&&!(e.target.closest('button,a')&&['Enter',' '].includes(e.key))},
  animaciones:{portada:s=>{
   if(!MOVIMIENTO)return;
   ova.registrar(gsap.fromTo($$('.bar',s),{scaleY:0,svgOrigin:'0 400'},{scaleY:1,duration:.8,stagger:.12,ease:'power2.out'}));
