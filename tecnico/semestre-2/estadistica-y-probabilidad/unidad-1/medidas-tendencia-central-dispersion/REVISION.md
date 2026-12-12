@@ -74,3 +74,41 @@ Se conservaron las seis entradas originales. Los siguientes hallazgos son para r
 ### Pendientes de cierre institucional
 
 No se localizó una guía oficial de esta materia en la copia local del repositorio. Falta contrastar objetivos, contenidos, actividades, recursos y bibliografía con ella. Se verificó la conservación de los objetivos del original, las siete secciones, los créditos, los dos QR y las referencias. No se certifica correspondencia integral. Quedan pendientes la resolución de diferencias bibliográficas, el uso real de los recursos externos, la lectura con tecnología de asistencia, Safari y equipos físicos, la revisión de las justificaciones abiertas y las aprobaciones docente e institucional.
+
+## Auditoría transversal de compatibilidad · OVA 3 · 12 de diciembre de 2026
+
+**Estadística bajo la lupa** · PR #102 · Base auditada 32002ca2e8ec055ba0d23dedf0040c5df6a02b4e. Se reutilizaron las pruebas de la auditoría del mismo commit tras comprobar que no hubo cambios funcionales. Esta actualización local no informa una nueva comprobación de GitHub.
+
+### Evidencia directa
+
+- Chrome real en macOS sin interfaz. Media, mediana, moda, dispersión, valores extremos, calculadora, decisiones y descarga del informe de Montería en PNG.
+- WebKit mediante WKWebView temporal en macOS. Recorrido programado con servidor local y HTTPS externo bloqueado. Se recuperó el avance al recargar en la misma sesión.
+- En ambos entornos se comprobaron 25 láminas disponibles, 6 descubrimientos, 4 misiones, 220 XP, 5 insignias y 10/10 aciertos con respuestas conocidas. Se registró retroalimentación en los aciertos y se comprobó un error en Chrome durante la auditoría. El puntaje de prueba no corresponde a un estudiante.
+- Validadores institucionales de estructura y revisión visual sin errores. Dos avisos de descarga por bloqueo de la red externa, uno por perfil. No se repitieron pruebas combinatorias al permanecer intacto el JavaScript.
+
+### Emulación, accesibilidad y alcance
+
+Chrome con vistas de 1280 × 800, 768 × 1024, 390 × 844 y 320 × 844. Se recorrieron las láminas en los cuatro tamaños. Enter con foco y clic avanzaron desde la portada en computador. El toque emulado avanzó en los tres tamaños restantes. La activación programada del recorrido completo no sustituye una auditoría integral por método de entrada.
+
+### Carga y continuidad de la sesión
+
+| Medición | Contenido útil en bytes | Transferencia estimada en bytes | Carga en segundos |
+|---|---:|---:|---:|
+| Base auditada | 462.874 | 468.597 | 8,14 |
+
+
+Chrome a 1280 px en servidor local, caché desactivada, 512 kb/s de bajada, 128 kb/s de subida y 300 ms de latencia. Se incluyen motor, bibliotecas, estilos y fuentes compartidos. Se excluyen eLens bloqueado y los enlaces externos. La transferencia incluye cabeceras y la consulta auxiliar de favicon con respuesta 404. Son mediciones individuales, no garantías de rendimiento.
+
+Tras cortar la red con la página cargada se completó el recorrido y la evaluación y se descargó el PNG. La recarga desconectada falló. Al reconectar y volver al mismo origen se recuperaron los XP, descubrimientos, misiones e insignias. No se garantiza la conservación de todas las respuestas parciales.
+
+Sin intervención funcional, gráfica ni académica. YouTube, formularios, Wordwall y Netlify requieren conexión.
+
+### Evidencia indirecta y pendientes
+
+- Chrome aporta evidencia indirecta para Chromium y WebKit para Safari. Pendiente prueba directa de esta versión en Safari, Edge, Firefox, Samsung Internet, Windows, Android, iPhone, tabletas físicas y equipos de recursos limitados.
+- Pendientes eLens conectado, lectura audible y lector de pantalla, recorrido de teclado completo, contraste, cámara física, enlaces y destinos finales, conexión rural real y almacenamiento restringido. Mantener pendientes académicos, guía oficial y bibliografía hasta contraste documental.
+- Consultar con CINTIA el inicio sin conexión antes de proponer cambios en componentes compartidos. No se implementó almacenamiento adicional.
+
+### Estándar de trabajo para los nueve OVAs
+
+En cada entrega, diseñar un producto descargable que refleje el aprendizaje y la narrativa propios. Registrar compatibilidad por navegador, motor, dispositivo y método de entrada. Medir con red limitada, interrupción y reconexión. Optimizar recursos preservando calidad. Probar progreso persistente, premios sin duplicados, evaluación independiente y accesibilidad. Conservar evidencias visuales reales, registros y límites en REVISION.md. Este estándar no certifica retroactivamente las pruebas pendientes.
