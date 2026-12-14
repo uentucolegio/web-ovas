@@ -44,7 +44,8 @@ const SECCIONES = ['introduccion', 'objetivos', 'contenido', 'actividades', 'eva
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;   // minúsculas, números y guiones
 // "piloto" guarda los prototipos de cada familia, "_plantillas" las plantillas del formato
 // nuevo y "comun" lo que comparten: no son OVAs, quedan fuera de la validación.
-const IGNORAR = new Set(['_template', '_plantillas', '_fuentes', '_capturas', 'comun', 'node_modules', 'scripts', '.git', '.github', 'piloto']);
+// "menu" es el menú de Moodle (OVA, guía y recursos): tampoco es un OVA, pero su guias.csv se revisa abajo.
+const IGNORAR = new Set(['_template', '_plantillas', '_fuentes', '_capturas', 'comun', 'node_modules', 'scripts', '.git', '.github', 'piloto', 'menu']);
 // Formato nuevo
 const FAMILIAS = ['idiomas', 'laboratorio', 'pizarra', 'taller', 'sala'];
 const CDN = /https?:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.tailwindcss\.com|code\.jquery\.com|ajax\.googleapis\.com)/i;
@@ -552,6 +553,109 @@ for (const dir of ovas) {
       'Redacta cada objetivo iniciando con un verbo en infinitivo (ej: Identificar…, Explicar…, Aplicar…, Diseñar…).');
 }
 
+// --- Archivos del menú de Moodle (menu/guias.csv y menu/recursos.csv) --------
+// Cada fila apunta a la ruta de un OVA o de una unidad entera. Se leen como CSV: un
+// campo entre comillas puede llevar comas (por ejemplo, el título de un recurso).
+const GUIAS = 'menu/guias.csv';
+const RECURSOS = 'menu/recursos.csv';
+const ARCHIVOS_MENU = new Set([GUIAS, RECURSOS]);
+const resumenMenu = [];
+
+/** Filas de un CSV del menú, con su número de línea; null si el encabezado no es el esperado. */
+function leerCsvMenu(archivo, columnas) {
+  const filas = [];
+  readFileSync(join(ROOT, archivo), 'utf8').replace(/^﻿/, '').split(/\r?\n/).forEach((linea, i) => {
+    if (!linea.trim() || linea.trimStart().startsWith('#')) return;
+    const celdas = [];
+    let actual = '', comillas = false;
+    for (let k = 0; k < linea.length; k++) {
+      const c = linea[k];
+      if (comillas) {
+        if (c === '"' && linea[k + 1] === '"') { actual += '"'; k++; }
+        else if (c === '"') comillas = false;
+        else actual += c;
+      } else if (c === '"') comillas = true;
+      else if (c === ',') { celdas.push(actual.trim()); actual = ''; }
+      else actual += c;
+    }
+    celdas.push(actual.trim());
+    filas.push({ celdas, n: i + 1 });
+  });
+  const cab = filas.shift();
+  if (!cab || cab.celdas.join(',') !== columnas.join(',')) {
+    err(archivo, `La primera fila (sin contar los comentarios con #) tiene que ser exactamente: ${columnas.join(',')}`,
+      `Deja como encabezado la línea «${columnas.join(',')}» y debajo una fila por OVA o unidad.`);
+    return null;
+  }
+  return filas;
+}
+
+/** ¿La ruta es un OVA o una unidad que existen en el repositorio? */
+function rutaDelMenuExiste(ruta) {
+  const dir = join(ROOT, ...ruta.split('/'));
+  return (/^(tecnico|tecnologo)\/semestre-\d+\/[a-z0-9-]+\/unidad-\d+\/[a-z0-9-]+$/.test(ruta) && existsSync(join(dir, 'index.html')))
+    || (/^(tecnico|tecnologo)\/semestre-\d+\/[a-z0-9-]+\/unidad-\d+$/.test(ruta) && existsSync(dir));
+}
+
+const ENLACE = /^https:\/\/[^\s"'<>]+$/;
+const RUTA_MALA = 'Corrige la ruta (ej: tecnico/semestre-1/ingles-i/unidad-1/nombre-del-ova) o quita la fila si el OVA cambió de carpeta.';
+
+/** Cuántos OVAs validados quedan cubiertos por las rutas de un archivo del menú. */
+function cubiertos(rutas) {
+  return ovas.map(d => relative(ROOT, d).split(sep).join('/'))
+    .filter(r => rutas.some(g => r === g || r.startsWith(g + '/'))).length;
+}
+
+if (existsSync(join(ROOT, GUIAS))) {
+  const filas = leerCsvMenu(GUIAS, ['ruta', 'guia']);
+  if (filas) {
+    const vistas = new Map();
+    for (const { celdas: [ruta = '', guia = '', ...sobra], n } of filas) {
+      if (sobra.length)
+        err(GUIAS, `La fila ${n} tiene más de dos columnas.`, 'Cada fila lleva solo dos datos separados por una coma: la ruta y la dirección de la guía.');
+      else if (!rutaDelMenuExiste(ruta))
+        err(GUIAS, `La fila ${n} apunta a «${ruta}», que no es un OVA ni una unidad del repositorio.`, RUTA_MALA);
+      else if (!ENLACE.test(guia))
+        err(GUIAS, `La guía de la fila ${n} («${guia || 'vacía'}») no es una dirección web completa.`,
+          'Pon la dirección completa del flip, empezando por https:// (ej: https://view.ecodestudio.dev/flips/abc123-xyz).');
+      else if (vistas.has(ruta))
+        err(GUIAS, `La ruta «${ruta}» está repetida (filas ${vistas.get(ruta)} y ${n}).`, 'Deja una sola fila por OVA o unidad.');
+      vistas.set(ruta, n);
+    }
+    if (!pedidas.length) resumenMenu.push(`${cubiertos([...vistas.keys()])} de ${ovas.length} OVA(s) tienen guía`);
+  }
+}
+
+if (existsSync(join(ROOT, RECURSOS))) {
+  const filas = leerCsvMenu(RECURSOS, ['ruta', 'tipo', 'titulo', 'enlace']);
+  if (filas) {
+    const rutas = new Set();
+    const vistos = new Map();
+    for (const { celdas: [ruta = '', tipo = '', titulo = '', enlace = '', ...sobra], n } of filas) {
+      const clave = `${ruta} ${enlace}`;
+      if (sobra.length)
+        err(RECURSOS, `La fila ${n} tiene más de cuatro columnas.`,
+          'Cada fila lleva ruta, tipo, titulo y enlace. Si el título tiene comas, escríbelo entre comillas: "Funciones, parte 1".');
+      else if (!rutaDelMenuExiste(ruta))
+        err(RECURSOS, `La fila ${n} apunta a «${ruta}», que no es un OVA ni una unidad del repositorio.`, RUTA_MALA);
+      else if (!['video', 'material'].includes(tipo))
+        err(RECURSOS, `El tipo de la fila ${n} («${tipo || 'vacío'}») no es válido.`, 'Escribe video o material, en minúsculas.');
+      else if (!titulo)
+        err(RECURSOS, `La fila ${n} no tiene título.`, 'Escribe el nombre que verá el estudiante.');
+      else if (!ENLACE.test(enlace))
+        err(RECURSOS, `El enlace de la fila ${n} («${enlace || 'vacío'}») no es una dirección web completa.`,
+          'Pon la dirección completa, empezando por https:// (ej: el enlace para compartir de Google Drive).');
+      else if (vistos.has(clave))
+        err(RECURSOS, `El recurso de la fila ${n} ya está en la fila ${vistos.get(clave)} para la misma ruta.`, 'Quita la fila repetida.');
+      else {
+        rutas.add(ruta);
+        vistos.set(clave, n);
+      }
+    }
+    if (!pedidas.length) resumenMenu.push(`${cubiertos([...rutas])} tienen recursos`);
+  }
+}
+
 // --- Presentación de resultados ------------------------------------------
 const errores = problemas.filter(p => p.nivel === 'error');
 const avisos  = problemas.filter(p => p.nivel === 'aviso');
@@ -575,6 +679,11 @@ function promptParaAgentes(lista) {
   }
   const bloques = [];
   for (const [ova, items] of porOva) {
+    if (ARCHIVOS_MENU.has(ova)) {
+      bloques.push(`── ${ova} ──\nCorrige en el archivo ${ova} (ver menu/README.md) exactamente estos puntos, sin cambiar nada más:\n` +
+        items.map((p, i) => `${i + 1}. ${p.que}\n   Solución: ${p.arreglo}`).join('\n'));
+      continue;
+    }
     const puntos = items.map((p, i) => {
       const etq = p.nivel === 'error' ? '[CORREGIR OBLIGATORIO]' : '[Recomendado]';
       return `${i + 1}. ${etq} ${p.que}\n   Solución: ${p.arreglo}`;
@@ -619,6 +728,7 @@ if (problemas.length) {
 }
 
 // --- Código de salida -----------------------------------------------------
+if (resumenMenu.length) console.log(`ℹ️  Menú de Moodle: ${resumenMenu.join(' y ')}.`);
 if (errores.length) process.exit(1);
 
 const resumen = avisos.length
