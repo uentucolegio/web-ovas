@@ -656,6 +656,12 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 - [Skimming and Scanning Software Documentation](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-3/skimming-scanning-documentation/)
 - [Writing a Short Project Plan](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-3/writing-project-plan/)
 
+#### metodologia de la investigacion  ·  1 OVAs
+
+**Unidad 1**
+
+- [Ciencia, conocimiento e investigación tecnológica](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-la-investigacion/unidad-1/ciencia-conocimiento-e-investigacion-tecnologica/)
+
 ---
 
-**294 OVAs enlazados.**
+**295 OVAs enlazados.**
