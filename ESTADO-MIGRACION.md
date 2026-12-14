@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 19 | 0 | 0 | 139 | ▰▱▱▱▱▱▱▱▱▱ 12 % |
+| Técnico | 158 | 22 | 0 | 0 | 136 | ▰▱▱▱▱▱▱▱▱▱ 14 % |
 | Tecnólogo | 136 | 8 | 12 | 0 | 116 | ▰▱▱▱▱▱▱▱▱▱ 15 % |
-| **Total** | 294 | 27 | 12 | 0 | 255 | ▰▱▱▱▱▱▱▱▱▱ 13 % |
+| **Total** | 294 | 30 | 12 | 0 | 252 | ▰▱▱▱▱▱▱▱▱▱ 14 % |
 
 ## Avance por materia
 
@@ -38,7 +38,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Diseño de interfaces de usuario – Frontend | laboratorio | 8 | 0 | 0 | 8 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Estadística y probabilidad | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Habilidades comunicativas II | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 2 | Inglés Técnico II | idiomas | 9 | 3 | 0 | 6 | ▰▰▰▱▱▱▱▱▱▱ 33 % |
+| 2 | Inglés Técnico II | idiomas | 9 | 6 | 0 | 3 | ▰▰▰▰▰▰▰▱▱▱ 67 % |
 | 2 | Programación Web I – Backend | laboratorio | 8 | 0 | 0 | 8 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Innovación y emprendimiento digital | taller | 8 | 0 | 0 | 8 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Programación Web II – Backend | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
@@ -243,16 +243,16 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 2 · Inglés Técnico II · 3 de 9</summary>
+<summary>Semestre 2 · Inglés Técnico II · 6 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
 | 1 | Job Roles & Workplace Vocabulary | `job-roles-workplace-vocabulary` | Migrado |
 | 1 | Present Continuous for Technical Work Activities | `present-continuous-technical-work` | Migrado |
 | 1 | Technical Instructions and Imperatives | `technical-instructions-imperatives` | Migrado |
-| 2 | Comparatives & Superlatives in Technology | `comparatives-superlatives` | Pendiente |
-| 2 | Past Simple for Incident Reports & Completed Tasks | `past-simple-incident-reports` | Pendiente |
-| 2 | Sequencing Expressions for Technical Processes | `sequencing-expressions` | Pendiente |
+| 2 | Comparatives & Superlatives in Technology | `comparatives-superlatives` | Migrado |
+| 2 | Past Simple for Incident Reports & Completed Tasks | `past-simple-incident-reports` | Migrado |
+| 2 | Sequencing Expressions for Technical Processes | `sequencing-expressions` | Migrado |
 | 3 | Describing Technological Trends | `describing-technological-trends` | Pendiente |
 | 3 | Future Continuous & Future Plans in Technology | `future-continuous-plans` | Pendiente |
 | 3 | Modal Verbs for Technical Recommendations | `modal-verbs` | Pendiente |
@@ -608,4 +608,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**39 de 294 OVAs en el formato nuevo (13 %).**
+**42 de 294 OVAs en el formato nuevo (14 %).**

@@ -234,8 +234,8 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 2**
 
-- [Comparatives & Superlatives in Technology](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/ingles-ii/unidad-2/comparatives-superlatives/)
-- [Past Simple for Incident Reports & Completed Tasks](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/ingles-ii/unidad-2/past-simple-incident-reports/)
+- [Comparatives &amp; Superlatives in Technology](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/ingles-ii/unidad-2/comparatives-superlatives/)
+- [Past Simple for Incident Reports &amp; Completed Tasks](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/ingles-ii/unidad-2/past-simple-incident-reports/)
 - [Sequencing Expressions for Technical Processes](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/ingles-ii/unidad-2/sequencing-expressions/)
 
 **Unidad 3**
