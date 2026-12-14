@@ -3,9 +3,10 @@
 Todos los OVAs están publicados en GitHub Pages sobre <https://uentucolegio.github.io/web-ovas/>.
 Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada.
 
-> ⚙️ **Este archivo se genera solo.** Lo actualiza `scripts/generar-enlaces.mjs`
-> en cada push a `main`. No lo edites a mano: los cambios se perderían en la
-> siguiente actualización.
+> ⚙️ **Este archivo se genera solo.** Lo genera `scripts/generar-enlaces.mjs` en cada
+> push a `main`, y la versión al día queda en la rama
+> [`listados`](https://github.com/uentucolegio/web-ovas/blob/listados/ENLACES-OVAS.md).
+> No lo edites a mano: los cambios se perderían en la siguiente actualización.
 
 > Cuando dos OVAs comparten el mismo título, se agrega entre paréntesis el
 > nombre de su carpeta para poder distinguirlos. Eso ocurre porque varios OVAs
@@ -90,7 +91,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 2**
 
 - [Technical Vocabulary - Algorithms](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/ingles-i/unidad-2/technical-vocabulary-algorithms/)
-- [Verbos Modales y Estructuras para Explicación de Procesos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/ingles-i/unidad-2/modal-verbs-process-structures/)
+- [Modal Verbs &amp; Process Structures](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/ingles-i/unidad-2/modal-verbs-process-structures/)
 
 **Unidad 3**
 
@@ -100,15 +101,15 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 4**
 
 - [Simple Future and Predictions](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/ingles-i/unidad-4/simple-future-predictions/)
-- [Future Possibilities — May, Might and Could](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/ingles-i/unidad-4/future-possibilities-may-might-could/)
+- [Future Possibilities with May, Might and Could](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/ingles-i/unidad-4/future-possibilities-may-might-could/)
 
 #### Introducción a la programación web  ·  9 OVAs
 
 **Unidad 1**
 
+- [Elementos y etiquetas HTML](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/elementos-y-etiquetas-html/)
 - [Recurso Educativo Digital (RED) (css-basico-selectores-y-propiedades)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/css-basico-selectores-y-propiedades/)
 - [Recurso Educativo Digital (RED) (diseno-responsivo-con-css)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/diseno-responsivo-con-css/)
-- [Recurso Educativo Digital (RED) (elementos-y-etiquetas-html)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/elementos-y-etiquetas-html/)
 - [Recurso Educativo Digital (RED) (introduccion-a-flexbox-y-grid-layout)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/introduccion-a-flexbox-y-grid-layout/)
 
 **Unidad 2**
@@ -149,20 +150,20 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Conceptos básicos de bases de datos y SGBD T1](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/conceptos-basicos-bases-datos-sgbd/)
+- [Conceptos básicos de bases de datos y SGBD](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/conceptos-basicos-bases-datos-sgbd/)
 - [Modelo entidad relación T2](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/modelo-entidad-relacion/)
 - [Normalización e introducción a modelos SQL / NoSQL](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/normalizacion-sql-nosql/)
 
 **Unidad 2**
 
-- [Sentencias DDL (CREATE, ALTER, DROP) (tema-1)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-2/tema-1/)
-- [Técnicas de oratoria y expresión oral (tema-2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-2/tema-2/)
+- [Sentencias DDL (CREATE, ALTER, DROP)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-2/tema-1/)
+- [Sentencias DML y operaciones CRUD](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-2/tema-2/)
 
 **Unidad 3**
 
-- [Sentencias DDL (CREATE, ALTER, DROP) (tema-1)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-1/)
-- [Sentencias DDL (CREATE, ALTER, DROP) (tema-2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-2/)
-- [Sentencias DDL (CREATE, ALTER, DROP) (tema-3)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-3/)
+- [Conexión de aplicaciones con bases de datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-1/)
+- [Construcción de endpoints API para CRUD](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-2/)
+- [Seguridad básica: validaciones e inyección SQL](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-3/)
 
 #### Diseño de interfaces de usuario – Frontend  ·  8 OVAs
 
@@ -193,15 +194,15 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 2**
 
-- [Conceptos y Reglas de Probabilidad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/conceptos-reglas-probabilidad/)
-- [Distribuciones de Probabilidad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/distribuciones-probabilidad/)
-- [Leyes de Adición y Multiplicación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/leyes-adicion-multiplicacion/)
+- [Conceptos y reglas de probabilidad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/conceptos-reglas-probabilidad/)
+- [Distribuciones de probabilidad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/distribuciones-probabilidad/)
+- [Leyes de adición y multiplicación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/leyes-adicion-multiplicacion/)
 
 **Unidad 3**
 
-- [Correlacion y regresion lineal simple](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-3/correlacion-regresion-lineal/)
+- [Correlación y regresión lineal simple](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-3/correlacion-regresion-lineal/)
 - [Estimación puntual e intervalos de confianza](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-3/estimacion-intervalos-confianza/)
-- [Pruebas de hipotesis estadisticas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-3/pruebas-hipotesis/)
+- [Pruebas de hipótesis estadísticas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-3/pruebas-hipotesis/)
 
 #### Habilidades comunicativas II  ·  9 OVAs
 
@@ -582,7 +583,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 - [Common Software and Programming Vocabulary](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/ingles-i/unidad-3/software-programming-vocabulary/)
 - [Describing Apps and Websites](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/ingles-i/unidad-3/describing-apps-and-websites/)
 - [Imperatives and Instructions](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/ingles-i/unidad-3/imperatives-and-instructions/)
-- [Reading Strategies for Technical Documentation](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/ingles-i/unidad-3/reading-technical-documentation/)
+- [Reading Technical Documentation](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/ingles-i/unidad-3/reading-technical-documentation/)
 
 #### Programación orientada a objetos  ·  12 OVAs
 
@@ -630,6 +631,31 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 - [Trazabilidad hacia el diseño y las pruebas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-3/tema-4-trazabilidad-hacia-diseno-y-pruebas/)
 - [Validación y Verificación de Requerimientos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-3/tema-1-validacion-y-verificacion-de-equerimientos/)
 
+### Semestre 3
+
+#### Inglés 2  ·  12 OVAs
+
+**Unidad 1**
+
+- [Simple Past: Regular and Irregular Verbs](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-1/simple-past-regular-irregular-verbs/)
+- [Past Time Expressions and Sequencing Words](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-1/past-time-expressions-sequencing/)
+- [Technology Pioneers: Short Biographies](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-1/technology-pioneers-biographies/)
+- [Narrating Past Experiences](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-1/narrating-past-experiences/)
+
+**Unidad 2**
+
+- [Comparatives and Superlatives](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-2/comparatives-superlatives/)
+- [Modal Verbs: Can, Could, Should](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-2/modal-verbs-can-could-should/)
+- [Hardware, Software and Devices Vocabulary](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-2/hardware-software-devices-vocabulary/)
+- [Product Descriptions and Technical Reviews](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-2/product-descriptions-technical-reviews/)
+
+**Unidad 3**
+
+- [Future: Will and Going To](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-3/future-will-going-to/)
+- [Imperatives and Instructions in Technical Texts](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-3/imperatives-technical-texts/)
+- [Skimming and Scanning Software Documentation](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-3/skimming-scanning-documentation/)
+- [Writing a Short Project Plan](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-3/writing-project-plan/)
+
 ---
 
-**282 OVAs enlazados.**
+**294 OVAs enlazados.**
