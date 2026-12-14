@@ -334,15 +334,15 @@
         { pregunta: '_____ sort has O(n log n) time complexity in the average case.', opciones: ['Merge', 'Bubble', 'Selection', 'Insertion'], correcta: 0,
             bien: 'Correcto: merge sort.', mal: 'Merge sort tiene complejidad O(n log n) en el caso promedio.', objetivo: 'o2' },
         { pregunta: 'Elige la definición correcta:', opciones: ['Recursion is when a function calls itself.', 'Recursion is when a loop repeats.', 'Recursion is when data is sorted.', 'Recursion is when an array is searched.'], correcta: 0,
-            bien: 'Correcto: una función que se llama a sí misma.', mal: 'La recursión ocurre cuando una función se llama a sí misma.', objetivo: 'o2' },
+            bien: 'Correcto: una función que se llama a sí misma.', mal: 'La recursión ocurre cuando una función se llama a sí misma.', objetivo: 'o3' },
         { pregunta: '_____ programming solves problems by breaking them into subproblems.', opciones: ['Dynamic', 'Static', 'Linear', 'Binary'], correcta: 0,
-            bien: 'Correcto: dynamic programming.', mal: 'La programación dinámica divide el problema en subproblemas.', objetivo: 'o2' },
+            bien: 'Correcto: dynamic programming.', mal: 'La programación dinámica divide el problema en subproblemas.', objetivo: 'o3' },
         { pregunta: '_____ notation describes the upper bound of an algorithm\'s time complexity.', opciones: ['Big O', 'Small o', 'Theta', 'Omega'], correcta: 0,
-            bien: 'Correcto: Big O notation.', mal: 'La notación Big O describe el límite superior de la complejidad temporal.', objetivo: 'o3' },
+            bien: 'Correcto: Big O notation.', mal: 'La notación Big O describe el límite superior de la complejidad temporal.', objetivo: 'o5' },
         { pregunta: 'A _____ is a data structure that follows the LIFO principle.', opciones: ['stack', 'queue', 'tree', 'graph'], correcta: 0,
-            bien: 'Correcto: stack (last in, first out).', mal: 'Recuerda la lámina «Stack vs. queue»: la pila es LIFO.', objetivo: 'o1' },
+            bien: 'Correcto: stack (last in, first out).', mal: 'Recuerda la lámina «Stack vs. queue»: la pila es LIFO.', objetivo: 'o4' },
         { pregunta: '¿Qué algoritmo tiene la mejor complejidad temporal para buscar?', opciones: ['Binary search O(log n)', 'Linear search O(n)', 'Bubble sort O(n²)', 'Selection sort O(n²)'], correcta: 0,
-            bien: 'Correcto: O(log n) crece muy despacio.', mal: 'Recuerda la lámina «¿Cuánto tarda?»: O(log n) es la más rápida para buscar.', objetivo: 'o3' }
+            bien: 'Correcto: O(log n) crece muy despacio.', mal: 'Recuerda la lámina «¿Cuánto tarda?»: O(log n) es la más rápida para buscar.', objetivo: 'o5' }
     ];
 
     /* =====================================================
