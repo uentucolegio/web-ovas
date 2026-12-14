@@ -1,0 +1,611 @@
+# Estado de la migración de los OVAs
+
+Avance de la migración de los OVAs al formato nuevo (diapositivas por familias).
+Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` dice `"estado": "listo"`.
+
+> ⚙️ **Este archivo se genera solo.** Lo genera `scripts/generar-estado-migracion.mjs` en
+> cada push a `main` y se publica en la rama `listados`. No lo edites a mano: los
+> cambios se perderían en la siguiente actualización.
+
+| Estado | Qué significa |
+|---|---|
+| Migrado | Pasó del formato anterior al nuevo y está listo |
+| Nuevo | Se creó directamente en el formato nuevo y está listo |
+| En borrador | Ya está en el formato nuevo, pero su ficha todavía dice `borrador` |
+| Pendiente | Sigue en el formato anterior |
+
+## Resumen
+
+| Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
+|---|---:|---:|---:|---:|---:|---|
+| Técnico | 158 | 19 | 0 | 0 | 139 | ▰▱▱▱▱▱▱▱▱▱ 12 % |
+| Tecnólogo | 136 | 8 | 12 | 0 | 116 | ▰▱▱▱▱▱▱▱▱▱ 15 % |
+| **Total** | 294 | 27 | 12 | 0 | 255 | ▰▱▱▱▱▱▱▱▱▱ 13 % |
+
+## Avance por materia
+
+### Técnico
+
+| Semestre | Materia | Familia | OVAs | Hechos | En borrador | Pendientes | Avance |
+|---:|---|---|---:|---:|---:|---:|---|
+| 1 | Aprendizaje autónomo | taller | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Fundamentos de programación | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Habilidades comunicativas I | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Inglés Técnico I | idiomas | 9 | 6 | 0 | 3 | ▰▰▰▰▰▰▰▱▱▱ 67 % |
+| 1 | Introducción a la programación web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Matemática Básica | pizarra | 10 | 0 | 0 | 10 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Base de datos | laboratorio | 8 | 1 | 0 | 7 | ▰▱▱▱▱▱▱▱▱▱ 13 % |
+| 2 | Diseño de interfaces de usuario – Frontend | laboratorio | 8 | 0 | 0 | 8 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Estadística y probabilidad | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
+| 2 | Habilidades comunicativas II | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Inglés Técnico II | idiomas | 9 | 3 | 0 | 6 | ▰▰▰▱▱▱▱▱▱▱ 33 % |
+| 2 | Programación Web I – Backend | laboratorio | 8 | 0 | 0 | 8 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Innovación y emprendimiento digital | taller | 8 | 0 | 0 | 8 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Programación Web II – Backend | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Proyecto Web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 0 | 0 | 14 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Servicios de computación en la nube | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+
+### Tecnólogo
+
+| Semestre | Materia | Familia | OVAs | Hechos | En borrador | Pendientes | Avance |
+|---:|---|---|---:|---:|---:|---:|---|
+| 1 | Álgebra Lineal | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Aprendizaje autónomo | taller | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Arquitectura de sistemas de información | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Competencias comunicativas | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Fundamentos matemáticos | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Introducción a la lógica de programación | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Base de datos 1 | laboratorio | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Electiva libre 1 | laboratorio | 10 | 0 | 0 | 10 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Estadística | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Inglés 1 | idiomas | 12 | 8 | 0 | 4 | ▰▰▰▰▰▰▰▱▱▱ 67 % |
+| 2 | Programación orientada a objetos | laboratorio | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Requerimientos de sistemas de información | taller (por confirmar) | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
+
+## Detalle por OVA
+
+Abre una materia para ver el estado de cada OVA.
+
+### Técnico
+
+<details>
+<summary>Semestre 1 · Aprendizaje autónomo · 0 de 12</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Aprendizaje autónomo — Unidad 1, Tema 1 | `tema-1` | Pendiente |
+| 1 | Aprendizaje autónomo — Unidad 1, Tema 2 | `tema-2` | Pendiente |
+| 1 | Aprendizaje autónomo — Unidad 1, Tema 3 | `tema-3` | Pendiente |
+| 1 | Aprendizaje autónomo — Unidad 1, Tema 4 | `tema-4` | Pendiente |
+| 2 | Aprendizaje autónomo — Unidad 2, Tema 1 | `tema-1` | Pendiente |
+| 2 | Aprendizaje autónomo — Unidad 2, Tema 2 | `tema-2` | Pendiente |
+| 2 | Aprendizaje autónomo — Unidad 2, Tema 3 | `tema-3` | Pendiente |
+| 2 | Aprendizaje autónomo — Unidad 2, Tema 4 | `tema-4` | Pendiente |
+| 3 | Aprendizaje autónomo — Unidad 3, Tema 1 | `tema-1` | Pendiente |
+| 3 | Aprendizaje autónomo — Unidad 3, Tema 2 | `tema-2` | Pendiente |
+| 3 | Aprendizaje autónomo — Unidad 3, Tema 3 | `tema-3` | Pendiente |
+| 3 | Aprendizaje autónomo — Unidad 3, Tema 4 | `tema-4` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 1 · Fundamentos de programación · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | 🧩 Concepto de algoritmo | `concepto-de-algoritmo` | Pendiente |
+| 1 | 🔀 Estructuras de control | `estructuras-de-control` | Pendiente |
+| 1 | 🔍 Identificación y análisis de problemas | `identificacion-analisis-problemas` | Pendiente |
+| 2 | 🔁 Bucles Iterativos | `bucles-iterativos` | Pendiente |
+| 2 | 🎛️ Control de Ciclos | `control-de-ciclos` | Pendiente |
+| 2 | 🧠 Resolución de Problemas con Ciclos | `resolucion-problemas-ciclos` | Pendiente |
+| 3 | 📐 Estándares de Representación | `estandares-de-representacion` | Pendiente |
+| 3 | 🧩 Modularidad y Patrones de Uso Frecuente | `modularidad-patrones-uso-frecuente` | Pendiente |
+| 3 | 🔍 Pruebas de Escritorio y Verificación | `pruebas-escritorio-verificacion` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 1 · Habilidades comunicativas I · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Recurso Educativo Digital (RED) | `unidad1-tema1` | Pendiente |
+| 1 | Recurso Educativo Digital (RED) | `unidad1-tema2` | Pendiente |
+| 1 | Recurso Educativo Digital (RED) | `unidad1-tema3` | Pendiente |
+| 2 | Técnicas de oratoria y expresión oral | `unidad2-tema1` | Pendiente |
+| 2 | Presentaciones efectivas en público | `unidad2-tema2` | Pendiente |
+| 2 | Uso de medios audiovisuales en presentaciones | `unidad2-tema3` | Pendiente |
+| 3 | Técnicas de oratoria y expresión oral | `unidad3-tema1` | Pendiente |
+| 3 | Técnicas de oratoria y expresión oral | `unidad3-tema2` | Pendiente |
+| 3 | Técnicas de oratoria y expresión oral | `unidad3-tema3` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 1 · Inglés Técnico I · 6 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Daily Routine Vocabulary | `daily-routine-vocabulary` | Pendiente |
+| 1 | Adverbs of Frequency | `frequency-expressions-habits` | Pendiente |
+| 1 | Simple Present | `simple-present` | Pendiente |
+| 2 | Modal Verbs & Process Structures | `modal-verbs-process-structures` | Migrado |
+| 2 | Technical Vocabulary - Algorithms | `technical-vocabulary-algorithms` | Migrado |
+| 3 | Comparative Structures for Describing Emerging Technologies | `comparative-structures` | Migrado |
+| 3 | Emerging Technologies | `emerging-technologies` | Migrado |
+| 4 | Future Possibilities with May, Might and Could | `future-possibilities-may-might-could` | Migrado |
+| 4 | Simple Future and Predictions | `simple-future-predictions` | Migrado |
+
+</details>
+
+<details>
+<summary>Semestre 1 · Introducción a la programación web · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Recurso Educativo Digital (RED) | `css-basico-selectores-y-propiedades` | Pendiente |
+| 1 | Recurso Educativo Digital (RED) | `diseno-responsivo-con-css` | Pendiente |
+| 1 | Elementos y etiquetas HTML | `elementos-y-etiquetas-html` | Pendiente |
+| 1 | Recurso Educativo Digital (RED) | `introduccion-a-flexbox-y-grid-layout` | Pendiente |
+| 2 | DOM en JavaScript | `dom` | Pendiente |
+| 2 | Eventos y Funciones en JavaScript | `eventos-funciones` | Pendiente |
+| 2 | Validación de Formularios en JavaScript | `formularios` | Pendiente |
+| 2 | Fundamentos de JavaScript | `fundamentos` | Pendiente |
+| 3 | Eventos y Funciones en JavaScript | `proyecto-final` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 1 · Matemática Básica · 0 de 10</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Ecuaciones y Desigualdades Lineales | `ecuaciones` | Pendiente |
+| 1 | Recurso Educativo Digital (RED) | `funciones` | Pendiente |
+| 1 | Sistemas de Ecuaciones Lineales | `sistemas-ecuaciones-lineales` | Pendiente |
+| 2 | Diagramas de Venn | `diagramas-de-venn` | Pendiente |
+| 2 | Operaciones con Conjuntos y Relaciones | `operaciones-conjuntos-relaciones` | Pendiente |
+| 2 | Principios de Lógica Proposicional | `proposiciones-logicas` | Pendiente |
+| 2 | Tablas de Verdad | `tablas-de-verdad` | Pendiente |
+| 3 | Propiedades de los números reales y complejos | `numeros-reales-complejos` | Pendiente |
+| 3 | Series aritméticas y geométricas | `series-aritmeticas-geometricas` | Pendiente |
+| 3 | Guía de sucesiones matemáticas | `sucesiones` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Base de datos · 1 de 8</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Conceptos básicos de bases de datos y SGBD | `conceptos-basicos-bases-datos-sgbd` | Migrado |
+| 1 | Modelo entidad relación T2 | `modelo-entidad-relacion` | Pendiente |
+| 1 | Normalización e introducción a modelos SQL / NoSQL | `normalizacion-sql-nosql` | Pendiente |
+| 2 | Sentencias DDL (CREATE, ALTER, DROP) | `tema-1` | Pendiente |
+| 2 | Sentencias DML y operaciones CRUD | `tema-2` | Pendiente |
+| 3 | Conexión de aplicaciones con bases de datos | `tema-1` | Pendiente |
+| 3 | Construcción de endpoints API para CRUD | `tema-2` | Pendiente |
+| 3 | Seguridad básica: validaciones e inyección SQL | `tema-3` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Diseño de interfaces de usuario – Frontend · 0 de 8</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Concepto de Accesibilidad Web | `accesibilidad-web` | Pendiente |
+| 1 | Concepto de Consistencia visual, Recorrido del usuario y Puntos de dolor. | `consistencia-visual-recorrido-usuario` | Pendiente |
+| 1 | Concepto de Principios de Diseño y Usabilidad | `principios-diseno-usabilidad` | Pendiente |
+| 2 | Diseno de interfaces | `di-und-2-1` | Pendiente |
+| 2 | Guía de estilos | `di-und-2-2` | Pendiente |
+| 2 | Guía de Wireframes y Prototipos UX/UI | `di-und-2-3` | Pendiente |
+| 3 | Uso de medios audiovisuales en presentaciones | `di-und-3-1` | Pendiente |
+| 3 | Guía de estilos | `di-und-3-2` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Estadística y probabilidad · 9 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Conceptos fundamentales de estadística | `conceptos-fundamentales-estadistica` | Migrado |
+| 1 | Medidas de tendencia central y dispersión | `medidas-tendencia-central-dispersion` | Migrado |
+| 1 | Organización y presentación de datos | `organizacion-presentacion-datos` | Migrado |
+| 2 | Conceptos y reglas de probabilidad | `conceptos-reglas-probabilidad` | Migrado |
+| 2 | Distribuciones de probabilidad | `distribuciones-probabilidad` | Migrado |
+| 2 | Leyes de adición y multiplicación | `leyes-adicion-multiplicacion` | Migrado |
+| 3 | Correlación y regresión lineal simple | `correlacion-regresion-lineal` | Migrado |
+| 3 | Estimación puntual e intervalos de confianza | `estimacion-intervalos-confianza` | Migrado |
+| 3 | Pruebas de hipótesis estadísticas | `pruebas-hipotesis` | Migrado |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Habilidades comunicativas II · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Comunicación técnica y estructuración de documentos técnicos | `comunicacion-tecnica-documentos-tecnicos` | Pendiente |
+| 1 | Lenguaje técnico, precisión terminológica y coherencia textual | `lenguaje-tecnico-precision-terminologica` | Pendiente |
+| 1 | Uso de plantillas, normas básicas de estilo y práctica de documentación técnica | `plantillas-normas-estilo-documentacion` | Pendiente |
+| 2 | Comunicación en entornos digitales | `comunicacion-entornos-digitales` | Pendiente |
+| 2 | Comunicación visual y presentaciones efectivas | `comunicacion-visual-presentaciones` | Pendiente |
+| 2 | Netiqueta, identidad digital y seguridad comunicativa | `netiqueta-identidad-digital-seguridad` | Pendiente |
+| 3 | Argumentación oral y escrita | `argumentacion-oral-escrita` | Pendiente |
+| 3 | Comunicación efectiva en equipos interdisciplinarios | `comunicacion-efectiva-equipos-interdisciplinarios` | Pendiente |
+| 3 | Técnicas de persuasión ética y comunicación asertiva | `persuasion-etica-comunicacion-asertiva` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Inglés Técnico II · 3 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Job Roles & Workplace Vocabulary | `job-roles-workplace-vocabulary` | Migrado |
+| 1 | Present Continuous for Technical Work Activities | `present-continuous-technical-work` | Migrado |
+| 1 | Technical Instructions and Imperatives | `technical-instructions-imperatives` | Migrado |
+| 2 | Comparatives & Superlatives in Technology | `comparatives-superlatives` | Pendiente |
+| 2 | Past Simple for Incident Reports & Completed Tasks | `past-simple-incident-reports` | Pendiente |
+| 2 | Sequencing Expressions for Technical Processes | `sequencing-expressions` | Pendiente |
+| 3 | Describing Technological Trends | `describing-technological-trends` | Pendiente |
+| 3 | Future Continuous & Future Plans in Technology | `future-continuous-plans` | Pendiente |
+| 3 | Modal Verbs for Technical Recommendations | `modal-verbs` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Programación Web I – Backend · 0 de 8</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | API REST | `api-rest` | Pendiente |
+| 1 | Consumo de APIs | `consumo-de-apis` | Pendiente |
+| 1 | Definición de API | `definicion-de-api` | Pendiente |
+| 2 | CRUD + Base de Datos | `crud-base-datos` | Pendiente |
+| 2 | Introducción a Node.js | `introduccion-nodejs` | Pendiente |
+| 3 | Consumo de APIs desde React | `react-consumo-apis` | Pendiente |
+| 3 | Interacción y actualización de datos: estado, eventos, hooks básicos | `react-interaccion` | Pendiente |
+| 3 | Introducción a REACT y visualización de datos | `react-visualizar-datos` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 3 · Innovación y emprendimiento digital · 0 de 8</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Creatividad e innovación para resolver problemas | `creatividad-innovacion-resolver-problemas` | Pendiente |
+| 1 | Diseño de la propuesta de valor | `diseno-propuesta-de-valor` | Pendiente |
+| 1 | Transformación digital y tendencias tecnológicas | `transformacion-digital-tendencias-tecnologicas` | Pendiente |
+| 2 | Gestión ágil de proyectos con Scrum | `gestion-agil-proyectos-scrum` | Pendiente |
+| 2 | Lean Startup y Lean Canvas | `lean-startup-lean-canvas` | Pendiente |
+| 2 | Marketing digital y branding | `marketing-digital-branding` | Pendiente |
+| 3 | Control y generación de versiones | `control-generacion-versiones` | Pendiente |
+| 3 | Validación y presentación pitch elevator del MVP | `validacion-pitch-elevator-mvp` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 3 · Programación Web II – Backend · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Acceso Avanzado a Datos | `acceso-avanzado-datos` | Pendiente |
+| 1 | Refactorización de APIs - Arquitectura por Capas | `refactorizacion-apis` | Pendiente |
+| 1 | Ruteo Avanzado y Middlewares | `ruteo-avanzado-middlewares` | Pendiente |
+| 2 | Autenticación y autorización en APIs | `autenticacion-autorizacion-apis` | Pendiente |
+| 2 | Protección de la API: CORS, rate limiting, consultas parametrizadas y manejo seguro de errores | `proteccion-api` | Pendiente |
+| 2 | Validación y sanitización de datos en APIs | `validacion-sanitizacion-apis` | Pendiente |
+| 3 | Arquitectura backend organizada - Capas, módulos y patrones simples | `arquitectura-capas-modulos-patrones` | Pendiente |
+| 3 | Documentación y Despliegue | `documentacion-despliegue` | Pendiente |
+| 3 | Pruebas de la API | `pruebas-api` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 3 · Proyecto Web · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Identificación del problema, necesidad y usuarios objetivo | `identificacion-problema-necesidad-usuarios` | Pendiente |
+| 1 | Objetivos, requerimientos, alcance y entregables | `objetivos-requerimientos-alcance-entregables` | Pendiente |
+| 1 | Plan de trabajo, roles, tiempos, herramientas de gestión y control de versiones | `plan-trabajo-roles-herramientas-control-versiones` | Pendiente |
+| 2 | Diseño UX/UI, wireframes, prototipos y guía de estilos | `diseno-ux-ui-wireframes-prototipos` | Pendiente |
+| 2 | JavaScript, validación de formularios y consumo simple de APIs | `javascript-validacion-formularios-consumo-apis` | Pendiente |
+| 2 | Maquetación HTML5, CSS, Flexbox, Grid y diseño responsivo | `maquetacion-html5-css-flexbox-grid-responsivo` | Pendiente |
+| 3 | Integración Frontend-Backend y Autenticación | `integracion-frontend-backend-autenticacion` | Pendiente |
+| 3 | Modelo de Datos, CRUD y API Backend | `modelo-datos-crud-api-backend` | Pendiente |
+| 3 | Pruebas, Documentación y Despliegue | `pruebas-documentacion-despliegue` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 3 · Seguridad en Aplicaciones Web · 0 de 14</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | 🚀 Autenticación, autorización y gestión de sesiones | `autenticacion-autorizacion-sesiones` | Pendiente |
+| 1 | 🌐 Buenas prácticas básicas de seguridad | `buenas-practicas-seguridad` | Pendiente |
+| 1 | ☁️ Conceptos fundamentales de seguridad web | `conceptos-fundamentales-seguridad-web` | Pendiente |
+| 1 | ☁️ Fundamentos de Seguridad en Aplicaciones Web - OWASP Top 10 | `owasp-top-10` | Pendiente |
+| 2 | Autorización y Control de Acceso en APIs | `autorizacion-control-acceso-apis` | Pendiente |
+| 2 | Consultas Preparadas y Manejo Seguro de Bases de Datos | `consultas-preparadas-manejo-seguro-bd` | Pendiente |
+| 2 | Manejo de Errores y Respuestas HTTP | `manejo-errores-respuestas-http` | Pendiente |
+| 2 | Prevención de Inyección SQL y NoSQL | `prevencion-inyeccion-sql-nosql` | Pendiente |
+| 2 | Validación y Sanitización de Datos | `validacion-sanitizacion-datos` | Pendiente |
+| 3 | 🛡️ Configuración segura de servidores web | `configuracion-segura-servidores-web` | Pendiente |
+| 3 | 🔒 HTTPS/TLS y certificados digitales | `https-tls-certificados-digitales` | Pendiente |
+| 3 | 📊 Monitoreo, auditoría y registro de eventos | `monitoreo-auditoria-registro-eventos` | Pendiente |
+| 3 | 🚑 Respuesta a incidentes y planes de recuperación | `respuesta-incidentes-planes-recuperacion` | Pendiente |
+| 3 | ☁️ Seguridad en la nube (IaaS, PaaS, SaaS) | `seguridad-nube-iaas-paas-saas` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 3 · Servicios de computación en la nube · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Cómo se estructura una app en la nube | `estructura-de-una-app-en-la-nube` | Pendiente |
+| 1 | ¿Qué es la nube? Conceptos y modelos de servicio | `que-es-la-nube` | Pendiente |
+| 1 | Tipos de nube, regiones y disponibilidad | `tipos-de-nube-regiones-y-disponibilidad` | Pendiente |
+| 2 | Bases de datos y redes en la nube | `bases-de-datos-y-redes` | Pendiente |
+| 2 | Identidad, accesos y seguridad en la nube | `identidad-accesos-y-seguridad` | Pendiente |
+| 2 | Servicios de cómputo y almacenamiento en la nube | `servicios-de-computo-y-almacenamiento` | Pendiente |
+| 3 | Arquitectura y despliegue en la nube | `arquitectura-y-despliegue` | Pendiente |
+| 3 | Integración con bases de datos y exposición segura | `integracion-bd-y-exposicion-segura` | Pendiente |
+| 3 | Monitoreo, escalado y control de costos | `monitoreo-escalado-y-costos` | Pendiente |
+
+</details>
+
+### Tecnólogo
+
+<details>
+<summary>Semestre 1 · Álgebra Lineal · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Álgebra Lineal para Desarrolladores | `algebra-lineal-desarrolladores` | Pendiente |
+| 1 | Operaciones con Vectores y Matrices | `operaciones-vectores-matrices` | Pendiente |
+| 1 | Vectores y Matrices en el Desarrollo de Software | `vectores-matrices` | Pendiente |
+| 2 | Metodo de Gauss y Gauss Jordan | `gauss-gauss-jordan` | Pendiente |
+| 2 | Matrices inversas y determinantes | `matrices-inversas-determinantes` | Pendiente |
+| 2 | Sistemas de ecuaciones lineales | `sistemas-ecuaciones-lineales` | Pendiente |
+| 3 | Descomposiciones y aplicaciones del álgebra lineal | `descomposiciones-aplicaciones` | Pendiente |
+| 3 | Estructura espectral de matrices | `estructura-espectral-matrices` | Pendiente |
+| 3 | Transformaciones lineales y su representación matricial | `transformaciones-lineales` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 1 · Aprendizaje autónomo · 0 de 12</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Concepto de Aprendizaje Autónomo | `tema-1` | Pendiente |
+| 1 | Metacognición y autorregulación del aprendizaje | `tema-2` | Pendiente |
+| 1 | Planificación del aprendizaje | `tema-3` | Pendiente |
+| 1 | Gestión de recursos para el aprendizaje | `tema-4` | Pendiente |
+| 2 | Introducción al Pensamiento Crítico | `tema-1` | Pendiente |
+| 2 | Aprendizaje autónomo | `tema-2` | Pendiente |
+| 2 | Introducción a la evaluación del progreso en el aprendizaje | `tema-3` | Pendiente |
+| 2 | Introducción a la autoevaluación y mejora continua | `tema-4` | Pendiente |
+| 3 | Introducción a las Fuentes de Información | `tema-1` | Pendiente |
+| 3 | Introducción. Herramientas digitales para la autoformación | `tema-2` | Pendiente |
+| 3 | Introducción a la evaluación de la fiabilidad de las fuentes de información | `tema-3` | Pendiente |
+| 3 | Estrategias de aprendizaje continuo | `tema-4` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 1 · Arquitectura de sistemas de información · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Fundamentos de arquitectura de sistemas | `fundamentos-arquitectura-sistemas` | Pendiente |
+| 1 | Principios de sistemas reactivos | `principios-sistemas-reactivos` | Pendiente |
+| 1 | Tendencias actuales en arquitectura de sistemas | `tendencias-arquitectura-sistemas` | Pendiente |
+| 2 | CI/CD con GitHub Actions | `ci-cd-github-actions` | Pendiente |
+| 2 | Contenedores (Docker) | `contenedores-docker` | Pendiente |
+| 2 | Microservicios y API REST | `microservicios-api-rest` | Pendiente |
+| 3 | Alta Disponibilidad y Resiliencia | `alta-disponibilidad-resiliencia` | Pendiente |
+| 3 | Rendimiento y Escalabilidad | `rendimiento-escalabilidad` | Pendiente |
+| 3 | Seguridad en Arquitecturas | `seguridad-arquitecturas` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 1 · Competencias comunicativas · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Estructura de informes y documentos técnicos | `estructura-informes-documentos-tecnicos` | Pendiente |
+| 1 | Revisión y corrección de textos | `revision-correccion-textos` | Pendiente |
+| 1 | Técnicas de redacción clara y concisa | `tecnicas-redaccion-clara-concisa` | Pendiente |
+| 2 | Uso de medios audiovisuales en presentaciones | `medios-audiovisuales-presentaciones` | Pendiente |
+| 2 | Presentaciones efectivas en público | `presentaciones-efectivas-publico` | Pendiente |
+| 2 | Técnicas de oratoria y expresión oral | `tecnicas-oratoria-expresion-oral` | Pendiente |
+| 3 | Comunicación asertiva y resolución de conflictos | `comunicacion-asertiva-resolucion-conflictos` | Pendiente |
+| 3 | Habilidades de escucha activa | `habilidades-escucha-activa` | Pendiente |
+| 3 | Trabajo colaborativo en equipos | `trabajo-colaborativo-equipos` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 1 · Fundamentos matemáticos · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Ecuaciones y Desigualdades en Software | `ecuaciones-desigualdades` | Pendiente |
+| 1 | Funciones para el Desarrollo de Software | `funciones` | Pendiente |
+| 1 | Sistemas de Ecuaciones en Software | `sistemas-ecuaciones` | Pendiente |
+| 2 | Diagramas de Venn | `diagramas-de-venn` | Pendiente |
+| 2 | Lógica proposicional y tablas de verdad | `logica-proposicional-tablas-verdad` | Pendiente |
+| 2 | Operaciones con conjuntos y relaciones | `operaciones-conjuntos-relaciones` | Pendiente |
+| 3 | Propiedades de los numeros reales y complejos | `numeros-reales-complejos` | Pendiente |
+| 3 | Series aritmeticas y geometricas | `series-aritmeticas-geometricas` | Pendiente |
+| 3 | Sucesiones y limites | `sucesiones-limites` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 1 · Introducción a la lógica de programación · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Concepto de algoritmo y su importancia | `concepto-algoritmo-importancia` | Pendiente |
+| 1 | Estructura secuencial y condicional | `estructura-secuencial-condicional` | Pendiente |
+| 1 | Identificación de problemas y soluciones lógicas | `identificacion-problemas-soluciones-logicas` | Pendiente |
+| 2 | Bucles y ciclos (for, while) | `bucles-ciclos-for-while` | Pendiente |
+| 2 | Estructuras repetitivas y su aplicación | `estructuras-repetitivas-aplicacion` | Pendiente |
+| 2 | Problemas típicos de repetición en algoritmos | `problemas-repeticion-algoritmos` | Pendiente |
+| 3 | Representación Algorítmica: Diagramas de Flujo y Pseudocódigo | `diagramas-flujo-pseudocodigo` | Pendiente |
+| 3 | Programación Estructurada: Modularidad y Patrones Algorítmicos | `programacion-estructurada-modularidad` | Pendiente |
+| 3 | Pruebas de Escritorio: Validación de Algoritmos | `pruebas-de-escritorio` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Base de datos 1 · 0 de 12</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Técnicas de oratoria y expresión oral | `tema-1` | Pendiente |
+| 1 | Técnicas de oratoria y expresión oral | `tema-2` | Pendiente |
+| 1 | Técnicas de oratoria y expresión oral | `tema-3` | Pendiente |
+| 1 | Técnicas de oratoria y expresión oral | `tema-4` | Pendiente |
+| 2 | Tablas, tuplas, atributos y dominios | `tema-1` | Pendiente |
+| 2 | Claves primarias y foráneas | `tema-2` | Pendiente |
+| 2 | Integridad referencial | `tema-3` | Pendiente |
+| 2 | Primera, segunda y tercera forma normal | `tema-4` | Pendiente |
+| 3 | DDL: CREATE, ALTER y DROP | `tema-1` | Pendiente |
+| 3 | DML: INSERT, UPDATE y DELETE | `tema-2` | Pendiente |
+| 3 | Consultas SELECT, filtros, ordenamiento y funciones | `tema-3` | Pendiente |
+| 3 | JOIN básicos y consultas aplicadas | `tema-4` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Electiva libre 1 · 0 de 10</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Uso de medios audiovisuales en presentaciones | `el-und-1-1` | Pendiente |
+| 1 | Comandos de navegación — pwd, ls, cd, tree | `el-und-1-2` | Pendiente |
+| 1 | Man, --help, documentación técnica y uso responsable de IA | `el-und-1-3` | Pendiente |
+| 2 | Creación, copia, movimiento y eliminación de archivos en Linux | `el-und-2-1` | Pendiente |
+| 2 | Redireccionamiento, tuberías y filtros básicos en Linux | `el-und-2-2` | Pendiente |
+| 2 | Permisos, usuarios, grupos, chmod, procesos y servicios en Linux | `el-und-2-3` | Pendiente |
+| 3 | Variables, parámetros y lectura de entrada en Bash | `el-und-3-1` | Pendiente |
+| 3 | Condicionales, ciclos y funciones básicas en Bash | `el-und-3-2` | Pendiente |
+| 3 | Scripts para respaldos, organización de archivos y diagnóstico | `el-und-3-3` | Pendiente |
+| 3 | Prompting técnico, verificación y registro de comandos generados con IA | `el-und-3-4` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Estadística · 0 de 9</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Medidas de Tendencia Central y Dispersión | `medidas-tendencia-dispersion` | Pendiente |
+| 1 | Población, Muestra y Variables | `poblacion-muestra-variables` | Pendiente |
+| 1 | Tablas de Frecuencia y Visualización de Datos | `tablas-frecuencia` | Pendiente |
+| 2 | Aplicaciones de la Probabilidad en Pruebas, Errores y Sistemas | `aplicaciones-probabilidad` | Pendiente |
+| 2 | Experimentos Aleatorios, Eventos y Espacio Muestral | `experimentos-aleatorios` | Pendiente |
+| 2 | Probabilidad Condicional e Independencia | `probabilidad-condicional` | Pendiente |
+| 3 | Intervalos de Confianza | `intervalos-de-confianza` | Pendiente |
+| 3 | Muestreo y Estimación Puntual | `muestreo-estimacion` | Pendiente |
+| 3 | Pruebas de Hipótesis | `pruebas-de-hipotesis` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Inglés 1 · 8 de 12</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Greetings, Introductions and Personal Information | `greetings-introductions-personal-information` | Pendiente |
+| 1 | Numbers, Dates, Schedules and Classroom Expressions | `numbers-dates-schedules-classroom-expressions` | Pendiente |
+| 1 | University, Digital Tools and Device Vocabulary | `university-digital-tools-device-vocabulary` | Pendiente |
+| 1 | The Verb to be, Subject Pronouns and Possessive Adjectives | `verb-to-be-pronouns-possessive-adjectives` | Pendiente |
+| 2 | Adverbs of Frequency | `adverbs-of-frequency` | Migrado |
+| 2 | Reading Simple Technical Instructions | `reading-simple-technical-instructions` | Migrado |
+| 2 | The Simple Present Tense | `simple-present-tense` | Migrado |
+| 2 | Study Habits and Autonomous Learning Vocabulary | `study-habits-autonomous-learning-vocabulary` | Migrado |
+| 3 | Describing Apps and Websites | `describing-apps-and-websites` | Migrado |
+| 3 | Imperatives and Instructions | `imperatives-and-instructions` | Migrado |
+| 3 | Reading Technical Documentation | `reading-technical-documentation` | Migrado |
+| 3 | Common Software and Programming Vocabulary | `software-programming-vocabulary` | Migrado |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Programación orientada a objetos · 0 de 12</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Abstracción y encapsulamiento | `abstraccion-encapsulamiento` | Pendiente |
+| 1 | Clases, objetos, atributos, métodos y constructores | `clases-objetos-atributos-metodos-constructores` | Pendiente |
+| 1 | Diagramas de clases básicos y modelado de entidades | `diagramas-clases-modelado-entidades` | Pendiente |
+| 1 | Paradigmas de programación y pensamiento orientado a objetos | `paradigmas-programacion-pensamiento-orientado-objetos` | Pendiente |
+| 2 | Asociación, agregación y composición | `asociacion-agregacion-composicion` | Pendiente |
+| 2 | Herencia y reutilización de código | `herencia-reutilizacion-codigo` | Pendiente |
+| 2 | Polimorfismo e interfaces básicas | `polimorfismo-interfaces-basicas` | Pendiente |
+| 2 | Sobrecarga y sobreescritura de métodos | `sobrecarga-sobreescritura-metodos` | Pendiente |
+| 3 | Documentación y entrega del proyecto | `documentacion-entrega-proyecto` | Pendiente |
+| 3 | Manejo de errores y validación de datos | `errores-validacion-datos` | Pendiente |
+| 3 | Principios SOLID introductorios | `principios-solid` | Pendiente |
+| 3 | Pruebas unitarias introductorias | `pruebas-unitarias-java` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 2 · Requerimientos de sistemas de información · 0 de 12</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Sistemas de información y rol del analista | `tema-1` | Pendiente |
+| 1 | Stakeholders, Usuarios y Necesidades | `tema-2` | Pendiente |
+| 1 | Técnicas de Levantamiento de Información | `tema-3` | Pendiente |
+| 1 | Definición del Problema, Objetivos y Alcance | `tema-4` | Pendiente |
+| 2 | Requerimientos de Software | `tema-1` | Pendiente |
+| 2 | Historias de Usuario y Criterios de Aceptación | `tema-2` | Pendiente |
+| 2 | Casos de Uso UML | `tema-3` | Pendiente |
+| 2 | Priorización y Gestión de Cambios | `tema-4` | Pendiente |
+| 3 | Validación y Verificación de Requerimientos | `tema-1-validacion-y-verificacion-de-equerimientos` | Pendiente |
+| 3 | Prototipos de Baja Fidelidad | `tema-2-prototipos-baja-fidelidad` | Pendiente |
+| 3 | Diagramas de Casos de Uso y Actividades | `tema-3-diagramas-de-casos-de-uso-y-actividades` | Pendiente |
+| 3 | Trazabilidad hacia el diseño y las pruebas | `tema-4-trazabilidad-hacia-diseno-y-pruebas` | Pendiente |
+
+</details>
+
+<details>
+<summary>Semestre 3 · Inglés 2 · 12 de 12</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Narrating Past Experiences | `narrating-past-experiences` | Nuevo |
+| 1 | Past Time Expressions and Sequencing Words | `past-time-expressions-sequencing` | Nuevo |
+| 1 | Simple Past: Regular and Irregular Verbs | `simple-past-regular-irregular-verbs` | Nuevo |
+| 1 | Technology Pioneers: Short Biographies | `technology-pioneers-biographies` | Nuevo |
+| 2 | Comparatives and Superlatives | `comparatives-superlatives` | Nuevo |
+| 2 | Hardware, Software and Devices Vocabulary | `hardware-software-devices-vocabulary` | Nuevo |
+| 2 | Modal Verbs: Can, Could, Should | `modal-verbs-can-could-should` | Nuevo |
+| 2 | Product Descriptions and Technical Reviews | `product-descriptions-technical-reviews` | Nuevo |
+| 3 | Future: Will and Going To | `future-will-going-to` | Nuevo |
+| 3 | Imperatives and Instructions in Technical Texts | `imperatives-technical-texts` | Nuevo |
+| 3 | Skimming and Scanning Software Documentation | `skimming-scanning-documentation` | Nuevo |
+| 3 | Writing a Short Project Plan | `writing-project-plan` | Nuevo |
+
+</details>
+
+---
+
+**39 de 294 OVAs en el formato nuevo (13 %).**
