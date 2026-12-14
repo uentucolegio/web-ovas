@@ -295,9 +295,9 @@
         { pregunta: 'La equivalencia más cercana de «rarely» es:', opciones: ['casi nunca', 'siempre', 'a veces', 'nunca'], correcta: 0,
             bien: 'Correcto: rarely ≈ casi nunca (10 %).', mal: 'Recuerda la escala: rarely ≈ casi nunca.', objetivo: 'o1' },
         { pregunta: 'Traducción natural: «Yo nunca estudio los domingos.»', opciones: ['I never study on Sundays.', 'I study never on Sundays.', 'I do never study on Sundays.', 'I not study never on Sundays.'], correcta: 0,
-            bien: 'Correcto: never antes del verbo.', mal: 'Never va antes del verbo, y ya es negativo.', objetivo: 'o2' },
+            bien: 'Correcto: never antes del verbo.', mal: 'Never va antes del verbo, y ya es negativo.', objetivo: 'o3' },
         { pregunta: 'Elige la pregunta correcta:', opciones: ['How often do you study?', 'How often you study?', 'How often are you study?', 'How often does you study?'], correcta: 0,
-            bien: 'Correcto: How often + do + you + verbo base.', mal: 'How often + do + you + verbo base.', objetivo: 'o3' },
+            bien: 'Correcto: How often + do + you + verbo base.', mal: 'How often + do + you + verbo base.', objetivo: 'o4' },
         { pregunta: 'Elige la mejor opción:', opciones: ['She is often late.', 'She often is late.', 'She late often is.', 'Often she late is.'], correcta: 0,
             bien: 'Correcto: después de be.', mal: 'Con be el adverbio va después: is often.', objetivo: 'o2' },
         { pregunta: 'Ubicación del adverbio:', opciones: ['I always play soccer.', 'I play always soccer.', 'Always I play soccer.', 'I play soccer always often.'], correcta: 0,
@@ -305,9 +305,9 @@
         { pregunta: 'Traducción: «dos veces por semana»', opciones: ['twice a week', 'two times by week', 'twice per week', 'two in a week'], correcta: 0,
             bien: 'Correcto: once / twice a week.', mal: 'La estructura es once / twice a week.', objetivo: 'o1' },
         { pregunta: 'I ___ study in the evening. (a menudo)', respuesta: 'often',
-            bien: 'Correcto: often ≈ 70 %.', mal: '«A menudo» es often.', objetivo: 'o1' },
+            bien: 'Correcto: often ≈ 70 %.', mal: '«A menudo» es often.', objetivo: 'o3' },
         { pregunta: 'We study English ___. (una vez a la semana)', respuesta: 'once a week',
-            bien: 'Correcto: once a week, al final.', mal: '«Una vez a la semana» es once a week.', objetivo: 'o3' }
+            bien: 'Correcto: once a week, al final.', mal: '«Una vez a la semana» es once a week.', objetivo: 'o5' }
     ];
 
     /* =====================================================

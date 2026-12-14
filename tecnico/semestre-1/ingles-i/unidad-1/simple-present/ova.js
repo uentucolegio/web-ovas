@@ -351,25 +351,25 @@
        ===================================================== */
     const QUIZ = [
         { pregunta: 'Elige la afirmativa correcta:', opciones: ['He goes to class.', 'He go to class.', 'He going to class.', 'He is go to class.'], correcta: 0,
-            bien: 'Correcto: he + goes.', mal: 'Tercera persona: goes.', objetivo: 'o1' },
+            bien: 'Correcto: he + goes.', mal: 'Tercera persona: goes.', objetivo: 'o2' },
         { pregunta: 'Elige la negativa correcta:', opciones: ['She doesn\'t study.', 'She don\'t study.', 'She doesn\'t studies.', 'She not study.'], correcta: 0,
-            bien: 'Correcto: doesn\'t + verbo base.', mal: 'Con she se usa doesn\'t, y el verbo va en forma base.', objetivo: 'o2' },
+            bien: 'Correcto: doesn\'t + verbo base.', mal: 'Con she se usa doesn\'t, y el verbo va en forma base.', objetivo: 'o3' },
         { pregunta: 'Elige la pregunta correcta:', opciones: ['Does she study?', 'Do she study?', 'Does she studies?', 'She does study?'], correcta: 0,
-            bien: 'Correcto: Does + sujeto + verbo base.', mal: 'Does + sujeto + verbo base.', objetivo: 'o2' },
+            bien: 'Correcto: Does + sujeto + verbo base.', mal: 'Does + sujeto + verbo base.', objetivo: 'o4' },
         { pregunta: 'Completa: He ___ lunch at noon.', opciones: ['has', 'have', 'having', 'haves'], correcta: 0,
-            bien: 'Correcto: have → has.', mal: 'Con he / she / it: has.', objetivo: 'o1' },
+            bien: 'Correcto: have → has.', mal: 'Con he / she / it: has.', objetivo: 'o2' },
         { pregunta: 'Traduce: «¿Dónde estudias?»', opciones: ['Where do you study?', 'Where you study?', 'Where are you study?', 'Where does you study?'], correcta: 0,
-            bien: 'Correcto: Wh- + do + you + verbo base.', mal: 'Wh- + do + you + verbo base.', objetivo: 'o2' },
+            bien: 'Correcto: Wh- + do + you + verbo base.', mal: 'Wh- + do + you + verbo base.', objetivo: 'o4' },
         { pregunta: 'Elige la negativa correcta:', opciones: ['We don\'t go to class.', 'We doesn\'t go to class.', 'We not go to class.', 'We doesn\'t goes to class.'], correcta: 0,
-            bien: 'Correcto: we + don\'t.', mal: 'We → don\'t + verbo base.', objetivo: 'o2' },
+            bien: 'Correcto: we + don\'t.', mal: 'We → don\'t + verbo base.', objetivo: 'o3' },
         { pregunta: 'Completa: She ___ programming videos at night.', opciones: ['watches', 'watch', 'watchs', 'is watch'], correcta: 0,
-            bien: 'Correcto: termina en ch, así que se agrega -es.', mal: 'Después de ch se agrega -es: watches.', objetivo: 'o1' },
-        { pregunta: 'Traduce: «¿A qué hora almuerzas?»', opciones: ['What time do you have lunch?', 'What time you have lunch?', 'At what time do you has lunch?', 'When do you has lunch?'], correcta: 0,
-            bien: 'Correcto: What time + do + you + have.', mal: 'Do you have (no has).', objetivo: 'o3' },
+            bien: 'Correcto: termina en ch, así que se agrega -es.', mal: 'Después de ch se agrega -es: watches.', objetivo: 'o2' },
+        { pregunta: '¿Para qué se usa el Simple Present?', opciones: ['Para hablar de rutinas, hábitos y hechos de la vida diaria', 'Para hablar de lo que pasa en este momento', 'Para contar acciones terminadas en el pasado', 'Para hablar de planes futuros'], correcta: 0,
+            bien: 'Correcto: rutinas, hábitos y hechos: I study every day.', mal: 'Piensa en I study every day: ¿es algo de ahora mismo o algo habitual?', objetivo: 'o1' },
         { pregunta: 'He ___ go to class on Sundays.', respuesta: ['doesn\'t', 'does not'],
-            bien: 'Correcto: he + doesn\'t + verbo base.', mal: 'He → doesn\'t + verbo base.', objetivo: 'o2' },
-        { pregunta: '___ she study in Lorica?', respuesta: 'Does',
-            bien: 'Correcto: Does + she + study.', mal: 'Con she la pregunta empieza con Does.', objetivo: 'o3' }
+            bien: 'Correcto: he + doesn\'t + verbo base.', mal: 'He → doesn\'t + verbo base.', objetivo: 'o3' },
+        { pregunta: 'Elige la oración con el adverbio de frecuencia bien ubicado:', opciones: ['She sometimes checks her email.', 'She checks sometimes her email.', 'She sometimes check her email.', 'She is sometimes check her email.'], correcta: 0,
+            bien: 'Correcto: el adverbio va antes del verbo, y con she el verbo lleva -s.', mal: 'El adverbio va antes del verbo principal, y con she el verbo lleva -s.', objetivo: 'o5' }
     ];
 
     /* =====================================================

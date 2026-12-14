@@ -254,11 +254,11 @@
         { pregunta: 'I usually _____ at 6:30 a.m. before school.', opciones: ['wake up', 'go to bed', 'have dinner', 'play soccer'], correcta: 0,
             bien: 'Correcto: wake up, despertarse.', mal: 'Repasa el vocabulario de la mañana (Morning).', objetivo: 'o1' },
         { pregunta: 'My brother always _____ his teeth after breakfast.', opciones: ['brushes', 'brush', 'brushing', 'brushed'], correcta: 0,
-            bien: 'Correcto: my brother (he) + brushes.', mal: 'Con my brother (he) el verbo lleva -es: brushes.', objetivo: 'o3' },
+            bien: 'Correcto: my brother (he) + brushes.', mal: 'Con my brother (he) el verbo lleva -es: brushes.', objetivo: 'o5' },
         { pregunta: 'We _____ to school at 7:00 every weekday.', opciones: ['go', 'goes', 'going', 'gone'], correcta: 0,
-            bien: 'Correcto: we + go.', mal: '«We» va con go, sin -es.', objetivo: 'o3' },
+            bien: 'Correcto: we + go.', mal: '«We» va con go, sin -es.', objetivo: 'o5' },
         { pregunta: 'They _____ lunch at 12:00 in the afternoon.', opciones: ['have', 'has', 'eating', 'eats'], correcta: 0,
-            bien: 'Correcto: have lunch.', mal: 'Las comidas van con have, y «they» va sin -s.', objetivo: 'o1' },
+            bien: 'Correcto: have lunch.', mal: 'Las comidas van con have, y «they» va sin -s.', objetivo: 'o3' },
         { pregunta: 'On Saturdays, I _____ programming in the computer lab.', opciones: ['study', 'studies', 'studying', 'studied'], correcta: 0,
             bien: 'Correcto: I study programming.', mal: '«I» va con study, sin -s.', objetivo: 'o2' },
         { pregunta: 'Elige la oración correcta:', opciones: ['I check my email every evening.', 'I checks my email every evening.', 'I checking my email every evening.', 'I checked my email every evening.'], correcta: 0,
@@ -268,9 +268,9 @@
         { pregunta: 'We _____ the computer to search information.', opciones: ['use', 'uses', 'using', 'used'], correcta: 0,
             bien: 'Correcto: use the computer.', mal: '«We» va con use, sin -s.', objetivo: 'o2' },
         { pregunta: 'I always _____ at 10:00 p.m. on weekdays.', opciones: ['go to bed', 'wake up', 'have breakfast', 'play games'], correcta: 0,
-            bien: 'Correcto: go to bed, ir a la cama.', mal: 'Repasa el vocabulario de la noche (Evening).', objetivo: 'o1' },
+            bien: 'Correcto: go to bed, ir a la cama.', mal: 'Repasa el vocabulario de la noche (Evening).', objetivo: 'o3' },
         { pregunta: '¿Cuál oración es correcta?', opciones: ['He goes to school every morning.', 'He go to school every morning.', 'He going to school every morning.', 'He goed to school every morning.'], correcta: 0,
-            bien: 'Correcto: he + goes.', mal: '«He» va con goes (con -es).', objetivo: 'o3' }
+            bien: 'Correcto: he + goes.', mal: '«He» va con goes (con -es).', objetivo: 'o4' }
     ];
 
     /* =====================================================
