@@ -400,17 +400,17 @@
         { pregunta: 'She ________ the computer after the problem.', opciones: ['restart', 'restarted', 'restarting', 'restarts'], correcta: 1,
             bien: 'Correcto: restarted.', mal: 'Es una acción terminada: restart + -ed.', objetivo: 'o1' },
         { pregunta: 'Which sentence is correct?', opciones: ['I didn’t fixed the problem.', 'I didn’t fix the problem.', 'I not fixed the problem.', 'I didn’t fixing the problem.'], correcta: 1,
-            bien: 'Correcto: didn’t + verbo base: didn’t fix.', mal: 'Después de didn’t, el verbo vuelve a su forma base.', objetivo: 'o1' },
+            bien: 'Correcto: didn’t + verbo base: didn’t fix.', mal: 'Después de didn’t, el verbo vuelve a su forma base.', objetivo: 'o2' },
         { pregunta: '________ you check the file?', opciones: ['Do', 'Did', 'Does', 'Are'], correcta: 1,
-            bien: 'Correcto: la pregunta en pasado empieza con Did.', mal: 'Para preguntar en pasado: Did + sujeto + verbo base.', objetivo: 'o1' },
+            bien: 'Correcto: la pregunta en pasado empieza con Did.', mal: 'Para preguntar en pasado: Did + sujeto + verbo base.', objetivo: 'o2' },
         { pregunta: 'The application ________ last night.', opciones: ['crash', 'crashed', 'crashes', 'crashing'], correcta: 1,
             bien: 'Correcto: last night pide past simple: crashed.', mal: '«last night» indica pasado: crash + -ed.', objetivo: 'o1' },
         { pregunta: 'The past simple is used to talk about:', opciones: ['actions happening now', 'instructions and commands', 'completed actions in the past', 'future plans'], correcta: 2,
-            bien: 'Correcto: acciones terminadas en el pasado.', mal: 'Recuerda: el past simple cuenta hechos que ya terminaron.', objetivo: 'o1' },
+            bien: 'Correcto: acciones terminadas en el pasado.', mal: 'Recuerda: el past simple cuenta hechos que ya terminaron.', objetivo: 'o3' },
         { pregunta: 'They ________ the software after the class.', opciones: ['install', 'installed', 'installing', 'installs'], correcta: 1,
-            bien: 'Correcto: installed.', mal: 'La instalación ya terminó: install + -ed.', objetivo: 'o1' },
+            bien: 'Correcto: installed.', mal: 'La instalación ya terminó: install + -ed.', objetivo: 'o2' },
         { pregunta: 'The team ________ the incident quickly.', opciones: ['solve', 'solved', 'solving', 'solves'], correcta: 1,
-            bien: 'Correcto: solve + -d: solved.', mal: 'El incidente ya se resolvió: el verbo va en pasado.', objetivo: 'o1' }
+            bien: 'Correcto: solve + -d: solved.', mal: 'El incidente ya se resolvió: el verbo va en pasado.', objetivo: 'o3' }
     ];
 
     /* =====================================================
