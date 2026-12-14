@@ -3,9 +3,10 @@
 Todos los OVAs están publicados en GitHub Pages sobre <https://uentucolegio.github.io/web-ovas/>.
 Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada.
 
-> ⚙️ **Este archivo se genera solo.** Lo actualiza `scripts/generar-enlaces.mjs`
-> en cada push a `main`. No lo edites a mano: los cambios se perderían en la
-> siguiente actualización.
+> ⚙️ **Este archivo se genera solo.** Lo genera `scripts/generar-enlaces.mjs` en cada
+> push a `main`, y la versión al día queda en la rama
+> [`listados`](https://github.com/uentucolegio/web-ovas/blob/listados/ENLACES-OVAS.md).
+> No lo edites a mano: los cambios se perderían en la siguiente actualización.
 
 > Cuando dos OVAs comparten el mismo título, se agrega entre paréntesis el
 > nombre de su carpeta para poder distinguirlos. Eso ocurre porque varios OVAs
@@ -106,9 +107,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
+- [Elementos y etiquetas HTML](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/elementos-y-etiquetas-html/)
 - [Recurso Educativo Digital (RED) (css-basico-selectores-y-propiedades)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/css-basico-selectores-y-propiedades/)
 - [Recurso Educativo Digital (RED) (diseno-responsivo-con-css)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/diseno-responsivo-con-css/)
-- [Recurso Educativo Digital (RED) (elementos-y-etiquetas-html)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/elementos-y-etiquetas-html/)
 - [Recurso Educativo Digital (RED) (introduccion-a-flexbox-y-grid-layout)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/introduccion-a-flexbox-y-grid-layout/)
 
 **Unidad 2**
@@ -149,20 +150,20 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Conceptos básicos de bases de datos y SGBD T1](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/conceptos-basicos-bases-datos-sgbd/)
+- [Conceptos básicos de bases de datos y SGBD](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/conceptos-basicos-bases-datos-sgbd/)
 - [Modelo entidad relación T2](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/modelo-entidad-relacion/)
 - [Normalización e introducción a modelos SQL / NoSQL](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/normalizacion-sql-nosql/)
 
 **Unidad 2**
 
-- [Sentencias DDL (CREATE, ALTER, DROP) (tema-1)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-2/tema-1/)
-- [Técnicas de oratoria y expresión oral (tema-2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-2/tema-2/)
+- [Sentencias DDL (CREATE, ALTER, DROP)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-2/tema-1/)
+- [Sentencias DML y operaciones CRUD](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-2/tema-2/)
 
 **Unidad 3**
 
-- [Sentencias DDL (CREATE, ALTER, DROP) (tema-1)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-1/)
-- [Sentencias DDL (CREATE, ALTER, DROP) (tema-2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-2/)
-- [Sentencias DDL (CREATE, ALTER, DROP) (tema-3)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-3/)
+- [Conexión de aplicaciones con bases de datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-1/)
+- [Construcción de endpoints API para CRUD](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-2/)
+- [Seguridad básica: validaciones e inyección SQL](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-3/tema-3/)
 
 #### Diseño de interfaces de usuario – Frontend  ·  8 OVAs
 
@@ -193,15 +194,15 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 2**
 
-- [Conceptos y Reglas de Probabilidad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/conceptos-reglas-probabilidad/)
-- [Distribuciones de Probabilidad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/distribuciones-probabilidad/)
-- [Leyes de Adición y Multiplicación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/leyes-adicion-multiplicacion/)
+- [Conceptos y reglas de probabilidad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/conceptos-reglas-probabilidad/)
+- [Distribuciones de probabilidad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/distribuciones-probabilidad/)
+- [Leyes de adición y multiplicación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-2/leyes-adicion-multiplicacion/)
 
 **Unidad 3**
 
-- [Correlacion y regresion lineal simple](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-3/correlacion-regresion-lineal/)
+- [Correlación y regresión lineal simple](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-3/correlacion-regresion-lineal/)
 - [Estimación puntual e intervalos de confianza](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-3/estimacion-intervalos-confianza/)
-- [Pruebas de hipotesis estadisticas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-3/pruebas-hipotesis/)
+- [Pruebas de hipótesis estadísticas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-3/pruebas-hipotesis/)
 
 #### Habilidades comunicativas II  ·  9 OVAs
 
