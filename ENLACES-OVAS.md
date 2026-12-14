@@ -86,7 +86,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 - [Daily Routine Vocabulary](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/ingles-i/unidad-1/daily-routine-vocabulary/)
 - [Simple Present](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/ingles-i/unidad-1/simple-present/)
-- [Adverbs of Frequency (frequency-expressions-habits)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/ingles-i/unidad-1/frequency-expressions-habits/)
+- [Frequency Expressions &amp; Habits](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/ingles-i/unidad-1/frequency-expressions-habits/)
 
 **Unidad 2**
 
@@ -573,7 +573,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 2**
 
-- [Adverbs of Frequency (adverbs-of-frequency)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/ingles-i/unidad-2/adverbs-of-frequency/)
+- [Adverbs of Frequency](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/ingles-i/unidad-2/adverbs-of-frequency/)
 - [Reading Simple Technical Instructions](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/ingles-i/unidad-2/reading-simple-technical-instructions/)
 - [Study Habits and Autonomous Learning Vocabulary](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/ingles-i/unidad-2/study-habits-autonomous-learning-vocabulary/)
 - [The Simple Present Tense](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/ingles-i/unidad-2/simple-present-tense/)

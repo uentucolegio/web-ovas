@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 25 | 0 | 0 | 133 | ▰▰▱▱▱▱▱▱▱▱ 16 % |
+| Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
 | Tecnólogo | 136 | 8 | 12 | 0 | 116 | ▰▱▱▱▱▱▱▱▱▱ 15 % |
-| **Total** | 294 | 33 | 12 | 0 | 249 | ▰▰▱▱▱▱▱▱▱▱ 15 % |
+| **Total** | 294 | 36 | 12 | 0 | 246 | ▰▰▱▱▱▱▱▱▱▱ 16 % |
 
 ## Avance por materia
 
@@ -31,7 +31,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Aprendizaje autónomo | taller | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Fundamentos de programación | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Habilidades comunicativas I | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 1 | Inglés Técnico I | idiomas | 9 | 6 | 0 | 3 | ▰▰▰▰▰▰▰▱▱▱ 67 % |
+| 1 | Inglés Técnico I | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Introducción a la programación web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Matemática Básica | pizarra | 10 | 0 | 0 | 10 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Base de datos | laboratorio | 8 | 1 | 0 | 7 | ▰▱▱▱▱▱▱▱▱▱ 13 % |
@@ -125,13 +125,13 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Inglés Técnico I · 6 de 9</summary>
+<summary>Semestre 1 · Inglés Técnico I · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Daily Routine Vocabulary | `daily-routine-vocabulary` | Pendiente |
-| 1 | Adverbs of Frequency | `frequency-expressions-habits` | Pendiente |
-| 1 | Simple Present | `simple-present` | Pendiente |
+| 1 | Daily Routine Vocabulary | `daily-routine-vocabulary` | Migrado |
+| 1 | Frequency Expressions & Habits | `frequency-expressions-habits` | Migrado |
+| 1 | Simple Present | `simple-present` | Migrado |
 | 2 | Modal Verbs & Process Structures | `modal-verbs-process-structures` | Migrado |
 | 2 | Technical Vocabulary - Algorithms | `technical-vocabulary-algorithms` | Migrado |
 | 3 | Comparative Structures for Describing Emerging Technologies | `comparative-structures` | Migrado |
@@ -608,4 +608,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**45 de 294 OVAs en el formato nuevo (15 %).**
+**48 de 294 OVAs en el formato nuevo (16 %).**
