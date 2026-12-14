@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 136 | 8 | 12 | 0 | 116 | ▰▱▱▱▱▱▱▱▱▱ 15 % |
-| **Total** | 294 | 36 | 12 | 0 | 246 | ▰▰▱▱▱▱▱▱▱▱ 16 % |
+| Tecnólogo | 136 | 12 | 12 | 0 | 112 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
+| **Total** | 294 | 40 | 12 | 0 | 242 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
 
 ## Avance por materia
 
@@ -59,7 +59,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Base de datos 1 | laboratorio | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Electiva libre 1 | laboratorio | 10 | 0 | 0 | 10 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Estadística | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 2 | Inglés 1 | idiomas | 12 | 8 | 0 | 4 | ▰▰▰▰▰▰▰▱▱▱ 67 % |
+| 2 | Inglés 1 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Programación orientada a objetos | laboratorio | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Requerimientos de sistemas de información | taller (por confirmar) | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -527,14 +527,14 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 2 · Inglés 1 · 8 de 12</summary>
+<summary>Semestre 2 · Inglés 1 · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Greetings, Introductions and Personal Information | `greetings-introductions-personal-information` | Pendiente |
-| 1 | Numbers, Dates, Schedules and Classroom Expressions | `numbers-dates-schedules-classroom-expressions` | Pendiente |
-| 1 | University, Digital Tools and Device Vocabulary | `university-digital-tools-device-vocabulary` | Pendiente |
-| 1 | The Verb to be, Subject Pronouns and Possessive Adjectives | `verb-to-be-pronouns-possessive-adjectives` | Pendiente |
+| 1 | Greetings, Introductions and Personal Information | `greetings-introductions-personal-information` | Migrado |
+| 1 | Numbers, Dates, Schedules and Classroom Expressions | `numbers-dates-schedules-classroom-expressions` | Migrado |
+| 1 | University, Digital Tools and Device Vocabulary | `university-digital-tools-device-vocabulary` | Migrado |
+| 1 | Verb To Be, Pronouns and Possessive Adjectives | `verb-to-be-pronouns-possessive-adjectives` | Migrado |
 | 2 | Adverbs of Frequency | `adverbs-of-frequency` | Migrado |
 | 2 | Reading Simple Technical Instructions | `reading-simple-technical-instructions` | Migrado |
 | 2 | The Simple Present Tense | `simple-present-tense` | Migrado |
@@ -608,4 +608,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**48 de 294 OVAs en el formato nuevo (16 %).**
+**52 de 294 OVAs en el formato nuevo (18 %).**
