@@ -241,7 +241,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 3**
 
 - [Describing Technological Trends](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/ingles-ii/unidad-3/describing-technological-trends/)
-- [Future Continuous & Future Plans in Technology](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/ingles-ii/unidad-3/future-continuous-plans/)
+- [Future Continuous &amp; Future Plans in Technology](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/ingles-ii/unidad-3/future-continuous-plans/)
 - [Modal Verbs for Technical Recommendations](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/ingles-ii/unidad-3/modal-verbs/)
 
 #### Programación Web I – Backend  ·  8 OVAs
