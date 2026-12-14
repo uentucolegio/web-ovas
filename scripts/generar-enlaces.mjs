@@ -76,6 +76,9 @@ const NOMBRES = {
     'programacion-orientada-a-objetos': 'Programación orientada a objetos',
     'requerimientos-sistemas-informacion': 'Requerimientos de sistemas de información',
   },
+  'tecnologo/semestre-3': {
+    'ingles-ii': 'Inglés 2',
+  },
 };
 
 // --- Recorrido --------------------------------------------------------------
