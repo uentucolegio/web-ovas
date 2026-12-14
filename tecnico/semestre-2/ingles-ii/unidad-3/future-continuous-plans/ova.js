@@ -236,25 +236,25 @@
        ===================================================== */
     const QUIZ = [
         { pregunta: '¿Cuál oración usa correctamente el future continuous?', opciones: ['The team will be testing the app tomorrow.', 'The team testing the app tomorrow.', 'The team will testing the app tomorrow.', 'The team be testing the app tomorrow.'], correcta: 0,
-            bien: 'Correcto: will be + testing.', mal: 'El future continuous necesita las tres piezas: will + be + verbo-ing.', objetivo: 'o1' },
+            bien: 'Correcto: will be + testing.', mal: 'El future continuous necesita las tres piezas: will + be + verbo-ing.', objetivo: 'o2' },
         { pregunta: '¿Qué estructura expresa mejor un plan futuro?', opciones: ['is going to', 'was going', 'is working yesterday', 'has going'], correcta: 0,
             bien: 'Correcto: be going to expresa intención o plan.', mal: 'Recuerda la lámina «Will, going to o will be + -ing».', objetivo: 'o1' },
         { pregunta: 'Completa correctamente la oración: Next semester, students __________ new programming tools.', opciones: ['will be learning', 'learning', 'will learned', 'are learned'], correcta: 0,
-            bien: 'Correcto: will be learning.', mal: 'Next semester pide futuro: will be + verbo-ing.', objetivo: 'o1' },
+            bien: 'Correcto: will be learning.', mal: 'Next semester pide futuro: will be + verbo-ing.', objetivo: 'o2' },
         { pregunta: '¿Cuál oración describe una intención o plan?', opciones: ['The server is on the table.', 'We are going to redesign the website.', 'The browser opens quickly.', 'The code is short.'], correcta: 1,
-            bien: 'Correcto: are going to + redesign.', mal: 'Busca la oración con going to.', objetivo: 'o1' },
+            bien: 'Correcto: are going to + redesign.', mal: 'Busca la oración con going to.', objetivo: 'o3' },
         { pregunta: '¿Qué expresión indica una acción en progreso en un momento futuro?', opciones: ['will be working', 'worked', 'is work', 'was working yesterday'], correcta: 0,
-            bien: 'Correcto: will be + -ing.', mal: 'La acción en progreso en el futuro usa will be + -ing.', objetivo: 'o1' },
+            bien: 'Correcto: will be + -ing.', mal: 'La acción en progreso en el futuro usa will be + -ing.', objetivo: 'o2' },
         { pregunta: '¿Cuál de estas opciones habla del futuro de forma correcta?', opciones: ['More companies will use cloud services.', 'More companies use cloud services tomorrow.', 'More companies will using cloud services.', 'More companies are use cloud services.'], correcta: 0,
             bien: 'Correcto: will + verbo base.', mal: 'Después de will va el verbo base.', objetivo: 'o1' },
         { pregunta: 'La expresión «by 2030» se usa para:', opciones: ['hablar de una referencia temporal futura', 'hablar del pasado', 'describir una orden', 'comparar objetos'], correcta: 0,
             bien: 'Correcto: para el año 2030.', mal: 'Recuerda la línea de tiempo de la lámina «¿Cuándo?».', objetivo: 'o1' },
         { pregunta: '¿Para qué sirve hablar de future plans en tecnología?', opciones: ['Para describir únicamente objetos físicos', 'Para comunicar proyectos, intenciones y acciones previstas', 'Para saludar a un compañero', 'Para contar elementos del salón'], correcta: 1,
-            bien: 'Correcto.', mal: 'Piensa en la lámina «¿Para qué sirve?».', objetivo: 'o1' },
+            bien: 'Correcto.', mal: 'Piensa en la lámina «¿Para qué sirve?».', objetivo: 'o3' },
         { pregunta: 'Completa correctamente: The company __________ release a new digital platform soon.', opciones: ['is going to', 'going', 'are going to', 'will be release'], correcta: 0,
-            bien: 'Correcto: The company (singular) + is going to.', mal: '«The company» es singular y going to necesita is.', objetivo: 'o1' },
+            bien: 'Correcto: The company (singular) + is going to.', mal: '«The company» es singular y going to necesita is.', objetivo: 'o3' },
         { pregunta: '¿Cuál opción expresa mejor una proyección tecnológica?', opciones: ['Developers will be creating smarter tools in the coming years.', 'Developers creating smarter tools yesterday.', 'Developers are created smarter tools.', 'Developers smarter tools next year.'], correcta: 0,
-            bien: 'Correcto: will be creating + in the coming years.', mal: 'Busca la oración con will be + -ing y una referencia futura.', objetivo: 'o1' }
+            bien: 'Correcto: will be creating + in the coming years.', mal: 'Busca la oración con will be + -ing y una referencia futura.', objetivo: 'o2' }
     ];
 
     /* =====================================================

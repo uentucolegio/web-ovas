@@ -229,23 +229,23 @@
         { pregunta: '¿Cuál verbo modal se usa para expresar una obligación?', opciones: ['Can', 'Could', 'Should', 'Must'], correcta: 3,
             bien: 'Correcto: must expresa obligación.', mal: 'Recuerda el termómetro: el modal más fuerte es la obligación.', objetivo: 'o1' },
         { pregunta: 'Elige la oración correctamente escrita:', opciones: ['You should to update the software.', 'You should update the software.', 'You should updating the software.', 'You should updates the software.'], correcta: 1,
-            bien: 'Correcto: should + verbo base.', mal: 'Después del modal va el verbo base: sin to, sin -ing y sin -s.', objetivo: 'o1' },
+            bien: 'Correcto: should + verbo base.', mal: 'Después del modal va el verbo base: sin to, sin -ing y sin -s.', objetivo: 'o2' },
         { pregunta: '¿Qué verbo modal se usa para expresar una habilidad o posibilidad?', opciones: ['Must', 'Should', 'Can', 'Could'], correcta: 2,
             bien: 'Correcto: can expresa habilidad o posibilidad.', mal: 'Piensa en «You can use VS Code»: ¿qué expresa?', objetivo: 'o1' },
         { pregunta: 'Completa la oración correctamente: You ________ always back up your data.', opciones: ['can', 'could', 'should', 'must not'], correcta: 2,
-            bien: 'Correcto: es una recomendación: should.', mal: 'Hacer copias de seguridad es un buen consejo. ¿Qué modal recomienda?', objetivo: 'o1' },
+            bien: 'Correcto: es una recomendación: should.', mal: 'Hacer copias de seguridad es un buen consejo. ¿Qué modal recomienda?', objetivo: 'o2' },
         { pregunta: '¿Cuál es la diferencia principal entre «should» y «must»?', opciones: ['No hay diferencia', 'Should es una recomendación, must es una obligación', 'Must es una sugerencia, should es una obligación', 'Ambos expresan posibilidad'], correcta: 1,
             bien: 'Correcto: should aconseja; must obliga.', mal: 'Revisa el termómetro: should está antes que must.', objetivo: 'o1' },
         { pregunta: 'Elige la opción correcta: The server ________ handle 10,000 users. (it has the ability)', opciones: ['should', 'can', 'must', 'could'], correcta: 1,
-            bien: 'Correcto: es una capacidad del servidor: can.', mal: 'La pista habla de una habilidad. ¿Qué modal la expresa?', objetivo: 'o1' },
+            bien: 'Correcto: es una capacidad del servidor: can.', mal: 'La pista habla de una habilidad. ¿Qué modal la expresa?', objetivo: 'o3' },
         { pregunta: '¿Cuál de las siguientes oraciones expresa una recomendación?', opciones: ['You can write code in Python.', 'You must not delete the database.', 'You should use version control.', 'You could try a different approach.'], correcta: 2,
-            bien: 'Correcto: should expresa recomendación.', mal: 'La recomendación se expresa con should.', objetivo: 'o1' },
+            bien: 'Correcto: should expresa recomendación.', mal: 'La recomendación se expresa con should.', objetivo: 'o2' },
         { pregunta: '¿Cuál es la forma negativa correcta de «must» para expresar prohibición?', opciones: ['Must don’t', 'Not must', 'Must not / Mustn’t', 'Don’t must'], correcta: 2,
-            bien: 'Correcto: must not o mustn’t.', mal: 'El modal no usa do / don’t: se le agrega not.', objetivo: 'o1' },
+            bien: 'Correcto: must not o mustn’t.', mal: 'El modal no usa do / don’t: se le agrega not.', objetivo: 'o3' },
         { pregunta: 'Completa correctamente: You ________ try using Linux for better server performance. (it is a suggestion)', opciones: ['must', 'can', 'could', 'should not'], correcta: 2,
-            bien: 'Correcto: una sugerencia cortés: could.', mal: 'La pista dice que es una sugerencia. ¿Qué modal la expresa?', objetivo: 'o1' },
+            bien: 'Correcto: una sugerencia cortés: could.', mal: 'La pista dice que es una sugerencia. ¿Qué modal la expresa?', objetivo: 'o2' },
         { pregunta: 'Elige la opción correcta: Developers ________ write documentation for every project.', opciones: ['could', 'can', 'should', 'might'], correcta: 2,
-            bien: 'Correcto: es una buena práctica: should.', mal: 'Documentar es una buena práctica: ¿qué modal la recomienda?', objetivo: 'o1' }
+            bien: 'Correcto: es una buena práctica: should.', mal: 'Documentar es una buena práctica: ¿qué modal la recomienda?', objetivo: 'o2' }
     ];
 
     /* =====================================================
