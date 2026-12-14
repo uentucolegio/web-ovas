@@ -44,7 +44,8 @@ const SECCIONES = ['introduccion', 'objetivos', 'contenido', 'actividades', 'eva
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;   // minúsculas, números y guiones
 // "piloto" guarda los prototipos de cada familia, "_plantillas" las plantillas del formato
 // nuevo y "comun" lo que comparten: no son OVAs, quedan fuera de la validación.
-const IGNORAR = new Set(['_template', '_plantillas', '_fuentes', '_capturas', 'comun', 'node_modules', 'scripts', '.git', '.github', 'piloto']);
+// "menu" es el menú de Moodle (OVA, guía y recursos): tampoco es un OVA, pero su guias.csv se revisa abajo.
+const IGNORAR = new Set(['_template', '_plantillas', '_fuentes', '_capturas', 'comun', 'node_modules', 'scripts', '.git', '.github', 'piloto', 'menu']);
 // Formato nuevo
 const FAMILIAS = ['idiomas', 'laboratorio', 'pizarra', 'taller', 'sala'];
 const CDN = /https?:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.tailwindcss\.com|code\.jquery\.com|ajax\.googleapis\.com)/i;
@@ -552,6 +553,46 @@ for (const dir of ovas) {
       'Redacta cada objetivo iniciando con un verbo en infinitivo (ej: Identificar…, Explicar…, Aplicar…, Diseñar…).');
 }
 
+// --- Guías del menú de Moodle (menu/guias.csv) ------------------------------
+// Cada fila une una ruta (de un OVA o de una unidad entera) con la dirección de su guía.
+const GUIAS = 'menu/guias.csv';
+let resumenGuias = '';
+if (existsSync(join(ROOT, GUIAS))) {
+  const lineas = readFileSync(join(ROOT, GUIAS), 'utf8').replace(/^﻿/, '').split(/\r?\n/)
+    .map((texto, i) => ({ texto: texto.trim(), n: i + 1 }))
+    .filter(l => l.texto && !l.texto.startsWith('#'));
+  const cab = lineas.shift();
+  if (!cab || cab.texto.replace(/\s/g, '') !== 'ruta,guia') {
+    err(GUIAS, 'La primera fila (sin contar los comentarios con #) tiene que ser exactamente: ruta,guia',
+      'Deja como encabezado la línea «ruta,guia» y debajo una fila por OVA o unidad.');
+  } else {
+    const vistas = new Map();
+    for (const { texto, n } of lineas) {
+      const [ruta = '', guia = '', ...sobra] = texto.split(',').map(c => c.trim());
+      const dir = join(ROOT, ...ruta.split('/'));
+      const esOva = /^(tecnico|tecnologo)\/semestre-\d+\/[a-z0-9-]+\/unidad-\d+\/[a-z0-9-]+$/.test(ruta) && existsSync(join(dir, 'index.html'));
+      const esUnidad = /^(tecnico|tecnologo)\/semestre-\d+\/[a-z0-9-]+\/unidad-\d+$/.test(ruta) && existsSync(dir);
+      if (sobra.length)
+        err(GUIAS, `La fila ${n} tiene más de dos columnas.`, 'Cada fila lleva solo dos datos separados por una coma: la ruta y la dirección de la guía.');
+      else if (!esOva && !esUnidad)
+        err(GUIAS, `La fila ${n} apunta a «${ruta}», que no es un OVA ni una unidad del repositorio.`,
+          'Corrige la ruta (ej: tecnico/semestre-1/ingles-i/unidad-1/nombre-del-ova) o quita la fila si el OVA cambió de carpeta.');
+      else if (!/^https:\/\/[^\s"'<>]+$/.test(guia))
+        err(GUIAS, `La guía de la fila ${n} («${guia || 'vacía'}») no es una dirección web completa.`,
+          'Pon la dirección completa del flip, empezando por https:// (ej: https://view.ecodestudio.dev/flips/abc123-xyz).');
+      else if (vistas.has(ruta))
+        err(GUIAS, `La ruta «${ruta}» está repetida (filas ${vistas.get(ruta)} y ${n}).`, 'Deja una sola fila por OVA o unidad.');
+      vistas.set(ruta, n);
+    }
+    if (!pedidas.length) {
+      const rutas = [...vistas.keys()];
+      const conGuia = ovas.map(d => relative(ROOT, d).split(sep).join('/'))
+        .filter(r => rutas.some(g => r === g || r.startsWith(g + '/'))).length;
+      resumenGuias = `ℹ️  Menú de Moodle: ${conGuia} de ${ovas.length} OVA(s) tienen guía en ${GUIAS}.`;
+    }
+  }
+}
+
 // --- Presentación de resultados ------------------------------------------
 const errores = problemas.filter(p => p.nivel === 'error');
 const avisos  = problemas.filter(p => p.nivel === 'aviso');
@@ -575,6 +616,11 @@ function promptParaAgentes(lista) {
   }
   const bloques = [];
   for (const [ova, items] of porOva) {
+    if (ova === GUIAS) {
+      bloques.push(`── ${GUIAS} ──\nCorrige en el archivo ${GUIAS} (columnas ruta,guia) exactamente estos puntos, sin cambiar nada más:\n` +
+        items.map((p, i) => `${i + 1}. ${p.que}\n   Solución: ${p.arreglo}`).join('\n'));
+      continue;
+    }
     const puntos = items.map((p, i) => {
       const etq = p.nivel === 'error' ? '[CORREGIR OBLIGATORIO]' : '[Recomendado]';
       return `${i + 1}. ${etq} ${p.que}\n   Solución: ${p.arreglo}`;
@@ -619,6 +665,7 @@ if (problemas.length) {
 }
 
 // --- Código de salida -----------------------------------------------------
+if (resumenGuias) console.log(resumenGuias);
 if (errores.length) process.exit(1);
 
 const resumen = avisos.length
