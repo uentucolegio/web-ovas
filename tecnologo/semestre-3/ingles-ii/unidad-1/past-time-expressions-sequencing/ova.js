@@ -255,12 +255,12 @@
        ===================================================== */
     const ESTACIONES = {
         expresiones: {
-            tarjetas: [ ['calendar-range', 'yesterday', 'ayer', '«I installed Linux yesterday.»', 'I installed Linux yesterday.'],
-                ['calendar-range', 'last week / month / year', 'la semana pasada…', '«We launched the app last month.»', 'We launched the app last month.'],
-                ['clock', 'two days ago', 'hace dos días', 'Cantidad de tiempo + ago.<br>«The server crashed two days ago.»', 'The server crashed two days ago.'],
-                ['coffee', 'this morning', 'esta mañana', '«I fixed the bug this morning.»', 'I fixed the bug this morning.'],
-                ['calendar-range', 'the day before yesterday', 'anteayer', '«They sent the report the day before yesterday.»', 'They sent the report the day before yesterday.'],
-                ['clock', 'in 2020', 'en 2020', 'Con años se usa in.<br>«I started programming in 2020.»', 'I started programming in 2020.']],
+            tarjetas: [ ['calendar-range', 'yesterday', '', '<b>ayer</b><br>«I installed Linux yesterday.»', 'I installed Linux yesterday.'],
+                ['calendar-range', 'last week / month / year', '', '<b>la semana pasada…</b><br>«We launched the app last month.»', 'We launched the app last month.'],
+                ['clock', 'two days ago', '', '<b>hace dos días</b><br>Cantidad de tiempo + ago.<br>«The server crashed two days ago.»', 'The server crashed two days ago.'],
+                ['coffee', 'this morning', '', '<b>esta mañana</b><br>«I fixed the bug this morning.»', 'I fixed the bug this morning.'],
+                ['calendar-range', 'the day before yesterday', '', '<b>anteayer</b><br>«They sent the report the day before yesterday.»', 'They sent the report the day before yesterday.'],
+                ['clock', 'in 2020', '', '<b>en 2020</b><br>Con años se usa in.<br>«I started programming in 2020.»', 'I started programming in 2020.']],
             juego: { filas: [ ['yesterday', 'p'], ['tomorrow', 'n'], ['last night', 'p'], ['next week', 'n'], ['two hours ago', 'p'], ['in two hours', 'n']],
                 cats: [ ['p', 'Past'], ['n', 'Not past']], mal: 'Last y ago miran hacia atrás; next, tomorrow e in two hours miran hacia adelante.' },
             pregunta: ['«three days ago» means…', ['hace tres días', 'en tres días', 'durante tres días'], 0, 'Correct! Ago = hace.', 'Ago va después de la cantidad de tiempo: hace…'],
