@@ -23,7 +23,7 @@ Los OVAs se organizan en una jerarquía fija de 5 niveles:
 ├── _plantillas/         ← formato de diapositivas: una plantilla por familia
 ├── piloto/              ← los cinco pilotos del formato de diapositivas
 ├── _template/            ← plantilla del formato anterior
-├── ENLACES-OVAS.md      ← enlace público de cada OVA, por programa y curso
+├── ENLACES-OVAS.md      ← enlace público de cada OVA (la versión al día está en la rama listados)
 ├── MIGRAR.md            ← cómo migrar o crear OVAs en el formato de diapositivas
 ├── AGENTS.md            ← instrucciones para agentes de IA (Codex y otros)
 ├── .claude/skills/asistente-ova/  ← el Asistente OVA: migra, crea y revisa OVAs (Claude Code: /asistente-ova)
@@ -36,7 +36,10 @@ Los OVAs se organizan en una jerarquía fija de 5 niveles:
 │   ├── reducir-imagenes.mjs ← reduce a WebP las imágenes de más de 500 KB (formato nuevo)
 │   ├── chrome.mjs           ← lo que comparten los dos scripts anteriores para usar Chrome
 │   ├── servir.mjs           ← servidor local para ver los OVAs mientras se trabaja
-│   └── generar-enlaces.mjs  ← genera ENLACES-OVAS.md
+│   ├── generar-enlaces.mjs  ← genera ENLACES-OVAS.md
+│   ├── generar-estado-migracion.mjs ← genera ESTADO-MIGRACION.md
+│   ├── materias.mjs         ← nombre visible de cada materia (lo usan los dos anteriores)
+│   └── publicar-listados.sh ← publica los dos listados en la rama listados (lo usa GitHub)
 └── .github/             ← validación en cada PR + plantilla de PR + CODEOWNERS
 ```
 
@@ -46,11 +49,14 @@ Los OVAs se organizan en una jerarquía fija de 5 niveles:
 
 Todos los OVAs están publicados en <https://uentucolegio.github.io/web-ovas/>.
 
-**[`ENLACES-OVAS.md`](ENLACES-OVAS.md)** lista el enlace directo de cada uno, organizado por programa, semestre, curso y unidad. Es el archivo para compartir con docentes y estudiantes.
+Dos listados se actualizan **solos** en la rama [`listados`](https://github.com/uentucolegio/web-ovas/tree/listados):
 
-> ⚙️ Se actualiza **solo**: cada vez que un OVA nuevo entra a `main`, el workflow [`enlaces.yml`](.github/workflows/enlaces.yml) ejecuta `scripts/generar-enlaces.mjs` y commitea el listado si cambió. **No lo edites a mano.**
+- **[`ENLACES-OVAS.md`](https://github.com/uentucolegio/web-ovas/blob/listados/ENLACES-OVAS.md)**: el enlace directo de cada OVA, organizado por programa, semestre, curso y unidad. Es el archivo para compartir con docentes y estudiantes.
+- **[`ESTADO-MIGRACION.md`](https://github.com/uentucolegio/web-ovas/blob/listados/ESTADO-MIGRACION.md)**: cuántos OVAs ya están en el formato de diapositivas y cuáles faltan, por programa y materia.
+
+> ⚙️ Cada vez que entra un cambio a `main`, el workflow [`listados.yml`](.github/workflows/listados.yml) genera los dos archivos y los publica en esa rama. Van en una rama aparte porque `main` está protegida y solo acepta cambios por Pull Request. **No los edites a mano.**
 >
-> Para regenerarlo en tu equipo: `node scripts/generar-enlaces.mjs`
+> Para generarlos en tu equipo: `node scripts/generar-enlaces.mjs` y `node scripts/generar-estado-migracion.mjs`
 
 ---
 
