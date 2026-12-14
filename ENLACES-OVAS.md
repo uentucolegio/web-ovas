@@ -656,7 +656,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 - [Skimming and Scanning Software Documentation](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-3/skimming-scanning-documentation/)
 - [Writing a Short Project Plan](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-3/writing-project-plan/)
 
-#### metodologia de la investigacion  ·  11 OVAs
+#### metodologia de la investigacion  ·  12 OVAs
 
 **Unidad 1**
 
@@ -674,10 +674,11 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 3**
 
+- [Estructura de la propuesta, cronograma y presupuesto](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-la-investigacion/unidad-3/propuesta-cronograma-y-presupuesto/)
 - [Población, muestra y unidades de análisis](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-la-investigacion/unidad-3/poblacion-muestra-y-unidades-de-analisis/)
 - [Técnicas e instrumentos de recolección de información](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-la-investigacion/unidad-3/tecnicas-e-instrumentos-de-recoleccion/)
 - [Tipos y diseños de investigación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-la-investigacion/unidad-3/tipos-y-disenos-de-investigacion/)
 
 ---
 
-**305 OVAs enlazados.**
+**306 OVAs enlazados.**

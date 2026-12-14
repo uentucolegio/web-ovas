@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 147 | 12 | 23 | 0 | 112 | ▰▰▱▱▱▱▱▱▱▱ 24 % |
-| **Total** | 305 | 40 | 23 | 0 | 242 | ▰▰▱▱▱▱▱▱▱▱ 21 % |
+| Tecnólogo | 148 | 12 | 24 | 0 | 112 | ▰▰▱▱▱▱▱▱▱▱ 24 % |
+| **Total** | 306 | 40 | 24 | 0 | 242 | ▰▰▱▱▱▱▱▱▱▱ 21 % |
 
 ## Avance por materia
 
@@ -63,7 +63,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Programación orientada a objetos | laboratorio | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Requerimientos de sistemas de información | taller (por confirmar) | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 3 | metodologia de la investigacion | taller | 11 | 11 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
+| 3 | metodologia de la investigacion | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 
 ## Detalle por OVA
 
@@ -608,7 +608,7 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · metodologia de la investigacion · 11 de 11</summary>
+<summary>Semestre 3 · metodologia de la investigacion · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
@@ -621,6 +621,7 @@ Abre una materia para ver el estado de cada OVA.
 | 2 | Normas APA, gestores bibliográficos y prevención del plagio | `normas-apa-gestores-y-plagio` | Nuevo |
 | 2 | Revisión sistemática de literatura y estado del arte | `revision-de-literatura-y-estado-del-arte` | Nuevo |
 | 3 | Población, muestra y unidades de análisis | `poblacion-muestra-y-unidades-de-analisis` | Nuevo |
+| 3 | Estructura de la propuesta, cronograma y presupuesto | `propuesta-cronograma-y-presupuesto` | Nuevo |
 | 3 | Técnicas e instrumentos de recolección de información | `tecnicas-e-instrumentos-de-recoleccion` | Nuevo |
 | 3 | Tipos y diseños de investigación | `tipos-y-disenos-de-investigacion` | Nuevo |
 
@@ -628,4 +629,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**63 de 305 OVAs en el formato nuevo (21 %).**
+**64 de 306 OVAs en el formato nuevo (21 %).**
