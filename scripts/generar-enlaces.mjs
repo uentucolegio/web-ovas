@@ -10,8 +10,8 @@
  *              node scripts/generar-enlaces.mjs --check   → no escribe; sale
  *                                                           con código 1 si el
  *                                                           archivo está viejo
- * En CI:       lo ejecuta .github/workflows/enlaces.yml en cada push a main y
- *              commitea el resultado si cambió.
+ * En CI:       lo ejecuta .github/workflows/listados.yml en cada push a main y
+ *              publica el resultado en la rama `listados` si cambió.
  *
  * La salida es determinista: sin fechas ni nada que varíe entre ejecuciones,
  * para que CI solo commitee cuando de verdad cambió algo.
@@ -19,6 +19,7 @@
 
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { NOMBRES } from './materias.mjs';
 
 const ROOT = process.cwd();
 const SALIDA = join(ROOT, 'ENLACES-OVAS.md');
@@ -34,49 +35,8 @@ const IGNORAR = new Set(['_template', 'node_modules', 'scripts', '.git', '.githu
 const EXCLUIR = new Set([]);
 
 // --- Nombre visible de cada carpeta de materia ------------------------------
-// Si una materia no está aquí, se muestra su slug con guiones cambiados por
-// espacios. Agrega las materias nuevas para que salgan con su nombre real.
-const NOMBRES = {
-  'tecnico/semestre-1': {
-    'ingles-i': 'Inglés Técnico I',
-    'aprendizaje-autonomo': 'Aprendizaje autónomo',
-    'fundamentos-de-programacion': 'Fundamentos de programación',
-    'habilidades-comunicativas-1': 'Habilidades comunicativas I',
-    'matematica-basica': 'Matemática Básica',
-    'introduccion-programacion-web': 'Introducción a la programación web',
-  },
-  'tecnico/semestre-2': {
-    'ingles-ii': 'Inglés Técnico II',
-    'estadistica-y-probabilidad': 'Estadística y probabilidad',
-    'habilidades-comunicativas-2': 'Habilidades comunicativas II',
-    'backend': 'Programación Web I – Backend',
-    'base-de-datos': 'Base de datos',
-    'diseno-interfaces-usuario-frontend': 'Diseño de interfaces de usuario – Frontend',
-  },
-  'tecnico/semestre-3': {
-    'servicios-computacion-nube': 'Servicios de computación en la nube',
-    'proyecto-web': 'Proyecto Web',
-    'innovacion-emprendimiento-digital': 'Innovación y emprendimiento digital',
-    'seguridad-aplicaciones-web': 'Seguridad en Aplicaciones Web',
-    'backend-2': 'Programación Web II – Backend',
-  },
-  'tecnologo/semestre-1': {
-    'algebra-lineal': 'Álgebra Lineal',
-    'aprendizaje-autonomo': 'Aprendizaje autónomo',
-    'arquitectura-sistemas': 'Arquitectura de sistemas de información',
-    'competencias-comunicativas': 'Competencias comunicativas',
-    'fundamentos-matematicos': 'Fundamentos matemáticos',
-    'introduccion-logica-programacion': 'Introducción a la lógica de programación',
-  },
-  'tecnologo/semestre-2': {
-    'base-de-datos-1': 'Base de datos 1',
-    'electiva-libre-1-shell': 'Electiva libre 1',
-    'estadistica': 'Estadística',
-    'ingles-i': 'Inglés 1',
-    'programacion-orientada-a-objetos': 'Programación orientada a objetos',
-    'requerimientos-sistemas-informacion': 'Requerimientos de sistemas de información',
-  },
-};
+// Vive en scripts/materias.mjs, que comparte con generar-estado-migracion.mjs.
+// Agrega allí las materias nuevas para que salgan con su nombre real.
 
 // --- Recorrido --------------------------------------------------------------
 
@@ -186,9 +146,10 @@ const L = [
   `Todos los OVAs están publicados en GitHub Pages sobre <${BASE}/>.`,
   'Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada.',
   '',
-  '> ⚙️ **Este archivo se genera solo.** Lo actualiza `scripts/generar-enlaces.mjs`',
-  '> en cada push a `main`. No lo edites a mano: los cambios se perderían en la',
-  '> siguiente actualización.',
+  '> ⚙️ **Este archivo se genera solo.** Lo genera `scripts/generar-enlaces.mjs` en cada',
+  '> push a `main`, y la versión al día queda en la rama',
+  '> [`listados`](https://github.com/uentucolegio/web-ovas/blob/listados/ENLACES-OVAS.md).',
+  '> No lo edites a mano: los cambios se perderían en la siguiente actualización.',
   '',
 ];
 
