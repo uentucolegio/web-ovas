@@ -276,7 +276,7 @@
        ===================================================== */
     const QUIZ = [
         { pregunta: 'Complete the prediction: «In ten years, most companies ______ artificial intelligence in their daily work.»', opciones: ['will use', 'uses', 'used', 'are use'], correcta: 0,
-            bien: 'Correcto: will + verbo base.', mal: 'Una predicción se expresa con will + verbo base: will use.', objetivo: 'o1' },
+            bien: 'Correcto: will + verbo base.', mal: 'Una predicción se expresa con will + verbo base: will use.', objetivo: 'o3' },
         { pregunta: 'Your team already planned to migrate the website to a new server next weekend. What do you say?', opciones: ['We are going to migrate the website next weekend.', 'We migrated the website yesterday.', 'We will probably never migrate the website.', 'We migrate the website every day.'], correcta: 0,
             bien: 'Correcto: es un plan ya decidido.', mal: 'Un plan ya decidido se expresa con going to.', objetivo: 'o2' },
         { pregunta: 'Which sentence expresses a prediction based on an OPINION?', opciones: ['I believe smartphones will translate languages in real time.', 'The developers are going to release the update tomorrow; it is scheduled.', 'The app crashed last night.', 'Look at the progress bar! The download is going to finish.'], correcta: 0,
@@ -290,7 +290,7 @@
         { pregunta: 'Ana has decided to take an online course on databases next semester. What is her plan?', opciones: ['Ana is going to take an online course on databases.', 'Ana took a course on databases.', 'Ana will probably hate databases.', 'Ana takes a course on databases every day.'], correcta: 0,
             bien: 'Correcto: es su plan.', mal: 'Ana ya lo decidió: going to.', objetivo: 'o3' },
         { pregunta: 'Which sentence uses «will» correctly?', opciones: ['Technology will create new digital jobs.', 'Technology will creating new digital jobs.', 'Technology will creates new digital jobs.', 'Technology will created new digital jobs.'], correcta: 0,
-            bien: 'Correcto: will create.', mal: 'Después de will, siempre el verbo base: will create.', objetivo: 'o3' }
+            bien: 'Correcto: will create.', mal: 'Después de will, siempre el verbo base: will create.', objetivo: 'o4' }
     ];
 
     /* =====================================================

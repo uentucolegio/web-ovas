@@ -317,25 +317,25 @@
        ===================================================== */
     const QUIZ = [
         { pregunta: 'AI (Artificial Intelligence) is used to…', opciones: ['help computers learn from data', 'create physical objects', 'explore virtual worlds'], correcta: 0,
-            bien: 'Correcto: la IA aprende de los datos.', mal: 'La IA ayuda a las computadoras a aprender de los datos.', objetivo: 'o1' },
+            bien: 'Correcto: la IA aprende de los datos.', mal: 'La IA ayuda a las computadoras a aprender de los datos.', objetivo: 'o2' },
         { pregunta: 'VR (Virtual Reality) allows users to…', opciones: ['see and move inside digital environments', 'connect devices to Wi-Fi', 'store data online'], correcta: 0,
-            bien: 'Correcto: la realidad virtual te lleva dentro de un mundo digital.', mal: 'VR permite ver y moverse dentro de entornos digitales.', objetivo: 'o1' },
+            bien: 'Correcto: la realidad virtual te lleva dentro de un mundo digital.', mal: 'VR permite ver y moverse dentro de entornos digitales.', objetivo: 'o2' },
         { pregunta: '3D printing can…', opciones: ['create physical models from digital designs', 'build digital robots', 'track your health'], correcta: 0,
-            bien: 'Correcto: crea objetos físicos.', mal: 'La impresión 3D crea modelos físicos desde diseños digitales.', objetivo: 'o1' },
+            bien: 'Correcto: crea objetos físicos.', mal: 'La impresión 3D crea modelos físicos desde diseños digitales.', objetivo: 'o5' },
         { pregunta: 'Smart devices are…', opciones: ['electronic devices that can connect to the internet', 'machines that work in factories', 'wearable accessories'], correcta: 0,
             bien: 'Correcto: se conectan a internet.', mal: 'Los dispositivos inteligentes son aparatos que se conectan a internet.', objetivo: 'o1' },
-        { pregunta: 'Cloud computing is…', opciones: ['data storage on the internet', 'a type of robot', 'a headset for VR'], correcta: 0,
-            bien: 'Correcto: guarda datos en internet.', mal: 'La computación en la nube guarda datos en internet.', objetivo: 'o1' },
+        { pregunta: 'Elige la oración que compara bien dos tecnologías:', opciones: ['Cloud storage is more flexible than a USB drive.', 'Cloud storage is flexibler than a USB drive.', 'Cloud storage is more flexible that a USB drive.', 'Cloud storage is most flexible than a USB drive.'], correcta: 0,
+            bien: 'Correcto: flexible es largo: more flexible than.', mal: 'Con adjetivos largos se usa more … than.', objetivo: 'o3' },
         { pregunta: '______ can help computers make predictions.', opciones: ['AI', 'VR', 'Robotics', 'Cloud computing'], correcta: 0,
-            bien: 'Correcto: AI.', mal: 'La IA ayuda a hacer predicciones.', objetivo: 'o2' },
+            bien: 'Correcto: AI.', mal: 'La IA ayuda a hacer predicciones.', objetivo: 'o4' },
         { pregunta: 'People use ______ to explore digital worlds.', opciones: ['VR', 'AI', 'Smart devices', 'Robotics'], correcta: 0,
-            bien: 'Correcto: VR.', mal: 'Para explorar mundos digitales se usa VR.', objetivo: 'o2' },
+            bien: 'Correcto: VR.', mal: 'Para explorar mundos digitales se usa VR.', objetivo: 'o1' },
         { pregunta: '______ is used to store information online.', opciones: ['Cloud computing', 'Robotics', 'VR', 'AI'], correcta: 0,
-            bien: 'Correcto: cloud computing.', mal: 'La información en línea se guarda con cloud computing.', objetivo: 'o3' },
+            bien: 'Correcto: cloud computing.', mal: 'La información en línea se guarda con cloud computing.', objetivo: 'o1' },
         { pregunta: '______ can connect to Wi-Fi and other devices.', opciones: ['Smart devices', 'Robotics', 'VR', 'Cloud computing'], correcta: 0,
-            bien: 'Correcto: smart devices.', mal: 'Los smart devices se conectan a Wi-Fi.', objetivo: 'o2' },
+            bien: 'Correcto: smart devices.', mal: 'Los smart devices se conectan a Wi-Fi.', objetivo: 'o4' },
         { pregunta: 'Factories use ______ to automate repetitive tasks.', opciones: ['Robotics', 'VR', 'Smart devices', 'AI'], correcta: 0,
-            bien: 'Correcto: robotics.', mal: 'Las fábricas automatizan tareas con robótica.', objetivo: 'o3' }
+            bien: 'Correcto: robotics.', mal: 'Las fábricas automatizan tareas con robótica.', objetivo: 'o5' }
     ];
 
     /* =====================================================
