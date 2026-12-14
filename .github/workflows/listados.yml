@@ -1,0 +1,75 @@
+name: Actualizar listados de los OVAs
+
+# Cada vez que entra un cambio a main, regenera los dos listados que se
+# generan solos y los publica en la rama `listados`:
+#
+#   ENLACES-OVAS.md      → el enlace público de cada OVA
+#   ESTADO-MIGRACION.md  → cuántos OVAs ya están en el formato nuevo y cuáles faltan
+#
+# ¿Por qué una rama aparte? main está protegida: todo cambio entra por Pull
+# Request y debe pasar «Reglas de los OVAs», así que el bot no puede subir ahí.
+# La rama `listados` solo guarda estos archivos, la escribe únicamente este
+# flujo y su enlace no cambia:
+#   https://github.com/uentucolegio/web-ovas/blob/listados/ESTADO-MIGRACION.md
+#
+# En los Pull Request no publica nada: solo comprueba que los dos generadores
+# corren sin errores con los cambios del PR.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'tecnico/**'
+      - 'tecnologo/**'
+      - 'scripts/generar-enlaces.mjs'
+      - 'scripts/generar-estado-migracion.mjs'
+      - 'scripts/materias.mjs'
+      - 'scripts/orden-ovas.json'
+      - 'scripts/publicar-listados.sh'
+      - '.claude/skills/asistente-ova/referencia/familias.md'
+      - '.github/workflows/listados.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'tecnico/**'
+      - 'tecnologo/**'
+      - 'scripts/generar-enlaces.mjs'
+      - 'scripts/generar-estado-migracion.mjs'
+      - 'scripts/materias.mjs'
+      - 'scripts/orden-ovas.json'
+      - 'scripts/publicar-listados.sh'
+      - '.claude/skills/asistente-ova/referencia/familias.md'
+      - '.github/workflows/listados.yml'
+  workflow_dispatch:
+
+# Si se fusionan dos PR seguidos, la segunda ejecución espera a la primera.
+concurrency:
+  group: listados
+  cancel-in-progress: false
+
+jobs:
+  listados:
+    name: Generar ENLACES-OVAS.md y ESTADO-MIGRACION.md
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generar los listados
+        run: |
+          node scripts/generar-enlaces.mjs
+          node scripts/generar-estado-migracion.mjs
+
+      - name: Publicar en la rama listados
+        if: github.event_name != 'pull_request'
+        env:
+          ORIGEN: ${{ github.sha }}
+        run: bash scripts/publicar-listados.sh
