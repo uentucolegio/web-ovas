@@ -270,23 +270,23 @@
         { pregunta: '¿Qué verbo modal expresa capacidad?', opciones: ['can', 'should', 'must', 'may'], correcta: 0,
             bien: 'Correcto: can expresa capacidad y posibilidad.', mal: 'Can expresa capacidad y posibilidad.', objetivo: 'o1' },
         { pregunta: '¿Cuál expresa obligación fuerte?', opciones: ['must', 'should', 'can', 'might'], correcta: 0,
-            bien: 'Correcto: must indica obligación y necesidad.', mal: 'Must indica obligación y necesidad.', objetivo: 'o1' },
+            bien: 'Correcto: must indica obligación y necesidad.', mal: 'Must indica obligación y necesidad.', objetivo: 'o5' },
         { pregunta: '¿Qué verbo modal se usa para dar consejos?', opciones: ['should', 'can', 'must', 'may'], correcta: 0,
             bien: 'Correcto: should para recomendaciones.', mal: 'Should se usa para recomendaciones.', objetivo: 'o1' },
         { pregunta: 'Traduce: «Debes reiniciar el servidor.»', opciones: ['You must restart the server.', 'You can restart the server.', 'You should restart the server.', 'You may restart the server.'], correcta: 0,
             bien: 'Correcto: must expresa obligación.', mal: '«Debes» es una obligación: must.', objetivo: 'o2' },
         { pregunta: '¿Cuál es más incierto?', opciones: ['might', 'may', 'should', 'can'], correcta: 0,
-            bien: 'Correcto: might es más incierto que may.', mal: 'Might es más incierto que may.', objetivo: 'o1' },
+            bien: 'Correcto: might es más incierto que may.', mal: 'Might es más incierto que may.', objetivo: 'o5' },
         { pregunta: '¿Qué verbo modal se usa para sugerencias corteses?', opciones: ['could', 'can', 'should', 'must'], correcta: 0,
             bien: 'Correcto: could para sugerencias corteses.', mal: 'Could se usa para sugerencias corteses.', objetivo: 'o1' },
         { pregunta: 'Traduce: «Podrías probar con otro navegador.»', opciones: ['You could try a different browser.', 'You can try a different browser.', 'You should try a different browser.', 'You must try a different browser.'], correcta: 0,
-            bien: 'Correcto: could para una sugerencia cortés.', mal: '«Podrías» es una sugerencia cortés: could.', objetivo: 'o2' },
+            bien: 'Correcto: could para una sugerencia cortés.', mal: '«Podrías» es una sugerencia cortés: could.', objetivo: 'o3' },
         { pregunta: 'Traduce: «El sistema podría necesitar más memoria.»', opciones: ['The system might need more memory.', 'The system can need more memory.', 'The system should need more memory.', 'The system must need more memory.'], correcta: 0,
             bien: 'Correcto: might expresa una posibilidad incierta.', mal: 'Para una posibilidad incierta se usa might.', objetivo: 'o3' },
         { pregunta: 'You ___ restart the computer after installation. (es obligatorio)', respuesta: 'must',
             bien: 'Correcto: must para una obligación.', mal: 'Para algo obligatorio se usa must.', objetivo: 'o2' },
         { pregunta: 'You ___ encounter this error occasionally. (tal vez, no es seguro)', respuesta: 'might',
-            bien: 'Correcto: might para una posibilidad incierta.', mal: 'Para algo poco seguro se usa might.', objetivo: 'o3' }
+            bien: 'Correcto: might para una posibilidad incierta.', mal: 'Para algo poco seguro se usa might.', objetivo: 'o4' }
     ];
 
     /* =====================================================

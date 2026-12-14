@@ -345,25 +345,25 @@
        ===================================================== */
     const QUIZ = [
         { pregunta: 'AI is ______ than traditional programs.', opciones: ['more powerful', 'powerfuler', 'powerfuller', 'powerful'], correcta: 0,
-            bien: 'Correcto: more + adjetivo largo.', mal: 'Los adjetivos largos usan «more»: more powerful.', objetivo: 'o1' },
+            bien: 'Correcto: more + adjetivo largo.', mal: 'Los adjetivos largos usan «more»: more powerful.', objetivo: 'o2' },
         { pregunta: 'Smart devices are ______ than old phones.', opciones: ['smarter', 'more smart', 'smart', 'smartest'], correcta: 0,
-            bien: 'Excelente: los adjetivos cortos usan -er.', mal: 'Smart es corto: smarter.', objetivo: 'o1' },
+            bien: 'Excelente: los adjetivos cortos usan -er.', mal: 'Smart es corto: smarter.', objetivo: 'o2' },
         { pregunta: 'Elige la oración correcta:', opciones: ['AI is faster than manual work.', 'AI is more fast than manual work.', 'AI more fast than manual work.', 'AI faster than manual work.'], correcta: 0,
             bien: 'Correcto: fast → faster, con el verbo «is».', mal: 'Fast es corto: faster. Y la oración necesita el verbo «is».', objetivo: 'o1' },
         { pregunta: 'Traduce: «La nube es más segura que un USB.»', opciones: ['Cloud is safer than a USB.', 'Cloud is more safe than a USB.', 'Cloud safer than USB.', 'Cloud is safe than USB.'], correcta: 0,
-            bien: '¡Bien! Safe → safer.', mal: 'Safe es corto: safer than.', objetivo: 'o3' },
+            bien: '¡Bien! Safe → safer.', mal: 'Safe es corto: safer than.', objetivo: 'o5' },
         { pregunta: 'Smart devices are ______ to use than VR. (easy)', respuesta: 'easier',
-            bien: 'Correcto: easy → easier.', mal: 'Easy termina en -y: easier.', objetivo: 'o1' },
+            bien: 'Correcto: easy → easier.', mal: 'Easy termina en -y: easier.', objetivo: 'o2' },
         { pregunta: 'Cloud computing is ______ than USB storage. (modern)', respuesta: 'more modern',
-            bien: 'Muy bien: modern es largo.', mal: 'Modern es largo: more modern.', objetivo: 'o1' },
+            bien: 'Muy bien: modern es largo.', mal: 'Modern es largo: more modern.', objetivo: 'o3' },
         { pregunta: 'Elige la expresión de similitud correcta:', opciones: ['Both AI and machine learning use data.', 'Both AI or machine learning use data.', 'AI both and machine learning use data.', 'Both AI with machine learning use data.'], correcta: 0,
-            bien: 'Perfecto: both… and.', mal: 'Para similitudes se usa «both… and».', objetivo: 'o2' },
+            bien: 'Perfecto: both… and.', mal: 'Para similitudes se usa «both… and».', objetivo: 'o4' },
         { pregunta: 'Elige la expresión de diferencia:', opciones: ['Robotics is different from 3D printing.', 'Robotics is similar to 3D printing.', 'Robotics is same as 3D printing.', 'Robotics both 3D printing.'], correcta: 0,
-            bien: 'Correcto: different from expresa diferencia.', mal: 'Para diferencias se usa «different from».', objetivo: 'o2' },
+            bien: 'Correcto: different from expresa diferencia.', mal: 'Para diferencias se usa «different from».', objetivo: 'o4' },
         { pregunta: 'Elige la expresión de contraste:', opciones: ['3D printing is slow; however, it is very precise.', '3D printing is slow; similar, it is very precise.', '3D printing is slow; both, it is very precise.', '3D printing is slow; different, it is very precise.'], correcta: 0,
-            bien: 'Correcto: however expresa contraste.', mal: 'Para contrastar dos ideas se usa «however».', objetivo: 'o2' },
+            bien: 'Correcto: however expresa contraste.', mal: 'Para contrastar dos ideas se usa «however».', objetivo: 'o4' },
         { pregunta: 'Unlike VR, AI ______ create visual environments.', opciones: ['does not', 'do not', 'not does', 'does'], correcta: 0,
-            bien: 'Correcto: unlike marca la diferencia y AI va con does not.', mal: 'Unlike contrasta: AI does not create…', objetivo: 'o2' }
+            bien: 'Correcto: unlike marca la diferencia y AI va con does not.', mal: 'Unlike contrasta: AI does not create…', objetivo: 'o3' }
     ];
 
     /* =====================================================
