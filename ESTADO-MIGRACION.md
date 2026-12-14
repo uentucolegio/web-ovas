@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 138 | 12 | 14 | 0 | 112 | ▰▰▱▱▱▱▱▱▱▱ 19 % |
-| **Total** | 296 | 40 | 14 | 0 | 242 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
+| Tecnólogo | 139 | 12 | 15 | 0 | 112 | ▰▰▱▱▱▱▱▱▱▱ 19 % |
+| **Total** | 297 | 40 | 15 | 0 | 242 | ▰▰▱▱▱▱▱▱▱▱ 19 % |
 
 ## Avance por materia
 
@@ -63,7 +63,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Programación orientada a objetos | laboratorio | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Requerimientos de sistemas de información | taller (por confirmar) | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 3 | metodologia de la investigacion | taller | 2 | 2 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
+| 3 | metodologia de la investigacion | taller | 3 | 3 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 
 ## Detalle por OVA
 
@@ -608,15 +608,16 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · metodologia de la investigacion · 2 de 2</summary>
+<summary>Semestre 3 · metodologia de la investigacion · 3 de 3</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
 | 1 | Ciencia, conocimiento e investigación tecnológica | `ciencia-conocimiento-e-investigacion-tecnologica` | Nuevo |
 | 1 | Enfoques cuantitativo, cualitativo y mixto | `enfoques-cuantitativo-cualitativo-y-mixto` | Nuevo |
+| 1 | Planteamiento del problema y pregunta de investigación | `planteamiento-del-problema-y-pregunta` | Nuevo |
 
 </details>
 
 ---
 
-**54 de 296 OVAs en el formato nuevo (18 %).**
+**55 de 297 OVAs en el formato nuevo (19 %).**
