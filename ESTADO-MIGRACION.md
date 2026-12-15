@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 160 | 79 | 36 | 0 | 45 | ▰▰▰▰▰▰▰▱▱▱ 72 % |
-| **Total** | 318 | 107 | 36 | 0 | 175 | ▰▰▰▰▱▱▱▱▱▱ 45 % |
+| Tecnólogo | 164 | 79 | 40 | 0 | 45 | ▰▰▰▰▰▰▰▱▱▱ 73 % |
+| **Total** | 322 | 107 | 40 | 0 | 175 | ▰▰▰▰▰▱▱▱▱▱ 46 % |
 
 ## Avance por materia
 
@@ -62,6 +62,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Inglés 1 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Programación orientada a objetos | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Requerimientos de sistemas de información | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
+| 3 | Bases de Datos II | laboratorio | 4 | 4 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de desarrollo de software | sin asignar | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de la investigacion | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -589,6 +590,18 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
+<summary>Semestre 3 · Bases de Datos II · 4 de 4</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Agregación, GROUP BY y HAVING | `agregacion-group-by-having` | Nuevo |
+| 1 | Combinaciones múltiples: INNER, LEFT, RIGHT y FULL JOIN | `combinaciones-multiples-join` | Nuevo |
+| 1 | Subconsultas y expresiones de tabla comunes (CTE) | `subconsultas-y-cte` | Nuevo |
+| 1 | Vistas, índices y planes de ejecución | `vistas-indices-y-planes-de-ejecucion` | Nuevo |
+
+</details>
+
+<details>
 <summary>Semestre 3 · Inglés 2 · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
@@ -650,4 +663,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**143 de 318 OVAs en el formato nuevo (45 %).**
+**147 de 322 OVAs en el formato nuevo (46 %).**

@@ -633,6 +633,15 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 ### Semestre 3
 
+#### Bases de Datos II  ·  4 OVAs
+
+**Unidad 1**
+
+- [Combinaciones múltiples: INNER, LEFT, RIGHT y FULL JOIN](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-1/combinaciones-multiples-join/)
+- [Agregación, GROUP BY y HAVING](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-1/agregacion-group-by-having/)
+- [Subconsultas y expresiones de tabla comunes (CTE)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-1/subconsultas-y-cte/)
+- [Vistas, índices y planes de ejecución](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-1/vistas-indices-y-planes-de-ejecucion/)
+
 #### Inglés 2  ·  12 OVAs
 
 **Unidad 1**
@@ -704,4 +713,4 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 ---
 
-**318 OVAs enlazados.**
+**322 OVAs enlazados.**
