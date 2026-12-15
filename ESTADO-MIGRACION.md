@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 160 | 58 | 36 | 0 | 66 | ▰▰▰▰▰▰▱▱▱▱ 59 % |
-| **Total** | 318 | 86 | 36 | 0 | 196 | ▰▰▰▰▱▱▱▱▱▱ 38 % |
+| Tecnólogo | 160 | 67 | 36 | 0 | 57 | ▰▰▰▰▰▰▱▱▱▱ 64 % |
+| **Total** | 318 | 95 | 36 | 0 | 187 | ▰▰▰▰▱▱▱▱▱▱ 41 % |
 
 ## Avance por materia
 
@@ -53,7 +53,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Álgebra Lineal | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Aprendizaje autónomo | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Arquitectura de sistemas de información | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 1 | Competencias comunicativas | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Competencias comunicativas | taller | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Fundamentos matemáticos | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Introducción a la lógica de programación | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Base de datos 1 | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -423,19 +423,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Competencias comunicativas · 0 de 9</summary>
+<summary>Semestre 1 · Competencias comunicativas · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Estructura de informes y documentos técnicos | `estructura-informes-documentos-tecnicos` | Pendiente |
-| 1 | Revisión y corrección de textos | `revision-correccion-textos` | Pendiente |
-| 1 | Técnicas de redacción clara y concisa | `tecnicas-redaccion-clara-concisa` | Pendiente |
-| 2 | Uso de medios audiovisuales en presentaciones | `medios-audiovisuales-presentaciones` | Pendiente |
-| 2 | Presentaciones efectivas en público | `presentaciones-efectivas-publico` | Pendiente |
-| 2 | Técnicas de oratoria y expresión oral | `tecnicas-oratoria-expresion-oral` | Pendiente |
-| 3 | Comunicación asertiva y resolución de conflictos | `comunicacion-asertiva-resolucion-conflictos` | Pendiente |
-| 3 | Habilidades de escucha activa | `habilidades-escucha-activa` | Pendiente |
-| 3 | Trabajo colaborativo en equipos | `trabajo-colaborativo-equipos` | Pendiente |
+| 1 | Estructura de informes y documentos técnicos | `estructura-informes-documentos-tecnicos` | Migrado |
+| 1 | Revisión y corrección de textos | `revision-correccion-textos` | Migrado |
+| 1 | Técnicas de redacción clara y concisa | `tecnicas-redaccion-clara-concisa` | Migrado |
+| 2 | Uso de medios audiovisuales en presentaciones | `medios-audiovisuales-presentaciones` | Migrado |
+| 2 | Presentaciones efectivas en público | `presentaciones-efectivas-publico` | Migrado |
+| 2 | Técnicas de oratoria y expresión oral | `tecnicas-oratoria-expresion-oral` | Migrado |
+| 3 | Comunicación asertiva y resolución de conflictos | `comunicacion-asertiva-resolucion-conflictos` | Migrado |
+| 3 | Habilidades de escucha activa | `habilidades-escucha-activa` | Migrado |
+| 3 | Trabajo colaborativo en equipos | `trabajo-colaborativo-equipos` | Migrado |
 
 </details>
 
@@ -650,4 +650,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**122 de 318 OVAs en el formato nuevo (38 %).**
+**131 de 318 OVAs en el formato nuevo (41 %).**
