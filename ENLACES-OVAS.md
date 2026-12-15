@@ -656,6 +656,29 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 - [Skimming and Scanning Software Documentation](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-3/skimming-scanning-documentation/)
 - [Writing a Short Project Plan](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/ingles-ii/unidad-3/writing-project-plan/)
 
+#### metodologia de desarrollo de software  ·  12 OVAs
+
+**Unidad 1**
+
+- [Criterios de selección de modelos y gestión de riesgos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-1/criterios-de-seleccion-de-modelos-y-gestion-de-riesgos/)
+- [Modelos en cascada, en V, incremental y en espiral](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-1/modelos-en-cascada-en-v-incremental-y-en-espiral/)
+- [Proceso de software y sus actividades fundamentales](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-1/proceso-de-software-y-sus-actividades-fundamentales/)
+- [Proceso Unificado (RUP) y modelos iterativos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-1/proceso-unificado-rup-y-modelos-iterativos/)
+
+**Unidad 2**
+
+- [Historias de usuario, criterios de aceptación y estimación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-2/historias-de-usuario-criterios-de-aceptacion-y-estimacion/)
+- [Kanban, métricas de flujo y herramientas de gestión de proyectos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-2/kanban-metricas-de-flujo-y-herramientas-de-gestion-de-proyectos/)
+- [Manifiesto ágil y sus principios](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-2/manifiesto-agil-y-sus-principios/)
+- [Scrum: roles, eventos y artefactos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-2/scrum-roles-eventos-y-artefactos/)
+
+**Unidad 3**
+
+- [Control de versiones con Git: ramas, fusiones y solicitudes de cambio](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-3/control-de-versiones-con-git-ramas-fusiones-y-solicitudes-de-cambio/)
+- [Cultura DevOps y entrega continua](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-3/cultura-devops-y-entrega-continua/)
+- [Estándares y métricas de calidad del software (ISO/IEC 25010)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-3/estandares-y-metricas-de-calidad-del-software-iso-iec-25010/)
+- [Pruebas de software e integración continua](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/metodologia-de-desarrollo-de-software/unidad-3/pruebas-de-software-e-integracion-continua/)
+
 #### metodologia de la investigacion  ·  12 OVAs
 
 **Unidad 1**
@@ -681,4 +704,4 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 ---
 
-**306 OVAs enlazados.**
+**318 OVAs enlazados.**

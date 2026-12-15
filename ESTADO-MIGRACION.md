@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 148 | 12 | 24 | 0 | 112 | ▰▰▱▱▱▱▱▱▱▱ 24 % |
-| **Total** | 306 | 40 | 24 | 0 | 242 | ▰▰▱▱▱▱▱▱▱▱ 21 % |
+| Tecnólogo | 160 | 12 | 36 | 0 | 112 | ▰▰▰▱▱▱▱▱▱▱ 30 % |
+| **Total** | 318 | 40 | 36 | 0 | 242 | ▰▰▱▱▱▱▱▱▱▱ 24 % |
 
 ## Avance por materia
 
@@ -63,6 +63,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Programación orientada a objetos | laboratorio | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Requerimientos de sistemas de información | taller (por confirmar) | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
+| 3 | metodologia de desarrollo de software | sin asignar | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de la investigacion | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 
 ## Detalle por OVA
@@ -608,6 +609,26 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
+<summary>Semestre 3 · metodologia de desarrollo de software · 12 de 12</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Criterios de selección de modelos y gestión de riesgos | `criterios-de-seleccion-de-modelos-y-gestion-de-riesgos` | Nuevo |
+| 1 | Modelos en cascada, en V, incremental y en espiral | `modelos-en-cascada-en-v-incremental-y-en-espiral` | Nuevo |
+| 1 | Proceso de software y sus actividades fundamentales | `proceso-de-software-y-sus-actividades-fundamentales` | Nuevo |
+| 1 | Proceso Unificado (RUP) y modelos iterativos | `proceso-unificado-rup-y-modelos-iterativos` | Nuevo |
+| 2 | Historias de usuario, criterios de aceptación y estimación | `historias-de-usuario-criterios-de-aceptacion-y-estimacion` | Nuevo |
+| 2 | Kanban, métricas de flujo y herramientas de gestión de proyectos | `kanban-metricas-de-flujo-y-herramientas-de-gestion-de-proyectos` | Nuevo |
+| 2 | Manifiesto ágil y sus principios | `manifiesto-agil-y-sus-principios` | Nuevo |
+| 2 | Scrum: roles, eventos y artefactos | `scrum-roles-eventos-y-artefactos` | Nuevo |
+| 3 | Control de versiones con Git: ramas, fusiones y solicitudes de cambio | `control-de-versiones-con-git-ramas-fusiones-y-solicitudes-de-cambio` | Nuevo |
+| 3 | Cultura DevOps y entrega continua | `cultura-devops-y-entrega-continua` | Nuevo |
+| 3 | Estándares y métricas de calidad del software (ISO/IEC 25010) | `estandares-y-metricas-de-calidad-del-software-iso-iec-25010` | Nuevo |
+| 3 | Pruebas de software e integración continua | `pruebas-de-software-e-integracion-continua` | Nuevo |
+
+</details>
+
+<details>
 <summary>Semestre 3 · metodologia de la investigacion · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
@@ -629,4 +650,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**64 de 306 OVAs en el formato nuevo (21 %).**
+**76 de 318 OVAs en el formato nuevo (24 %).**
