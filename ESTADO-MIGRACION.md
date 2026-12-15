@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 160 | 67 | 36 | 0 | 57 | ▰▰▰▰▰▰▱▱▱▱ 64 % |
-| **Total** | 318 | 95 | 36 | 0 | 187 | ▰▰▰▰▱▱▱▱▱▱ 41 % |
+| Tecnólogo | 160 | 79 | 36 | 0 | 45 | ▰▰▰▰▰▰▰▱▱▱ 72 % |
+| **Total** | 318 | 107 | 36 | 0 | 175 | ▰▰▰▰▱▱▱▱▱▱ 45 % |
 
 ## Avance por materia
 
@@ -60,7 +60,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Electiva libre 1 | laboratorio | 10 | 10 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Estadística | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Inglés 1 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 2 | Programación orientada a objetos | laboratorio | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Programación orientada a objetos | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Requerimientos de sistemas de información | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de desarrollo de software | sin asignar | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -549,22 +549,22 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 2 · Programación orientada a objetos · 0 de 12</summary>
+<summary>Semestre 2 · Programación orientada a objetos · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Abstracción y encapsulamiento | `abstraccion-encapsulamiento` | Pendiente |
-| 1 | Clases, objetos, atributos, métodos y constructores | `clases-objetos-atributos-metodos-constructores` | Pendiente |
-| 1 | Diagramas de clases básicos y modelado de entidades | `diagramas-clases-modelado-entidades` | Pendiente |
-| 1 | Paradigmas de programación y pensamiento orientado a objetos | `paradigmas-programacion-pensamiento-orientado-objetos` | Pendiente |
-| 2 | Asociación, agregación y composición | `asociacion-agregacion-composicion` | Pendiente |
-| 2 | Herencia y reutilización de código | `herencia-reutilizacion-codigo` | Pendiente |
-| 2 | Polimorfismo e interfaces básicas | `polimorfismo-interfaces-basicas` | Pendiente |
-| 2 | Sobrecarga y sobreescritura de métodos | `sobrecarga-sobreescritura-metodos` | Pendiente |
-| 3 | Documentación y entrega del proyecto | `documentacion-entrega-proyecto` | Pendiente |
-| 3 | Manejo de errores y validación de datos | `errores-validacion-datos` | Pendiente |
-| 3 | Principios SOLID introductorios | `principios-solid` | Pendiente |
-| 3 | Pruebas unitarias introductorias | `pruebas-unitarias-java` | Pendiente |
+| 1 | Abstracción y encapsulamiento | `abstraccion-encapsulamiento` | Migrado |
+| 1 | Clases, objetos, atributos, métodos y constructores | `clases-objetos-atributos-metodos-constructores` | Migrado |
+| 1 | Diagramas de clases y modelado de entidades | `diagramas-clases-modelado-entidades` | Migrado |
+| 1 | Paradigmas de programación y pensamiento orientado a objetos | `paradigmas-programacion-pensamiento-orientado-objetos` | Migrado |
+| 2 | Asociación, agregación y composición | `asociacion-agregacion-composicion` | Migrado |
+| 2 | Herencia y reutilización de código | `herencia-reutilizacion-codigo` | Migrado |
+| 2 | Polimorfismo e interfaces básicas | `polimorfismo-interfaces-basicas` | Migrado |
+| 2 | Sobrecarga y sobreescritura de métodos | `sobrecarga-sobreescritura-metodos` | Migrado |
+| 3 | Documentación y entrega del proyecto | `documentacion-entrega-proyecto` | Migrado |
+| 3 | Manejo de errores y validación de datos | `errores-validacion-datos` | Migrado |
+| 3 | Principios SOLID introductorios | `principios-solid` | Migrado |
+| 3 | Pruebas unitarias introductorias | `pruebas-unitarias-java` | Migrado |
 
 </details>
 
@@ -650,4 +650,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**131 de 318 OVAs en el formato nuevo (41 %).**
+**143 de 318 OVAs en el formato nuevo (45 %).**

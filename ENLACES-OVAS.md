@@ -591,7 +591,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 - [Abstracción y encapsulamiento](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/programacion-orientada-a-objetos/unidad-1/abstraccion-encapsulamiento/)
 - [Clases, objetos, atributos, métodos y constructores](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/programacion-orientada-a-objetos/unidad-1/clases-objetos-atributos-metodos-constructores/)
-- [Diagramas de clases básicos y modelado de entidades](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/programacion-orientada-a-objetos/unidad-1/diagramas-clases-modelado-entidades/)
+- [Diagramas de clases y modelado de entidades](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/programacion-orientada-a-objetos/unidad-1/diagramas-clases-modelado-entidades/)
 - [Paradigmas de programación y pensamiento orientado a objetos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/programacion-orientada-a-objetos/unidad-1/paradigmas-programacion-pensamiento-orientado-objetos/)
 
 **Unidad 2**
