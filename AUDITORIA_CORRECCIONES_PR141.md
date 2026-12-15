@@ -30,4 +30,4 @@ No se modificaron `main`, PR #125, los 18 OVAs previamente corregidos, Estadíst
 
 - PR #141: abierto, no borrador, base `main`, mergeable limpio en la consulta inicial.
 - Revisor Edward Barone (`eabarone`): `CHANGES_REQUESTED` en la revisión del 14 de diciembre de 2026.
-- No se realizó todavía el nuevo commit ni el push de esta corrección en el momento de generar este informe.
+- Commit local de corrección: `3625529` (`Corrige observaciones institucionales del PR 141`). El push queda pendiente porque este entorno no tiene credenciales HTTPS de GitHub.
