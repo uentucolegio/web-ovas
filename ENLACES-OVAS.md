@@ -613,23 +613,23 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 1**
 
 - [Sistemas de información y rol del analista](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-1/tema-1/)
-- [Stakeholders, Usuarios y Necesidades](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-1/tema-2/)
-- [Técnicas de Levantamiento de Información](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-1/tema-3/)
-- [Definición del Problema, Objetivos y Alcance](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-1/tema-4/)
+- [Stakeholders, usuarios y necesidades](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-1/tema-2/)
+- [Técnicas de levantamiento de información](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-1/tema-3/)
+- [Definición del problema, objetivos y alcance](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-1/tema-4/)
 
 **Unidad 2**
 
-- [Requerimientos de Software](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-2/tema-1/)
-- [Historias de Usuario y Criterios de Aceptación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-2/tema-2/)
-- [Casos de Uso UML](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-2/tema-3/)
-- [Priorización y Gestión de Cambios](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-2/tema-4/)
+- [Requerimientos de software](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-2/tema-1/)
+- [Historias de usuario y criterios de aceptación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-2/tema-2/)
+- [Casos de uso UML](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-2/tema-3/)
+- [Priorización y gestión de cambios](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-2/tema-4/)
 
 **Unidad 3**
 
-- [Diagramas de Casos de Uso y Actividades](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-3/tema-3-diagramas-de-casos-de-uso-y-actividades/)
-- [Prototipos de Baja Fidelidad](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-3/tema-2-prototipos-baja-fidelidad/)
-- [Trazabilidad hacia el diseño y las pruebas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-3/tema-4-trazabilidad-hacia-diseno-y-pruebas/)
-- [Validación y Verificación de Requerimientos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-3/tema-1-validacion-y-verificacion-de-equerimientos/)
+- [Diagramas de casos de uso y actividades](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-3/tema-3-diagramas-de-casos-de-uso-y-actividades/)
+- [Prototipos de baja fidelidad](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-3/tema-2-prototipos-baja-fidelidad/)
+- [Trazabilidad hacia diseño y pruebas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-3/tema-4-trazabilidad-hacia-diseno-y-pruebas/)
+- [Validación y verificación de requerimientos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/requerimientos-sistemas-informacion/unidad-3/tema-1-validacion-y-verificacion-de-equerimientos/)
 
 ### Semestre 3
 

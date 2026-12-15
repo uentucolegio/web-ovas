@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 160 | 12 | 36 | 0 | 112 | ▰▰▰▱▱▱▱▱▱▱ 30 % |
-| **Total** | 318 | 40 | 36 | 0 | 242 | ▰▰▱▱▱▱▱▱▱▱ 24 % |
+| Tecnólogo | 160 | 24 | 36 | 0 | 100 | ▰▰▰▰▱▱▱▱▱▱ 38 % |
+| **Total** | 318 | 52 | 36 | 0 | 230 | ▰▰▰▱▱▱▱▱▱▱ 28 % |
 
 ## Avance por materia
 
@@ -61,7 +61,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Estadística | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Inglés 1 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Programación orientada a objetos | laboratorio | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 2 | Requerimientos de sistemas de información | taller (por confirmar) | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Requerimientos de sistemas de información | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de desarrollo de software | sin asignar | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de la investigacion | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -569,22 +569,22 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 2 · Requerimientos de sistemas de información · 0 de 12</summary>
+<summary>Semestre 2 · Requerimientos de sistemas de información · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Sistemas de información y rol del analista | `tema-1` | Pendiente |
-| 1 | Stakeholders, Usuarios y Necesidades | `tema-2` | Pendiente |
-| 1 | Técnicas de Levantamiento de Información | `tema-3` | Pendiente |
-| 1 | Definición del Problema, Objetivos y Alcance | `tema-4` | Pendiente |
-| 2 | Requerimientos de Software | `tema-1` | Pendiente |
-| 2 | Historias de Usuario y Criterios de Aceptación | `tema-2` | Pendiente |
-| 2 | Casos de Uso UML | `tema-3` | Pendiente |
-| 2 | Priorización y Gestión de Cambios | `tema-4` | Pendiente |
-| 3 | Validación y Verificación de Requerimientos | `tema-1-validacion-y-verificacion-de-equerimientos` | Pendiente |
-| 3 | Prototipos de Baja Fidelidad | `tema-2-prototipos-baja-fidelidad` | Pendiente |
-| 3 | Diagramas de Casos de Uso y Actividades | `tema-3-diagramas-de-casos-de-uso-y-actividades` | Pendiente |
-| 3 | Trazabilidad hacia el diseño y las pruebas | `tema-4-trazabilidad-hacia-diseno-y-pruebas` | Pendiente |
+| 1 | Sistemas de información y rol del analista | `tema-1` | Migrado |
+| 1 | Stakeholders, usuarios y necesidades | `tema-2` | Migrado |
+| 1 | Técnicas de levantamiento de información | `tema-3` | Migrado |
+| 1 | Definición del problema, objetivos y alcance | `tema-4` | Migrado |
+| 2 | Requerimientos de software | `tema-1` | Migrado |
+| 2 | Historias de usuario y criterios de aceptación | `tema-2` | Migrado |
+| 2 | Casos de uso UML | `tema-3` | Migrado |
+| 2 | Priorización y gestión de cambios | `tema-4` | Migrado |
+| 3 | Validación y verificación de requerimientos | `tema-1-validacion-y-verificacion-de-equerimientos` | Migrado |
+| 3 | Prototipos de baja fidelidad | `tema-2-prototipos-baja-fidelidad` | Migrado |
+| 3 | Diagramas de casos de uso y actividades | `tema-3-diagramas-de-casos-de-uso-y-actividades` | Migrado |
+| 3 | Trazabilidad hacia diseño y pruebas | `tema-4-trazabilidad-hacia-diseno-y-pruebas` | Migrado |
 
 </details>
 
@@ -650,4 +650,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**76 de 318 OVAs en el formato nuevo (24 %).**
+**88 de 318 OVAs en el formato nuevo (28 %).**
