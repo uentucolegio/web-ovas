@@ -30,7 +30,8 @@
         { pregunta: '¿Qué propiedades debe tener una clave primaria?', opciones: ['Unicidad y puede ser nula', 'No nulidad y unicidad', 'Puede repetirse y ser nula'], correcta: 1, bien: 'Única y jamás nula: así identifica cada tupla.', mal: 'La PK exige unicidad y no nulidad.', objetivo: 'o2' },
         { pregunta: '¿Qué es una clave candidata?', opciones: ['Cualquier conjunto de atributos que identifica registros', 'Una superclave mínima sin atributos innecesarios', 'La clave foránea que referencia otra tabla'], correcta: 1, bien: 'Candidata = superclave mínima (si le quitas algo, pierde unicidad).', mal: 'La candidata es la superclave mínima; la elegida pasa a ser primaria.', objetivo: 'o2' },
         { pregunta: '¿Qué es una clave foránea (FK)?', opciones: ['Un atributo que calcula valores derivados', 'Un atributo que referencia la clave primaria de otra entidad', 'Una clave primaria alternativa'], correcta: 1, bien: 'La FK apunta a la PK de otra entidad.', mal: 'La FK referencia la PK de otra tabla: conecta entidades.', objetivo: 'o2' },
-        { pregunta: '¿Qué restricción se viola si se registra un PEDIDO con código de cliente que no existe?', opciones: ['Integridad de entidad', 'Integridad referencial', 'Restricción de dominio'], correcta: 1, bien: 'Una FK huérfana = violación referencial.', mal: 'Referenciar algo inexistente viola la integridad referencial.', objetivo: 'o3' }
+        { pregunta: '¿Qué restricción se viola si se registra un PEDIDO con código de cliente que no existe?', opciones: ['Integridad de entidad', 'Integridad referencial', 'Restricción de dominio'], correcta: 1, bien: 'Una FK huérfana = violación referencial.', mal: 'Referenciar algo inexistente viola la integridad referencial.', objetivo: 'o3' },
+        { pregunta: 'Un diagrama entidad-relación completo debe integrar, como mínimo:', opciones: ['Solo las entidades con su clave primaria', 'Entidades, atributos, relaciones, cardinalidad y claves', 'Solo las tablas con sus datos de ejemplo'], correcta: 1, bien: 'El diagrama completo reúne entidades, atributos, relaciones, cardinalidad y claves.', mal: 'Un diagrama completo integra entidades, atributos, relaciones, cardinalidad y claves.', objetivo: 'o4' }
     ];
 
     function alClic(b) {
@@ -44,6 +45,6 @@
         },
         acciones: {},
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Cardinalidad y claves dominadas!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Cardinalidad y claves dominadas!' } }
     });
 })();

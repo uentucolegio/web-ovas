@@ -30,7 +30,8 @@
         { pregunta: '¿Qué hace AS en SELECT precio AS precio_venta FROM producto?', opciones: ['Renombra temporalmente la columna en el resultado', 'Cambia para siempre el nombre de la columna', 'Crea una nueva tabla', 'Convierte el precio en texto'], correcta: 0, bien: 'AS es un alias: solo afecta cómo se muestra el resultado.', mal: 'AS renombra solo en el resultado — no toca la tabla.', objetivo: 'o1' },
         { pregunta: '¿Cuál condición encuentra los clientes cuyo nombre empieza por "Mar"?', opciones: ["nombre = 'Mar%'", "nombre LIKE '%Mar'", "nombre IN ('Mar')", "nombre LIKE 'Mar%'"], correcta: 3, bien: "LIKE 'Mar%' = empieza por 'Mar' (el % va al final).", mal: "Patrón con LIKE: 'Mar%' — el comodín cierra la cadena.", objetivo: 'o2' },
         { pregunta: '¿Cuál es la forma correcta de buscar los estudiantes que NO tienen teléfono registrado?', opciones: ['WHERE telefono = NULL', 'WHERE telefono IS NULL', "WHERE telefono = ''", 'WHERE telefono == NULL'], correcta: 1, bien: 'NULL solo se compara con IS NULL / IS NOT NULL.', mal: 'Los nulos exigen IS NULL; = NULL nunca es verdadero.', objetivo: 'o2' },
-        { pregunta: '¿Qué consulta devuelve los 5 productos más caros en MySQL?', opciones: ['SELECT nombre, precio FROM producto LIMIT 5;', 'SELECT nombre, precio FROM producto ORDER BY precio ASC LIMIT 5;', 'SELECT nombre, precio FROM producto ORDER BY precio DESC LIMIT 5;', 'SELECT TOP precio FROM producto WHERE 5;'], correcta: 2, bien: 'DESC ordena de mayor a menor; LIMIT 5 recorta a los primeros 5.', mal: 'Más caros = ORDER BY precio DESC + LIMIT 5.', objetivo: 'o3' }
+        { pregunta: '¿Qué consulta devuelve los 5 productos más caros en MySQL?', opciones: ['SELECT nombre, precio FROM producto LIMIT 5;', 'SELECT nombre, precio FROM producto ORDER BY precio ASC LIMIT 5;', 'SELECT nombre, precio FROM producto ORDER BY precio DESC LIMIT 5;', 'SELECT TOP precio FROM producto WHERE 5;'], correcta: 2, bien: 'DESC ordena de mayor a menor; LIMIT 5 recorta a los primeros 5.', mal: 'Más caros = ORDER BY precio DESC + LIMIT 5.', objetivo: 'o3' },
+        { pregunta: '¿Qué cláusula filtra los grupos después de aplicar una función de agregación con GROUP BY?', opciones: ['WHERE', 'HAVING', 'LIMIT'], correcta: 1, bien: 'HAVING filtra grupos agregados; WHERE filtra filas antes de agrupar.', mal: 'Después de GROUP BY se filtra con HAVING, no con WHERE.', objetivo: 'o4' }
     ];
 
     function alClic(b) {
@@ -44,6 +45,6 @@
         },
         acciones: {},
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡SELECT dominado!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡SELECT dominado!' } }
     });
 })();

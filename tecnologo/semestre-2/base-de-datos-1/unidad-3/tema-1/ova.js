@@ -30,7 +30,8 @@
         { pregunta: '¿Qué restricción impide que dos estudiantes queden con el mismo correo, sin hacer el correo PK?', opciones: ['NOT NULL', 'DEFAULT', 'UNIQUE', 'AUTO_INCREMENT'], correcta: 2, bien: 'UNIQUE prohíbe duplicados sin ser clave primaria.', mal: 'UNIQUE garantiza valores distintos sin ser PK.', objetivo: 'o2' },
         { pregunta: '¿Cuál es el tipo de dato más adecuado para el precio de un producto sin errores de redondeo?', opciones: ['FLOAT', 'VARCHAR(10)', 'INT', 'DECIMAL(10,2)'], correcta: 3, bien: 'DECIMAL guarda valores exactos: ideal para dinero.', mal: 'Para dinero: DECIMAL, nunca FLOAT (redondea).', objetivo: 'o2' },
         { pregunta: '¿Por qué la tabla matricula debe crearse después de estudiante y curso?', opciones: ['Porque SQL crea las tablas en orden alfabético', 'Porque la tabla referenciada por una clave foránea debe existir antes que la tabla que la referencia', 'Porque matricula tiene más columnas', 'Porque una tabla con clave primaria compuesta siempre va de última'], correcta: 1, bien: 'No puedes referenciar una tabla que aún no existe.', mal: 'La tabla referenciada debe existir antes de la FK.', objetivo: 'o2' },
-        { pregunta: 'Necesitas vaciar sesiones_temporales conservando su estructura. ¿Qué instrucción usas?', opciones: ['TRUNCATE TABLE', 'DROP TABLE', 'ALTER TABLE', 'CREATE TABLE'], correcta: 0, bien: 'TRUNCATE borra las filas y deja la estructura intacta.', mal: 'TRUNCATE vacía sin destruir; DROP elimina también la tabla.', objetivo: 'o3' }
+        { pregunta: 'Necesitas vaciar sesiones_temporales conservando su estructura. ¿Qué instrucción usas?', opciones: ['TRUNCATE TABLE', 'DROP TABLE', 'ALTER TABLE', 'CREATE TABLE'], correcta: 0, bien: 'TRUNCATE borra las filas y deja la estructura intacta.', mal: 'TRUNCATE vacía sin destruir; DROP elimina también la tabla.', objetivo: 'o4' },
+        { pregunta: 'Necesitas agregar la columna telefono a la tabla estudiante sin perder los datos. ¿Qué instrucción usas?', opciones: ['ALTER TABLE estudiante ADD telefono VARCHAR(15);', 'DROP TABLE estudiante y recrearla', 'UPDATE estudiante SET telefono = nuevo;'], correcta: 0, bien: 'ALTER TABLE modifica la estructura conservando las filas.', mal: 'ALTER TABLE ADD agrega la columna sin tocar los datos existentes.', objetivo: 'o3' }
     ];
 
     function alClic(b) {
@@ -44,6 +45,6 @@
         },
         acciones: {},
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡DDL dominado!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡DDL dominado!' } }
     });
 })();

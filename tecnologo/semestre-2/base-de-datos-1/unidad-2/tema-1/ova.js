@@ -30,7 +30,7 @@
         { pregunta: 'La expresión ESTUDIANTE(id, nombre, correo) representa:', opciones: ['La instancia de la relación', 'El esquema de la relación', 'Una tupla de la relación', 'El dominio del atributo id'], correcta: 1, bien: 'Nombre + atributos = esquema (la plantilla).', mal: 'Eso es el esquema: la estructura, no los datos.', objetivo: 'o2' },
         { pregunta: 'Si se inserta un nuevo registro en una tabla, ¿qué cambia?', opciones: ['El esquema de la tabla', 'El nombre de la tabla', 'Solo la instancia de la relación', 'El dominio de todos los atributos'], correcta: 2, bien: 'Los datos nuevos cambian la instancia, no la plantilla.', mal: 'Insertar cambia la instancia; el esquema queda igual.', objetivo: 'o2' },
         { pregunta: 'Una celda que almacena "3001234567, 3107654321" incumple directamente:', opciones: ['La propiedad de atomicidad', 'La regla del nombre único de tabla', 'La regla del orden de las columnas', 'La unicidad de las tuplas'], correcta: 0, bien: 'Dos valores en una celda = atomicidad violada.', mal: 'Cada celda debe tener un solo valor: atomicidad.', objetivo: 'o3' },
-        { pregunta: '¿Cuál es el dominio más adecuado para el atributo estado_pedido?', opciones: ['Cualquier texto libre', 'Número entero entre 0 y 100', 'Conjunto {pendiente, en proceso, entregado, cancelado}', 'Fecha válida anterior a hoy'], correcta: 2, bien: 'Un dominio cerrado de estados evita valores basura.', mal: 'El dominio debe restringir a los estados reales del pedido.', objetivo: 'o3' }
+        { pregunta: '¿Cuál es el dominio más adecuado para el atributo estado_pedido?', opciones: ['Cualquier texto libre', 'Número entero entre 0 y 100', 'Conjunto {pendiente, en proceso, entregado, cancelado}', 'Fecha válida anterior a hoy'], correcta: 2, bien: 'Un dominio cerrado de estados evita valores basura.', mal: 'El dominio debe restringir a los estados reales del pedido.', objetivo: 'o4' }
     ];
 
     function alClic(b) {
@@ -44,6 +44,6 @@
         },
         acciones: {},
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Modelo relacional dominado!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Modelo relacional dominado!' } }
     });
 })();

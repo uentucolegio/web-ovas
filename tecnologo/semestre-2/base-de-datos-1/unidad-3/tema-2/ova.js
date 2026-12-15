@@ -30,7 +30,7 @@
         { pregunta: 'Intentas insertar un producto con id_categoria = 999, pero esa categoría no existe. ¿Qué ocurre?', opciones: ['Se crea automáticamente la categoría 999', 'El producto se inserta con id_categoria en NULL', 'El producto se inserta sin problema', 'El SGBD rechaza la fila por violar la clave foránea'], correcta: 3, bien: 'FK hacia algo inexistente = rechazo por integridad referencial.', mal: 'La FK prohíbe referenciar categorías inexistentes: la fila se rechaza.', objetivo: 'o3' },
         { pregunta: '¿Qué ocurre al ejecutar UPDATE producto SET precio = 195000; sin WHERE?', opciones: ['Solo se actualiza el primer producto', 'Todos los productos de la tabla quedan con precio 195000', 'El SGBD siempre lo rechaza por error de sintaxis', 'No pasa nada hasta escribir COMMIT'], correcta: 1, bien: 'Sin WHERE, el UPDATE toca TODAS las filas.', mal: 'Sin WHERE no hay filtro: se actualiza la tabla entera.', objetivo: 'o2' },
         { pregunta: '¿Cuál es la buena práctica antes de ejecutar un UPDATE o DELETE sobre datos reales?', opciones: ['Desactivar todas las restricciones de la tabla', 'Ejecutar primero DROP TABLE como prueba', 'Ejecutar un SELECT con el mismo WHERE para ver cuáles y cuántas filas se afectarán', 'Quitar la clave primaria'], correcta: 2, bien: 'El SELECT previo muestra exactamente qué filas tocarás.', mal: 'Siempre un SELECT con el mismo WHERE como ensayo.', objetivo: 'o2' },
-        { pregunta: '¿Cuál es la diferencia entre DELETE FROM matricula; y DROP TABLE matricula;?', opciones: ['Son exactamente iguales', 'DELETE elimina la tabla y DROP solo sus filas', 'DELETE da error sin WHERE y DROP no', 'DELETE elimina todas las filas y conserva la tabla; DROP elimina también la tabla'], correcta: 3, bien: 'DELETE (DML) vacía; DROP (DDL) destruye la tabla.', mal: 'DELETE quita filas y conserva la tabla; DROP elimina todo.', objetivo: 'o2' }
+        { pregunta: '¿Cuál es la diferencia entre DELETE FROM matricula; y DROP TABLE matricula;?', opciones: ['Son exactamente iguales', 'DELETE elimina la tabla y DROP solo sus filas', 'DELETE da error sin WHERE y DROP no', 'DELETE elimina todas las filas y conserva la tabla; DROP elimina también la tabla'], correcta: 3, bien: 'DELETE (DML) vacía; DROP (DDL) destruye la tabla.', mal: 'DELETE quita filas y conserva la tabla; DROP elimina todo.', objetivo: 'o4' }
     ];
 
     function alClic(b) {
@@ -44,6 +44,6 @@
         },
         acciones: {},
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡DML dominado!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡DML dominado!' } }
     });
 })();

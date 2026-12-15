@@ -30,7 +30,7 @@
         { pregunta: 'Una clave foránea es un atributo (o conjunto de atributos) cuyo valor:', opciones: ['Siempre es único dentro de su propia tabla', 'Debe coincidir con el valor de la clave primaria de otra tabla, o ser nulo si la relación lo permite', 'Nunca puede repetirse entre filas', 'Es siempre la clave primaria de su propia tabla'], correcta: 1, bien: 'La FK referencia una PK existente — o es NULL si la relación lo permite.', mal: 'La FK apunta a la PK de otra tabla; puede repetirse y puede ser nula.', objetivo: 'o2' },
         { pregunta: 'En una relación uno a muchos (1:N), ¿dónde se coloca la clave foránea?', opciones: ['En la tabla del lado "uno"', 'En la tabla del lado "muchos"', 'En ambas tablas a la vez', 'Siempre en una tabla intermedia'], correcta: 1, bien: 'El lado "muchos" guarda la FK que apunta al lado "uno".', mal: 'La FK siempre viaja al lado "muchos".', objetivo: 'o3' },
         { pregunta: 'En una relación uno a uno (1:1), ¿dónde se recomienda colocar la clave foránea?', opciones: ['En la tabla con más atributos', 'En la tabla cuya participación es obligatoria', 'En la tabla cuya participación en la relación es opcional', 'Da exactamente igual: no existe ningún criterio'], correcta: 2, bien: 'En el lado opcional: así el NULL de la FK significa "sin pareja".', mal: 'En el lado de participación opcional, para evitar nulos innecesarios.', objetivo: 'o3' },
-        { pregunta: '¿Cómo se resuelve correctamente una relación muchos a muchos (N:M)?', opciones: ['Poniendo la clave foránea en la tabla más grande', 'Creando una tabla intermedia (de enlace) con, como mínimo, dos claves foráneas', 'Duplicando todos los registros en ambas tablas', 'Guardando varios identificadores separados por comas en una sola celda'], correcta: 1, bien: 'N:M = tabla intermedia con las dos FKs.', mal: 'Siempre tabla intermedia: nunca listas por comas ni duplicados.', objetivo: 'o3' }
+        { pregunta: '¿Cómo se resuelve correctamente una relación muchos a muchos (N:M)?', opciones: ['Poniendo la clave foránea en la tabla más grande', 'Creando una tabla intermedia (de enlace) con, como mínimo, dos claves foráneas', 'Duplicando todos los registros en ambas tablas', 'Guardando varios identificadores separados por comas en una sola celda'], correcta: 1, bien: 'N:M = tabla intermedia con las dos FKs.', mal: 'Siempre tabla intermedia: nunca listas por comas ni duplicados.', objetivo: 'o4' }
     ];
 
     function alClic(b) {
@@ -44,6 +44,6 @@
         },
         acciones: {},
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Claves primarias y foráneas dominadas!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Claves primarias y foráneas dominadas!' } }
     });
 })();

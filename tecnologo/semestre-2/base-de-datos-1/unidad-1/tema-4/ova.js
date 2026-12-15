@@ -45,6 +45,6 @@
         },
         acciones: {},
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Levantamiento de requerimientos dominado!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Levantamiento de requerimientos dominado!' } }
     });
 })();

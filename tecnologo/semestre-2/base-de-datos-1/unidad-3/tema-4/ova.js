@@ -30,7 +30,8 @@
         { pregunta: '¿Qué filas devuelve un INNER JOIN?', opciones: ['Todas las filas de la tabla izquierda', 'Todas las filas de ambas tablas', 'Solo las filas que tienen coincidencia en ambas tablas', 'Solo las filas sin coincidencia'], correcta: 2, bien: 'INNER = intersección: solo coincidencias.', mal: 'INNER JOIN devuelve solo donde ambas tablas coinciden.', objetivo: 'o2' },
         { pregunta: 'Luis Torres está registrado pero no tiene matrículas. ¿Qué consulta lo incluye en el reporte?', opciones: ['estudiante e INNER JOIN matricula m ...', 'estudiante e LEFT JOIN matricula m ...', 'Ninguna, es imposible mostrarlo', 'estudiante e JOIN matricula m sin ON'], correcta: 1, bien: 'LEFT JOIN conserva todas las filas de la izquierda.', mal: 'Con INNER desaparece; con LEFT aparece con NULLs a la derecha.', objetivo: 'o2' },
         { pregunta: 'En un LEFT JOIN, ¿qué valor aparece en las columnas de la tabla derecha cuando no hay coincidencia?', opciones: ['0', 'Un texto vacío', 'NULL', 'El mismo valor de la tabla izquierda'], correcta: 2, bien: 'Sin pareja = NULL en todas las columnas de la derecha.', mal: 'Sin coincidencia, la derecha se rellena con NULL.', objetivo: 'o2' },
-        { pregunta: 'En FROM matricula m INNER JOIN curso c ON m.id_curso = c.id_curso, ¿qué son m y c?', opciones: ['Alias de tabla', 'Claves foráneas', 'Funciones de agregación', 'Nombres de columnas'], correcta: 0, bien: 'm y c son alias: atajos para escribir la consulta.', mal: 'Son alias de tabla para abreviar y desambiguar.', objetivo: 'o3' }
+        { pregunta: 'En FROM matricula m INNER JOIN curso c ON m.id_curso = c.id_curso, ¿qué son m y c?', opciones: ['Alias de tabla', 'Claves foráneas', 'Funciones de agregación', 'Nombres de columnas'], correcta: 0, bien: 'm y c son alias: atajos para escribir la consulta.', mal: 'Son alias de tabla para abreviar y desambiguar.', objetivo: 'o3' },
+        { pregunta: 'Para saber cuántas matrículas tiene cada estudiante (incluidos los que no tienen ninguna) necesitas combinar:', opciones: ['Solo WHERE y ORDER BY', 'LEFT JOIN con GROUP BY y COUNT', 'Solo INNER JOIN con LIMIT'], correcta: 1, bien: 'LEFT JOIN conserva a todos los estudiantes; GROUP BY + COUNT agrega por cada uno.', mal: 'Incluir a los que no tienen matrícula exige LEFT JOIN, agrupar y contar.', objetivo: 'o4' }
     ];
 
     function alClic(b) {
@@ -44,6 +45,6 @@
         },
         acciones: {},
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡JOINs dominados!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡JOINs dominados!' } }
     });
 })();

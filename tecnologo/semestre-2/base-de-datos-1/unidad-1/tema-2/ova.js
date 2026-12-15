@@ -44,6 +44,6 @@
         },
         acciones: {},
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Ya modelas como un arquitecto de datos!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Ya modelas como un arquitecto de datos!' } }
     });
 })();
