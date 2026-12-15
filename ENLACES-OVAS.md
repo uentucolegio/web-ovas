@@ -633,7 +633,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 ### Semestre 3
 
-#### Bases de Datos II  ·  4 OVAs
+#### Bases de Datos II  ·  8 OVAs
 
 **Unidad 1**
 
@@ -641,6 +641,13 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 - [Agregación, GROUP BY y HAVING](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-1/agregacion-group-by-having/)
 - [Subconsultas y expresiones de tabla comunes (CTE)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-1/subconsultas-y-cte/)
 - [Vistas, índices y planes de ejecución](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-1/vistas-indices-y-planes-de-ejecucion/)
+
+**Unidad 2**
+
+- [Procedimientos almacenados y funciones](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-2/procedimientos-almacenados-y-funciones/)
+- [Disparadores (triggers) para reglas de negocio y auditoría](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-2/disparadores-reglas-y-auditoria/)
+- [Transacciones y propiedades ACID](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-2/transacciones-y-propiedades-acid/)
+- [Control de concurrencia, niveles de aislamiento y bloqueos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-2/concurrencia-aislamiento-y-bloqueos/)
 
 #### Inglés 2  ·  12 OVAs
 
@@ -713,4 +720,4 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 ---
 
-**322 OVAs enlazados.**
+**326 OVAs enlazados.**
