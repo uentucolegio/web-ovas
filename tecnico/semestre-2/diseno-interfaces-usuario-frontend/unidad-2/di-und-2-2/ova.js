@@ -120,6 +120,7 @@
         },
         alClic,
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya piensas en sistemas de diseño, no en pantallas sueltas.' }
         }

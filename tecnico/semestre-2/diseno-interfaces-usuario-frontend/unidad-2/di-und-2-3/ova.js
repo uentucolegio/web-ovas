@@ -105,6 +105,7 @@
         },
         alClic,
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Piensas primero en la estructura y pruebas antes de programar: eso es diseñar.' }
         }

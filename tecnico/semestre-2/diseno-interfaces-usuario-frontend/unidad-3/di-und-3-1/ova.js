@@ -122,6 +122,7 @@
         },
         alClic,
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ahora miras las apps con ojo de diseñador: ves la arquitectura invisible.' }
         }

@@ -123,6 +123,7 @@
         },
         alClic,
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya miras las interfaces con ojos de diseñador.' }
         }

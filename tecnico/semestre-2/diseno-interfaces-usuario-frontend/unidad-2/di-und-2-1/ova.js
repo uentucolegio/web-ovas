@@ -109,6 +109,7 @@
         },
         alClic,
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya piensas como un diseñador UX antes de escribir una línea de código.' }
         }

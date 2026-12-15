@@ -88,6 +88,7 @@
         },
         alClic,
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya lees las experiencias como un diseñador UX.' }
         }
