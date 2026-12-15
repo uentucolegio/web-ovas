@@ -15,7 +15,19 @@
         iconoDescubrimientos: 'search',
         colores: ['#22c55e', '#fbbf24', '#16a34a', '#f59e0b', '#86efac']
     });
-    const { $, $$, I, descubrir, completarMision, retro, registrar } = ova;
+    const { $, $$, I, descubrir, completarMision, registrar } = ova;
+
+    /* Muestra un panel con una entrada suave. Fija el inicio y el final (fromTo):
+       con from(), dos toques seguidos dejaban el panel invisible. */
+    function aparecer(el, eje, distancia) {
+        gsap.fromTo(el, { [eje]: distancia, opacity: 0 }, { [eje]: 0, opacity: 1, duration: .3, overwrite: true });
+    }
+    /* El mensaje del motor usa from(): se termina la animación anterior antes de mostrar otro */
+    function retro(id, ok, html) {
+        const r = $(`[data-retro="${id}"]`);
+        gsap.killTweensOf(r); gsap.set(r, { clearProps: 'transform,opacity' });
+        ova.retro(id, ok, html);
+    }
 
     /* Marca un botón como visto y devuelve cuántos de su grupo ya se vieron */
     function marcarVisto(boton, selector) {
@@ -33,7 +45,7 @@
         gsap.fromTo(b, { scale: .94 }, { scale: 1, duration: .35, ease: 'back.out(2)' });
         if (marcarVisto(b, '.decision') === 6) {
             const nota = $('[data-uiux-nota]'); nota.hidden = false;
-            gsap.from(nota, { y: 16, opacity: 0, duration: .4 });
+            aparecer(nota, 'y', 16);
             descubrir('uiux', nota);
         }
     }
@@ -56,7 +68,7 @@
             <p><span>Pregunta que responde</span>${c.pregunta}</p>
             <p><span>Entregable típico</span>${c.entrega}</p>
             <p><span>Responsable habitual</span>${c.quien}</p>`;
-        gsap.from(d, { x: 20, opacity: 0, duration: .35 });
+        aparecer(d, 'x', 20);
         if (marcarVisto(b, '.capa') === 5) descubrir('capas', d);
     }
 
@@ -88,7 +100,7 @@
         $$('.persona-dato', b.parentNode).forEach(x => x.classList.toggle('activa', x === b));
         const d = $('[data-persona-decision]');
         d.innerHTML = `${I('arrow-right')} <b>Decisión de diseño:</b> ${DECISIONES[+b.dataset.persona]}`;
-        gsap.from(d, { y: 10, opacity: 0, duration: .3 });
+        aparecer(d, 'y', 10);
         if (marcarVisto(b, '.persona-dato') === 5) {
             d.innerHTML += ` <span class="extra">Cada dato justifica al menos una decisión: así se construye una persona útil.</span>`;
             descubrir('persona', d);
@@ -107,7 +119,7 @@
         const c = CAMINOS[b.dataset.camino];
         $$('[data-mm]').forEach(l => l.classList.toggle('activa', c.lineas.includes(+l.dataset.mm)));
         const n = $('[data-camino-nota]'); n.innerHTML = c.nota;
-        gsap.from(n, { y: 10, opacity: 0, duration: .3 });
+        aparecer(n, 'y', 10);
         if (marcarVisto(b, '[data-camino]') === 3) descubrir('flujo', n);
     }
 
@@ -135,7 +147,7 @@
         $$('.heuristica').forEach(x => x.classList.toggle('activa', x === b));
         const d = $('[data-heuristica-detalle]');
         d.innerHTML = `<h3>${k + 1}. ${h[0]}</h3><p><span>Qué se verifica:</span> ${h[1]}</p><p><span>Ejemplo:</span> ${h[2]}</p>`;
-        gsap.from(d, { y: 10, opacity: 0, duration: .3 });
+        aparecer(d, 'y', 10);
         if (marcarVisto(b, '.heuristica') === 10) descubrir('heuristicas', d);
     }
 
@@ -186,7 +198,7 @@
         $$('[data-ln]').forEach(l => l.classList.toggle('activa', +l.dataset.ln === k));
         const p = $('[data-defecto-detalle]');
         p.innerHTML = `<h3>${d.criterio}</h3><p>${d.problema}</p><p class="arreglo">${I('wrench')} ${d.arreglo}</p>`;
-        gsap.from(p, { y: 10, opacity: 0, duration: .3 });
+        aparecer(p, 'y', 10);
         if (marcarVisto(b, '.defecto') === 4) descubrir('login', p);
     }
 
@@ -223,6 +235,19 @@
         $$('[data-m2-campo]').forEach(s => { s.innerHTML = elige + HEURISTICAS.map((h, k) => `<option value="${k + 1}">${k + 1}. ${h[0]}</option>`).join(''); });
         $$('[data-m2-sev]').forEach(s => { s.innerHTML = elige + SEVERIDADES.map((t, k) => `<option value="${k}">${t}</option>`).join(''); });
         $$('[data-m3-campo]').forEach(s => { s.innerHTML = elige + CRITERIOS.map(c => `<option value="${c.split(' ')[0]}">${c}</option>`).join(''); });
+        // Cada selector se llama como su hallazgo o defecto y tiene un estado en texto
+        $$('[data-m2-campo], [data-m2-sev], [data-m3-campo]').forEach((s, k) => {
+            const fila = s.closest('label'), texto = fila.firstElementChild;
+            const estado = document.createElement('span');
+            texto.id = `campo-${k}-texto`; estado.id = `campo-${k}-estado`; estado.className = 'estado-campo';
+            fila.append(estado);
+            s.setAttribute('aria-labelledby', texto.id);
+            s.setAttribute('aria-describedby', estado.id);
+            // Al cambiar la respuesta, el resultado anterior ya no vale
+            s.addEventListener('change', () => {
+                fila.classList.remove('ok', 'mal'); estado.textContent = ''; s.removeAttribute('aria-invalid');
+            });
+        });
     }
     function revisarSelects(id, selector, insignia, xp, textoOk) {
         const campos = $$(selector);
@@ -231,6 +256,8 @@
             const ok = s.value === s.dataset.correcta;
             const fila = s.closest('label');
             fila.classList.toggle('ok', ok); fila.classList.toggle('mal', !ok);
+            s.setAttribute('aria-invalid', String(!ok));
+            $('.estado-campo', fila).innerHTML = ok ? `${I('circle-check')} Correcta` : `${I('triangle-alert')} ${s.value ? 'Revisa esta respuesta' : 'Falta elegir'}`;
             if (ok) bien++;
             else {
                 if (!primeraPista) primeraPista = fila.dataset.pista;
@@ -240,7 +267,7 @@
         if (bien === campos.length) {
             const nueva = completarMision(id, insignia, xp, $(`[data-accion="${id}"]`));
             retro(id, true, `${I('circle-check')} ${nueva ? textoOk : '¡Correcto! Ya habías completado esta misión.'}`);
-        } else retro(id, false, `${I('triangle-alert')} Tienes ${bien} de ${campos.length}. Pista para el primero en rojo: ${primeraPista}`);
+        } else retro(id, false, `${I('triangle-alert')} Tienes ${bien} de ${campos.length}. Pista para el primero por corregir: ${primeraPista}`);
     }
 
     /* =====================================================
