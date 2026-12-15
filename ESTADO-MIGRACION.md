@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 160 | 36 | 36 | 0 | 88 | ▰▰▰▰▰▱▱▱▱▱ 45 % |
-| **Total** | 318 | 64 | 36 | 0 | 218 | ▰▰▰▱▱▱▱▱▱▱ 31 % |
+| Tecnólogo | 160 | 46 | 36 | 0 | 78 | ▰▰▰▰▰▱▱▱▱▱ 51 % |
+| **Total** | 318 | 74 | 36 | 0 | 208 | ▰▰▰▱▱▱▱▱▱▱ 35 % |
 
 ## Avance por materia
 
@@ -57,7 +57,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Fundamentos matemáticos | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Introducción a la lógica de programación | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Base de datos 1 | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 2 | Electiva libre 1 | laboratorio | 10 | 0 | 0 | 10 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Electiva libre 1 | laboratorio | 10 | 10 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Estadística | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Inglés 1 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Programación orientada a objetos | laboratorio | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
@@ -494,20 +494,20 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 2 · Electiva libre 1 · 0 de 10</summary>
+<summary>Semestre 2 · Electiva libre 1 · 10 de 10</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Uso de medios audiovisuales en presentaciones | `el-und-1-1` | Pendiente |
-| 1 | Comandos de navegación — pwd, ls, cd, tree | `el-und-1-2` | Pendiente |
-| 1 | Man, --help, documentación técnica y uso responsable de IA | `el-und-1-3` | Pendiente |
-| 2 | Creación, copia, movimiento y eliminación de archivos en Linux | `el-und-2-1` | Pendiente |
-| 2 | Redireccionamiento, tuberías y filtros básicos en Linux | `el-und-2-2` | Pendiente |
-| 2 | Permisos, usuarios, grupos, chmod, procesos y servicios en Linux | `el-und-2-3` | Pendiente |
-| 3 | Variables, parámetros y lectura de entrada en Bash | `el-und-3-1` | Pendiente |
-| 3 | Condicionales, ciclos y funciones básicas en Bash | `el-und-3-2` | Pendiente |
-| 3 | Scripts para respaldos, organización de archivos y diagnóstico | `el-und-3-3` | Pendiente |
-| 3 | Prompting técnico, verificación y registro de comandos generados con IA | `el-und-3-4` | Pendiente |
+| 1 | Terminal, shell y estructura general de GNU/Linux | `el-und-1-1` | Migrado |
+| 1 | Comandos de navegación: pwd, ls, cd y tree | `el-und-1-2` | Migrado |
+| 1 | man, --help, documentación e IA responsable | `el-und-1-3` | Migrado |
+| 2 | Creación, copia, movimiento y eliminación de archivos | `el-und-2-1` | Migrado |
+| 2 | Redireccionamiento, tuberías y filtros | `el-und-2-2` | Migrado |
+| 2 | Permisos, usuarios, chmod, procesos y servicios | `el-und-2-3` | Migrado |
+| 3 | Variables, parámetros y lectura en Bash | `el-und-3-1` | Migrado |
+| 3 | Condicionales, ciclos y funciones en Bash | `el-und-3-2` | Migrado |
+| 3 | Scripts para respaldos y diagnóstico del sistema | `el-und-3-3` | Migrado |
+| 3 | Prompting técnico y uso responsable de IA | `el-und-3-4` | Migrado |
 
 </details>
 
@@ -650,4 +650,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**100 de 318 OVAs en el formato nuevo (31 %).**
+**110 de 318 OVAs en el formato nuevo (35 %).**

@@ -525,22 +525,22 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Uso de medios audiovisuales en presentaciones (el-und-1-1)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-1/el-und-1-1/)
-- [Comandos de navegación — pwd, ls, cd, tree](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-1/el-und-1-2/)
-- [Man, --help, documentación técnica y uso responsable de IA](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-1/el-und-1-3/)
+- [Terminal, shell y estructura general de GNU/Linux](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-1/el-und-1-1/)
+- [Comandos de navegación: pwd, ls, cd y tree](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-1/el-und-1-2/)
+- [man, --help, documentación e IA responsable](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-1/el-und-1-3/)
 
 **Unidad 2**
 
-- [Creación, copia, movimiento y eliminación de archivos en Linux](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-2/el-und-2-1/)
-- [Redireccionamiento, tuberías y filtros básicos en Linux](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-2/el-und-2-2/)
-- [Permisos, usuarios, grupos, chmod, procesos y servicios en Linux](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-2/el-und-2-3/)
+- [Creación, copia, movimiento y eliminación de archivos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-2/el-und-2-1/)
+- [Redireccionamiento, tuberías y filtros](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-2/el-und-2-2/)
+- [Permisos, usuarios, chmod, procesos y servicios](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-2/el-und-2-3/)
 
 **Unidad 3**
 
-- [Condicionales, ciclos y funciones básicas en Bash](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-3/el-und-3-2/)
-- [Prompting técnico, verificación y registro de comandos generados con IA](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-3/el-und-3-4/)
-- [Scripts para respaldos, organización de archivos y diagnóstico](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-3/el-und-3-3/)
-- [Variables, parámetros y lectura de entrada en Bash](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-3/el-und-3-1/)
+- [Condicionales, ciclos y funciones en Bash](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-3/el-und-3-2/)
+- [Prompting técnico y uso responsable de IA](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-3/el-und-3-4/)
+- [Scripts para respaldos y diagnóstico del sistema](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-3/el-und-3-3/)
+- [Variables, parámetros y lectura en Bash](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/electiva-libre-1-shell/unidad-3/el-und-3-1/)
 
 #### Estadística  ·  9 OVAs
 
