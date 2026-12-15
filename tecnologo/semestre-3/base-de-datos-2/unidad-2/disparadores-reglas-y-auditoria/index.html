@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Disparadores (triggers) para reglas de negocio y auditoría</title>
+    <!-- Formato de diapositivas · Familia Laboratorio de código -->
+    <link rel="stylesheet" href="../../../../../comun/vendor/fuentes/fuentes.css">
+    <link rel="stylesheet" href="../../../../../comun/vendor/reveal/reveal.css">
+    <link rel="stylesheet" href="../../../../../comun/familias/laboratorio.css">
+    <link rel="stylesheet" href="ova.css">
+</head>
+<body>
+
+<header class="barra">
+    <img src="img/logo.webp" alt="Logo CINTIA" class="barra-logo">
+    <div class="barra-titulo">
+        <span>Bases de Datos II · Unidad 2</span>
+        <strong>Disparadores y auditoría</strong>
+    </div>
+    <nav class="barra-nav" aria-label="Secciones del OVA">
+        <button type="button" data-ir="0" aria-label="Introducción"><i class="ico" data-icono="rocket"></i><em>Introducción</em></button>
+        <button type="button" data-ir="1" aria-label="Objetivos"><i class="ico" data-icono="target"></i><em>Objetivos</em></button>
+        <button type="button" data-ir="2" aria-label="Contenido"><i class="ico" data-icono="book-open"></i><em>Contenido</em></button>
+        <button type="button" data-ir="3" aria-label="Actividades"><i class="ico" data-icono="pencil-line"></i><em>Actividades</em></button>
+        <button type="button" data-ir="4" aria-label="Evaluación"><i class="ico" data-icono="list-checks"></i><em>Evaluación</em></button>
+        <button type="button" data-ir="5" aria-label="Recursos"><i class="ico" data-icono="paperclip"></i><em>Recursos</em></button>
+        <button type="button" data-ir="6" aria-label="Bibliografía"><i class="ico" data-icono="book-marked"></i><em>Bibliografía</em></button>
+    </nav>
+</header>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ 1. INTRODUCCIÓN ============ -->
+<section id="introduccion">
+
+    <section class="portada" data-anim="portada">
+        <div class="portada-grid">
+            <div>
+                <p class="etiqueta entra">Tecnólogo · Semestre 3 · Bases de Datos II</p>
+                <h1 class="titulo-xl entra">Reglas que se <span class="resalta">activan solas</span></h1>
+                <p class="lead entra">Un sensor de movimiento enciende la luz sin que nadie toque el interruptor. Un disparador hace lo mismo con tus datos.</p>
+                <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
+            </div>
+            <pre class="codigo portada-codigo" aria-label="Código de ejemplo"><code><span class="kw">UPDATE</span> productos
+<span class="kw">SET</span> precio = <span class="num">10000</span>   <span class="cm">-- antes: 24500</span>
+<span class="kw">WHERE</span> id_producto = <span class="num">3</span>;
+
+ERROR:  Rebaja no permitida
+para "Arroz <span class="num">5</span> kg":
+de <span class="num">24500.00</span> a <span class="num">10000.00</span>
+(máximo <span class="num">30</span> %)</code></pre>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="lightbulb"></i> ¿Para qué sirve un disparador?</h2>
+        <p class="lead entra">Un procedimiento solo funciona si alguien lo llama. Un disparador funciona siempre, sin importar quién cambie los datos.</p>
+        <div class="tarjetas-3">
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="trending-up"></i></span><h3>En los precios</h3><p>Cada cambio queda anotado con su fecha y su usuario, aunque nadie se acuerde de escribirlo.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="package"></i></span><h3>En la bodega</h3><p>El inventario baja solo con cada venta, venga de la app, de un script o de otra persona.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="shield-check"></i></span><h3>En la seguridad</h3><p>Queda el rastro de quién cambió un dato, cuándo lo hizo y qué había antes.</p></div>
+        </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> En <b>Distribuidora Sinú</b> guardarás cambios de precio, frenarás rebajas exageradas y auditarás a los clientes.</p>
+    </section>
+
+</section>
+
+<!-- ============ 2. OBJETIVOS ============ -->
+<section id="objetivos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
+    <ul class="objetivos">
+        <li class="entra"><i class="ico" data-icono="brain"></i><div><b>Explicar</b> el funcionamiento de un disparador según su momento (BEFORE, AFTER, INSTEAD OF), el evento que lo activa y su nivel (por fila o por instrucción).</div></li>
+        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Programar</b> disparadores que validen y normalicen datos, mantengan historiales y registren auditorías usando los registros OLD y NEW y las variables especiales del SGBD.</div></li>
+        <li class="entra"><i class="ico" data-icono="puzzle"></i><div><b>Evaluar</b> cuándo conviene implementar una regla con un disparador y cuándo con una restricción, un procedimiento o la aplicación, reconociendo los riesgos de las cascadas de disparadores.</div></li>
+    </ul>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>7 descubrimientos</b> que suman XP.</p>
+</section>
+
+<!-- ============ 3. CONTENIDO ============ -->
+<section id="contenido">
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="zap"></i> La regla que nadie llama</h2>
+        <p class="lead entra">Ejecuta tres cambios en productos. Nadie escribe en el historial: mira cuándo se llena solo.</p>
+        <div class="dos">
+            <div class="pila">
+                <pre class="codigo chico entra" ><code><span class="kw">CREATE</span> <span class="kw">TRIGGER</span> trg_historial_precio
+<span class="kw">AFTER</span> <span class="kw">UPDATE</span> <span class="kw">OF</span> precio <span class="kw">ON</span> productos
+<span class="kw">FOR</span> <span class="kw">EACH</span> <span class="kw">ROW</span>
+<span class="kw">WHEN</span> (<span class="kw">OLD</span>.precio
+      <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> <span class="kw">NEW</span>.precio)
+<span class="kw">EXECUTE</span> <span class="kw">FUNCTION</span>
+  fn_trg_historial_precio();</code></pre>
+                <div id="his-codigo" class="entra"></div>
+                <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="historial" ><i class="ico" data-icono="play"></i> Siguiente cambio</button> <button type="button" class="btn btn-suave" data-accion="historial-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div>
+            </div>
+            <div class="pila">
+                <h3>historial_precios</h3>
+                <div id="his-tabla" class="entra"></div>
+                <p class="explicacion entra" id="his-texto" aria-live="polite"></p>
+            </div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="list-ordered"></i> Antes, durante y después</h2>
+        <p class="lead entra">Un solo UPDATE cambia <b>dos productos</b>. Avanza y mira en qué orden se activan los disparadores.</p>
+        <div class="panel entra"><div id="mom-flujo"></div></div>
+        <div class="dos ancha-izq" style="margin-top:14px">
+            <div class="pila"><p class="explicacion entra" id="mom-texto" aria-live="polite"></p><div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="momentos" ><i class="ico" data-icono="play"></i> Siguiente paso</button> <button type="button" class="btn btn-suave" data-accion="momentos-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div></div>
+            <div class="contadores dos-col entra" id="mom-cuentas"></div>
+        </div>
+        <p class="nota entra">Hay un tercer momento: <code>INSTEAD OF</code>. Se usa en las vistas y <b>reemplaza</b> la operación por la que tú programes.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="git-compare"></i> OLD y NEW: el antes y el después</h2>
+        <p class="lead entra">Dentro del disparador tienes dos copias de la fila: la vieja y la nueva. ¿Existen siempre las dos?</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="oldnew" data-v="ins" aria-pressed="false">INSERT</button><button type="button" class="pest " data-accion="oldnew" data-v="upd" aria-pressed="false">UPDATE</button><button type="button" class="pest " data-accion="oldnew" data-v="del" aria-pressed="false">DELETE</button></div>
+        <div id="old-codigo" class="entra" style="margin-top:14px"></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="panel entra"><h3>OLD · la fila como estaba</h3><div id="old-vieja"></div></div>
+            <div class="panel entra"><h3>NEW · la fila como quedará</h3><div id="old-nueva"></div></div>
+        </div>
+        <p class="explicacion entra" id="old-texto" style="margin-top:14px" aria-live="polite"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="hand"></i> El portero: BEFORE</h2>
+        <p class="lead entra">Este disparador revisa la fila <b>antes</b> de guardarla. Prueba un precio que acepte y otro que rechace.</p>
+        <div class="dos">
+            <div class="pila">
+                <pre class="codigo chico entra" ><code><span class="kw">NEW</span>.nombre := TRIM(<span class="kw">NEW</span>.nombre);
+
+<span class="kw">IF</span> <span class="kw">NEW</span>.precio &lt; <span class="kw">OLD</span>.precio * <span class="num">0.70</span> <span class="kw">THEN</span>
+  <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="str">'Rebaja no permitida…'</span>;
+<span class="kw">END</span> <span class="kw">IF</span>;
+
+<span class="kw">RETURN</span> <span class="kw">NEW</span>;  <span class="cm">-- esta fila se guarda</span></code></pre>
+                <div class="panel entra" data-prevent-swipe><h3><label for="precio">Precio nuevo del arroz: <b id="pre-valor"></b></label></h3><input type="range" id="precio" min="10000" max="30000" step="250" value="20000" data-prevent-swipe></div>
+                <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="portero" ><i class="ico" data-icono="play"></i> Guardar precio</button></div>
+            </div>
+            <div class="pila">
+                <div class="contadores entra" id="pre-cuentas"></div>
+                <div id="pre-tabla" class="entra"></div>
+                <p class="explicacion entra" id="pre-texto" aria-live="polite"></p>
+            </div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="layers"></i> La cascada</h2>
+        <p class="lead entra">Un disparador puede activar a otro. Vende 20 detergentes y luego 80 jabones, paso a paso.</p>
+        <div class="panel entra"><div id="cas-flujo"></div></div>
+        <div class="dos ancha-izq" style="margin-top:14px">
+            <div class="pila"><p class="explicacion entra" id="cas-texto" aria-live="polite"></p><div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="cascada" ><i class="ico" data-icono="play"></i> Siguiente paso</button> <button type="button" class="btn btn-suave" data-accion="cascada-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div></div>
+            <div class="contadores dos-col entra" id="cas-cuentas"></div>
+        </div>
+        <p class="nota entra"><b>Cada regla, en un solo lugar.</b> Si el procedimiento de ventas también descuenta el inventario, cada venta lo restará dos veces.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="video"></i> La cámara de seguridad</h2>
+        <p class="lead entra">Un solo disparador puede auditar cualquier tabla: guarda la fila completa en formato JSON.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="camara" data-v="ins" aria-pressed="false">1. Crear un cliente</button><button type="button" class="pest " data-accion="camara" data-v="upd" aria-pressed="false">2. Cambiar su correo</button><button type="button" class="pest " data-accion="camara" data-v="del" aria-pressed="false">3. Borrar un cliente</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="cam-codigo" class="entra"></div><div id="cam-tabla" class="entra"></div></div>
+            <div class="pila"><div class="panel entra"><h3>Lo que grabó la auditoría</h3><div id="cam-json"></div></div></div>
+        </div>
+        <p class="explicacion entra" id="cam-texto" style="margin-top:14px" aria-live="polite"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="scale"></i> ¿Dónde va la regla?</h2>
+        <p class="lead entra">Un disparador es invisible: si abusas de él, nadie entiende qué pasa. Elige el mejor lugar para cada regla.</p>
+        <div class="decide" data-decide="donde">
+            <p class="cuenta entra" id="donde-num"></p>
+            <p class="situacion entra" id="donde-caso" aria-live="polite"></p>
+            <div class="pestanas entra"><button type="button" class="pest " data-accion="donde" data-v="res" aria-pressed="false">Restricción</button><button type="button" class="pest " data-accion="donde" data-v="dis" aria-pressed="false">Disparador</button><button type="button" class="pest " data-accion="donde" data-v="pro" aria-pressed="false">Procedimiento</button><button type="button" class="pest " data-accion="donde" data-v="app" aria-pressed="false">Aplicación</button></div>
+            <p class="explicacion entra" id="donde-texto" aria-live="polite"></p>
+            <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="donde-sigue" ><i class="ico" data-icono="arrow-right"></i> Siguiente situación</button></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 4. ACTIVIDADES ============ -->
+<section id="actividades">
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="gamepad-2"></i> Centro de misiones</h2>
+        <p class="lead entra">Completa las misiones para ganar XP e insignias. Tu progreso se guarda en este navegador.</p>
+        <div class="centro">
+            <div class="xp-caja entra">
+                <div class="xp-cabecera"><span><i class="ico" data-icono="star"></i> Experiencia</span><span><i data-xp>0</i> / 190 XP</span></div>
+                <div class="xp-barra"><div data-xp-barra></div></div>
+                <ul class="misiones-lista">
+                    <li data-mision-estado="m1">Misión 1 · Reglas con BEFORE <em>40 XP</em></li>
+                    <li data-mision-estado="m2">Misión 2 · Inventario coherente <em>40 XP</em></li>
+                    <li data-mision-estado="m3">Misión 3 · Auditoría de toda la base <em>40 XP</em></li>
+                    <li data-mision-estado="desc">Descubrimientos del contenido <em><span data-desc-numero>0</span>/7 · 70 XP</em></li>
+                </ul>
+            </div>
+            <div class="insignias">
+                <div class="insignia" data-insignia="m1"><i class="ico" data-icono="hand"></i><b>Portero de datos</b><small>Misión 1</small></div>
+                <div class="insignia" data-insignia="m2"><i class="ico" data-icono="package"></i><b>Jefe de bodega</b><small>Misión 2</small></div>
+                <div class="insignia" data-insignia="m3"><i class="ico" data-icono="scan-search"></i><b>Detective de datos</b><small>Misión 3</small></div>
+                <div class="insignia" data-insignia="explorador"><i class="ico" data-icono="compass"></i><b>Explorador</b><small>Descubrimientos</small></div>
+            </div>
+        </div>
+        <p class="pista entra">La primera misión está en la siguiente lámina.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="hand"></i> Misión 1 · Reglas con BEFORE</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Completa los disparadores que protegen los pedidos y los salarios.</p>
+        <div data-huecos="m1">
+            <div class="dos">
+                <div class="pila entra"><h3>Pedidos: sin fechas futuras y con el estado bien escrito</h3><pre class="codigo chico" ><code><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> fn_trg_validar_pedido()
+<span class="kw">RETURNS</span> <select data-ok="TRIGGER" data-pista="toda función de disparador devuelve el mismo tipo especial." aria-label="Completa el código"><option value="">¿?</option><option>NUMERIC</option><option>TRIGGER</option><option>TABLE</option></select>
+<span class="kw">LANGUAGE</span> plpgsql <span class="kw">AS</span> $$
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> <span class="kw">NEW</span>.fecha <select data-ok=">" data-pista="una fecha futura es mayor que la de hoy." aria-label="Completa el código"><option value="">¿?</option><option>&lt;</option><option>=</option><option>></option></select> CURRENT_DATE <span class="kw">THEN</span>
+    <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="str">'Fecha futura: %'</span>, <span class="kw">NEW</span>.fecha;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">NEW</span>.estado := <select data-ok="INITCAP" data-pista="el estado debe quedar como Pendiente: solo la inicial en mayúscula." aria-label="Completa el código"><option value="">¿?</option><option>UPPER</option><option>INITCAP</option><option>TRIM</option></select>(<span class="kw">NEW</span>.estado);
+  <span class="kw">RETURN</span> <select data-ok="NEW" data-pista="en un BEFORE INSERT, la fila que devuelves es la que se guarda." aria-label="Completa el código"><option value="">¿?</option><option>NEW</option><option>OLD</option><option>NULL</option></select>;
+<span class="kw">END</span>; $$;
+
+<span class="kw">CREATE</span> <span class="kw">TRIGGER</span> trg_validar_pedido
+<select data-ok="BEFORE" data-pista="para corregir la fila, el disparador debe actuar antes de guardarla." aria-label="Completa el código"><option value="">¿?</option><option>BEFORE</option><option>AFTER</option></select> <span class="kw">INSERT</span> <span class="kw">ON</span> pedidos
+<span class="kw">FOR</span> <span class="kw">EACH</span> <span class="kw">ROW</span> <span class="kw">EXECUTE</span> <span class="kw">FUNCTION</span> …;</code></pre></div>
+                <div class="pila entra"><h3>Empleados: el aumento no pasa del 20 %</h3><pre class="codigo chico" ><code><span class="cm">-- BEFORE UPDATE ON empleados</span>
+<span class="kw">IF</span> <span class="kw">NEW</span>.salario &gt; <select data-ok="OLD" data-pista="compara el salario nuevo con el que tenía antes." aria-label="Completa el código"><option value="">¿?</option><option>OLD</option><option>NEW</option></select>.salario * <select data-ok="1.20" data-pista="aumentar 20 % es quedar con el 120 % de lo anterior." aria-label="Completa el código"><option value="">¿?</option><option>0.20</option><option>0.80</option><option>1.20</option></select> <span class="kw">THEN</span>
+  <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="str">'Aumento mayor al 20 %%'</span>;
+<span class="kw">END</span> <span class="kw">IF</span>;</code></pre>
+                <h3>Nadie es su propio jefe, como restricción</h3><pre class="codigo chico" ><code><span class="kw">ALTER</span> <span class="kw">TABLE</span> empleados
+<span class="kw">ADD</span> <span class="kw">CHECK</span> (id_jefe <select data-ok="&lt;>" data-pista="el jefe y el empleado deben ser diferentes." aria-label="Completa el código"><option value="">¿?</option><option>=</option><option>&lt;></option><option>></option></select> id_empleado);</code></pre></div>
+            </div>
+            <div class="ficha-q entra frases" style="margin-top:10px"><label><span>¿Por qué la regla del 20 % no puede ser un CHECK?</span> <select data-ok="Necesita el valor anterior" data-pista="un CHECK solo mira la fila como quedará." aria-label="Razón por la que no puede ser CHECK"><option value="">¿?</option><option>Necesita el valor anterior</option><option>Un CHECK no acepta números</option><option>Un CHECK es más lento</option></select></label></div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m1"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m1" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="package"></i> Misión 2 · Inventario coherente</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Hay <b>25 detergentes</b>. La línea de un pedido se crea, se cambia o se borra. ¿Qué debe pasar con el stock?</p>
+        <div class="casos doble" data-casos="m2">
+            <div class="m3-caso entra" data-correcta="b" data-bien="salen 20 de la bodega. 25 − 20 = 5." data-mal="en un INSERT solo existe NEW, y vender saca unidades."><p><b>INSERT</b> de una línea con 20 detergentes. ¿Qué hace el disparador?</p>
+                <div><button type="button" data-opcion="a">stock + NEW.cantidad</button><button type="button" data-opcion="b">stock − NEW.cantidad</button><button type="button" data-opcion="c">stock − OLD.cantidad</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="a" data-bien="se ajusta solo la diferencia: 5 + 20 − 15 = 10." data-mal="el cliente lleva 5 menos que antes. ¿Adónde van esos 5?"><p><b>UPDATE</b> de la línea: de 20 a 15. Ahora el stock es 5.</p>
+                <div><button type="button" data-opcion="a">Queda en 10: devuelve 5</button><button type="button" data-opcion="b">Queda en 20: devuelve 15</button><button type="button" data-opcion="c">Queda en 0: resta 5</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="c" data-bien="regresan las 15 unidades. 10 + 15 = 25, como al comienzo." data-mal="en un DELETE solo existe la fila vieja."><p><b>DELETE</b> de la línea de 15 detergentes. ¿Qué hace el disparador?</p>
+                <div><button type="button" data-opcion="a">stock + NEW.cantidad</button><button type="button" data-opcion="b">Nada, la línea ya no existe</button><button type="button" data-opcion="c">stock + OLD.cantidad</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="b" data-bien="se descontó dos veces. Quita el UPDATE del procedimiento." data-mal="hay dos programas restando 12 cada uno."><p>El procedimiento vende 12 arroces y también descuenta. Con el disparador activo, ¿en cuánto quedan los 80?</p>
+                <div><button type="button" data-opcion="a">68</button><button type="button" data-opcion="b">56</button><button type="button" data-opcion="c">80</button></div><p class="caso-nota" aria-live="polite"></p></div>
+        </div>
+        <div class="fila-centro"><p class="retro" data-retro="m2" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="scan-search"></i> Misión 3 · Auditoría de toda la base</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Activa la cámara en productos, lee lo que grabó y protege la grabación.</p>
+        <div data-huecos="m3">
+            <div class="dos">
+                <div class="pila entra"><h3>1. Auditar productos</h3><pre class="codigo chico" ><code><span class="kw">CREATE</span> <span class="kw">TRIGGER</span> trg_auditoria_productos
+<select data-ok="AFTER" data-pista="la auditoría registra lo que ya ocurrió." aria-label="Completa el código"><option value="">¿?</option><option>BEFORE</option><option>AFTER</option><option>INSTEAD OF</option></select> <span class="kw">INSERT</span> <span class="kw">OR</span> <span class="kw">UPDATE</span> <span class="kw">OR</span> <span class="kw">DELETE</span> <span class="kw">ON</span> productos
+<span class="kw">FOR</span> <span class="kw">EACH</span> <select data-ok="ROW" data-pista="necesitas OLD y NEW, que solo existen por fila." aria-label="Completa el código"><option value="">¿?</option><option>ROW</option><option>STATEMENT</option></select>
+<span class="kw">EXECUTE</span> <span class="kw">FUNCTION</span> fn_trg_auditoria();</code></pre>
+                <h3>2. Proteger la bitácora</h3><pre class="codigo chico" ><code><select data-ok="REVOKE" data-pista="GRANT da un permiso. ¿Cuál lo quita?" aria-label="Completa el código"><option value="">¿?</option><option>GRANT</option><option>REVOKE</option></select> <span class="kw">UPDATE</span>, <span class="kw">DELETE</span>
+<span class="kw">ON</span> auditoria <span class="kw">FROM</span> PUBLIC;</code></pre>
+                <p class="explicacion entra">Si cualquiera puede borrar la auditoría, cualquiera puede borrar sus huellas.</p></div>
+                <div class="pila entra"><h3>3. Ver cómo cambiaron los precios</h3><pre class="codigo chico" ><code><span class="kw">SELECT</span>
+  datos_despues -&gt;&gt; <span class="str">'nombre'</span> <span class="kw">AS</span> producto,
+  <select data-ok="datos_antes" data-pista="el precio viejo está en la copia de antes del cambio." aria-label="Completa el código"><option value="">¿?</option><option>datos_antes</option><option>datos_despues</option></select> -&gt;&gt; <span class="str">'precio'</span> <span class="kw">AS</span> precio_antes,
+  <select data-ok="datos_despues" data-pista="el precio nuevo está en la copia de después del cambio." aria-label="Completa el código"><option value="">¿?</option><option>datos_antes</option><option>datos_despues</option></select> -&gt;&gt; <span class="str">'precio'</span> <span class="kw">AS</span> precio_nuevo
+<span class="kw">FROM</span> auditoria
+<span class="kw">WHERE</span> tabla = <span class="str">'productos'</span>
+  <span class="kw">AND</span> operacion = <select data-ok="'UPDATE'" data-pista="buscas los cambios, no las altas ni las bajas." aria-label="Completa el código"><option value="">¿?</option><option>'INSERT'</option><option>'UPDATE'</option><option>'DELETE'</option></select>
+<span class="kw">ORDER</span> <span class="kw">BY</span> id_auditoria;</code></pre></div>
+            </div>
+            <div class="ficha-q entra frases" style="margin-top:10px"><label><span>En una fila de auditoría, <code>datos_despues</code> es NULL. ¿Qué operación fue?</span> <select data-ok="Un DELETE" data-pista="¿en cuál operación ya no queda nada después?" aria-label="Operación que deja datos_despues en NULL"><option value="">¿?</option><option>Un INSERT</option><option>Un UPDATE</option><option>Un DELETE</option></select></label></div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m3"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m3" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Reto para entregar</h2>
+        <p class="lead entra">Vuelve a cargar el script de la unidad 2 antes de empezar (está en Recursos). Entrega un archivo .sql comentado y un documento con capturas y respuestas.</p>
+        <div class="retos tres-col">
+            <div class="reto entra"><h3>Actividad 1. Reglas de negocio con BEFORE</h3><ol><li>Crea un disparador sobre pedidos que impida registrar fechas futuras y deje el estado con mayúscula inicial (INITCAP). Pruébalo con un caso válido y dos con fecha futura.</li><li>Crea otro sobre empleados que impida subir un salario más del 20 % en un solo cambio y que nadie sea su propio jefe.</li><li>Explica por qué esa última regla también puede ser un CHECK, y escríbelo.</li></ol><p><b>Producto esperado:</b> código, pruebas con su salida y la explicación solicitada.</p></div>
+            <div class="reto entra"><h3>Actividad 2. Inventario coherente</h3><p>Además de <code>trg_descontar_stock</code> (INSERT), crea los disparadores para que el stock se devuelva al borrar una línea y se ajuste por la diferencia al cambiar su cantidad: de 20 a 15 devuelve 5.</p><p>Luego quita de <code>sp_registrar_pedido</code> el descuento duplicado y comprueba con tres pruebas que el inventario coincide con lo esperado.</p><p><b>Producto esperado:</b> código de los disparadores, procedimiento ajustado y tabla de pruebas con el stock antes y después.</p></div>
+            <div class="reto entra"><h3>Actividad 3. Auditoría de toda la base</h3><ol><li>Usa <code>fn_trg_auditoria</code> para auditar también productos y pedidos.</li><li>Haz cinco operaciones variadas y escribe una consulta que muestre, para cada UPDATE de productos, el nombre, el precio anterior y el nuevo, tomados del JSON.</li><li>Investiga y explica qué riesgos hay si cualquiera puede hacer UPDATE o DELETE sobre auditoria, y cómo lo resolverías.</li></ol><p><b>Producto esperado:</b> código, consulta de análisis con resultados y párrafo de reflexión.</p></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 5. EVALUACIÓN (las preguntas están en ova.js) ============ -->
+<section id="evaluacion" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
+    <p class="lead entra">Son 8 preguntas sobre disparadores, historial y auditoría.</p>
+    <div class="quiz" data-quiz>
+        <div class="quiz-puntos" data-quiz-puntos></div>
+        <div class="quiz-tarjeta" data-quiz-tarjeta></div>
+    </div>
+</section>
+
+<!-- ============ 6. RECURSOS ============ -->
+<section id="recursos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Recursos para practicar y profundizar</h2>
+    <p class="lead entra">Escanea el código o abre el enlace.</p>
+    <ul class="recursos">
+        <li class="entra">
+            <img src="img/qr-script.png" alt="Código QR de Script de Distribuidora Sinú" loading="lazy">
+            <div><h3>Script de Distribuidora Sinú</h3><p>La base de datos de la unidad 2, con cuentas, historial y auditoría, para PostgreSQL 18.</p>
+            <a href="recursos/bd_distribuidora_sinu_u2.sql" download>Descargar el script <i class="ico" data-icono="file-text"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-disparadores.png" alt="Código QR de Funciones de disparador (PostgreSQL 18)" loading="lazy">
+            <div><h3>Funciones de disparador (PostgreSQL 18)</h3><p>La documentación oficial, con ejemplos, en inglés.</p>
+            <a href="https://www.postgresql.org/docs/18/plpgsql-trigger.html" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-dbfiddle.png" alt="Código QR de Editor SQL en línea DB Fiddle" loading="lazy">
+            <div><h3>Editor SQL en línea DB Fiddle</h3><p>Pega el script y prueba tu código sin instalar nada.</p>
+            <a href="https://www.db-fiddle.com/" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+    </ul>
+</section>
+
+<!-- ============ 7. BIBLIOGRAFÍA + CRÉDITOS ============ -->
+<section id="bibliografia" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
+    <ul class="biblio">
+        <li class="entra">Elmasri, R., &amp; Navathe, S. B. (2016). <i>Fundamentals of database systems</i> (7.ª ed.). Pearson. <a href="https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777" target="_blank" rel="noopener">https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777</a></li>
+        <li class="entra">Oracle. (s. f.). <i>MySQL 8.4 reference manual: Using triggers</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://dev.mysql.com/doc/refman/8.4/en/triggers.html" target="_blank" rel="noopener">https://dev.mysql.com/doc/refman/8.4/en/triggers.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025a). <i>PostgreSQL 18 documentation: CREATE TRIGGER</i>. <a href="https://www.postgresql.org/docs/18/sql-createtrigger.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/sql-createtrigger.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025b). <i>PostgreSQL 18 documentation: Overview of trigger behavior</i>. <a href="https://www.postgresql.org/docs/18/trigger-definition.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/trigger-definition.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025c). <i>PostgreSQL 18 documentation: Trigger functions (PL/pgSQL)</i>. <a href="https://www.postgresql.org/docs/18/plpgsql-trigger.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/plpgsql-trigger.html</a></li>
+        <li class="entra">Silberschatz, A., Korth, H. F., &amp; Sudarshan, S. (2020). <i>Database system concepts</i> (7.ª ed.). McGraw-Hill. <a href="https://www.db-book.com/" target="_blank" rel="noopener">https://www.db-book.com/</a></li>
+    </ul>
+    <footer class="creditos entra">
+        <p>Creado por:</p>
+        <p class="creditos-cintia">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
+        <p>Universidad de Córdoba</p>
+    </footer>
+</section>
+
+</div>
+</div>
+
+<script src="../../../../../comun/vendor/reveal/reveal.js"></script>
+<script src="../../../../../comun/vendor/gsap/gsap.min.js"></script>
+<script src="../../../../../comun/iconos.js"></script>
+<script src="../../../../../comun/motor.js"></script>
+<script src="ova.js"></script>
+<script src="https://elens.ecodestudio.dev/elens.js"></script>
+</body>
+</html>
