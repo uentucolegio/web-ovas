@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 168 | 79 | 44 | 0 | 45 | ▰▰▰▰▰▰▰▱▱▱ 73 % |
-| **Total** | 326 | 107 | 44 | 0 | 175 | ▰▰▰▰▰▱▱▱▱▱ 46 % |
+| Tecnólogo | 172 | 79 | 48 | 0 | 45 | ▰▰▰▰▰▰▰▱▱▱ 74 % |
+| **Total** | 330 | 107 | 48 | 0 | 175 | ▰▰▰▰▰▱▱▱▱▱ 47 % |
 
 ## Avance por materia
 
@@ -62,7 +62,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Inglés 1 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Programación orientada a objetos | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Requerimientos de sistemas de información | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 3 | Bases de Datos II | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
+| 3 | Bases de Datos II | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de desarrollo de software | sin asignar | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de la investigacion | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -590,7 +590,7 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · Bases de Datos II · 8 de 8</summary>
+<summary>Semestre 3 · Bases de Datos II · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
@@ -602,6 +602,10 @@ Abre una materia para ver el estado de cada OVA.
 | 2 | Disparadores (triggers) para reglas de negocio y auditoría | `disparadores-reglas-y-auditoria` | Nuevo |
 | 2 | Procedimientos almacenados y funciones | `procedimientos-almacenados-y-funciones` | Nuevo |
 | 2 | Transacciones y propiedades ACID | `transacciones-y-propiedades-acid` | Nuevo |
+| 3 | Bases de datos NoSQL: documental, clave-valor, columnar y de grafos | `bases-de-datos-nosql` | Nuevo |
+| 3 | Copias de seguridad y recuperación | `copias-de-seguridad-y-recuperacion` | Nuevo |
+| 3 | Protección de datos personales y buenas prácticas de seguridad | `proteccion-de-datos-personales-y-seguridad` | Nuevo |
+| 3 | Usuarios, roles y privilegios | `usuarios-roles-y-privilegios` | Nuevo |
 
 </details>
 
@@ -667,4 +671,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**151 de 326 OVAs en el formato nuevo (46 %).**
+**155 de 330 OVAs en el formato nuevo (47 %).**

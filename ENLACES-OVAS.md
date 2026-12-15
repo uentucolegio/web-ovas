@@ -633,7 +633,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 ### Semestre 3
 
-#### Bases de Datos II  ·  8 OVAs
+#### Bases de Datos II  ·  12 OVAs
 
 **Unidad 1**
 
@@ -648,6 +648,13 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 - [Disparadores (triggers) para reglas de negocio y auditoría](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-2/disparadores-reglas-y-auditoria/)
 - [Transacciones y propiedades ACID](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-2/transacciones-y-propiedades-acid/)
 - [Control de concurrencia, niveles de aislamiento y bloqueos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-2/concurrencia-aislamiento-y-bloqueos/)
+
+**Unidad 3**
+
+- [Usuarios, roles y privilegios](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-3/usuarios-roles-y-privilegios/)
+- [Copias de seguridad y recuperación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-3/copias-de-seguridad-y-recuperacion/)
+- [Protección de datos personales y buenas prácticas de seguridad](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-3/proteccion-de-datos-personales-y-seguridad/)
+- [Bases de datos NoSQL: documental, clave-valor, columnar y de grafos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-3/bases-de-datos-nosql/)
 
 #### Inglés 2  ·  12 OVAs
 
@@ -720,4 +727,4 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 ---
 
-**326 OVAs enlazados.**
+**330 OVAs enlazados.**
