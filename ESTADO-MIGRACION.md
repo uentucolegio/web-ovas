@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 160 | 46 | 36 | 0 | 78 | ▰▰▰▰▰▱▱▱▱▱ 51 % |
-| **Total** | 318 | 74 | 36 | 0 | 208 | ▰▰▰▱▱▱▱▱▱▱ 35 % |
+| Tecnólogo | 160 | 58 | 36 | 0 | 66 | ▰▰▰▰▰▰▱▱▱▱ 59 % |
+| **Total** | 318 | 86 | 36 | 0 | 196 | ▰▰▰▰▱▱▱▱▱▱ 38 % |
 
 ## Avance por materia
 
@@ -51,7 +51,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Semestre | Materia | Familia | OVAs | Hechos | En borrador | Pendientes | Avance |
 |---:|---|---|---:|---:|---:|---:|---|
 | 1 | Álgebra Lineal | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 1 | Aprendizaje autónomo | taller | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Aprendizaje autónomo | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Arquitectura de sistemas de información | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Competencias comunicativas | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Fundamentos matemáticos | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
@@ -386,22 +386,22 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Aprendizaje autónomo · 0 de 12</summary>
+<summary>Semestre 1 · Aprendizaje autónomo · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Concepto de Aprendizaje Autónomo | `tema-1` | Pendiente |
-| 1 | Metacognición y autorregulación del aprendizaje | `tema-2` | Pendiente |
-| 1 | Planificación del aprendizaje | `tema-3` | Pendiente |
-| 1 | Gestión de recursos para el aprendizaje | `tema-4` | Pendiente |
-| 2 | Introducción al Pensamiento Crítico | `tema-1` | Pendiente |
-| 2 | Aprendizaje autónomo | `tema-2` | Pendiente |
-| 2 | Introducción a la evaluación del progreso en el aprendizaje | `tema-3` | Pendiente |
-| 2 | Introducción a la autoevaluación y mejora continua | `tema-4` | Pendiente |
-| 3 | Introducción a las Fuentes de Información | `tema-1` | Pendiente |
-| 3 | Introducción. Herramientas digitales para la autoformación | `tema-2` | Pendiente |
-| 3 | Introducción a la evaluación de la fiabilidad de las fuentes de información | `tema-3` | Pendiente |
-| 3 | Estrategias de aprendizaje continuo | `tema-4` | Pendiente |
+| 1 | Concepto de Aprendizaje Autónomo | `tema-1` | Migrado |
+| 1 | Metacognición y autorregulación del aprendizaje | `tema-2` | Migrado |
+| 1 | Planificación del aprendizaje | `tema-3` | Migrado |
+| 1 | Gestión de recursos para el aprendizaje | `tema-4` | Migrado |
+| 2 | Introducción al Pensamiento Crítico | `tema-1` | Migrado |
+| 2 | Reflexión continua sobre el aprendizaje | `tema-2` | Migrado |
+| 2 | Evaluación del progreso en el aprendizaje | `tema-3` | Migrado |
+| 2 | Autoevaluación y mejora continua | `tema-4` | Migrado |
+| 3 | Introducción a las Fuentes de Información | `tema-1` | Migrado |
+| 3 | Herramientas digitales para la autoformación | `tema-2` | Migrado |
+| 3 | Evaluación de la fiabilidad de las fuentes | `tema-3` | Migrado |
+| 3 | Estrategias de aprendizaje continuo | `tema-4` | Migrado |
 
 </details>
 
@@ -650,4 +650,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**110 de 318 OVAs en el formato nuevo (35 %).**
+**122 de 318 OVAs en el formato nuevo (38 %).**

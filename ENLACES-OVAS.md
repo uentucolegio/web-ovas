@@ -405,15 +405,15 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 2**
 
 - [Introducción al Pensamiento Crítico](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-1/)
-- [Aprendizaje autónomo](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-2/)
-- [Introducción a la evaluación del progreso en el aprendizaje](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-3/)
-- [Introducción a la autoevaluación y mejora continua](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-4/)
+- [Reflexión continua sobre el aprendizaje](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-2/)
+- [Evaluación del progreso en el aprendizaje](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-3/)
+- [Autoevaluación y mejora continua](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-4/)
 
 **Unidad 3**
 
 - [Introducción a las Fuentes de Información](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-1/)
-- [Introducción. Herramientas digitales para la autoformación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-2/)
-- [Introducción a la evaluación de la fiabilidad de las fuentes de información](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-3/)
+- [Herramientas digitales para la autoformación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-2/)
+- [Evaluación de la fiabilidad de las fuentes](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-3/)
 - [Estrategias de aprendizaje continuo](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-4/)
 
 #### Arquitectura de sistemas de información  ·  9 OVAs
