@@ -49,6 +49,7 @@ export const NOMBRES = {
   },
   'tecnologo/semestre-3': {
     'base-de-datos-2': 'Bases de Datos II',
+    'electiva-libre-ii': 'Electiva Libre II',
     'ingles-ii': 'Inglés 2',
   },
 };
