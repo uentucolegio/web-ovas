@@ -502,24 +502,24 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Técnicas de oratoria y expresión oral (tema-1)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-1/)
-- [Técnicas de oratoria y expresión oral (tema-2)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-2/)
-- [Técnicas de oratoria y expresión oral (tema-3)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-3/)
-- [Técnicas de oratoria y expresión oral (tema-4)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-4/)
+- [Dato e información](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-1/)
+- [Modelo entidad-relación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-2/)
+- [Cardinalidad, claves y restricciones](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-3/)
+- [Levantamiento de requerimientos de datos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-4/)
 
 **Unidad 2**
 
 - [Tablas, tuplas, atributos y dominios](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-2/tema-1/)
 - [Claves primarias y foráneas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-2/tema-2/)
 - [Integridad referencial](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-2/tema-3/)
-- [Primera, segunda y tercera forma normal](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-2/tema-4/)
+- [Normalización 1FN, 2FN y 3FN](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-2/tema-4/)
 
 **Unidad 3**
 
-- [Consultas SELECT, filtros, ordenamiento y funciones](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-3/tema-3/)
-- [DDL: CREATE, ALTER y DROP](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-3/tema-1/)
-- [DML: INSERT, UPDATE y DELETE](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-3/tema-2/)
-- [JOIN básicos y consultas aplicadas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-3/tema-4/)
+- [DDL — CREATE, ALTER y DROP](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-3/tema-1/)
+- [DML — INSERT, UPDATE y DELETE](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-3/tema-2/)
+- [JOIN — consultas entre tablas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-3/tema-4/)
+- [SELECT — consultas, filtros y funciones](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-3/tema-3/)
 
 #### Electiva libre 1  ·  10 OVAs
 
