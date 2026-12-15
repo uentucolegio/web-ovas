@@ -194,6 +194,7 @@
         alClic,
         alIniciar: () => { cargarTextos(); },
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya lees peticiones, endpoints y códigos de estado como quien lee un mapa.' }
         }

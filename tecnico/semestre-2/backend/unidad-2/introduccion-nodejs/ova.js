@@ -194,6 +194,7 @@
         alClic,
         alIniciar: () => { cargarTextos(); },
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya entiendes cómo JavaScript conquistó el lado del servidor.' }
         }

@@ -202,6 +202,7 @@
         alClic,
         alIniciar: () => { cargarTextos(); },
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya conectas frontend y backend como una app full-stack de verdad.' }
         }

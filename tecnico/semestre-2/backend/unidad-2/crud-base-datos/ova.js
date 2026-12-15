@@ -219,6 +219,7 @@
         alClic,
         alIniciar: () => { cargarTextos(); },
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya piensas en recursos, métodos, estados y validaciones como quien diseña una API.' }
         }

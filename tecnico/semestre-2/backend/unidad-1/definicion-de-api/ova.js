@@ -188,6 +188,7 @@
         alClic,
         alIniciar: () => { cargarTextos(); },
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya distingues quién pide, quién responde y cómo se organizan los sistemas.' }
         }

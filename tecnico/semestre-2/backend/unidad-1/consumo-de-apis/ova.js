@@ -173,6 +173,7 @@
         alClic,
         alIniciar: () => { cargarTextos(); },
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya consumes APIs controlando la petición, la respuesta y los errores.' }
         }

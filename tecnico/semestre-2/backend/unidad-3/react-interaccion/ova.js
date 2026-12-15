@@ -183,6 +183,7 @@
         alClic,
         alIniciar: () => { cargarTextos(); },
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya piensas en estado, eventos y hooks como quien hace apps interactivas.' }
         }

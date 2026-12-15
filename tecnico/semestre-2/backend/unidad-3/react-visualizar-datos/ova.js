@@ -181,6 +181,7 @@
         alClic,
         alIniciar: () => { cargarTextos(); $$('.carril').forEach(c => c.classList.add('tocable')); },
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Excelente! Ya piensas en componentes, props y listas como quien construye con React.' }
         }
