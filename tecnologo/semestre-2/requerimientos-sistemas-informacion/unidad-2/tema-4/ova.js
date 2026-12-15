@@ -33,6 +33,7 @@
 
     /* EVALUACIÓN: las 5 preguntas del OVA original */
     const QUIZ = [
+
         { pregunta: '¿Cuál es el objetivo principal de la priorización de requerimientos?', opciones: ['Eliminar todos los requerimientos que no sean esenciales', 'Establecer un orden relativo para orientar decisiones de análisis, entrega y validación', 'Documentar todos los requerimientos en orden alfabético'], correcta: 1, bien: 'Priorizar = orden justificable para decidir qué va primero.', mal: 'No elimina ni ordena alfabéticamente: establece prioridad relativa.', objetivo: 'o1' },
         { pregunta: 'En el método MoSCoW, ¿qué significa la categoría "Should have"?', opciones: ['Esencial para que la versión sea viable o conforme', 'Importante; existe una alternativa temporal aceptable', 'No se incluirá en esta versión; queda registrado'], correcta: 1, bien: 'Should: importante pero con alternativa temporal.', mal: 'Eso describe Should: importante, no indispensable, con alternativa.', objetivo: 'o2' },
         { pregunta: '¿Cuál es la fórmula del método WSJF (Weighted Shortest Job First)?', opciones: ['Valor × Esfuerzo', 'Costo de Delay ÷ Tamaño del trabajo', 'Urgencia + Riesgo - Dependencia'], correcta: 1, bien: 'WSJF = Costo de Delay ÷ Tamaño: lo más costoso de esperar primero.', mal: 'Es Costo de Delay ÷ Tamaño del trabajo.', objetivo: 'o2' },
@@ -51,6 +52,7 @@
         },
         acciones: { 'ver-impacto': verImpacto },
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Priorizas como un Product Owner!' } }
+        quiz: {
+            mezclarOpciones: true, preguntas: QUIZ, mensajes: { alto: '¡Priorizas como un Product Owner!' } }
     });
 })();

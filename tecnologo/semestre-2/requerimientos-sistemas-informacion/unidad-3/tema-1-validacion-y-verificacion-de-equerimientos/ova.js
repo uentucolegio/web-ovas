@@ -37,7 +37,8 @@
         { pregunta: 'El equipo hace un taller con la jefa de admisiones mostrando wireframes para confirmar el flujo. ¿Qué actividad ejecutan?', opciones: ['Verificación técnica interna', 'Validación con usuarios e interesados', 'Revisión estática de código fuente'], correcta: 1, bien: 'Validar = confirmar con el interesado que es lo que necesita.', mal: 'Con usuarios e interesados confirmando el flujo: eso es validación.', objetivo: 'o1' },
         { pregunta: 'Evalúa: "El módulo de inscripciones debe cargar velozmente para evitar quejas". ¿Qué criterio de calidad incumple?', opciones: ['Factibilidad técnica', 'Trazabilidad', 'Claro y sin ambigüedad / Verificable'], correcta: 2, bien: '"Velozmente" no se puede medir: falta claridad y verificabilidad.', mal: '"Velozmente" es ambiguo e inmedible: incumple claridad y verificabilidad.', objetivo: 'o2' },
         { pregunta: 'En la consulta de certificados se omite qué pasa al consultar un radicado ajeno. ¿Qué defecto es?', opciones: ['Requerimiento incompleto (omisión de excepción)', 'Requerimiento duplicado', 'Requerimiento no trazable'], correcta: 0, bien: 'Omitir el caso de excepción = requerimiento incompleto.', mal: 'Es una omisión de excepción: el requerimiento quedó incompleto.', objetivo: 'o2' },
-        { pregunta: 'Durante la inspección se halla un requerimiento contradictorio. ¿Cuál es el procedimiento correcto?', opciones: ['El desarrollador elige la regla más fácil de programar', 'El analista consulta la fuente autorizada, acuerda la corrección y actualiza la trazabilidad', 'Se elimina el requerimiento sin notificar al cliente'], correcta: 1, bien: 'Se resuelve con la fuente autorizada y se actualiza la trazabilidad.', mal: 'Jamás se decide solo ni se borra en silencio: se consulta la fuente y se traza.', objetivo: 'o3' }
+        { pregunta: 'Durante la inspección se halla un requerimiento contradictorio. ¿Cuál es el procedimiento correcto?', opciones: ['El desarrollador elige la regla más fácil de programar', 'El analista consulta la fuente autorizada, acuerda la corrección y actualiza la trazabilidad', 'Se elimina el requerimiento sin notificar al cliente'], correcta: 1, bien: 'Se resuelve con la fuente autorizada y se actualiza la trazabilidad.', mal: 'Jamás se decide solo ni se borra en silencio: se consulta la fuente y se traza.', objetivo: 'o3' },
+        { pregunta: '¿Qué herramienta relaciona cada requerimiento con sus criterios de aceptación y evidencias?', opciones: ['La matriz de trazabilidad', 'El diagrama de Gantt', 'El organigrama de la empresa'], correcta: 0, bien: 'La matriz de trazabilidad enlaza requerimiento, criterio de aceptación y prueba.', mal: 'La matriz de trazabilidad es la que conecta requerimientos con criterios y evidencias.', objetivo: 'o4' }
     ];
 
     function alClic(b) {
@@ -51,6 +52,7 @@
         },
         acciones: { 'ver-ruta': verRuta },
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Tu ojo de V&V está afinado!' } }
+        quiz: {
+            mezclarOpciones: true, preguntas: QUIZ, mensajes: { alto: '¡Tu ojo de V&V está afinado!' } }
     });
 })();

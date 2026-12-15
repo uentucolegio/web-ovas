@@ -38,6 +38,7 @@
 
     /* EVALUACIÓN: las 5 preguntas del OVA original */
     const QUIZ = [
+
         { pregunta: '¿Qué es un stakeholder o parte interesada en el contexto de software?', opciones: ['Únicamente el programador que escribe el código del sistema', 'Cualquier persona, grupo o entidad que influye, tiene interés o se ve afectada por el sistema', 'El servidor en la nube donde se aloja la base de datos', 'Cualquier persona externa que no tiene relación con el proyecto'], correcta: 1, bien: 'Influir, interesarse o verse afectado: las tres formas de ser parte interesada.', mal: 'Un stakeholder no tiene que programar ni usar el sistema: basta con que le afecte o influya.', objetivo: 'o1' },
         { pregunta: '¿Cuál es la diferencia clave entre un usuario y un stakeholder general?', opciones: ['Los usuarios financian el proyecto y los stakeholders lo programan', 'No hay diferencia; ambos términos significan exactamente lo mismo', 'El usuario interactúa directamente con el software, mientras que algunos stakeholders influyen en las metas sin operarlo', 'Los stakeholders son del departamento de IT y los usuarios son los clientes externos'], correcta: 2, bien: 'Usuario = lo opera. Stakeholder = le interesa o le afecta (use o no el sistema).', mal: 'Todo usuario es stakeholder, pero un gerente puede ser stakeholder sin abrir jamás el sistema.', objetivo: 'o2' },
         { pregunta: 'Si un cliente te dice: "Los cajeros cometen muchos errores al digitar precios", ¿cómo clasificas esto?', opciones: ['Es un deseo', 'Es un requerimiento funcional', 'Es un requerimiento técnico de seguridad', 'Es un problema organizacional actual'], correcta: 3, bien: 'Describe una falla de hoy: es un problema observado, no aún una solución.', mal: 'La frase describe lo que está fallando ahora, no lo que se quiere construir.', objetivo: 'o2' },
@@ -59,6 +60,7 @@
         },
         alClic,
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Ya ves el organigrama invisible! Nadie importante se te escapa.' }
         }

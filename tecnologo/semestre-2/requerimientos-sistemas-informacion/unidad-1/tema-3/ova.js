@@ -38,6 +38,7 @@
 
     /* EVALUACIÓN: las 5 preguntas del OVA original */
     const QUIZ = [
+
         { pregunta: '¿Cuál es el propósito principal del levantamiento de información en el análisis de requerimientos?', opciones: ['Escribir directamente el código fuente del sistema en el servidor de producción', 'Configurar el diseño final de los colores e imágenes de la interfaz móvil', 'Comprender la situación actual, las necesidades de los usuarios y el contexto organizacional antes de proponer una solución tecnológica', 'Hacer contratos comerciales de compra de computadoras para la organización'], correcta: 2, bien: 'Antes de proponer, hay que comprender: situación, necesidades y contexto.', mal: 'El levantamiento viene antes de diseñar y de programar: es investigación.', objetivo: 'o1' },
         { pregunta: 'Si necesitas recolectar la opinión, frecuencia de uso y nivel de satisfacción de un grupo amplio de 350 estudiantes de forma rápida y cuantificable, la técnica recomendada es:', opciones: ['La encuesta', 'La entrevista abierta', 'La observación participante', 'La revisión documental'], correcta: 0, bien: 'Muchas personas + datos medibles + rapidez = encuesta.', mal: 'Piensa en escala: ¿350 entrevistas? Para grupos grandes y datos cuantificables hay otra técnica.', objetivo: 'o2' },
         { pregunta: 'El manual dice que el cajero digita facturas en el sistema, pero en la realidad anota códigos en un cuaderno porque la red falla. ¿Qué concepto se evidencia?', opciones: ['Que el cajero no sabe usar una computadora moderna', 'La discrepancia entre el proceso formal (documentos) y el proceso real (práctica observada)', 'Que los manuales son inútiles y deben borrarse', 'La necesidad de cambiar al cajero por una persona más calificada'], correcta: 1, bien: 'Lo escrito y lo que se hace no coinciden: ahí hay un problema real.', mal: 'No es culpa del cajero ni del manual: es la brecha entre lo formal y lo real.', objetivo: 'o1' },
@@ -59,6 +60,7 @@
         },
         alClic,
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Tus fuentes ya triangulan solas! Trabajo de campo impecable.' }
         }

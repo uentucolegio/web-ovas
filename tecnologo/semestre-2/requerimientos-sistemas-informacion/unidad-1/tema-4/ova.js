@@ -38,6 +38,7 @@
 
     /* EVALUACIÓN: las 5 preguntas del OVA original */
     const QUIZ = [
+
         { pregunta: 'Si una tienda nota que los clientes esperan demasiado en la fila de la caja registradora, esto representa:', opciones: ['Una causa de raíz del problema', 'Un síntoma visible de la situación', 'Un objetivo específico del sistema', 'Una restricción técnica obligatoria'], correcta: 1, bien: 'La fila es lo que se ve: una señal, no la raíz.', mal: 'Pregúntate: ¿eso se ve a simple vista o es el origen? Lo visible es síntoma.', objetivo: 'o1' },
         { pregunta: 'En el árbol de problemas, ¿en qué parte se ubican las causas principales del problema central?', opciones: ['En las hojas superiores', 'En las ramas laterales', 'En las raíces del árbol', 'En la copa del árbol'], correcta: 2, bien: 'Raíces = causas, tronco = problema, copa = consecuencias.', mal: 'Piensa el árbol al revés de la copa: lo que está debajo sostiene el problema.', objetivo: 'o1' },
         { pregunta: '¿Cuál opción describe mejor un objetivo general de un sistema?', opciones: ['Crear un formulario HTML con un botón azul para guardar clientes', 'Conectar un servidor Node.js local con una base de datos MySQL', 'Diseñar una solución tecnológica para optimizar la gestión de inventarios y reducir las pérdidas de alimentos', 'Instalar un módem de internet de fibra óptica en la sede principal'], correcta: 2, bien: 'El objetivo general habla de negocio, no de tecnología.', mal: 'Si suena a detalle técnico (botón, servidor, módem), no es un objetivo de negocio.', objetivo: 'o2' },
@@ -59,6 +60,7 @@
         },
         alClic,
         quiz: {
+            mezclarOpciones: true,
             preguntas: QUIZ,
             mensajes: { alto: '¡Del síntoma a la raíz sin despeinarte! Análisis de otro nivel.' }
         }

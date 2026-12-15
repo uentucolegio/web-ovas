@@ -34,10 +34,10 @@
     /* EVALUACIÓN: las preguntas del OVA original */
     const QUIZ = [
         { pregunta: '¿Qué es la trazabilidad de requisitos?', opciones: ['Una lista de tareas sin orden ni evidencia', 'La capacidad de seguir un requisito desde su origen hasta su validación', 'Un documento que reemplaza el diseño'], correcta: 1, bien: 'Seguir el hilo del requisito de punta a punta.', mal: 'Trazabilidad = seguir el requisito de su origen a su validación.', objetivo: 'o1' },
-        { pregunta: '¿Para qué sirve mirar la traza hacia atrás?', opciones: ['Ver si un requisito ya fue entregado al usuario', 'Identificar qué necesidad justificó una pantalla, componente o prueba', 'Comparar dos versiones del mismo sistema'], correcta: 1, bien: 'Hacia atrás responde: ¿qué necesidad justificó esto?', mal: 'La traza inversa conecta cada artefacto con su necesidad origen.', objetivo: 'o1' },
+        { pregunta: '¿Para qué sirve mirar la traza hacia atrás?', opciones: ['Ver si un requisito ya fue entregado al usuario', 'Identificar qué necesidad justificó una pantalla, componente o prueba', 'Comparar dos versiones del mismo sistema'], correcta: 1, bien: 'Hacia atrás responde: ¿qué necesidad justificó esto?', mal: 'La traza inversa conecta cada artefacto con su necesidad origen.', objetivo: 'o5' },
         { pregunta: '¿Qué relación expresa que un caso de prueba comprueba un criterio de aceptación?', opciones: ['Deriva de', 'Evidencia', 'Se apoya en'], correcta: 1, bien: 'La prueba evidencia el criterio.', mal: 'La relación prueba→criterio se llama "evidencia".', objetivo: 'o2' },
-        { pregunta: '¿Por qué es útil una matriz de trazabilidad?', opciones: ['Porque reemplaza todo el análisis del proyecto', 'Porque permite detectar vacíos, inconsistencias y requisitos sin prueba', 'Porque elimina la necesidad de diseñar casos de uso'], correcta: 1, bien: 'La matriz revela vacíos de cobertura e inconsistencias.', mal: 'Su valor está en detectar vacíos e inconsistencias, no en reemplazar análisis.', objetivo: 'o3' },
-        { pregunta: '¿Cuál criterio de aceptación es verificable y genera un buen caso de prueba?', opciones: ['El sistema será fácil de usar', 'El sistema mostrará la disponibilidad en menos de 3 segundos', 'La interfaz será agradable'], correcta: 1, bien: 'Medida + umbral = criterio comprobable.', mal: 'Solo el criterio con medida y umbral se puede probar objetivamente.', objetivo: 'o4' }
+        { pregunta: '¿Por qué es útil una matriz de trazabilidad?', opciones: ['Porque reemplaza todo el análisis del proyecto', 'Porque permite detectar vacíos, inconsistencias y requisitos sin prueba', 'Porque elimina la necesidad de diseñar casos de uso'], correcta: 1, bien: 'La matriz revela vacíos de cobertura e inconsistencias.', mal: 'Su valor está en detectar vacíos e inconsistencias, no en reemplazar análisis.', objetivo: 'o4' },
+        { pregunta: '¿Cuál criterio de aceptación es verificable y genera un buen caso de prueba?', opciones: ['El sistema será fácil de usar', 'El sistema mostrará la disponibilidad en menos de 3 segundos', 'La interfaz será agradable'], correcta: 1, bien: 'Medida + umbral = criterio comprobable.', mal: 'Solo el criterio con medida y umbral se puede probar objetivamente.', objetivo: 'o3' }
     ];
 
     function alClic(b) {
@@ -51,6 +51,7 @@
         },
         acciones: { 'ver-vacios': verVacios },
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Trazabilidad de punta a punta!' } }
+        quiz: {
+            mezclarOpciones: true, preguntas: QUIZ, mensajes: { alto: '¡Trazabilidad de punta a punta!' } }
     });
 })();

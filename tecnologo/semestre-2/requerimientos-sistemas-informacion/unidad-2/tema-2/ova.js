@@ -33,11 +33,12 @@
 
     /* EVALUACIÓN: las 5 preguntas del OVA original */
     const QUIZ = [
+
         { pregunta: '¿Qué representan las 3 C en historias de usuario?', opciones: ['Crear, Conversar, Confirmar', 'Tarjeta, Conversación, Confirmación', 'Cliente, Código, Calidad'], correcta: 1, bien: 'Tarjeta escrita + conversación viva + confirmación con criterios.', mal: 'Recuerda: se escribe en tarjeta, se conversa, se confirma.', objetivo: 'o2' },
         { pregunta: '¿Cuál es el formato correcto de una historia de usuario?', opciones: ['Quiero [acción], como [rol], para [beneficio]', 'Como [rol], quiero [acción], para [beneficio]', 'Para [beneficio], como [rol], quiero [acción]'], correcta: 1, bien: 'Como [rol], quiero [acción], para [beneficio].', mal: 'Primero quién (rol), luego qué (acción), al final por qué (beneficio).', objetivo: 'o1' },
         { pregunta: '¿Qué significa la "V" en INVEST?', opciones: ['Verificable', 'Valiosa', 'Veloz'], correcta: 1, bien: 'Valiosa: aporta valor real al usuario.', mal: 'No es velocidad ni verificación: la V habla de valor para el usuario.', objetivo: 'o3' },
-        { pregunta: '¿Cuándo es mejor usar formato Dado-Cuando-Entonces?', opciones: ['Siempre', 'Cuando el comportamiento depende del estado previo', 'Nunca, siempre usar lista de reglas'], correcta: 1, bien: 'D-C-E modela escenarios donde el contexto previo importa.', mal: 'Para condiciones simples basta la lista de reglas; D-C-E brilla con estado previo.', objetivo: 'o3' },
-        { pregunta: '¿Qué es la trazabilidad en historias de usuario?', opciones: ['Capacidad de rastrear el origen y destino de requerimientos', 'Hacer que las historias sean más rápidas', 'Eliminar historias que no sirven'], correcta: 0, bien: 'Trazar = seguir el hilo del requerimiento de punta a punta.', mal: 'Trazabilidad es seguimiento origen→destino, no velocidad ni limpieza.', objetivo: 'o1' }
+        { pregunta: '¿Cuándo es mejor usar formato Dado-Cuando-Entonces?', opciones: ['Siempre', 'Cuando el comportamiento depende del estado previo', 'Nunca, siempre usar lista de reglas'], correcta: 1, bien: 'D-C-E modela escenarios donde el contexto previo importa.', mal: 'Para condiciones simples basta la lista de reglas; D-C-E brilla con estado previo.', objetivo: 'o4' },
+        { pregunta: '¿Qué es la trazabilidad en historias de usuario?', opciones: ['Capacidad de rastrear el origen y destino de requerimientos', 'Hacer que las historias sean más rápidas', 'Eliminar historias que no sirven'], correcta: 0, bien: 'Trazar = seguir el hilo del requerimiento de punta a punta.', mal: 'Trazabilidad es seguimiento origen→destino, no velocidad ni limpieza.', objetivo: 'o5' }
     ];
 
     function alClic(b) {
@@ -51,6 +52,7 @@
         },
         acciones: { 'ver-invest': verInvest },
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Historias listas para el sprint! INVEST en la sangre.' } }
+        quiz: {
+            mezclarOpciones: true, preguntas: QUIZ, mensajes: { alto: '¡Historias listas para el sprint! INVEST en la sangre.' } }
     });
 })();

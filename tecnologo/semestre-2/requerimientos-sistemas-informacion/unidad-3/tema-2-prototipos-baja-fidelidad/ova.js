@@ -51,6 +51,7 @@
         },
         acciones: { 'ver-mago': verMago },
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Prototipas como un profesional de UX!' } }
+        quiz: {
+            mezclarOpciones: true, preguntas: QUIZ, mensajes: { alto: '¡Prototipas como un profesional de UX!' } }
     });
 })();
