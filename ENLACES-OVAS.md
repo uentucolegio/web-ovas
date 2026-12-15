@@ -656,6 +656,12 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 - [Protección de datos personales y buenas prácticas de seguridad](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-3/proteccion-de-datos-personales-y-seguridad/)
 - [Bases de datos NoSQL: documental, clave-valor, columnar y de grafos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/base-de-datos-2/unidad-3/bases-de-datos-nosql/)
 
+#### Electiva Libre II  ·  1 OVAs
+
+**Unidad 1**
+
+- [Fundamentos de diseño de interfaces](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/electiva-libre-ii/unidad-1/fundamentos-de-diseno-de-interfaces-t1/)
+
 #### Inglés 2  ·  12 OVAs
 
 **Unidad 1**
@@ -727,4 +733,4 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 ---
 
-**330 OVAs enlazados.**
+**331 OVAs enlazados.**

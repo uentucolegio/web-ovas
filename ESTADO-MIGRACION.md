@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
-| Tecnólogo | 172 | 79 | 48 | 0 | 45 | ▰▰▰▰▰▰▰▱▱▱ 74 % |
-| **Total** | 330 | 107 | 48 | 0 | 175 | ▰▰▰▰▰▱▱▱▱▱ 47 % |
+| Tecnólogo | 173 | 79 | 49 | 0 | 45 | ▰▰▰▰▰▰▰▱▱▱ 74 % |
+| **Total** | 331 | 107 | 49 | 0 | 175 | ▰▰▰▰▰▱▱▱▱▱ 47 % |
 
 ## Avance por materia
 
@@ -63,6 +63,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Programación orientada a objetos | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Requerimientos de sistemas de información | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Bases de Datos II | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
+| 3 | Electiva Libre II | laboratorio | 1 | 1 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de desarrollo de software | sin asignar | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de la investigacion | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -610,6 +611,15 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
+<summary>Semestre 3 · Electiva Libre II · 1 de 1</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Fundamentos de diseño de interfaces | `fundamentos-de-diseno-de-interfaces-t1` | Nuevo |
+
+</details>
+
+<details>
 <summary>Semestre 3 · Inglés 2 · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
@@ -671,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**155 de 330 OVAs en el formato nuevo (47 %).**
+**156 de 331 OVAs en el formato nuevo (47 %).**
