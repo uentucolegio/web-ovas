@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Control de versiones con Git: ramas, fusiones y solicitudes de cambio</title>
+    <!-- Formato de diapositivas · Familia Sala de máquinas -->
+    <link rel="stylesheet" href="../../../../../comun/vendor/fuentes/fuentes.css">
+    <link rel="stylesheet" href="../../../../../comun/vendor/reveal/reveal.css">
+    <link rel="stylesheet" href="../../../../../comun/familias/sala.css">
+    <link rel="stylesheet" href="ova.css">
+</head>
+<body>
+
+<!-- ============ BARRA SUPERIOR: identidad + navegación por secciones ============ -->
+<header class="barra">
+    <img src="img/logo.webp" alt="Logo CINTIA" class="barra-logo">
+    <div class="barra-titulo">
+        <span>Metodología de Desarrollo de Software · Unidad 3</span>
+        <strong><i class="ico" data-icono="git-compare"></i> Git: ramas, fusiones y PR</strong>
+    </div>
+    <nav class="barra-nav" aria-label="Secciones del OVA">
+        <button type="button" data-ir="0"><i class="ico" data-icono="rocket"></i><em>Introducción</em></button>
+        <button type="button" data-ir="1"><i class="ico" data-icono="target"></i><em>Objetivos</em></button>
+        <button type="button" data-ir="2"><i class="ico" data-icono="book-open"></i><em>Contenido</em></button>
+        <button type="button" data-ir="3"><i class="ico" data-icono="pencil-line"></i><em>Actividades</em></button>
+        <button type="button" data-ir="4"><i class="ico" data-icono="list-checks"></i><em>Evaluación</em></button>
+        <button type="button" data-ir="5"><i class="ico" data-icono="paperclip"></i><em>Recursos</em></button>
+        <button type="button" data-ir="6"><i class="ico" data-icono="book-marked"></i><em>Bibliografía</em></button>
+    </nav>
+</header>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- =========================================================
+     1. INTRODUCCIÓN
+     ========================================================= -->
+<section id="introduccion">
+
+    <section class="portada" data-anim="portada">
+        <div class="portada-grid">
+            <div>
+                <p class="etiqueta entra">Tecnólogo · Semestre 3 · Metodología de Desarrollo de Software</p>
+                <h1 class="titulo-xl entra">Control de versiones con Git: ramas, fusiones y <span class="resalta">solicitudes de cambio</span></h1>
+                <p class="lead entra">Cuando varias personas editan los mismos archivos, necesitas saber qué cambió, quién lo cambió, por qué y cómo volver atrás. Git y las PR coordinan ese trabajo con trazabilidad.</p>
+                <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
+            </div>
+            <div class="cadena cadena-portada entra" aria-hidden="true">
+                <div class="eslabon"><span><i class="ico" data-icono="sticky-note"></i></span><b>1. Necesidad / historia</b><p>Cambio vinculado al backlog</p></div>
+                <div class="eslabon"><span><i class="ico" data-icono="route"></i></span><b>2. Rama de trabajo</b><p>Aislar la modificación</p></div>
+                <div class="eslabon"><span><i class="ico" data-icono="flask-conical"></i></span><b>3. Commit y pruebas</b><p>Registrar evidencia verificable</p></div>
+                <div class="eslabon"><span><i class="ico" data-icono="git-compare"></i></span><b>4. Revisión e integración</b><p>PR revisada y fusión segura</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="network"></i> Git distribuido frente a plataformas de alojamiento</h2>
+        <p class="lead entra">Git y GitHub no son lo mismo. Antes de usar comandos, aclara cómo se complementan en el desarrollo colaborativo de la plataforma de préstamo de equipos.</p>
+        <div class="cadena cadena-3">
+            <div class="eslabon fragment fade-up"><span><i class="ico" data-icono="hard-drive"></i></span><b>Git es distribuido</b><p>Cada clon (el de Ana o el de Luis) guarda el historial completo y permite crear commits incluso sin conexión.</p></div>
+            <div class="eslabon fragment fade-up"><span><i class="ico" data-icono="cloud"></i></span><b>GitHub / GitLab alojan</b><p>Sirven para compartir repositorios remotos, abrir solicitudes de cambio (PR), revisar código y automatizar controles.</p></div>
+            <div class="eslabon fragment fade-up"><span><i class="ico" data-icono="scan-search"></i></span><b>Trazabilidad real</b><p>Un commit claro asociado a una historia (ej. HU-01) permite reconstruir decisiones; no reemplaza respaldos ni requisitos.</p></div>
+        </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> <b>Inicio de la Unidad 3:</b> el control de versiones ordenado es la base para automatizar pruebas e integración continua en los temas siguientes.</p>
+    </section>
+
+</section>
+
+<!-- =========================================================
+     2. OBJETIVOS
+     ========================================================= -->
+<section id="objetivos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
+    <ul class="objetivos">
+        <li class="entra"><span><i class="ico" data-icono="layers"></i></span><div><b>Explicar</b> los fundamentos del control de versiones distribuido y distinguir repositorio, área de trabajo, área de preparación, commit, rama y repositorio remoto.</div></li>
+        <li class="entra"><span><i class="ico" data-icono="git-compare"></i></span><div><b>Aplicar</b> comandos de Git para crear ramas, integrar cambios y resolver conflictos conservando la trazabilidad del trabajo colaborativo.</div></li>
+        <li class="entra"><span><i class="ico" data-icono="shield-check"></i></span><div><b>Gestionar</b> solicitudes de incorporación de cambios mediante revisión de código, evidencias de prueba y una estrategia de ramas acordada por el equipo.</div></li>
+    </ul>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>6 descubrimientos</b> que suman XP. Explóralos todos.</p>
+</section>
+
+<!-- =========================================================
+     3. CONTENIDO
+     ========================================================= -->
+<section id="contenido">
+
+    <!-- 3.1 Áreas de Git, estados y .gitignore -->
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="layers"></i> Áreas de Git y ciclo de un cambio</h2>
+        <p class="lead entra">Guardar un archivo en tu editor no equivale a registrar un commit. Toca las 4 etapas del ciclo para distinguir cada área y qué representa <code>HEAD</code>.</p>
+        <div class="cadena cadena-4b entra" data-areas>
+            <button type="button" class="eslabon activo" data-ar="work"><span><i class="ico" data-icono="file-pen-line"></i></span><b>1. Trabajo</b><p>Archivos editables</p></button>
+            <button type="button" class="eslabon" data-ar="stage"><span><i class="ico" data-icono="clipboard-list"></i></span><b>2. Preparación</b><p>Índice (staging)</p></button>
+            <button type="button" class="eslabon" data-ar="local"><span><i class="ico" data-icono="database"></i></span><b>3. Repo local</b><p>Commits y HEAD</p></button>
+            <button type="button" class="eslabon" data-ar="remoto"><span><i class="ico" data-icono="cloud"></i></span><b>4. Remoto</b><p>Referencia origin</p></button>
+        </div>
+        <div class="ficha activa entra" style="margin-top:14px" aria-live="polite">
+            <span class="ficha-icono" data-ar-icono aria-hidden="true"><i class="ico" data-icono="file-pen-line"></i></span>
+            <div>
+                <span class="ficha-capa" data-ar-capa>Área 1 de 4 · Directorio de trabajo</span>
+                <b data-ar-nombre>Directorio de trabajo</b>
+                <p data-ar-texto>Contiene los archivos que editas en tu equipo. Usa <code>git status</code> para ver qué cambió y <code>git diff</code> para comparar diferencias antes de prepararlas.</p>
+            </div>
+        </div>
+        <p class="nota entra"><i class="ico" data-icono="lock"></i> <b>Secretos y <code>.gitignore</code>:</b> nunca versiones contraseñas, claves privadas ni archivos <code>.env</code>. <code>.gitignore</code> ignora archivos <b>no rastreados</b>, pero no borra información ya confirmada.</p>
+    </section>
+
+    <!-- 3.2 Comandos esenciales y primer repositorio -->
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="code-xml"></i> Comandos esenciales y primer repositorio</h2>
+        <p class="lead entra">Antes de modificar el historial, consulta el estado y las diferencias. Toca los 5 comandos clave para ver su efecto en la secuencia de trabajo local.</p>
+        <div class="panel-grid">
+            <div class="cmd-lista entra" data-cmds>
+                <button type="button" class="cmd-btn activo" data-cmd="status"><span>Consultar estado del árbol</span><code>git status</code></button>
+                <button type="button" class="cmd-btn" data-cmd="diff"><span>Comparar cambios sin preparar</span><code>git diff</code></button>
+                <button type="button" class="cmd-btn" data-cmd="add"><span>Enviar archivo al staging</span><code>git add README.md</code></button>
+                <button type="button" class="cmd-btn" data-cmd="commit"><span>Registrar instantánea local</span><code>git commit -m "..."</code></button>
+                <button type="button" class="cmd-btn" data-cmd="log"><span>Ver historial resumido</span><code>git log --oneline</code></button>
+            </div>
+            <div class="flujo-caja entra">
+                <span class="flujo-etiqueta" data-cmd-etq>Comando 1 de 5 · Inspección previa</span>
+                <div class="ficha activa" aria-live="polite">
+                    <span class="ficha-icono" data-cmd-icono aria-hidden="true"><i class="ico" data-icono="scan-search"></i></span>
+                    <div>
+                        <b data-cmd-titulo>git status</b>
+                        <p data-cmd-texto>Muestra la rama actual, archivos sin rastrear, modificados y listos en preparación. Si no hay cambios pendientes, indica un directorio de trabajo limpio.</p>
+                    </div>
+                </div>
+                <pre class="consola"><span class="c-com"># Inicio de práctica (si ya existe remoto, usa git clone)</span>
+<span class="c-cmd">git config user.name</span> "Estudiante"
+<span class="c-cmd">git init -b main</span>
+<span class="c-cmd">git add README.md</span> &amp;&amp; <span class="c-cmd">git commit -m</span> "docs: iniciar proyecto"</pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3.3 Ramas y estrategia de colaboración -->
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="route"></i> Ramas cortas y estrategia de colaboración</h2>
+        <p class="lead entra">Una rama es una <b>referencia móvil a un commit</b>, no una copia completa de archivos. Recorre los 4 pasos sobre el grafo para ver cómo se aísla y fusiona <code>feature/hu-01-prestamo</code>.</p>
+        <div class="esc-tabs esc-tabs-4 entra" role="group" aria-label="Pasos del grafo de ramas">
+            <button type="button" class="esc-tab" data-gr="1" aria-pressed="true">1. Base main</button>
+            <button type="button" class="esc-tab" data-gr="2" aria-pressed="false">2. Crear rama</button>
+            <button type="button" class="esc-tab" data-gr="3" aria-pressed="false">3. Commits D–E</button>
+            <button type="button" class="esc-tab" data-gr="4" aria-pressed="false">4. Fusión M</button>
+        </div>
+        <div class="grafo-wrap entra">
+            <svg class="grafo-svg" viewBox="0 0 640 145" role="img" aria-label="Grafo de ramas main y feature con commits A, B, C, D, E y fusión M">
+                <text x="16" y="42" class="rama-lbl">main</text>
+                <text x="200" y="128" class="rama-lbl" style="fill:#0e7490">feature/hu-01-prestamo</text>
+                <!-- Aristas -->
+                <line x1="95" y1="38" x2="185" y2="38" stroke="#0e7490" stroke-width="3"/>
+                <line x1="215" y1="38" x2="345" y2="38" stroke="#0e7490" stroke-width="3" data-n="3"/>
+                <line x1="375" y1="38" x2="545" y2="38" stroke="#16a34a" stroke-width="3" data-n="4"/>
+                <line x1="212" y1="48" x2="275" y2="96" stroke="#0891b2" stroke-width="3" data-n="2"/>
+                <line x1="305" y1="102" x2="425" y2="102" stroke="#0891b2" stroke-width="3" data-n="3"/>
+                <line x1="452" y1="94" x2="548" y2="46" stroke="#16a34a" stroke-width="3" data-n="4"/>
+                <!-- Nodos -->
+                <g class="nodo" data-n="1"><circle cx="80" cy="38" r="16" fill="#ecfeff" stroke="#0e7490" stroke-width="3"/><text x="80" y="38" class="nodo-txt">A</text></g>
+                <g class="nodo" data-n="1"><circle cx="200" cy="38" r="16" fill="#ecfeff" stroke="#0e7490" stroke-width="3"/><text x="200" y="38" class="nodo-txt">B</text></g>
+                <g class="nodo inactivo" data-n="3"><circle cx="360" cy="38" r="16" fill="#ecfeff" stroke="#0e7490" stroke-width="3"/><text x="360" y="38" class="nodo-txt">C</text></g>
+                <g class="nodo inactivo" data-n="2"><circle cx="290" cy="102" r="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/><text x="290" y="102" class="nodo-txt">D</text></g>
+                <g class="nodo inactivo" data-n="3"><circle cx="440" cy="102" r="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/><text x="440" y="102" class="nodo-txt">E</text></g>
+                <g class="nodo inactivo" data-n="4"><circle cx="560" cy="38" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/><text x="560" y="38" class="nodo-txt">M</text></g>
+            </svg>
+        </div>
+        <p class="nota entra" data-gr-texto aria-live="polite"><i class="ico" data-icono="route"></i> <b>Paso 1 · Base estable:</b> el equipo mantiene <code>main</code> limpia y utilizable (commits A y B). Desde ahí nacen ramas cortas por historia.</p>
+    </section>
+
+    <!-- 3.4 Fusiones y resolución de conflictos -->
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="git-compare"></i> Fusiones y resolución de conflictos</h2>
+        <p class="lead entra">Si dos ramas cambian la misma línea de una regla de préstamo, Git pide intervención humana. Toca los 4 pasos para resolver conflictos sin adivinar.</p>
+        <div class="cadena cadena-4b entra" data-conf>
+            <button type="button" class="eslabon activo" data-cf="1"><span><i class="ico" data-icono="scan-search"></i></span><b>1. Detectar</b><p>Ubicar con git status</p></button>
+            <button type="button" class="eslabon" data-cf="2"><span><i class="ico" data-icono="git-compare"></i></span><b>2. Comparar</b><p>Revisar ambas versiones</p></button>
+            <button type="button" class="eslabon" data-cf="3"><span><i class="ico" data-icono="users"></i></span><b>3. Acordar</b><p>Validar con criterio</p></button>
+            <button type="button" class="eslabon" data-cf="4"><span><i class="ico" data-icono="badge-check"></i></span><b>4. Probar</b><p>Preparar y confirmar</p></button>
+        </div>
+        <div class="ficha activa entra" style="margin-top:14px" aria-live="polite">
+            <span class="ficha-icono" data-cf-icono aria-hidden="true"><i class="ico" data-icono="scan-search"></i></span>
+            <div>
+                <span class="ficha-capa" data-cf-capa>Paso 1 de 4 · Identificación del conflicto</span>
+                <b data-cf-nombre>Detectar archivos en conflicto</b>
+                <p data-cf-texto>Al ejecutar <code>git merge feature/hu-01-prestamo</code> desde <code>main</code>, Git pausa la fusión e indica qué archivos chocan. Confirma la lista exacta con <code>git status</code>.</p>
+            </div>
+        </div>
+        <p class="nota entra"><i class="ico" data-icono="rotate-ccw"></i> <b>Tipos y salida segura:</b> si el destino no avanzó, Git hace <b>avance rápido (fast-forward)</b>; si necesitas cancelar una fusión a medias, ejecuta <code>git merge --abort</code>.</p>
+    </section>
+
+    <!-- 3.5 Remotos y ciclo de una Pull Request -->
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="cloud"></i> Remotos y solicitudes de incorporación (PR)</h2>
+        <p class="lead entra">Una Pull Request (PR) es una propuesta de integración en la plataforma (no un comando de Git). Contrasta los 3 comandos remotos y revisa qué evidencia exige toda PR.</p>
+        <div class="panel-grid-eq">
+            <div class="flujo-caja entra">
+                <span class="flujo-etiqueta">Comandos de sincronización remota</span>
+                <div class="esc-tabs" role="group" aria-label="Comandos remotos">
+                    <button type="button" class="esc-tab" data-rem="fetch" aria-pressed="true">git fetch</button>
+                    <button type="button" class="esc-tab" data-rem="pull" aria-pressed="false">git pull</button>
+                    <button type="button" class="esc-tab" data-rem="push" aria-pressed="false">git push</button>
+                </div>
+                <div class="ficha activa" aria-live="polite">
+                    <span class="ficha-icono" data-rem-icono aria-hidden="true"><i class="ico" data-icono="search"></i></span>
+                    <div>
+                        <b data-rem-titulo>git fetch</b>
+                        <p data-rem-texto>Actualiza tus referencias de seguimiento remoto <b>sin</b> integrar automáticamente los cambios en tu rama actual. Ideal para revisar diferencias primero.</p>
+                    </div>
+                </div>
+                <p class="flujo-ej"><i class="ico" data-icono="route"></i> <b>Ciclo de PR:</b> Publicar rama → Abrir PR → Revisión y CI → Corregir / aprobar → Fusionar.</p>
+            </div>
+            <ul class="dim-lista entra">
+                <li><b>Descripción:</b> historia vinculada (ej. HU-01), alcance, cambios y riesgos.</li>
+                <li><b>Pruebas:</b> resultado reproducible con casos disponible / no disponible, sin datos personales.</li>
+                <li><b>Revisión:</b> comentarios atendidos y aprobación de pares (no reemplaza la validación funcional).</li>
+                <li><b>Integración:</b> controles satisfechos y referencia clara al commit integrado.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- 3.6 Buenas prácticas, git revert y caso integrador -->
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="shield-check"></i> Buenas prácticas, revertir y trazabilidad</h2>
+        <p class="lead entra">La unidad de trabajo no es el número de commits, sino una contribución funcional y trazable. Decide cómo corregir un error ya publicado en <code>main</code>.</p>
+        <div class="panel-grid-eq">
+            <div class="flujo-caja entra">
+                <span class="flujo-etiqueta">Caso integrador · Error ya publicado en main</span>
+                <p class="flujo-ej"><i class="ico" data-icono="triangle-alert"></i> Un commit que ya está en la rama compartida <code>main</code> rompió la consulta de equipos disponibles. ¿Cuál es la forma segura de deshacerlo en equipo?</p>
+                <div class="opciones-caso">
+                    <button type="button" class="opcion-caso" data-caso="force">A. Reescribir el historial local y forzar la publicación (push --force) sobre main</button>
+                    <button type="button" class="opcion-caso" data-caso="revert">B. Ejecutar git revert para registrar un nuevo commit inverso sin borrar el historial compartido</button>
+                </div>
+                <p class="flujo-ej" data-caso-retro aria-live="polite"><i class="ico" data-icono="circle-help"></i> Selecciona una opción para comprobar la buena práctica.</p>
+            </div>
+            <ul class="dim-lista entra">
+                <li><b>1. Historia de usuario:</b> cada rama y PR se vincula a una necesidad del backlog.</li>
+                <li><b>2. Commit identificable:</b> pequeño, coherente, con mensaje descriptivo y sin secretos.</li>
+                <li><b>3. PR revisada:</b> revisión entre pares y evidencias reproducibles de prueba.</li>
+                <li><b>4. Cambio integrado:</b> rama <code>main</code> siempre utilizable y lista para CI.</li>
+            </ul>
+        </div>
+    </section>
+
+</section>
+
+<!-- =========================================================
+     4. ACTIVIDADES
+     ========================================================= -->
+<section id="actividades">
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="joystick"></i> Centro de misiones</h2>
+        <p class="lead entra">Completa las tres misiones interactivas y los descubrimientos para ganar XP e insignias. Al final encontrarás las consignas para tus laboratorios en equipo.</p>
+        <div class="centro">
+            <div class="xp-caja entra">
+                <div class="xp-cabecera"><span><i class="ico" data-icono="star"></i> Experiencia</span><span><i data-xp>0</i> / 180 XP</span></div>
+                <div class="xp-barra"><div data-xp-barra></div></div>
+                <ul class="misiones-lista">
+                    <li data-mision-estado="m1"><i class="ico" data-icono="database"></i> Misión 1 · Laboratorio de Git local (Act. 1) <em>40 XP</em></li>
+                    <li data-mision-estado="m2"><i class="ico" data-icono="route"></i> Misión 2 · Ramas y conflicto controlado (Act. 2) <em>40 XP</em></li>
+                    <li data-mision-estado="m3"><i class="ico" data-icono="git-compare"></i> Misión 3 · PR, revisión y buenas prácticas (Act. 3) <em>40 XP</em></li>
+                    <li data-mision-estado="desc"><i class="ico" data-icono="search"></i> Descubrimientos del contenido <em><span data-desc-numero>0</span>/6 · 60 XP</em></li>
+                </ul>
+            </div>
+            <div class="insignias">
+                <div class="insignia" data-insignia="m1"><span><i class="ico" data-icono="database"></i></span><b>Guardián del historial</b><small>Misión 1</small></div>
+                <div class="insignia" data-insignia="m2"><span><i class="ico" data-icono="route"></i></span><b>Maestro de ramas</b><small>Misión 2</small></div>
+                <div class="insignia" data-insignia="m3"><span><i class="ico" data-icono="award"></i></span><b>Revisor colaborativo</b><small>Misión 3</small></div>
+                <div class="insignia" data-insignia="explorador"><span><i class="ico" data-icono="compass"></i></span><b>Explorador</b><small>6 descubrimientos</small></div>
+            </div>
+        </div>
+        <p class="pista entra">Baja <kbd>↓</kbd> para iniciar la Misión 1.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="database"></i> Misión 1 · Laboratorio de Git local</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Construyes tu primer repositorio local con historial limpio. Elige el comando o concepto exacto en cada situación.</p>
+        <div class="m3-grid" data-mision-casos="m1" data-puntos="40" data-insignia="m1" data-fin="¡Dominas el flujo local de Git! Sabes usar el índice, git diff y .gitignore con precisión.">
+            <div class="m3-caso entra" data-correcta="stage">
+                <p>Editaste README.md y ejecutaste <code>git add README.md</code>, pero aún no haces commit. ¿En qué área quedó el cambio?</p>
+                <div><button type="button" data-opcion="stage">Área de preparación (staging / índice)</button><button type="button" data-opcion="rem">Repositorio remoto (origin)</button></div>
+            </div>
+            <div class="m3-caso entra" data-correcta="staged">
+                <p>Antes de confirmar, quieres revisar exactamente lo que ya agregaste al área de preparación. ¿Qué comando usas?</p>
+                <div><button type="button" data-opcion="staged">git diff --staged</button><button type="button" data-opcion="init">git init -b main</button></div>
+            </div>
+            <div class="m3-caso entra" data-correcta="no">
+                <p>Confirmaste por error un archivo <code>.env</code> y luego lo agregaste a <code>.gitignore</code>. ¿Eso lo borra del historial?</p>
+                <div><button type="button" data-opcion="no">No: .gitignore solo ignora archivos no rastreados</button><button type="button" data-opcion="si">Sí: borra automáticamente todos los commits previos</button></div>
+            </div>
+            <div class="m3-caso entra" data-correcta="clone">
+                <p>El repositorio del proyecto ya existe en GitHub. ¿Cómo debes traerlo por primera vez a tu computador?</p>
+                <div><button type="button" data-opcion="clone">Clonándolo (git clone), no volviendo a inicializar</button><button type="button" data-opcion="reinit">Ejecutando git init encima</button></div>
+            </div>
+        </div>
+        <p class="retro" data-retro="m1" aria-live="polite"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="route"></i> Misión 2 · Ramas y conflicto controlado</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Trabajas con ramas cortas sobre la plataforma de préstamos y aparece un conflicto en la misma línea. Resuélvelo con rigor.</p>
+        <div class="m3-grid" data-mision-casos="m2" data-puntos="40" data-insignia="m2" data-fin="¡Excelente manejo de ramas y conflictos! Integras cambios protegiendo la lógica y las pruebas.">
+            <div class="m3-caso entra" data-correcta="ref">
+                <p>Técnicamente, ¿qué es una rama en Git?</p>
+                <div><button type="button" data-opcion="ref">Una referencia móvil a un commit</button><button type="button" data-opcion="copia">Una copia duplicada de todo el disco duro</button></div>
+            </div>
+            <div class="m3-caso entra" data-correcta="sw">
+                <p>Desde <code>main</code> actualizada, ¿qué comando crea y selecciona inmediatamente la rama <code>feature/hu-01-prestamo</code>?</p>
+                <div><button type="button" data-opcion="sw">git switch -c feature/hu-01-prestamo</button><button type="button" data-opcion="log">git log --oneline</button></div>
+            </div>
+            <div class="m3-caso entra" data-correcta="crit">
+                <p>Dos estudiantes cambian la misma regla de préstamo y surge un conflicto. ¿Cómo deciden qué versión conservar?</p>
+                <div><button type="button" data-opcion="crit">Consultan el criterio de aceptación, acuerdan el código, quitan marcadores y prueban</button><button type="button" data-opcion="azar">Eligen automáticamente la última versión sin probar</button></div>
+            </div>
+            <div class="m3-caso entra" data-correcta="abort">
+                <p>La fusión generó varios conflictos y prefieres detenerla para revisar primero con tu equipo. ¿Qué comando restaura el estado previo?</p>
+                <div><button type="button" data-opcion="abort">git merge --abort</button><button type="button" data-opcion="push">git push --force</button></div>
+            </div>
+        </div>
+        <p class="retro" data-retro="m2" aria-live="polite"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="git-compare"></i> Misión 3 · PR, revisión y buenas prácticas</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Coordinas la integración del equipo en el repositorio remoto usando Pull Requests y buenas prácticas de historial.</p>
+        <div class="m3-grid" data-mision-casos="m3" data-puntos="40" data-insignia="m3" data-fin="¡Revisión colaborativa dominada! Aplicas PR con evidencia, fetch/pull y revert seguro.">
+            <div class="m3-caso entra" data-correcta="fetch">
+                <p>¿Qué comando actualiza tus referencias remotas sin fusionar automáticamente cambios en tu rama local?</p>
+                <div><button type="button" data-opcion="fetch">git fetch</button><button type="button" data-opcion="pull">git pull</button></div>
+            </div>
+            <div class="m3-caso entra" data-correcta="plat">
+                <p>¿Una Pull Request (PR) es un comando nativo de Git o una función de la plataforma de alojamiento?</p>
+                <div><button type="button" data-opcion="plat">Es una propuesta de integración de la plataforma (ej. GitHub)</button><button type="button" data-opcion="cmd">Es un comando nativo llamado git pr</button></div>
+            </div>
+            <div class="m3-caso entra" data-correcta="rev">
+                <p>Para corregir un commit defectuoso ya publicado en una rama compartida, ¿qué práctica recomienda el equipo?</p>
+                <div><button type="button" data-opcion="rev">git revert (nuevo commit inverso sin reescribir historial)</button><button type="button" data-opcion="forz">Forzar push sobrescribiendo commits ajenos</button></div>
+            </div>
+            <div class="m3-caso entra" data-correcta="val">
+                <p>Un compañero aprobó tu PR de HU-01 con un comentario positivo. ¿Eso reemplaza la validación funcional y pruebas?</p>
+                <div><button type="button" data-opcion="val">No: toda PR debe aportar pruebas reproducibles y validación funcional</button><button type="button" data-opcion="si">Sí: con la aprobación basta para fusionar sin probar</button></div>
+            </div>
+        </div>
+        <p class="retro" data-retro="m3" aria-live="polite"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Retos para entregar · Actividades 1 y 2</h2>
+        <p class="lead entra">Trabaja en equipos de 3 a 5 estudiantes usando solo datos ficticios o autorizados y conserva tus productos en el repositorio.</p>
+        <div class="retos">
+            <div class="reto reto-compacto entra">
+                <h3><i class="ico" data-icono="database"></i> Actividad 1 · Laboratorio de Git local</h3>
+                <p><b>Procedimiento:</b> inicializa un repositorio de prueba; crea <code>README.md</code> y <code>.gitignore</code>; registra tres commits pequeños; compara dos versiones con <code>git diff</code> / <code>git show</code>; explica los estados de Git y por qué guardar un archivo no equivale a un commit.</p>
+                <p><b><i class="ico" data-icono="package"></i> Evidencia:</b> captura de <code>git status</code> y <code>git log --oneline</code>, archivos y explicación de 200 palabras.</p>
+            </div>
+            <div class="reto reto-compacto entra">
+                <h3><i class="ico" data-icono="route"></i> Actividad 2 · Ramas y conflicto controlado</h3>
+                <p><b>Procedimiento:</b> crea dos ramas desde el mismo commit; modifica la misma línea de un archivo en ambas; fusiona la primera y luego la segunda en <code>main</code>; resuelve el conflicto según una regla documentada y comprueba el resultado.</p>
+                <p><b><i class="ico" data-icono="package"></i> Evidencia:</b> historial con <code>git log --graph --oneline --all</code>, evidencia del conflicto, solución y verificación.</p>
+            </div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Reto colaborativo · Actividad 3 y evaluación formativa</h2>
+        <div class="retos">
+            <div class="reto reto-compacto entra">
+                <h3><i class="ico" data-icono="award"></i> Actividad 3 · Solicitud de cambio colaborativa</h3>
+                <p><b>Procedimiento:</b> en equipos de 3 a 5, compartan un repositorio de práctica; asignen historias; publiquen ramas cortas; creen al menos dos Pull Requests; documenten revisión, pruebas y correcciones; integren según acuerdo sin publicar secretos.</p>
+                <p><b><i class="ico" data-icono="package"></i> Evidencia:</b> URL o acceso autorizado al repositorio, dos PR revisadas y breve retrospectiva.</p>
+            </div>
+            <div class="reto reto-compacto entra">
+                <h3><i class="ico" data-icono="list-checks"></i> Orientaciones de evaluación formativa</h3>
+                <ul class="solo-lista">
+                    <li><i class="ico" data-icono="circle-check"></i> <div>Usa el índice y commits con mensajes descriptivos.</div></li>
+                    <li><i class="ico" data-icono="circle-check"></i> <div>Integra ramas y justifica la resolución de conflictos.</div></li>
+                    <li><i class="ico" data-icono="circle-check"></i> <div>Revisa cambios con evidencia de prueba y trazabilidad.</div></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+</section>
+
+<!-- =========================================================
+     5. EVALUACIÓN
+     ========================================================= -->
+<section id="evaluacion" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
+    <p class="lead entra">Responde estas 6 preguntas para comprobar tu dominio sobre áreas de Git, ramas, resolución de conflictos, remotos y Pull Requests.</p>
+    <div class="quiz" data-quiz>
+        <div class="quiz-puntos" data-quiz-puntos></div>
+        <div class="quiz-tarjeta" data-quiz-tarjeta></div>
+    </div>
+</section>
+
+<!-- =========================================================
+     6. RECURSOS
+     ========================================================= -->
+<section id="recursos">
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Recursos para profundizar</h2>
+        <p class="lead entra">Escanea el código QR o abre el enlace para consultar el libro Pro Git en español y la documentación oficial de Pull Requests en GitHub.</p>
+        <ul class="recursos recursos-4">
+            <li class="entra">
+                <img src="img/qr-1.png" alt="Código QR de Anexo 1: Pro Git (2.ª ed., español)" loading="lazy">
+                <div><h3><i class="ico" data-icono="book-open"></i> Pro Git (2.ª ed.)</h3><p>Manual de referencia en español para repasar fundamentos y reproducir ejercicios de ramas.</p>
+                <a href="https://git-scm.com/book/es/v2" target="_blank" rel="noopener">Abrir libro <i class="ico" data-icono="external-link"></i></a></div>
+            </li>
+            <li class="entra">
+                <img src="img/qr-2.png" alt="Código QR de Anexo 2: Ramificar y fusionar en Pro Git" loading="lazy">
+                <div><h3><i class="ico" data-icono="route"></i> Ramificar y fusionar</h3><p>Apéndice de Pro Git para consultar comandos de fusión y compararlos con el laboratorio.</p>
+                <a href="https://git-scm.com/book/es/v2/Ap%C3%A9ndice-C%3A-Comandos-de-Git-Ramificar-y-Fusionar" target="_blank" rel="noopener">Ver comandos <i class="ico" data-icono="external-link"></i></a></div>
+            </li>
+            <li class="entra">
+                <img src="img/qr-3.png" alt="Código QR de Anexo 3: Documentación de solicitudes de incorporación de cambios (GitHub)" loading="lazy">
+                <div><h3><i class="ico" data-icono="git-compare"></i> Pull Requests – GitHub</h3><p>Documentación oficial para identificar los componentes de una PR y sus controles.</p>
+                <a href="https://docs.github.com/es/pull-requests" target="_blank" rel="noopener">Consultar GitHub <i class="ico" data-icono="external-link"></i></a></div>
+            </li>
+            <li class="entra">
+                <img src="img/qr-4.png" alt="Código QR de Anexo 4: Revisar los cambios propuestos en una PR (GitHub)" loading="lazy">
+                <div><h3><i class="ico" data-icono="scan-search"></i> Revisar cambios en PR</h3><p>Guía práctica para realizar revisiones entre pares antes de integrar código.</p>
+                <a href="https://docs.github.com/es/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request" target="_blank" rel="noopener">Leer guía <i class="ico" data-icono="external-link"></i></a></div>
+            </li>
+        </ul>
+    </section>
+
+</section>
+
+<!-- =========================================================
+     7. BIBLIOGRAFÍA + CRÉDITOS
+     ========================================================= -->
+<section id="bibliografia" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
+    <ul class="biblio biblio-compacta">
+        <li class="entra">Atlassian. (s. f.). <i>Qué es la integración continua</i>. <a href="https://www.atlassian.com/es/continuous-delivery/continuous-integration" target="_blank" rel="noopener">Atlassian <i class="ico" data-icono="external-link"></i></a></li>
+        <li class="entra">Chacon, S., &amp; Straub, B. (2014). <i>Pro Git</i> (2.ª ed., traducción al español). Apress. <a href="https://git-scm.com/book/es/v2" target="_blank" rel="noopener">Pro Git <i class="ico" data-icono="external-link"></i></a></li>
+        <li class="entra">Git. (s. f.). <i>Ramificar y fusionar</i>. En Pro Git. <a href="https://git-scm.com/book/es/v2/Ap%C3%A9ndice-C%3A-Comandos-de-Git-Ramificar-y-Fusionar" target="_blank" rel="noopener">Pro Git <i class="ico" data-icono="external-link"></i></a></li>
+        <li class="entra">GitHub. (s. f.). <i>Documentación de solicitudes de incorporación de cambios</i>. <a href="https://docs.github.com/es/pull-requests" target="_blank" rel="noopener">GitHub Docs <i class="ico" data-icono="external-link"></i></a></li>
+        <li class="entra">GitHub. (s. f.). <i>Integración continua</i>. <a href="https://docs.github.com/es/actions/get-started/continuous-integration" target="_blank" rel="noopener">GitHub Docs <i class="ico" data-icono="external-link"></i></a></li>
+        <li class="entra">GitHub. (s. f.). <i>Revisar los cambios propuestos en una solicitud de extracción</i>. <a href="https://docs.github.com/es/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request" target="_blank" rel="noopener">GitHub Docs <i class="ico" data-icono="external-link"></i></a></li>
+    </ul>
+    <footer class="creditos creditos-compactos entra">
+        <p>Creado por:</p>
+        <p class="creditos-cintia">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
+        <p>Universidad de Córdoba</p>
+    </footer>
+</section>
+
+</div>
+</div>
+
+<script src="../../../../../comun/vendor/reveal/reveal.js"></script>
+<script src="../../../../../comun/vendor/gsap/gsap.min.js"></script>
+<script src="../../../../../comun/iconos.js"></script>
+<script src="../../../../../comun/motor.js"></script>
+<script src="ova.js"></script>
+<script src="https://elens.ecodestudio.dev/elens.js"></script>
+</body>
+</html>
