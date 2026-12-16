@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 50 | 0 | 0 | 108 | ▰▰▰▱▱▱▱▱▱▱ 32 % |
+| Técnico | 158 | 52 | 0 | 0 | 106 | ▰▰▰▱▱▱▱▱▱▱ 33 % |
 | Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 147 | 49 | 0 | 135 | ▰▰▰▰▰▰▱▱▱▱ 59 % |
+| **Total** | 331 | 149 | 49 | 0 | 133 | ▰▰▰▰▰▰▱▱▱▱ 60 % |
 
 ## Avance por materia
 
@@ -40,7 +40,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Habilidades comunicativas II | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Inglés Técnico II | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Programación Web I – Backend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 3 | Innovación y emprendimiento digital | taller | 8 | 6 | 0 | 2 | ▰▰▰▰▰▰▰▰▱▱ 75 % |
+| 3 | Innovación y emprendimiento digital | taller | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Programación Web II – Backend | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Proyecto Web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 0 | 0 | 14 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
@@ -280,7 +280,7 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · Innovación y emprendimiento digital · 6 de 8</summary>
+<summary>Semestre 3 · Innovación y emprendimiento digital · 8 de 8</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
@@ -290,8 +290,8 @@ Abre una materia para ver el estado de cada OVA.
 | 2 | Gestión ágil de proyectos con Scrum | `gestion-agil-proyectos-scrum` | Migrado |
 | 2 | Lean Startup y Lean Canvas | `lean-startup-lean-canvas` | Migrado |
 | 2 | Marketing digital y branding | `marketing-digital-branding` | Migrado |
-| 3 | Control y generación de versiones | `control-generacion-versiones` | Pendiente |
-| 3 | Validación y presentación pitch elevator del MVP | `validacion-pitch-elevator-mvp` | Pendiente |
+| 3 | Control y generación de versiones | `control-generacion-versiones` | Migrado |
+| 3 | Validación y presentación pitch elevator del MVP | `validacion-pitch-elevator-mvp` | Migrado |
 
 </details>
 
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**196 de 331 OVAs en el formato nuevo (59 %).**
+**198 de 331 OVAs en el formato nuevo (60 %).**
