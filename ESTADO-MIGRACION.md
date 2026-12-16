@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 52 | 0 | 0 | 106 | ▰▰▰▱▱▱▱▱▱▱ 33 % |
+| Técnico | 158 | 56 | 0 | 0 | 102 | ▰▰▰▰▱▱▱▱▱▱ 35 % |
 | Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 149 | 49 | 0 | 133 | ▰▰▰▰▰▰▱▱▱▱ 60 % |
+| **Total** | 331 | 153 | 49 | 0 | 129 | ▰▰▰▰▰▰▱▱▱▱ 61 % |
 
 ## Avance por materia
 
@@ -43,7 +43,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 3 | Innovación y emprendimiento digital | taller | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Programación Web II – Backend | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Proyecto Web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 0 | 0 | 14 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 4 | 0 | 10 | ▰▰▰▱▱▱▱▱▱▱ 29 % |
 | 3 | Servicios de computación en la nube | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 
 ### Tecnólogo
@@ -330,14 +330,14 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · Seguridad en Aplicaciones Web · 0 de 14</summary>
+<summary>Semestre 3 · Seguridad en Aplicaciones Web · 4 de 14</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | 🚀 Autenticación, autorización y gestión de sesiones | `autenticacion-autorizacion-sesiones` | Pendiente |
-| 1 | 🌐 Buenas prácticas básicas de seguridad | `buenas-practicas-seguridad` | Pendiente |
-| 1 | ☁️ Conceptos fundamentales de seguridad web | `conceptos-fundamentales-seguridad-web` | Pendiente |
-| 1 | ☁️ Fundamentos de Seguridad en Aplicaciones Web - OWASP Top 10 | `owasp-top-10` | Pendiente |
+| 1 | Autenticación, autorización y gestión de sesiones | `autenticacion-autorizacion-sesiones` | Migrado |
+| 1 | Buenas prácticas básicas de seguridad | `buenas-practicas-seguridad` | Migrado |
+| 1 | Conceptos fundamentales de seguridad web | `conceptos-fundamentales-seguridad-web` | Migrado |
+| 1 | OWASP Top 10 | `owasp-top-10` | Migrado |
 | 2 | Autorización y Control de Acceso en APIs | `autorizacion-control-acceso-apis` | Pendiente |
 | 2 | Consultas Preparadas y Manejo Seguro de Bases de Datos | `consultas-preparadas-manejo-seguro-bd` | Pendiente |
 | 2 | Manejo de Errores y Respuestas HTTP | `manejo-errores-respuestas-http` | Pendiente |
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**198 de 331 OVAs en el formato nuevo (60 %).**
+**202 de 331 OVAs en el formato nuevo (61 %).**

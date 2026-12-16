@@ -328,10 +328,10 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [☁️ Conceptos fundamentales de seguridad web](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-1/conceptos-fundamentales-seguridad-web/)
-- [☁️ Fundamentos de Seguridad en Aplicaciones Web - OWASP Top 10](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-1/owasp-top-10/)
-- [🌐 Buenas prácticas básicas de seguridad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-1/buenas-practicas-seguridad/)
-- [🚀 Autenticación, autorización y gestión de sesiones](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-1/autenticacion-autorizacion-sesiones/)
+- [Autenticación, autorización y gestión de sesiones](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-1/autenticacion-autorizacion-sesiones/)
+- [Buenas prácticas básicas de seguridad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-1/buenas-practicas-seguridad/)
+- [Conceptos fundamentales de seguridad web](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-1/conceptos-fundamentales-seguridad-web/)
+- [OWASP Top 10](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-1/owasp-top-10/)
 
 **Unidad 2**
 
