@@ -169,20 +169,20 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Concepto de Accesibilidad Web](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-1/accesibilidad-web/)
-- [Concepto de Consistencia visual, Recorrido del usuario y Puntos de dolor.](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-1/consistencia-visual-recorrido-usuario/)
-- [Concepto de Principios de Diseño y Usabilidad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-1/principios-diseno-usabilidad/)
+- [Accesibilidad web](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-1/accesibilidad-web/)
+- [Consistencia visual y recorrido del usuario](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-1/consistencia-visual-recorrido-usuario/)
+- [Diseño y usabilidad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-1/principios-diseno-usabilidad/)
 
 **Unidad 2**
 
-- [Diseno de interfaces](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-2/di-und-2-1/)
-- [Guía de estilos (di-und-2-2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-2/di-und-2-2/)
-- [Guía de Wireframes y Prototipos UX/UI](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-2/di-und-2-3/)
+- [Brief, requerimientos y público objetivo](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-2/di-und-2-1/)
+- [Guía de estilos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-2/di-und-2-2/)
+- [Wireframes y prototipos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-2/di-und-2-3/)
 
 **Unidad 3**
 
-- [Uso de medios audiovisuales en presentaciones (di-und-3-1)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-3/di-und-3-1/)
-- [Guía de estilos (di-und-3-2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-3/di-und-3-2/)
+- [Fundamentos visuales del diseño de interfaz](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-3/di-und-3-1/)
+- [Diseño responsivo](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/diseno-interfaces-usuario-frontend/unidad-3/di-und-3-2/)
 
 #### Estadística y probabilidad  ·  9 OVAs
 

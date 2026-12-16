@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 36 | 0 | 0 | 122 | ▰▰▱▱▱▱▱▱▱▱ 23 % |
+| Técnico | 158 | 44 | 0 | 0 | 114 | ▰▰▰▱▱▱▱▱▱▱ 28 % |
 | Tecnólogo | 173 | 79 | 49 | 0 | 45 | ▰▰▰▰▰▰▰▱▱▱ 74 % |
-| **Total** | 331 | 115 | 49 | 0 | 167 | ▰▰▰▰▰▱▱▱▱▱ 50 % |
+| **Total** | 331 | 123 | 49 | 0 | 159 | ▰▰▰▰▰▱▱▱▱▱ 52 % |
 
 ## Avance por materia
 
@@ -35,7 +35,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Introducción a la programación web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Matemática Básica | pizarra | 10 | 0 | 0 | 10 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Base de datos | laboratorio | 8 | 1 | 0 | 7 | ▰▱▱▱▱▱▱▱▱▱ 13 % |
-| 2 | Diseño de interfaces de usuario – Frontend | laboratorio | 8 | 0 | 0 | 8 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Diseño de interfaces de usuario – Frontend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Estadística y probabilidad | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Habilidades comunicativas II | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Inglés Técnico II | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -197,18 +197,18 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 2 · Diseño de interfaces de usuario – Frontend · 0 de 8</summary>
+<summary>Semestre 2 · Diseño de interfaces de usuario – Frontend · 8 de 8</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Concepto de Accesibilidad Web | `accesibilidad-web` | Pendiente |
-| 1 | Concepto de Consistencia visual, Recorrido del usuario y Puntos de dolor. | `consistencia-visual-recorrido-usuario` | Pendiente |
-| 1 | Concepto de Principios de Diseño y Usabilidad | `principios-diseno-usabilidad` | Pendiente |
-| 2 | Diseno de interfaces | `di-und-2-1` | Pendiente |
-| 2 | Guía de estilos | `di-und-2-2` | Pendiente |
-| 2 | Guía de Wireframes y Prototipos UX/UI | `di-und-2-3` | Pendiente |
-| 3 | Uso de medios audiovisuales en presentaciones | `di-und-3-1` | Pendiente |
-| 3 | Guía de estilos | `di-und-3-2` | Pendiente |
+| 1 | Accesibilidad web | `accesibilidad-web` | Migrado |
+| 1 | Consistencia visual, recorrido del usuario y puntos de dolor | `consistencia-visual-recorrido-usuario` | Migrado |
+| 1 | Diseño y usabilidad | `principios-diseno-usabilidad` | Migrado |
+| 2 | Brief, requerimientos y público objetivo | `di-und-2-1` | Migrado |
+| 2 | Guía de estilos | `di-und-2-2` | Migrado |
+| 2 | Wireframes y prototipos | `di-und-2-3` | Migrado |
+| 3 | Fundamentos visuales del diseño de interfaz | `di-und-3-1` | Migrado |
+| 3 | Diseño responsivo | `di-und-3-2` | Migrado |
 
 </details>
 
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**164 de 331 OVAs en el formato nuevo (50 %).**
+**172 de 331 OVAs en el formato nuevo (52 %).**
