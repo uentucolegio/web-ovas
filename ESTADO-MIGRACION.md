@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 28 | 0 | 0 | 130 | ▰▰▱▱▱▱▱▱▱▱ 18 % |
+| Técnico | 158 | 36 | 0 | 0 | 122 | ▰▰▱▱▱▱▱▱▱▱ 23 % |
 | Tecnólogo | 173 | 79 | 49 | 0 | 45 | ▰▰▰▰▰▰▰▱▱▱ 74 % |
-| **Total** | 331 | 107 | 49 | 0 | 175 | ▰▰▰▰▰▱▱▱▱▱ 47 % |
+| **Total** | 331 | 115 | 49 | 0 | 167 | ▰▰▰▰▰▱▱▱▱▱ 50 % |
 
 ## Avance por materia
 
@@ -39,7 +39,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Estadística y probabilidad | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Habilidades comunicativas II | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Inglés Técnico II | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 2 | Programación Web I – Backend | laboratorio | 8 | 0 | 0 | 8 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Programación Web I – Backend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Innovación y emprendimiento digital | taller | 8 | 0 | 0 | 8 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Programación Web II – Backend | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Proyecto Web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
@@ -264,18 +264,18 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 2 · Programación Web I – Backend · 0 de 8</summary>
+<summary>Semestre 2 · Programación Web I – Backend · 8 de 8</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | API REST | `api-rest` | Pendiente |
-| 1 | Consumo de APIs | `consumo-de-apis` | Pendiente |
-| 1 | Definición de API | `definicion-de-api` | Pendiente |
-| 2 | CRUD + Base de Datos | `crud-base-datos` | Pendiente |
-| 2 | Introducción a Node.js | `introduccion-nodejs` | Pendiente |
-| 3 | Consumo de APIs desde React | `react-consumo-apis` | Pendiente |
-| 3 | Interacción y actualización de datos: estado, eventos, hooks básicos | `react-interaccion` | Pendiente |
-| 3 | Introducción a REACT y visualización de datos | `react-visualizar-datos` | Pendiente |
+| 1 | API REST | `api-rest` | Migrado |
+| 1 | Consumo de APIs | `consumo-de-apis` | Migrado |
+| 1 | Definición de API | `definicion-de-api` | Migrado |
+| 2 | CRUD + Base de Datos | `crud-base-datos` | Migrado |
+| 2 | Introducción a Node.js | `introduccion-nodejs` | Migrado |
+| 3 | Consumo de APIs desde React | `react-consumo-apis` | Migrado |
+| 3 | Interacción y actualización de datos: estado, eventos, hooks básicos | `react-interaccion` | Migrado |
+| 3 | Introducción a React y visualización de datos | `react-visualizar-datos` | Migrado |
 
 </details>
 
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**156 de 331 OVAs en el formato nuevo (47 %).**
+**164 de 331 OVAs en el formato nuevo (50 %).**

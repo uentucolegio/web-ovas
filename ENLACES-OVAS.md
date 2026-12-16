@@ -260,8 +260,8 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 3**
 
 - [Consumo de APIs desde React](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/backend/unidad-3/react-consumo-apis/)
-- [Interacción y actualización de datos: estado, eventos, hooks básicos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/backend/unidad-3/react-interaccion/)
-- [Introducción a REACT y visualización de datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/backend/unidad-3/react-visualizar-datos/)
+- [Interacción y actualización de datos — estado, eventos, hooks básicos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/backend/unidad-3/react-interaccion/)
+- [Introducción a React y visualización de datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/backend/unidad-3/react-visualizar-datos/)
 
 ### Semestre 3
 
