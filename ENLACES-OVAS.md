@@ -151,7 +151,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 1**
 
 - [Conceptos básicos de bases de datos y SGBD](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/conceptos-basicos-bases-datos-sgbd/)
-- [Modelo entidad relación T2](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/modelo-entidad-relacion/)
+- [Modelo entidad-relación (modelo-entidad-relacion)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/modelo-entidad-relacion/)
 - [Normalización e introducción a modelos SQL / NoSQL](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/base-de-datos/unidad-1/normalizacion-sql-nosql/)
 
 **Unidad 2**
@@ -503,7 +503,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 1**
 
 - [Dato e información](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-1/)
-- [Modelo entidad-relación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-2/)
+- [Modelo entidad-relación (tema-2)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-2/)
 - [Cardinalidad, claves y restricciones](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-3/)
 - [Levantamiento de requerimientos de datos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/base-de-datos-1/unidad-1/tema-4/)
 

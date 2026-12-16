@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 76 | 0 | 0 | 82 | ▰▰▰▰▰▱▱▱▱▱ 48 % |
+| Técnico | 158 | 83 | 0 | 0 | 75 | ▰▰▰▰▰▱▱▱▱▱ 53 % |
 | Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 173 | 49 | 0 | 109 | ▰▰▰▰▰▰▰▱▱▱ 67 % |
+| **Total** | 331 | 180 | 49 | 0 | 102 | ▰▰▰▰▰▰▰▱▱▱ 69 % |
 
 ## Avance por materia
 
@@ -34,7 +34,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Inglés Técnico I | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Introducción a la programación web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Matemática Básica | pizarra | 10 | 10 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 2 | Base de datos | laboratorio | 8 | 1 | 0 | 7 | ▰▱▱▱▱▱▱▱▱▱ 13 % |
+| 2 | Base de datos | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Diseño de interfaces de usuario – Frontend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Estadística y probabilidad | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Habilidades comunicativas II | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
@@ -181,18 +181,18 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 2 · Base de datos · 1 de 8</summary>
+<summary>Semestre 2 · Base de datos · 8 de 8</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
 | 1 | Conceptos básicos de bases de datos y SGBD | `conceptos-basicos-bases-datos-sgbd` | Migrado |
-| 1 | Modelo entidad relación T2 | `modelo-entidad-relacion` | Pendiente |
-| 1 | Normalización e introducción a modelos SQL / NoSQL | `normalizacion-sql-nosql` | Pendiente |
-| 2 | Sentencias DDL (CREATE, ALTER, DROP) | `tema-1` | Pendiente |
-| 2 | Sentencias DML y operaciones CRUD | `tema-2` | Pendiente |
-| 3 | Conexión de aplicaciones con bases de datos | `tema-1` | Pendiente |
-| 3 | Construcción de endpoints API para CRUD | `tema-2` | Pendiente |
-| 3 | Seguridad básica: validaciones e inyección SQL | `tema-3` | Pendiente |
+| 1 | Modelo entidad-relación | `modelo-entidad-relacion` | Migrado |
+| 1 | Normalización e introducción a modelos SQL / NoSQL | `normalizacion-sql-nosql` | Migrado |
+| 2 | Sentencias DDL (CREATE, ALTER, DROP) | `tema-1` | Migrado |
+| 2 | Sentencias DML y operaciones CRUD | `tema-2` | Migrado |
+| 3 | Conexión de aplicaciones con bases de datos | `tema-1` | Migrado |
+| 3 | Construcción de endpoints API para CRUD | `tema-2` | Migrado |
+| 3 | Seguridad básica: validaciones e inyección SQL | `tema-3` | Migrado |
 
 </details>
 
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**222 de 331 OVAs en el formato nuevo (67 %).**
+**229 de 331 OVAs en el formato nuevo (69 %).**
