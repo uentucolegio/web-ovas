@@ -127,9 +127,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Ecuaciones y Desigualdades Lineales](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-1/ecuaciones/)
-- [Recurso Educativo Digital (RED) (funciones)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-1/funciones/)
-- [Sistemas de Ecuaciones Lineales](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-1/sistemas-ecuaciones-lineales/)
+- [Ecuaciones y desigualdades lineales](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-1/ecuaciones/)
+- [Funciones matemáticas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-1/funciones/)
+- [Sistemas de ecuaciones lineales (sistemas-ecuaciones-lineales)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-1/sistemas-ecuaciones-lineales/)
 
 **Unidad 2**
 
@@ -385,7 +385,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 - [Matrices inversas y determinantes](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-2/matrices-inversas-determinantes/)
 - [Método de Gauss y Gauss-Jordan](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-2/gauss-gauss-jordan/)
-- [Sistemas de ecuaciones lineales](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-2/sistemas-ecuaciones-lineales/)
+- [Sistemas de ecuaciones lineales (sistemas-ecuaciones-lineales)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-2/sistemas-ecuaciones-lineales/)
 
 **Unidad 3**
 

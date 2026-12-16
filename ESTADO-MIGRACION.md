@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 66 | 0 | 0 | 92 | ▰▰▰▰▱▱▱▱▱▱ 42 % |
+| Técnico | 158 | 69 | 0 | 0 | 89 | ▰▰▰▰▱▱▱▱▱▱ 44 % |
 | Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 163 | 49 | 0 | 119 | ▰▰▰▰▰▰▱▱▱▱ 64 % |
+| **Total** | 331 | 166 | 49 | 0 | 116 | ▰▰▰▰▰▰▱▱▱▱ 65 % |
 
 ## Avance por materia
 
@@ -33,7 +33,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Habilidades comunicativas I | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Inglés Técnico I | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Introducción a la programación web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 1 | Matemática Básica | pizarra | 10 | 0 | 0 | 10 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Matemática Básica | pizarra | 10 | 3 | 0 | 7 | ▰▰▰▱▱▱▱▱▱▱ 30 % |
 | 2 | Base de datos | laboratorio | 8 | 1 | 0 | 7 | ▰▱▱▱▱▱▱▱▱▱ 13 % |
 | 2 | Diseño de interfaces de usuario – Frontend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Estadística y probabilidad | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -163,13 +163,13 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Matemática Básica · 0 de 10</summary>
+<summary>Semestre 1 · Matemática Básica · 3 de 10</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Ecuaciones y Desigualdades Lineales | `ecuaciones` | Pendiente |
-| 1 | Recurso Educativo Digital (RED) | `funciones` | Pendiente |
-| 1 | Sistemas de Ecuaciones Lineales | `sistemas-ecuaciones-lineales` | Pendiente |
+| 1 | Ecuaciones y desigualdades lineales | `ecuaciones` | Migrado |
+| 1 | Funciones matemáticas | `funciones` | Migrado |
+| 1 | Sistemas de ecuaciones lineales | `sistemas-ecuaciones-lineales` | Migrado |
 | 2 | Diagramas de Venn | `diagramas-de-venn` | Pendiente |
 | 2 | Operaciones con Conjuntos y Relaciones | `operaciones-conjuntos-relaciones` | Pendiente |
 | 2 | Principios de Lógica Proposicional | `proposiciones-logicas` | Pendiente |
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**212 de 331 OVAs en el formato nuevo (64 %).**
+**215 de 331 OVAs en el formato nuevo (65 %).**
