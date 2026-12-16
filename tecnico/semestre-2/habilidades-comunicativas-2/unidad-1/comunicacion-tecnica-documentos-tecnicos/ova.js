@@ -76,6 +76,6 @@
             'revelar-doc': b => revelarDesc('doc', b)
         },
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Ya escribes y estructuras documentos técnicos como un profesional!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Ya escribes y estructuras documentos técnicos como un profesional!' } }
     });
 })();

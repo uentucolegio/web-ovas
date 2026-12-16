@@ -76,6 +76,6 @@
             'revelar-foro': b => revelarDesc('foro', b)
         },
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Ya te comunicas en entornos digitales como un profesional!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Ya te comunicas en entornos digitales como un profesional!' } }
     });
 })();

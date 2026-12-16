@@ -74,6 +74,6 @@
             'revelar-menos': b => revelarDesc('menos', b)
         },
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Ya documentas con plantillas y estilo profesional!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Ya documentas con plantillas y estilo profesional!' } }
     });
 })();

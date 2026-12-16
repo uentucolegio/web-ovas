@@ -62,6 +62,6 @@
             portada: slide => registrar(gsap.from($$('.notas-portada .nota-adh', slide), { y: -160, rotation: () => (Math.random() - .5) * 50, opacity: 0, duration: .7, stagger: .15, ease: 'back.out(1.4)', delay: .2 }))
         },
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Ya te comunicas como un profesional en equipos interdisciplinarios!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Ya te comunicas como un profesional en equipos interdisciplinarios!' } }
     });
 })();

@@ -74,6 +74,6 @@
             'revelar-coherencia': b => revelarDesc('coherencia', b)
         },
         alClic,
-        quiz: { preguntas: QUIZ, mensajes: { alto: '¡Escribes con precisión y coherencia técnica!' } }
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Escribes con precisión y coherencia técnica!' } }
     });
 })();
