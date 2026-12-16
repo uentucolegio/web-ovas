@@ -343,11 +343,11 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 3**
 
-- [☁️ Seguridad en la nube (IaaS, PaaS, SaaS)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-3/seguridad-nube-iaas-paas-saas/)
-- [📊 Monitoreo, auditoría y registro de eventos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-3/monitoreo-auditoria-registro-eventos/)
-- [🔒 HTTPS/TLS y certificados digitales](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-3/https-tls-certificados-digitales/)
-- [🚑 Respuesta a incidentes y planes de recuperación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-3/respuesta-incidentes-planes-recuperacion/)
-- [🛡️ Configuración segura de servidores web](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-3/configuracion-segura-servidores-web/)
+- [Configuración segura de servidores web](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-3/configuracion-segura-servidores-web/)
+- [HTTPS/TLS y certificados digitales](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-3/https-tls-certificados-digitales/)
+- [Monitoreo, auditoría y registro de eventos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-3/monitoreo-auditoria-registro-eventos/)
+- [Respuesta a incidentes y planes de recuperación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-3/respuesta-incidentes-planes-recuperacion/)
+- [Seguridad en la nube (IaaS, PaaS, SaaS)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-3/seguridad-nube-iaas-paas-saas/)
 
 #### Servicios de computación en la nube  ·  9 OVAs
 

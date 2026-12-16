@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 61 | 0 | 0 | 97 | ▰▰▰▰▱▱▱▱▱▱ 39 % |
+| Técnico | 158 | 66 | 0 | 0 | 92 | ▰▰▰▰▱▱▱▱▱▱ 42 % |
 | Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 158 | 49 | 0 | 124 | ▰▰▰▰▰▰▱▱▱▱ 63 % |
+| **Total** | 331 | 163 | 49 | 0 | 119 | ▰▰▰▰▰▰▱▱▱▱ 64 % |
 
 ## Avance por materia
 
@@ -43,7 +43,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 3 | Innovación y emprendimiento digital | taller | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Programación Web II – Backend | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Proyecto Web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 9 | 0 | 5 | ▰▰▰▰▰▰▱▱▱▱ 64 % |
+| 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 14 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Servicios de computación en la nube | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 
 ### Tecnólogo
@@ -330,7 +330,7 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · Seguridad en Aplicaciones Web · 9 de 14</summary>
+<summary>Semestre 3 · Seguridad en Aplicaciones Web · 14 de 14</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
@@ -343,11 +343,11 @@ Abre una materia para ver el estado de cada OVA.
 | 2 | Manejo de errores y respuestas HTTP | `manejo-errores-respuestas-http` | Migrado |
 | 2 | Prevención de inyección SQL y NoSQL | `prevencion-inyeccion-sql-nosql` | Migrado |
 | 2 | Validación y sanitización de datos | `validacion-sanitizacion-datos` | Migrado |
-| 3 | 🛡️ Configuración segura de servidores web | `configuracion-segura-servidores-web` | Pendiente |
-| 3 | 🔒 HTTPS/TLS y certificados digitales | `https-tls-certificados-digitales` | Pendiente |
-| 3 | 📊 Monitoreo, auditoría y registro de eventos | `monitoreo-auditoria-registro-eventos` | Pendiente |
-| 3 | 🚑 Respuesta a incidentes y planes de recuperación | `respuesta-incidentes-planes-recuperacion` | Pendiente |
-| 3 | ☁️ Seguridad en la nube (IaaS, PaaS, SaaS) | `seguridad-nube-iaas-paas-saas` | Pendiente |
+| 3 | Configuración segura de servidores web | `configuracion-segura-servidores-web` | Migrado |
+| 3 | HTTPS/TLS y certificados digitales | `https-tls-certificados-digitales` | Migrado |
+| 3 | Monitoreo, auditoría y registro de eventos | `monitoreo-auditoria-registro-eventos` | Migrado |
+| 3 | Respuesta a incidentes y planes de recuperación | `respuesta-incidentes-planes-recuperacion` | Migrado |
+| 3 | Seguridad en la nube (IaaS, PaaS, SaaS) | `seguridad-nube-iaas-paas-saas` | Migrado |
 
 </details>
 
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**207 de 331 OVAs en el formato nuevo (63 %).**
+**212 de 331 OVAs en el formato nuevo (64 %).**
