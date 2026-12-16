@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Protección de datos personales y buenas prácticas de seguridad</title>
+    <!-- Formato de diapositivas · Familia Laboratorio de código -->
+    <link rel="stylesheet" href="../../../../../comun/vendor/fuentes/fuentes.css">
+    <link rel="stylesheet" href="../../../../../comun/vendor/reveal/reveal.css">
+    <link rel="stylesheet" href="../../../../../comun/familias/laboratorio.css">
+    <link rel="stylesheet" href="ova.css">
+</head>
+<body>
+
+<header class="barra">
+    <img src="img/logo.webp" alt="Logo CINTIA" class="barra-logo">
+    <div class="barra-titulo">
+        <span>Bases de Datos II · Unidad 3</span>
+        <strong>Datos personales</strong>
+    </div>
+    <nav class="barra-nav" aria-label="Secciones del OVA">
+        <button type="button" data-ir="0" aria-label="Introducción"><i class="ico" data-icono="rocket"></i><em>Introducción</em></button>
+        <button type="button" data-ir="1" aria-label="Objetivos"><i class="ico" data-icono="target"></i><em>Objetivos</em></button>
+        <button type="button" data-ir="2" aria-label="Contenido"><i class="ico" data-icono="book-open"></i><em>Contenido</em></button>
+        <button type="button" data-ir="3" aria-label="Actividades"><i class="ico" data-icono="pencil-line"></i><em>Actividades</em></button>
+        <button type="button" data-ir="4" aria-label="Evaluación"><i class="ico" data-icono="list-checks"></i><em>Evaluación</em></button>
+        <button type="button" data-ir="5" aria-label="Recursos"><i class="ico" data-icono="paperclip"></i><em>Recursos</em></button>
+        <button type="button" data-ir="6" aria-label="Bibliografía"><i class="ico" data-icono="book-marked"></i><em>Bibliografía</em></button>
+    </nav>
+</header>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ 1. INTRODUCCIÓN ============ -->
+<section id="introduccion">
+
+    <section class="portada" data-anim="portada">
+        <div class="portada-grid">
+            <div>
+                <p class="etiqueta entra">Tecnólogo · Semestre 3 · Bases de Datos II</p>
+                <h1 class="titulo-xl entra">Los datos tienen <span class="resalta">dueño</span></h1>
+                <p class="lead entra">Tu cédula y tu número están en muchas bases de datos. Siguen siendo tuyos. Aprende a cuidarlos desde el otro lado.</p>
+                <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
+            </div>
+            <pre class="codigo portada-codigo" aria-label="Código de ejemplo"><code><span class="kw">SELECT</span> nombre, cedula
+<span class="kw">FROM</span> v_contactos_comercial;
+
+<span class="cm">-- Rosa Martínez  ******0101</span>
+<span class="cm">-- Pedro Arrieta  ******0202</span>
+<span class="cm">-- Luz Dary Hoyos ******0303</span></code></pre>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="lightbulb"></i> ¿Para qué sirve proteger los datos?</h2>
+        <p class="lead entra">Guardar datos de personas es una responsabilidad. En Colombia la regula la <b>Ley 1581 de 2012</b> y la vigila la SIC.</p>
+        <div class="tarjetas-3">
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="user-round"></i></span><h3>Por las personas</h3><p>Con una cédula y una fecha de nacimiento pueden suplantar a alguien.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="landmark"></i></span><h3>Por la ley</h3><p>Quien no cuida los datos puede recibir multas muy altas.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="shield-check"></i></span><h3>Por la confianza</h3><p>Nadie le compra a una tienda que deja escapar sus datos.</p></div>
+        </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> Todos los datos de este OVA son ficticios. Lo que verás es diseño técnico, <b>no asesoría jurídica</b>.</p>
+    </section>
+
+</section>
+
+<!-- ============ 2. OBJETIVOS ============ -->
+<section id="objetivos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
+    <ul class="objetivos">
+        <li class="entra"><i class="ico" data-icono="brain"></i><div><b>Interpretar</b> los conceptos, principios, derechos y obligaciones del régimen colombiano de protección de datos personales (Ley 1581 de 2012 y Decreto 1377 de 2013) que afectan el diseño y la operación de una base de datos.</div></li>
+        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Aplicar</b> técnicas de protección en el SGBD, como el hash de contraseñas, el cifrado de columnas, el enmascaramiento, el control del consentimiento y la supresión de datos, verificando su efecto con consultas.</div></li>
+        <li class="entra"><i class="ico" data-icono="puzzle"></i><div><b>Identificar</b> y prevenir vulnerabilidades frecuentes, en especial la inyección SQL, y configurar las medidas básicas de seguridad del servidor de base de datos.</div></li>
+    </ul>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>7 descubrimientos</b> que suman XP.</p>
+</section>
+
+<!-- ============ 3. CONTENIDO ============ -->
+<section id="contenido">
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="landmark"></i> ¿Qué dice la ley?</h2>
+        <p class="lead entra">Son ocho principios. Tócalos todos y mira cómo se vuelven decisiones en la base.</p>
+        <div class="contadores papeles entra">
+            <div class="traza-dato"><span>Titular</span><b>Rosa Martínez</b><em>la dueña de los datos</em></div>
+            <div class="traza-dato"><span>Responsable</span><b>Distribuidora Sinú</b><em>decide para qué se usan</em></div>
+            <div class="traza-dato"><span>Encargado</span><b>Empresa de la nube</b><em>los maneja por encargo</em></div>
+        </div>
+        <div style="margin-top:14px"><div class="pestanas entra"><button type="button" class="pest " data-accion="ley" data-v="leg" aria-pressed="false">Legalidad</button><button type="button" class="pest " data-accion="ley" data-v="fin" aria-pressed="false">Finalidad</button><button type="button" class="pest " data-accion="ley" data-v="lib" aria-pressed="false">Libertad</button><button type="button" class="pest " data-accion="ley" data-v="ver" aria-pressed="false">Veracidad</button><button type="button" class="pest " data-accion="ley" data-v="tra" aria-pressed="false">Transparencia</button><button type="button" class="pest " data-accion="ley" data-v="acc" aria-pressed="false">Acceso restringido</button><button type="button" class="pest " data-accion="ley" data-v="seg" aria-pressed="false">Seguridad</button><button type="button" class="pest " data-accion="ley" data-v="con" aria-pressed="false">Confidencialidad</button></div></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="panel entra"><h3>¿Qué pide?</h3><p id="ley-pide" aria-live="polite"></p></div>
+            <div class="panel entra"><h3>¿Cómo se ve en la base?</h3><p id="ley-base"></p></div>
+        </div>
+        <p class="nota entra">El Decreto 1377 de 2013 reglamenta la ley. Hoy está recopilado en el Decreto 1074 de 2015.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="hash"></i> Dos claves iguales, dos hashes distintos</h2>
+        <p class="lead entra">Camila y Jorge usan la misma contraseña. La base guarda su <b>hash</b>: una huella que no se puede devolver.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="sal" data-v="camila" aria-pressed="false">Camila escribe Sinu.2026*</button><button type="button" class="pest " data-accion="sal" data-v="jorge" aria-pressed="false">Jorge escribe Sinu.2026*</button><button type="button" class="pest " data-accion="sal" data-v="mal" aria-pressed="false">Alguien escribe sinu.2026*</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="sal-codigo" class="entra"></div><pre class="consola corta entra" id="sal-consola" aria-live="polite"></pre></div>
+            <div class="pila"><div id="sal-tabla" class="entra"></div><p class="explicacion entra" id="sal-texto"></p></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="scan-search"></i> Un hash no esconde una cédula</h2>
+        <p class="lead entra">Alguien guardó la cédula como hash SHA-256 y dijo: «así nadie la descubre». Comprueba si es cierto.</p>
+        <div class="dos">
+            <div class="pila"><div id="ced-codigo" class="entra"></div><pre class="consola corta entra" id="ced-consola" aria-live="polite"></pre></div>
+            <div class="pila"><div class="contadores dos-col entra" id="ced-cuentas"></div><p class="explicacion entra" id="ced-texto"></p><div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="cedula" ><i class="ico" data-icono="play"></i> Siguiente paso</button> <button type="button" class="btn btn-suave" data-accion="cedula-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="lock"></i> Cifrar y mostrar solo lo necesario</h2>
+        <p class="lead entra">Si el dato se debe volver a leer, se <b>cifra</b> con una clave. Si alguien solo necesita reconocerlo, se <b>enmascara</b>.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="cifrar" data-v="guarda" aria-pressed="false">Guardar cifrado</button><button type="button" class="pest " data-accion="cifrar" data-v="bien" aria-pressed="false">Leer con la clave</button><button type="button" class="pest " data-accion="cifrar" data-v="mal" aria-pressed="false">Leer con otra clave</button><button type="button" class="pest " data-accion="cifrar" data-v="mask" aria-pressed="false">Enmascarar</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="cif-codigo" class="entra"></div><p class="explicacion entra" id="cif-texto" aria-live="polite"></p></div>
+            <div id="cif-sale" class="entra"></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="user-check"></i> Permiso y olvido</h2>
+        <p class="lead entra">Cada persona decide si autoriza, y puede pedir que borren sus datos. Esas dos decisiones también viven en la base.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="permiso" data-v="todo" aria-pressed="false">Todos los contactos</button><button type="button" class="pest " data-accion="permiso" data-v="merc" aria-pressed="false">Lista para el boletín</button><button type="button" class="pest " data-accion="permiso" data-v="supr" aria-pressed="false">Ramiro pide borrar sus datos</button></div>
+        <div class="dos ancha-izq" style="margin-top:14px">
+            <div id="prm-tabla" class="entra"></div>
+            <div class="pila"><div id="prm-codigo" class="entra"></div><p class="explicacion entra" id="prm-texto" aria-live="polite"></p></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="code-xml"></i> La comilla que abrió la puerta</h2>
+        <p class="lead entra">Un buscador de clientes por ciudad, hecho de dos formas. Escribe tres cosas distintas y compara. <small>Es una simulación: practica solo en una base tuya.</small></p>
+        <div class="pestanas entra"><button type="button" class="pest codigo-btn" data-accion="comilla" data-v="lorica" aria-pressed="false">Lorica</button><button type="button" class="pest codigo-btn" data-accion="comilla" data-v="or" aria-pressed="false">x' OR '1'='1</button><button type="button" class="pest codigo-btn" data-accion="comilla" data-v="union" aria-pressed="false">x' UNION SELECT …</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><h3 class="entra">Pega el texto en la orden (inseguro)</h3><div id="com-mal" class="entra envuelve"></div><pre class="consola corta entra" id="com-sale-mal" aria-live="polite"></pre></div>
+            <div class="pila"><h3 class="entra">Envía el valor aparte (seguro)</h3><div id="com-bien" class="entra envuelve"></div><pre class="consola corta entra" id="com-sale-bien"></pre></div>
+        </div>
+        <p class="explicacion entra" id="com-texto" style="margin-top:12px"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="server"></i> ¿Quién entra al servidor?</h2>
+        <p class="lead entra">El archivo <code>pg_hba.conf</code> es el portero. Lee de arriba abajo y aplica la <b>primera línea que coincida</b>.</p>
+        <pre class="codigo mini hba" tabindex="0"><code>TIPO     BASE  USUARIO        DESDE            MÉTODO
+host     all   postgres       <span class="num">127.0</span>.<span class="num">0.1</span>/<span class="num">32</span>     scram-sha-<span class="num">256</span>
+hostssl  sinu  +rol_vendedor  <span class="num">192.168</span>.<span class="num">10.0</span>/<span class="num">24</span>  scram-sha-<span class="num">256</span>
+hostssl  sinu  +rol_gerencia  <span class="num">192.168</span>.<span class="num">10.0</span>/<span class="num">24</span>  scram-sha-<span class="num">256</span>
+host     all   all            <span class="num">0.0</span>.<span class="num">0.0</span>/<span class="num">0</span>        reject</code></pre>
+        <p class="pista entra">127.0.0.1 es el propio servidor. 192.168.10.x es la red de la oficina. <b>hostssl</b> exige conexión cifrada.</p>
+        <div class="decide" data-decide="entrar">
+            <p class="cuenta entra" id="entrar-num"></p>
+            <p class="situacion entra" id="entrar-caso" aria-live="polite"></p>
+            <div class="pestanas entra"><button type="button" class="pest " data-accion="entrar" data-v="si" aria-pressed="false">Entra</button><button type="button" class="pest " data-accion="entrar" data-v="no" aria-pressed="false">Se rechaza</button></div>
+            <p class="explicacion entra" id="entrar-texto" aria-live="polite"></p>
+            <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="entrar-sigue" ><i class="ico" data-icono="arrow-right"></i> Siguiente situación</button></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 4. ACTIVIDADES ============ -->
+<section id="actividades">
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="gamepad-2"></i> Centro de misiones</h2>
+        <p class="lead entra">Completa las misiones para ganar XP e insignias. Tu progreso se guarda en este navegador.</p>
+        <div class="centro">
+            <div class="xp-caja entra">
+                <div class="xp-cabecera"><span><i class="ico" data-icono="star"></i> Experiencia</span><span><i data-xp>0</i> / 190 XP</span></div>
+                <div class="xp-barra"><div data-xp-barra></div></div>
+                <ul class="misiones-lista">
+                    <li data-mision-estado="m1">Misión 1 · Inventario de datos <em>40 XP</em></li>
+                    <li data-mision-estado="m2">Misión 2 · Blindar los contactos <em>40 XP</em></li>
+                    <li data-mision-estado="m3">Misión 3 · Detener la inyección <em>40 XP</em></li>
+                    <li data-mision-estado="desc">Descubrimientos del contenido <em><span data-desc-numero>0</span>/7 · 70 XP</em></li>
+                </ul>
+            </div>
+            <div class="insignias">
+                <div class="insignia" data-insignia="m1"><i class="ico" data-icono="search"></i><b>Detective de datos</b><small>Misión 1</small></div>
+                <div class="insignia" data-insignia="m2"><i class="ico" data-icono="lock"></i><b>Maestro del cifrado</b><small>Misión 2</small></div>
+                <div class="insignia" data-insignia="m3"><i class="ico" data-icono="shield-check"></i><b>Cierra comillas</b><small>Misión 3</small></div>
+                <div class="insignia" data-insignia="explorador"><i class="ico" data-icono="compass"></i><b>Explorador</b><small>Descubrimientos</small></div>
+            </div>
+        </div>
+        <p class="pista entra">La primera misión está en la siguiente lámina.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="search"></i> Misión 1 · Inventario de datos</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Clasifica cada dato y encuentra qué principio se está incumpliendo.</p>
+        <div data-huecos="m1" class="dos">
+            <div class="caja-tabla entra" tabindex="0" role="region" aria-label="Inventario de datos"><table class="sql grande ajusta"><thead><tr><th>Dato</th><th>Tipo</th></tr></thead><tbody>
+                <tr><td>Precio de un producto</td><td><select data-ok="No es personal" data-pista="¿habla de una persona?" aria-label="Tipo de dato: Precio de un producto"><option value="">¿?</option><option>No es personal</option><option>Público</option><option>Privado</option><option>Sensible</option></select></td></tr>
+                <tr><td>Profesión del contacto</td><td><select data-ok="Público" data-pista="el Decreto 1377 pone la profesión u oficio entre los datos públicos." aria-label="Tipo de dato: Profesión del contacto"><option value="">¿?</option><option>No es personal</option><option>Público</option><option>Privado</option><option>Sensible</option></select></td></tr>
+                <tr><td>Cédula del contacto</td><td><select data-ok="Privado" data-pista="identifica a la persona, pero no revela su intimidad ni genera discriminación." aria-label="Tipo de dato: Cédula del contacto"><option value="">¿?</option><option>No es personal</option><option>Público</option><option>Privado</option><option>Sensible</option></select></td></tr>
+                <tr><td>Salario del empleado</td><td><select data-ok="Privado" data-pista="solo le interesa a esa persona y a su empresa." aria-label="Tipo de dato: Salario del empleado"><option value="">¿?</option><option>No es personal</option><option>Público</option><option>Privado</option><option>Sensible</option></select></td></tr>
+                <tr><td>Enfermedades del empleado</td><td><select data-ok="Sensible" data-pista="los datos de salud tienen protección reforzada." aria-label="Tipo de dato: Enfermedades del empleado"><option value="">¿?</option><option>No es personal</option><option>Público</option><option>Privado</option><option>Sensible</option></select></td></tr>
+                <tr><td>Huella dactilar</td><td><select data-ok="Sensible" data-pista="es un dato biométrico." aria-label="Tipo de dato: Huella dactilar"><option value="">¿?</option><option>No es personal</option><option>Público</option><option>Privado</option><option>Sensible</option></select></td></tr>
+            </tbody></table></div>
+            <div class="pila entra"><h3>¿Qué principio se incumple?</h3>
+                <div class="ficha-q columna"><label>La vista comercial muestra a Ramiro y a Héctor, que no autorizaron. <select data-ok="Libertad" data-pista="es el que exige la autorización de la persona." aria-label="Principio del caso 1"><option value="">¿?</option><option>Veracidad</option><option>Libertad</option><option>Transparencia</option></select></label>
+                <label>Todos los empleados entran con el mismo usuario, <code>postgres</code>. <select data-ok="Acceso restringido" data-pista="cualquiera puede ver todo." aria-label="Principio del caso 2"><option value="">¿?</option><option>Acceso restringido</option><option>Finalidad</option><option>Legalidad</option></select></label>
+                <label>Pidieron el correo para facturar y lo usan para publicidad. <select data-ok="Finalidad" data-pista="el dato se usa para algo distinto a lo que se informó." aria-label="Principio del caso 3"><option value="">¿?</option><option>Seguridad</option><option>Veracidad</option><option>Finalidad</option></select></label></div>
+            </div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m1"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m1" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="lock"></i> Misión 2 · Blindar los contactos</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Vas a cifrar el teléfono y la fecha de nacimiento. Ordena los pasos sin romper nada y completa el código.</p>
+        <div class="orden" data-orden="m2"><button type="button" class="orden-btn" data-n="3" data-pista="antes de cambiarlos, los datos cifrados ya deben existir.">Cambiar la vista y el procedimiento para que no usen las columnas viejas</button><button type="button" class="orden-btn" data-n="1" data-pista="primero necesitas dónde guardar.">Agregar las columnas cifradas</button><button type="button" class="orden-btn" data-n="5" data-pista="se prueba al final.">Probar una supresión completa</button><button type="button" class="orden-btn" data-n="2" data-pista="necesitas las columnas nuevas.">Cifrar los datos y comprobar que se pueden leer</button><button type="button" class="orden-btn" data-n="4" data-pista="mientras la vista las use, la base no deja borrarlas.">Eliminar las columnas originales</button></div>
+        <div data-huecos="m2" class="dos" style="margin-top:10px">
+            <div class="entra"><pre class="codigo chico" ><code><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> fn_telefono(p_id INT)
+<span class="kw">RETURNS</span> TEXT <span class="kw">LANGUAGE</span> sql
+<span class="kw">SECURITY</span> <select data-ok="DEFINER" data-pista="debe usar los permisos del dueño, no los de quien llama." aria-label="Completa el código"><option value="">¿?</option><option>INVOKER</option><option>DEFINER</option></select>
+<span class="kw">SET</span> search_path = public, pg_temp
+<span class="kw">AS</span> $$
+  <span class="kw">SELECT</span> pgp_sym_decrypt(telefono_cifrado,
+           current_setting(<span class="str">'app.clave'</span>))
+  <span class="kw">FROM</span> contactos
+  <span class="kw">WHERE</span> id_contacto = p_id
+    <span class="kw">AND</span> <select data-ok="autoriza_datos" data-pista="solo se entrega si la persona dio permiso." aria-label="Completa el código"><option value="">¿?</option><option>email IS NULL</option><option>autoriza_datos</option><option>id_cliente = 1</option></select>;
+$$;</code></pre></div>
+            <div class="ficha-q columna entra"><label>En la tabla <code>autorizaciones</code>, ¿qué columna dice para qué se pueden usar los datos? <select data-ok="finalidad" data-pista="facturación, mercadeo, encuestas…" aria-label="Columna de la finalidad"><option value="">¿?</option><option>medio</option><option>version_texto</option><option>finalidad</option></select></label>
+                <label>¿Dónde guardas la clave de cifrado? <select data-ok="Fuera de la base de datos" data-pista="si roban la base, no deben llevarse también la llave." aria-label="Lugar de la clave"><option value="">¿?</option><option>En la tabla contactos</option><option>Fuera de la base de datos</option><option>En el código de la vista</option></select></label>
+                <label>Al suprimir a una persona, ¿qué anotas en la auditoría? <select data-ok="Solo que hubo una supresión" data-pista="si copias los datos ahí, no los borraste." aria-label="Registro de la supresión"><option value="">¿?</option><option>Solo que hubo una supresión</option><option>Los datos que se borraron</option><option>Nada</option></select></label></div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m2"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m2" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="shield-check"></i> Misión 3 · Detener la inyección</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Corrige el programa. Después analiza qué medida detiene cada ataque.</p>
+        <div data-huecos="m3" class="dos">
+            <div class="pila entra"><h3>1. El programa corregido</h3><pre class="codigo chico" ><code>conn = psycopg.connect(
+  "dbname=sinu user=<select data-ok="app_consulta" data-pista="debe ser un usuario que solo pueda leer clientes." aria-label="Completa el código"><option value="">¿?</option><option>postgres</option><option>app_consulta</option></select>")
+
+def buscar(ciudad):
+  sql = """<span class="kw">SELECT</span> nombre, email
+           <span class="kw">FROM</span> clientes
+           <span class="kw">WHERE</span> ciudad = <select data-ok="%s" data-pista="es el espacio reservado para el valor." aria-label="Completa el código"><option value="">¿?</option><option>'{ciudad}'</option><option>%s</option></select>"""
+  return conn.execute(sql, <select data-ok="(ciudad,)" data-pista="el valor viaja aparte, no pegado a la orden." aria-label="Completa el código"><option value="">¿?</option><option>sql + ciudad</option><option>(ciudad,)</option></select>)</code></pre>
+                <div class="ficha-q frases"><label><span>Con parámetros, los tres ataques…</span> <select data-ok="Se detienen" data-pista="lo que escribe el usuario nunca se vuelve código." aria-label="Efecto de los parámetros"><option value="">¿?</option><option>Siguen funcionando</option><option>Se detienen</option></select></label></div></div>
+            <div class="pila entra"><h3>2. ¿Y si solo cambias el usuario?</h3>
+                <p class="explicacion">Deja el programa inseguro, pero conéctalo con <code>app_consulta</code>, que solo puede leer <b>clientes</b>.</p>
+                <div class="ficha-q frases"><label><span>Ver todos los clientes con OR</span> <select data-ok="Sigue funcionando" data-pista="ese usuario sí puede leer clientes." aria-label="Ataque OR"><option value="">¿?</option><option>Se detiene</option><option>Sigue funcionando</option></select></label>
+                <label><span>Ver las cédulas con UNION</span> <select data-ok="Se detiene" data-pista="no tiene permiso sobre contactos." aria-label="Ataque UNION"><option value="">¿?</option><option>Sigue funcionando</option><option>Se detiene</option></select></label>
+                <label><span>Listar las tablas que ese usuario puede ver</span> <select data-ok="Sigue funcionando" data-pista="el catálogo le muestra las tablas a las que tiene acceso." aria-label="Ataque al catálogo"><option value="">¿?</option><option>Se detiene</option><option>Sigue funcionando</option></select></label></div>
+                <p class="explicacion">Por eso se usan <b>las dos medidas</b>: los parámetros cierran la puerta y el permiso mínimo limita el daño.</p></div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m3"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m3" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Reto para entregar</h2>
+        <p class="lead entra">Carga el script antes de empezar. Realiza las pruebas solo sobre tu propia base. Entrega el código, las capturas y las respuestas.</p>
+        <div class="retos tres-col">
+            <div class="reto entra"><h3>Actividad 1. Inventario y diagnóstico</h3><ol><li>Revisa todas las tablas y construye un inventario: tabla, columna, si es dato personal, tipo, finalidad probable y roles que hoy pueden verlo.</li><li>Identifica al menos tres situaciones que incumplan algún principio de la Ley 1581 y propón la corrección técnica de cada una.</li><li>Redacta el texto de una autorización que indique la finalidad y los derechos del titular.</li></ol><p><b>Producto esperado:</b> inventario en tabla, diagnóstico con propuestas y texto de autorización.</p></div>
+            <div class="reto entra"><h3>Actividad 2. Protección de la tabla contactos</h3><ol><li>Cifra la fecha de nacimiento y el teléfono, y elimina las columnas originales (antes, cambia la vista que las usa). Crea una función SECURITY DEFINER que entregue el teléfono solo si la persona autorizó.</li><li>Crea la tabla <code>autorizaciones</code> (titular, finalidad, fecha, medio, versión del texto) y migra los datos.</li><li>Ajusta <code>sp_suprimir_contacto</code> y demuestra que no rompe ninguna referencia.</li></ol><p><b>Producto esperado:</b> código, capturas y explicación de las decisiones.</p></div>
+            <div class="reto entra"><h3>Actividad 3. Laboratorio de inyección SQL</h3><ol><li>Reproduce el buscador en el lenguaje que prefieras y muestra los ataques con OR y UNION.</li><li>Diseña un tercer ataque que descubra los nombres de las tablas. Pista: <code>information_schema.tables</code>.</li><li>Corrige el programa con parámetros y un usuario de mínimo privilegio. Explica qué medida detuvo cada ataque.</li></ol><p><b>Producto esperado:</b> código vulnerable y corregido, capturas y explicación.</p></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 5. EVALUACIÓN (las preguntas están en ova.js) ============ -->
+<section id="evaluacion" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
+    <p class="lead entra">Son 8 preguntas sobre la ley, las técnicas y los ataques.</p>
+    <div class="quiz" data-quiz>
+        <div class="quiz-puntos" data-quiz-puntos></div>
+        <div class="quiz-tarjeta" data-quiz-tarjeta></div>
+    </div>
+</section>
+
+<!-- ============ 6. RECURSOS ============ -->
+<section id="recursos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Recursos para practicar y profundizar</h2>
+    <p class="lead entra">Escanea el código o abre el enlace.</p>
+    <ul class="recursos">
+        <li class="entra">
+            <img src="img/qr-script.png" alt="Código QR de Script de Distribuidora Sinú" loading="lazy">
+            <div><h3>Script de Distribuidora Sinú</h3><p>La base de datos de la unidad 3, con los contactos y el usuario de cada empleado, para PostgreSQL 18. Todos los datos son ficticios.</p>
+            <a href="recursos/bd_distribuidora_sinu_u3.sql" download>Descargar el script <i class="ico" data-icono="file-text"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-ley1581.png" alt="Código QR de Ley 1581 de 2012" loading="lazy">
+            <div><h3>Ley 1581 de 2012</h3><p>El texto vigente, en el Gestor Normativo de Función Pública.</p>
+            <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-inyeccion.png" alt="Código QR de Prevención de inyección SQL (OWASP)" loading="lazy">
+            <div><h3>Prevención de inyección SQL (OWASP)</h3><p>La guía de referencia para proteger tus programas, en inglés.</p>
+            <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+    </ul>
+</section>
+
+<!-- ============ 7. BIBLIOGRAFÍA + CRÉDITOS ============ -->
+<section id="bibliografia" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
+    <ul class="biblio">
+        <li class="entra">Congreso de la República de Colombia. (2012, 17 de octubre). <i>Ley Estatutaria 1581 de 2012: Por la cual se dictan disposiciones generales para la protección de datos personales</i>. Diario Oficial n.º 48.587. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981" target="_blank" rel="noopener">https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981</a></li>
+        <li class="entra">Elmasri, R., &amp; Navathe, S. B. (2016). <i>Fundamentals of database systems</i> (7.ª ed.). Pearson. <a href="https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777" target="_blank" rel="noopener">https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777</a></li>
+        <li class="entra">OWASP Foundation. (s. f.-a). <i>Password storage cheat sheet</i>. OWASP Cheat Sheet Series. Recuperado el 14 de diciembre de 2026, de <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" target="_blank" rel="noopener">https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html</a></li>
+        <li class="entra">OWASP Foundation. (s. f.-b). <i>SQL injection prevention cheat sheet</i>. OWASP Cheat Sheet Series. Recuperado el 14 de diciembre de 2026, de <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025a). <i>PostgreSQL 18 documentation: pgcrypto — cryptographic functions</i>. <a href="https://www.postgresql.org/docs/18/pgcrypto.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/pgcrypto.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025b). <i>PostgreSQL 18 documentation: Row security policies</i>. <a href="https://www.postgresql.org/docs/18/ddl-rowsecurity.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/ddl-rowsecurity.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025c). <i>PostgreSQL 18 documentation: Secure TCP/IP connections with SSL</i>. <a href="https://www.postgresql.org/docs/18/ssl-tcp.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/ssl-tcp.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025d). <i>PostgreSQL 18 documentation: The pg_hba.conf file</i>. <a href="https://www.postgresql.org/docs/18/auth-pg-hba-conf.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/auth-pg-hba-conf.html</a></li>
+        <li class="entra">Presidencia de la República de Colombia. (2013, 27 de junio). <i>Decreto 1377 de 2013: Por el cual se reglamenta parcialmente la Ley 1581 de 2012</i>. Diario Oficial n.º 48.834. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=53646" target="_blank" rel="noopener">https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=53646</a></li>
+        <li class="entra">Silberschatz, A., Korth, H. F., &amp; Sudarshan, S. (2020). <i>Database system concepts</i> (7.ª ed.). McGraw-Hill. <a href="https://www.db-book.com/" target="_blank" rel="noopener">https://www.db-book.com/</a></li>
+    </ul>
+    <footer class="creditos entra">
+        <p>Creado por:</p>
+        <p class="creditos-cintia">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
+        <p>Universidad de Córdoba</p>
+    </footer>
+</section>
+
+</div>
+</div>
+
+<script src="../../../../../comun/vendor/reveal/reveal.js"></script>
+<script src="../../../../../comun/vendor/gsap/gsap.min.js"></script>
+<script src="../../../../../comun/iconos.js"></script>
+<script src="../../../../../comun/motor.js"></script>
+<script src="ova.js"></script>
+<script src="https://elens.ecodestudio.dev/elens.js"></script>
+</body>
+</html>

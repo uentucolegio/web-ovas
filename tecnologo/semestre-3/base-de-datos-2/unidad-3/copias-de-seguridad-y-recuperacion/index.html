@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Copias de seguridad y recuperación</title>
+    <!-- Formato de diapositivas · Familia Laboratorio de código -->
+    <link rel="stylesheet" href="../../../../../comun/vendor/fuentes/fuentes.css">
+    <link rel="stylesheet" href="../../../../../comun/vendor/reveal/reveal.css">
+    <link rel="stylesheet" href="../../../../../comun/familias/laboratorio.css">
+    <link rel="stylesheet" href="ova.css">
+</head>
+<body>
+
+<header class="barra">
+    <img src="img/logo.webp" alt="Logo CINTIA" class="barra-logo">
+    <div class="barra-titulo">
+        <span>Bases de Datos II · Unidad 3</span>
+        <strong>Copias y recuperación</strong>
+    </div>
+    <nav class="barra-nav" aria-label="Secciones del OVA">
+        <button type="button" data-ir="0" aria-label="Introducción"><i class="ico" data-icono="rocket"></i><em>Introducción</em></button>
+        <button type="button" data-ir="1" aria-label="Objetivos"><i class="ico" data-icono="target"></i><em>Objetivos</em></button>
+        <button type="button" data-ir="2" aria-label="Contenido"><i class="ico" data-icono="book-open"></i><em>Contenido</em></button>
+        <button type="button" data-ir="3" aria-label="Actividades"><i class="ico" data-icono="pencil-line"></i><em>Actividades</em></button>
+        <button type="button" data-ir="4" aria-label="Evaluación"><i class="ico" data-icono="list-checks"></i><em>Evaluación</em></button>
+        <button type="button" data-ir="5" aria-label="Recursos"><i class="ico" data-icono="paperclip"></i><em>Recursos</em></button>
+        <button type="button" data-ir="6" aria-label="Bibliografía"><i class="ico" data-icono="book-marked"></i><em>Bibliografía</em></button>
+    </nav>
+</header>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ 1. INTRODUCCIÓN ============ -->
+<section id="introduccion">
+
+    <section class="portada" data-anim="portada">
+        <div class="portada-grid">
+            <div>
+                <p class="etiqueta entra">Tecnólogo · Semestre 3 · Bases de Datos II</p>
+                <h1 class="titulo-xl entra">El UPDATE <span class="resalta">sin WHERE</span></h1>
+                <p class="lead entra">Lunes, 10:17 de la mañana. Alguien cambia un precio… y cambia todos. ¿Se puede volver al segundo anterior?</p>
+                <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
+            </div>
+            <pre class="codigo portada-codigo" aria-label="Código de ejemplo"><code><span class="kw">UPDATE</span> productos
+<span class="kw">SET</span> precio = <span class="num">1000</span>;
+
+<span class="cm">-- UPDATE 10</span>
+<span class="cm">-- …eran todos los productos</span></code></pre>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="lightbulb"></i> ¿Para qué sirve una copia de seguridad?</h2>
+        <p class="lead entra">Es como guardar las fotos del celular en otra parte. Cuando algo sale mal, la copia es lo único que te permite seguir.</p>
+        <div class="tarjetas-3">
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="user"></i></span><h3>Por un descuido</h3><p>Un borrado sin WHERE es más común que un ataque. Le pasa a cualquiera.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="hard-drive"></i></span><h3>Por un daño</h3><p>Los discos se dañan y los equipos se pierden o se mojan.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="lock"></i></span><h3>Por un virus</h3><p>Algunos virus cifran los archivos y piden dinero para devolverlos.</p></div>
+        </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> Una copia que <b>nunca has restaurado</b> es solo una esperanza. Aquí vas a restaurar varias veces.</p>
+    </section>
+
+</section>
+
+<!-- ============ 2. OBJETIVOS ============ -->
+<section id="objetivos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
+    <ul class="objetivos">
+        <li class="entra"><i class="ico" data-icono="brain"></i><div><b>Diseñar</b> una política de copias de seguridad a partir de los requerimientos del negocio, expresados como RPO y RTO, aplicando la regla 3-2-1 y combinando copias completas, diferenciales e incrementales.</div></li>
+        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Ejecutar</b> copias de seguridad lógicas y físicas en PostgreSQL con pg_dump, pg_dumpall y pg_basebackup, y restaurarlas total o parcialmente con psql y pg_restore.</div></li>
+        <li class="entra"><i class="ico" data-icono="puzzle"></i><div><b>Recuperar</b> una base de datos hasta un instante anterior a un error humano mediante el archivado continuo del WAL (PITR), y automatizar y verificar los respaldos.</div></li>
+    </ul>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>7 descubrimientos</b> que suman XP.</p>
+</section>
+
+<!-- ============ 3. CONTENIDO ============ -->
+<section id="contenido">
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="clock"></i> ¿Cuánto puedo perder?</h2>
+        <p class="lead entra"><b>RPO:</b> cuántos datos puedes perder. <b>RTO:</b> cuánto tiempo puedes estar sin servicio. Cambia la frecuencia y la hora del daño.</p>
+        <div class="grupo-pest"><b>Copia:</b> <div class="pestanas entra"><button type="button" class="pest " data-accion="perder" data-v="noche" aria-pressed="false">Cada noche a las 11</button><button type="button" class="pest " data-accion="perder" data-v="hora" aria-pressed="false">Cada hora</button><button type="button" class="pest " data-accion="perder" data-v="wal" aria-pressed="false">Cada 15 minutos</button></div></div>
+        <div class="grupo-pest"><b>El disco falla:</b> <div class="pestanas entra"><button type="button" class="pest " data-accion="falla" data-v="m" aria-pressed="false">9:10 a. m.</button><button type="button" class="pest " data-accion="falla" data-v="t" aria-pressed="false">5:20 p. m.</button></div></div>
+        <div class="panel entra"><div id="per-linea"></div></div>
+        <div class="contadores entra" id="per-cuentas" style="margin-top:12px"></div>
+        <p class="explicacion entra" id="per-texto" aria-live="polite" style="margin-top:12px"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="layers"></i> Completa, diferencial o incremental</h2>
+        <p class="lead entra">La base pesa 10 GB y cambia 1 GB al día. Elige una estrategia y el día del daño: ¿qué piezas necesitas para restaurar?</p>
+        <div class="grupo-pest"><b>Estrategia:</b> <div class="pestanas entra"><button type="button" class="pest " data-accion="copias" data-v="com" aria-pressed="false">Completa diaria</button><button type="button" class="pest " data-accion="copias" data-v="dif" aria-pressed="false">Diferencial</button><button type="button" class="pest " data-accion="copias" data-v="inc" aria-pressed="false">Incremental</button></div></div>
+        <div class="grupo-pest"><b>Día del daño:</b> <div class="pestanas entra"><button type="button" class="pest " data-accion="dia" data-v="2" aria-pressed="false">Martes</button><button type="button" class="pest " data-accion="dia" data-v="4" aria-pressed="false">Jueves</button><button type="button" class="pest " data-accion="dia" data-v="6" aria-pressed="false">Sábado</button></div></div>
+        <div class="dos ancha-izq">
+            <div class="panel entra"><div id="cop-barras" class="barras"></div></div>
+            <div class="pila"><div class="contadores dos-col entra" id="cop-cuentas"></div><p class="explicacion entra" id="cop-texto" aria-live="polite"></p></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="shield-check"></i> La regla 3-2-1</h2>
+        <p class="lead entra"><b>Tres</b> copias de los datos, en <b>dos</b> medios distintos y <b>una</b> fuera del sitio. Pon a prueba la distribuidora.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="regla" data-v="disco" aria-pressed="false">Se daña el disco</button><button type="button" class="pest " data-accion="regla" data-v="robo" aria-pressed="false">Roban la oficina</button><button type="button" class="pest " data-accion="regla" data-v="virus" aria-pressed="false">Entra un virus</button><button type="button" class="pest " data-accion="regla" data-v="prueba" aria-pressed="false">Nadie probó las copias</button></div>
+        <div id="reg-flujo" class="entra" style="margin-top:16px"></div>
+        <p class="explicacion entra" id="reg-texto" aria-live="polite" style="margin-top:14px"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="database"></i> ¿Lógica o física?</h2>
+        <p class="lead entra">La copia <b>lógica</b> guarda las instrucciones para rehacer los datos. La <b>física</b> copia los archivos del servidor tal como están.</p>
+        <div class="decide" data-decide="logfis">
+            <p class="cuenta entra" id="logfis-num"></p>
+            <p class="situacion entra" id="logfis-caso" aria-live="polite"></p>
+            <div class="pestanas entra"><button type="button" class="pest " data-accion="logfis" data-v="log" aria-pressed="false">Lógica: pg_dump</button><button type="button" class="pest " data-accion="logfis" data-v="fis" aria-pressed="false">Física: pg_basebackup</button></div>
+            <p class="explicacion entra" id="logfis-texto" aria-live="polite"></p>
+            <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="logfis-sigue" ><i class="ico" data-icono="arrow-right"></i> Siguiente situación</button></div>
+        </div>
+        <p class="nota entra">Los usuarios y sus claves no están en <code>pg_dump</code>. Se guardan aparte: <code>pg_dumpall --globals-only</code>.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="puzzle"></i> La tabla que volvió incompleta</h2>
+        <p class="lead entra">Alguien borró la tabla <code>contactos</code> y vació <code>detalle_pedido</code>. Restaura y revisa <b>qué volvió y qué no</b>.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="incompleta" data-v="t" aria-pressed="false">contactos con -t</button><button type="button" class="pest " data-accion="incompleta" data-v="l" aria-pressed="false">contactos con una lista</button><button type="button" class="pest " data-accion="incompleta" data-v="d" aria-pressed="false">Solo datos de detalle_pedido</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="inc-codigo" class="entra"></div><p class="explicacion entra" id="inc-texto" aria-live="polite"></p></div>
+            <div id="inc-tabla" class="entra"></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="timer"></i> Volver al segundo exacto</h2>
+        <p class="lead entra">El <b>WAL</b> anota cada cambio. Con una copia física y ese registro, el servidor repite la historia hasta la hora que le digas.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="segundo" data-v="dump" aria-pressed="false">Copia de anoche</button><button type="button" class="pest " data-accion="segundo" data-v="a" aria-pressed="false">Hasta 10:16:45</button><button type="button" class="pest " data-accion="segundo" data-v="b" aria-pressed="false">Hasta 10:17:13</button><button type="button" class="pest " data-accion="segundo" data-v="c" aria-pressed="false">Hasta 10:17:16</button></div>
+        <div id="seg-linea" class="entra" style="margin-top:14px"></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="seg-codigo" class="entra"></div></div>
+            <div class="pila"><div class="contadores dos-col entra" id="seg-cuentas"></div><p class="explicacion entra" id="seg-texto" aria-live="polite"></p></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="repeat"></i> El respaldo que se cuida solo</h2>
+        <p class="lead entra">Una copia que depende de la memoria de alguien se olvida. Este programa corre cada noche. Mira qué hace si algo sale mal.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="solo" data-v="ok" aria-pressed="false">Todo sale bien</button><button type="button" class="pest " data-accion="solo" data-v="dump" aria-pressed="false">Falla la copia</button><button type="button" class="pest " data-accion="solo" data-v="leer" aria-pressed="false">El archivo no se lee</button><button type="button" class="pest " data-accion="solo" data-v="rls" aria-pressed="false">Hay seguridad por filas</button></div>
+        <div id="sol-flujo" class="entra" style="margin-top:14px"></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><h3 class="entra">Lo que aparece en pantalla</h3><pre class="consola corta entra" id="sol-consola" aria-live="polite"></pre></div>
+            <p class="explicacion entra" id="sol-texto"></p>
+        </div>
+        <p class="nota entra">La prueba de verdad es <b>restaurar</b> cada cierto tiempo en otro servidor y medir cuánto tarda. Ese es tu RTO real.</p>
+    </section>
+
+</section>
+
+<!-- ============ 4. ACTIVIDADES ============ -->
+<section id="actividades">
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="gamepad-2"></i> Centro de misiones</h2>
+        <p class="lead entra">Completa las misiones para ganar XP e insignias. Tu progreso se guarda en este navegador.</p>
+        <div class="centro">
+            <div class="xp-caja entra">
+                <div class="xp-cabecera"><span><i class="ico" data-icono="star"></i> Experiencia</span><span><i data-xp>0</i> / 190 XP</span></div>
+                <div class="xp-barra"><div data-xp-barra></div></div>
+                <ul class="misiones-lista">
+                    <li data-mision-estado="m1">Misión 1 · Tres desastres <em>40 XP</em></li>
+                    <li data-mision-estado="m2">Misión 2 · Antes del error <em>40 XP</em></li>
+                    <li data-mision-estado="m3">Misión 3 · Política de respaldo <em>40 XP</em></li>
+                    <li data-mision-estado="desc">Descubrimientos del contenido <em><span data-desc-numero>0</span>/7 · 70 XP</em></li>
+                </ul>
+            </div>
+            <div class="insignias">
+                <div class="insignia" data-insignia="m1"><i class="ico" data-icono="flame"></i><b>Bombero de datos</b><small>Misión 1</small></div>
+                <div class="insignia" data-insignia="m2"><i class="ico" data-icono="timer"></i><b>Viajero del tiempo</b><small>Misión 2</small></div>
+                <div class="insignia" data-insignia="m3"><i class="ico" data-icono="shield-check"></i><b>Guardián de copias</b><small>Misión 3</small></div>
+                <div class="insignia" data-insignia="explorador"><i class="ico" data-icono="compass"></i><b>Explorador</b><small>Descubrimientos</small></div>
+            </div>
+        </div>
+        <p class="pista entra">La primera misión está en la siguiente lámina.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="flame"></i> Misión 1 · Tres desastres</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Tienes la copia de esta mañana. Para cada desastre, elige cómo recuperar y cómo comprobar que quedó bien.</p>
+        <div data-huecos="m1">
+            <div class="tres entra">
+                <div class="ficha-q columna"><p><b>1.</b> Borraron el pedido cancelado y su detalle. Los demás pedidos siguen ahí.</p><label>Técnica <select data-ok="Base nueva y copiar lo que falta" data-pista="la tabla existe y tiene pedidos nuevos: no conviene pisarla." aria-label="Técnica del desastre 1"><option value="">¿?</option><option>Restaurar todo encima</option><option>Base nueva y copiar lo que falta</option><option>Crear la tabla a mano</option></select></label><label>Comprobación <select data-ok="El pedido 107 y su línea volvieron" data-pista="busca justo lo que se había perdido." aria-label="Comprobación del desastre 1"><option value="">¿?</option><option>El archivo pesa lo mismo</option><option>La base enciende</option><option>El pedido 107 y su línea volvieron</option></select></label></div>
+                <div class="ficha-q columna"><p><b>2.</b> Eliminaron la tabla <code>historial_precios</code> completa.</p><label>Técnica <select data-ok="pg_restore con lista (-L)" data-pista="necesitas estructura, datos y restricciones." aria-label="Técnica del desastre 2"><option value="">¿?</option><option>pg_restore con --data-only</option><option>pg_restore con lista (-L)</option><option>pg_restore con -t</option></select></label><label>Comprobación <select data-ok="Ver sus claves en pg_constraint" data-pista="recuerda la tabla que volvió incompleta." aria-label="Comprobación del desastre 2"><option value="">¿?</option><option>Ver sus claves en pg_constraint</option><option>Contar los clientes</option><option>Reiniciar el servidor</option></select></label></div>
+                <div class="ficha-q columna"><p><b>3.</b> Un UPDATE dejó vacío el correo de los 7 clientes.</p><label>Técnica <select data-ok="Base nueva y actualizar los correos" data-pista="las filas existen: solo cambió una columna." aria-label="Técnica del desastre 3"><option value="">¿?</option><option>Borrar clientes y restaurarla</option><option>pg_restore con --data-only</option><option>Base nueva y actualizar los correos</option></select></label><label>Comprobación <select data-ok="6 con correo y 1 sin correo" data-pista="Tienda El Porvenir nunca tuvo correo." aria-label="Comprobación del desastre 3"><option value="">¿?</option><option>7 con correo</option><option>6 con correo y 1 sin correo</option><option>0 sin correo</option></select></label></div>
+            </div>
+            <div class="ficha-q frases entra" style="margin-top:14px"><label><span>Se perdió el servidor completo. ¿Qué archivo trae de vuelta a Camila, con su clave y su rol?</span> <select data-ok="El de pg_dumpall --globals-only" data-pista="los roles son de todo el servidor, no de una base." aria-label="Archivo que guarda los roles"><option value="">¿?</option><option>El de pg_dump</option><option>El de pg_dumpall --globals-only</option><option>El postgresql.conf</option></select></label></div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m1"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m1" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="timer"></i> Misión 2 · Antes del error</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Primero ordena los pasos tocándolos. Después completa los espacios y comprueba.</p>
+        <div class="orden" data-orden="m2"><button type="button" class="orden-btn" data-n="4" data-pista="eso se hace después del error.">Restaurar en otra carpeta, hasta ese punto</button><button type="button" class="orden-btn" data-n="2" data-pista="antes, el servidor debe estar guardando el WAL.">Tomar la copia base</button><button type="button" class="orden-btn" data-n="5" data-pista="se comprueba al final.">Comprobar el pedido y los estados</button><button type="button" class="orden-btn" data-n="1" data-pista="sin este registro no hay historia que repetir.">Activar el archivado del WAL</button><button type="button" class="orden-btn" data-n="3" data-pista="primero necesitas una copia de la cual partir.">Registrar el pedido, marcar el punto y provocar el error</button></div>
+        <div data-huecos="m2" class="dos" style="margin-top:10px">
+            <div class="pila entra"><pre class="codigo chico" ><code><span class="kw">SELECT</span> <select data-ok="pg_create_restore_point" data-pista="su nombre dice que crea un punto de restauración." aria-label="Completa el código"><option value="">¿?</option><option>pg_switch_wal</option><option>pg_create_restore_point</option><option>pg_dump</option></select>
+  (<span class="str">'antes_del_error'</span>);
+
+<span class="cm">-- en la configuración de la copia</span>
+recovery_target_<select data-ok="name" data-pista="el objetivo tiene un nombre, no una hora." aria-label="Completa el código"><option value="">¿?</option><option>time</option><option>name</option><option>xid</option></select> =
+  <span class="str">'antes_del_error'</span></code></pre>
+                <div class="ficha-q frases"><label><span>Archivo vacío que enciende el modo recuperación</span> <select data-ok="recovery.signal" data-pista="es la señal de recuperación." aria-label="Archivo de recuperación"><option value="">¿?</option><option>recovery.signal</option><option>backup_label</option><option>pg_hba.conf</option></select></label></div></div>
+            <div class="pila entra"><pre class="codigo chico" ><code><span class="kw">DELETE</span> <span class="kw">FROM</span> clientes
+<span class="kw">WHERE</span> ciudad = <span class="str">'Montería'</span>;
+<span class="cm">-- ERROR: violates foreign key constraint</span></code></pre>
+                <div class="ficha-q columna"><label>¿Por qué falló ese borrado? <select data-ok="Hay otras tablas que apuntan a esos clientes" data-pista="foreign key es clave foránea." aria-label="Por qué falló el DELETE"><option value="">¿?</option><option>No hay clientes en Montería</option><option>Hay otras tablas que apuntan a esos clientes</option><option>Falta espacio en el disco</option></select></label>
+                <label>El servidor recuperado dice «timeline 2». ¿Qué significa? <select data-ok="La historia sigue por un camino nuevo" data-pista="en ese servidor, el error nunca pasó." aria-label="Qué es la timeline 2"><option value="">¿?</option><option>Hubo dos errores</option><option>La historia sigue por un camino nuevo</option><option>Faltan dos archivos</option></select></label></div></div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m2"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m2" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="shield-check"></i> Misión 3 · Política de respaldo</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Un consultorio acepta perder máximo <b>15 minutos</b> de datos y estar <b>2 horas</b> sin sistema. Arma su política.</p>
+        <div data-huecos="m3">
+            <div class="dos">
+                <div class="ficha-q frases entra">
+                    <label><span>Copia física completa</span> <select data-ok="Cada domingo en la noche" data-pista="debe ser regular y en una hora tranquila." aria-label="Copia física completa"><option value="">¿?</option><option>Una vez al año</option><option>Cada domingo en la noche</option><option>Cuando alguien se acuerde</option></select></label>
+                    <label><span>Enviar el WAL, como máximo, cada…</span> <select data-ok="15 minutos" data-pista="mira cuántos datos acepta perder." aria-label="Frecuencia del WAL"><option value="">¿?</option><option>1 día</option><option>15 minutos</option><option>1 semana</option></select></label>
+                    <label><span>¿Dónde se guardan?</span> <select data-ok="Servidor, NAS y nube cifrada" data-pista="cuenta: tres copias, dos medios, una fuera." aria-label="Ubicación de las copias"><option value="">¿?</option><option>Servidor, NAS y nube cifrada</option><option>Dos carpetas del mismo disco</option><option>Solo en el servidor</option></select></label>
+                    <label><span>¿Cómo se comprueba el tiempo?</span> <select data-ok="Restaurando y midiendo cada mes" data-pista="solo se sabe haciéndolo con reloj en mano." aria-label="Comprobación del RTO"><option value="">¿?</option><option>Mirando el tamaño del archivo</option><option>Restaurando y midiendo cada mes</option><option>Preguntando al proveedor</option></select></label>
+                </div>
+                <div class="pila entra">
+                    <div class="ficha-q frases"><label><span>¿Quién sabe hacerlo?</span> <select data-ok="Un responsable y un suplente" data-pista="¿y si esa persona está de vacaciones?" aria-label="Responsables"><option value="">¿?</option><option>Solo el ingeniero</option><option>Un responsable y un suplente</option><option>Nadie en especial</option></select></label>
+                    <label><span>El archivo de la copia tiene datos de pacientes</span> <select data-ok="Se cifra y se restringe" data-pista="una copia tiene los mismos datos que la base." aria-label="Cuidado del archivo"><option value="">¿?</option><option>Se comparte por correo</option><option>Se cifra y se restringe</option><option>No importa: es una copia</option></select></label></div>
+                    <div class="ficha-q"><p><b>Espacio.</b> Cada copia completa pesa 10 GB. Se guardan 5 semanales y 12 mensuales.</p><p>Se necesitan <input type="text" inputmode="numeric" data-ok="170" data-pista="suma las copias (5 + 12) y multiplica por 10." aria-label="Gigabytes necesarios" autocomplete="off"> GB para las completas.</p></div>
+                </div>
+            </div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m3"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m3" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Reto para entregar</h2>
+        <p class="lead entra">Trabaja sobre la base del script, en tu instalación local. Entrega los comandos, las capturas y las respuestas.</p>
+        <div class="retos tres-col">
+            <div class="reto entra"><h3>Actividad 1. Respaldo y recuperación lógica</h3><ol><li>Respalda <code>sinu</code> en formato plano y personalizado, y los roles con <code>pg_dumpall --globals-only</code>. Compara tamaños e identifica las partes del archivo plano.</li><li>Simula tres desastres: borra los pedidos cancelados (primero su detalle), elimina <code>historial_precios</code> y deja vacío el correo de todos los clientes.</li><li>Recupera cada uno con la técnica adecuada y verifica, incluidas las restricciones.</li></ol><p><b>Producto esperado:</b> comandos, capturas y una tabla con desastre, técnica usada y verificación.</p></div>
+            <div class="reto entra"><h3>Actividad 2. Recuperación a un punto en el tiempo</h3><ol><li>Activa el archivado del WAL y toma una copia base con pg_basebackup.</li><li>Registra un pedido, crea el punto <code>antes_del_error</code> e intenta borrar los clientes de Montería. Explica por qué falla. Luego provoca un error que sí se ejecute.</li><li>Recupera en otra carpeta y otro puerto con <code>recovery_target_name</code>. Demuestra que el pedido existe y el error no ocurrió.</li></ol><p><b>Producto esperado:</b> configuración, fragmentos del registro, consultas y explicación de la nueva timeline.</p></div>
+            <div class="reto entra"><h3>Actividad 3. Política de respaldo para un caso real</h3><p>Elige una organización que conozcas y entrevista a alguien para definir el RPO y el RTO. Calcula el almacenamiento de un año.</p><p>Completa una tabla con requerimientos, copias, ubicación, retención, verificación y responsables. Escribe el procedimiento de recuperación paso a paso, para que otra persona pueda seguirlo.</p><p><b>Producto esperado:</b> documento de política y procedimiento (máximo cuatro páginas).</p></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 5. EVALUACIÓN (las preguntas están en ova.js) ============ -->
+<section id="evaluacion" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
+    <p class="lead entra">Son 8 preguntas sobre copias, restauración y viajes al segundo exacto.</p>
+    <div class="quiz" data-quiz>
+        <div class="quiz-puntos" data-quiz-puntos></div>
+        <div class="quiz-tarjeta" data-quiz-tarjeta></div>
+    </div>
+</section>
+
+<!-- ============ 6. RECURSOS ============ -->
+<section id="recursos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Recursos para practicar y profundizar</h2>
+    <p class="lead entra">Escanea el código o abre el enlace.</p>
+    <ul class="recursos">
+        <li class="entra">
+            <img src="img/qr-script.png" alt="Código QR de Script de Distribuidora Sinú" loading="lazy">
+            <div><h3>Script de Distribuidora Sinú</h3><p>La base de datos de la unidad 3, con los contactos y el usuario de cada empleado, para PostgreSQL 18. Todos los datos son ficticios.</p>
+            <a href="recursos/bd_distribuidora_sinu_u3.sql" download>Descargar el script <i class="ico" data-icono="file-text"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-respaldo.png" alt="Código QR de Copias de seguridad y restauración (PostgreSQL 18)" loading="lazy">
+            <div><h3>Copias de seguridad y restauración (PostgreSQL 18)</h3><p>La documentación oficial, con todas las formas de respaldar, en inglés.</p>
+            <a href="https://www.postgresql.org/docs/18/backup.html" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-pitr.png" alt="Código QR de Archivado continuo y PITR" loading="lazy">
+            <div><h3>Archivado continuo y PITR</h3><p>Cómo volver a un punto en el tiempo, en inglés.</p>
+            <a href="https://www.postgresql.org/docs/18/continuous-archiving.html" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+    </ul>
+</section>
+
+<!-- ============ 7. BIBLIOGRAFÍA + CRÉDITOS ============ -->
+<section id="bibliografia" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
+    <ul class="biblio">
+        <li class="entra">Elmasri, R., &amp; Navathe, S. B. (2016). <i>Fundamentals of database systems</i> (7.ª ed.). Pearson. <a href="https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777" target="_blank" rel="noopener">https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777</a></li>
+        <li class="entra">Kleppmann, M. (2017). <i>Designing data-intensive applications: The big ideas behind reliable, scalable, and maintainable systems</i>. O'Reilly Media. <a href="https://dataintensive.net/" target="_blank" rel="noopener">https://dataintensive.net/</a></li>
+        <li class="entra">Oracle. (s. f.). <i>MySQL 8.4 reference manual: mysqldump — A database backup program</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html" target="_blank" rel="noopener">https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025a). <i>PostgreSQL 18 documentation: Backup and restore</i>. <a href="https://www.postgresql.org/docs/18/backup.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/backup.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025b). <i>PostgreSQL 18 documentation: Continuous archiving and point-in-time recovery (PITR)</i>. <a href="https://www.postgresql.org/docs/18/continuous-archiving.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/continuous-archiving.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025c). <i>PostgreSQL 18 documentation: pg_basebackup</i>. <a href="https://www.postgresql.org/docs/18/app-pgbasebackup.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/app-pgbasebackup.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025d). <i>PostgreSQL 18 documentation: pg_combinebackup</i>. <a href="https://www.postgresql.org/docs/18/app-pgcombinebackup.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/app-pgcombinebackup.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025e). <i>PostgreSQL 18 documentation: pg_dump</i>. <a href="https://www.postgresql.org/docs/18/app-pgdump.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/app-pgdump.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025f). <i>PostgreSQL 18 documentation: pg_restore</i>. <a href="https://www.postgresql.org/docs/18/app-pgrestore.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/app-pgrestore.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025g). <i>PostgreSQL 18 documentation: Write-ahead logging (WAL)</i>. <a href="https://www.postgresql.org/docs/18/wal-intro.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/wal-intro.html</a></li>
+        <li class="entra">Silberschatz, A., Korth, H. F., &amp; Sudarshan, S. (2020). <i>Database system concepts</i> (7.ª ed.). McGraw-Hill. <a href="https://www.db-book.com/" target="_blank" rel="noopener">https://www.db-book.com/</a></li>
+    </ul>
+    <footer class="creditos entra">
+        <p>Creado por:</p>
+        <p class="creditos-cintia">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
+        <p>Universidad de Córdoba</p>
+    </footer>
+</section>
+
+</div>
+</div>
+
+<script src="../../../../../comun/vendor/reveal/reveal.js"></script>
+<script src="../../../../../comun/vendor/gsap/gsap.min.js"></script>
+<script src="../../../../../comun/iconos.js"></script>
+<script src="../../../../../comun/motor.js"></script>
+<script src="ova.js"></script>
+<script src="https://elens.ecodestudio.dev/elens.js"></script>
+</body>
+</html>
