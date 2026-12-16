@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 44 | 0 | 0 | 114 | ▰▰▰▱▱▱▱▱▱▱ 28 % |
+| Técnico | 158 | 47 | 0 | 0 | 111 | ▰▰▰▱▱▱▱▱▱▱ 30 % |
 | Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 141 | 49 | 0 | 141 | ▰▰▰▰▰▰▱▱▱▱ 57 % |
+| **Total** | 331 | 144 | 49 | 0 | 138 | ▰▰▰▰▰▰▱▱▱▱ 58 % |
 
 ## Avance por materia
 
@@ -40,7 +40,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Habilidades comunicativas II | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Inglés Técnico II | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Programación Web I – Backend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 3 | Innovación y emprendimiento digital | taller | 8 | 0 | 0 | 8 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Innovación y emprendimiento digital | taller | 8 | 3 | 0 | 5 | ▰▰▰▰▱▱▱▱▱▱ 38 % |
 | 3 | Programación Web II – Backend | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Proyecto Web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 0 | 0 | 14 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
@@ -280,13 +280,13 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · Innovación y emprendimiento digital · 0 de 8</summary>
+<summary>Semestre 3 · Innovación y emprendimiento digital · 3 de 8</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Creatividad e innovación para resolver problemas | `creatividad-innovacion-resolver-problemas` | Pendiente |
-| 1 | Diseño de la propuesta de valor | `diseno-propuesta-de-valor` | Pendiente |
-| 1 | Transformación digital y tendencias tecnológicas | `transformacion-digital-tendencias-tecnologicas` | Pendiente |
+| 1 | Creatividad e innovación para resolver problemas | `creatividad-innovacion-resolver-problemas` | Migrado |
+| 1 | Diseño de la propuesta de valor | `diseno-propuesta-de-valor` | Migrado |
+| 1 | Transformación digital y tendencias tecnológicas | `transformacion-digital-tendencias-tecnologicas` | Migrado |
 | 2 | Gestión ágil de proyectos con Scrum | `gestion-agil-proyectos-scrum` | Pendiente |
 | 2 | Lean Startup y Lean Canvas | `lean-startup-lean-canvas` | Pendiente |
 | 2 | Marketing digital y branding | `marketing-digital-branding` | Pendiente |
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**190 de 331 OVAs en el formato nuevo (57 %).**
+**193 de 331 OVAs en el formato nuevo (58 %).**
