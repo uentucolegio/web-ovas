@@ -140,9 +140,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 3**
 
-- [Guía de sucesiones matemáticas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-3/sucesiones/)
 - [Propiedades de los números reales y complejos (numeros-reales-complejos)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-3/numeros-reales-complejos/)
 - [Series aritméticas y geométricas (series-aritmeticas-geometricas)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-3/series-aritmeticas-geometricas/)
+- [Sucesiones matemáticas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-3/sucesiones/)
 
 ### Semestre 2
 

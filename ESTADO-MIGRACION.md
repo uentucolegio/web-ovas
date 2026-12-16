@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 73 | 0 | 0 | 85 | ▰▰▰▰▰▱▱▱▱▱ 46 % |
+| Técnico | 158 | 76 | 0 | 0 | 82 | ▰▰▰▰▰▱▱▱▱▱ 48 % |
 | Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 170 | 49 | 0 | 112 | ▰▰▰▰▰▰▰▱▱▱ 66 % |
+| **Total** | 331 | 173 | 49 | 0 | 109 | ▰▰▰▰▰▰▰▱▱▱ 67 % |
 
 ## Avance por materia
 
@@ -33,7 +33,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Habilidades comunicativas I | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Inglés Técnico I | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Introducción a la programación web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 1 | Matemática Básica | pizarra | 10 | 7 | 0 | 3 | ▰▰▰▰▰▰▰▱▱▱ 70 % |
+| 1 | Matemática Básica | pizarra | 10 | 10 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Base de datos | laboratorio | 8 | 1 | 0 | 7 | ▰▱▱▱▱▱▱▱▱▱ 13 % |
 | 2 | Diseño de interfaces de usuario – Frontend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Estadística y probabilidad | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -163,7 +163,7 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Matemática Básica · 7 de 10</summary>
+<summary>Semestre 1 · Matemática Básica · 10 de 10</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
@@ -174,9 +174,9 @@ Abre una materia para ver el estado de cada OVA.
 | 2 | Operaciones con conjuntos y relaciones | `operaciones-conjuntos-relaciones` | Migrado |
 | 2 | Principios de lógica proposicional | `proposiciones-logicas` | Migrado |
 | 2 | Tablas de verdad | `tablas-de-verdad` | Migrado |
-| 3 | Propiedades de los números reales y complejos | `numeros-reales-complejos` | Pendiente |
-| 3 | Series aritméticas y geométricas | `series-aritmeticas-geometricas` | Pendiente |
-| 3 | Guía de sucesiones matemáticas | `sucesiones` | Pendiente |
+| 3 | Propiedades de los números reales y complejos | `numeros-reales-complejos` | Migrado |
+| 3 | Series aritméticas y geométricas | `series-aritmeticas-geometricas` | Migrado |
+| 3 | Sucesiones matemáticas | `sucesiones` | Migrado |
 
 </details>
 
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**219 de 331 OVAs en el formato nuevo (66 %).**
+**222 de 331 OVAs en el formato nuevo (67 %).**
