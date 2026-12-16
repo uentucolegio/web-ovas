@@ -141,8 +141,8 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 3**
 
 - [Guía de sucesiones matemáticas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-3/sucesiones/)
-- [Propiedades de los números reales y complejos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-3/numeros-reales-complejos/)
-- [Series aritméticas y geométricas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-3/series-aritmeticas-geometricas/)
+- [Propiedades de los números reales y complejos (numeros-reales-complejos)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-3/numeros-reales-complejos/)
+- [Series aritméticas y geométricas (series-aritmeticas-geometricas)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-3/series-aritmeticas-geometricas/)
 
 ### Semestre 2
 
@@ -377,14 +377,14 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Álgebra Lineal para Desarrolladores](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-1/algebra-lineal-desarrolladores/)
-- [Operaciones con Vectores y Matrices](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-1/operaciones-vectores-matrices/)
-- [Vectores y Matrices en el Desarrollo de Software](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-1/vectores-matrices/)
+- [Álgebra lineal para desarrolladores](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-1/algebra-lineal-desarrolladores/)
+- [Operaciones con vectores y matrices](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-1/operaciones-vectores-matrices/)
+- [Vectores y matrices en el desarrollo de software](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-1/vectores-matrices/)
 
 **Unidad 2**
 
 - [Matrices inversas y determinantes](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-2/matrices-inversas-determinantes/)
-- [Metodo de Gauss y Gauss Jordan](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-2/gauss-gauss-jordan/)
+- [Método de Gauss y Gauss-Jordan](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-2/gauss-gauss-jordan/)
 - [Sistemas de ecuaciones lineales](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/algebra-lineal/unidad-2/sistemas-ecuaciones-lineales/)
 
 **Unidad 3**
@@ -460,9 +460,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Ecuaciones y Desigualdades en Software](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-1/ecuaciones-desigualdades/)
-- [Funciones para el Desarrollo de Software](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-1/funciones/)
-- [Sistemas de Ecuaciones en Software](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-1/sistemas-ecuaciones/)
+- [Ecuaciones y desigualdades en software](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-1/ecuaciones-desigualdades/)
+- [Funciones para el desarrollo de software](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-1/funciones/)
+- [Sistemas de ecuaciones en software](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-1/sistemas-ecuaciones/)
 
 **Unidad 2**
 
@@ -472,9 +472,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 3**
 
-- [Propiedades de los numeros reales y complejos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-3/numeros-reales-complejos/)
-- [Series aritmeticas y geometricas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-3/series-aritmeticas-geometricas/)
-- [Sucesiones y limites](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-3/sucesiones-limites/)
+- [Propiedades de los números reales y complejos (numeros-reales-complejos)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-3/numeros-reales-complejos/)
+- [Series aritméticas y geométricas (series-aritmeticas-geometricas)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-3/series-aritmeticas-geometricas/)
+- [Sucesiones y límites](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-3/sucesiones-limites/)
 
 #### Introducción a la lógica de programación  ·  9 OVAs
 

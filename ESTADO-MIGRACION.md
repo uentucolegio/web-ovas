@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 44 | 0 | 0 | 114 | ▰▰▰▱▱▱▱▱▱▱ 28 % |
-| Tecnólogo | 173 | 79 | 49 | 0 | 45 | ▰▰▰▰▰▰▰▱▱▱ 74 % |
-| **Total** | 331 | 123 | 49 | 0 | 159 | ▰▰▰▰▰▱▱▱▱▱ 52 % |
+| Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
+| **Total** | 331 | 141 | 49 | 0 | 141 | ▰▰▰▰▰▰▱▱▱▱ 57 % |
 
 ## Avance por materia
 
@@ -50,11 +50,11 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Semestre | Materia | Familia | OVAs | Hechos | En borrador | Pendientes | Avance |
 |---:|---|---|---:|---:|---:|---:|---|
-| 1 | Álgebra Lineal | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Álgebra Lineal | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Aprendizaje autónomo | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Arquitectura de sistemas de información | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Competencias comunicativas | taller | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 1 | Fundamentos matemáticos | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Fundamentos matemáticos | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Introducción a la lógica de programación | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 2 | Base de datos 1 | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Electiva libre 1 | laboratorio | 10 | 10 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -371,19 +371,19 @@ Abre una materia para ver el estado de cada OVA.
 ### Tecnólogo
 
 <details>
-<summary>Semestre 1 · Álgebra Lineal · 0 de 9</summary>
+<summary>Semestre 1 · Álgebra Lineal · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Álgebra Lineal para Desarrolladores | `algebra-lineal-desarrolladores` | Pendiente |
-| 1 | Operaciones con Vectores y Matrices | `operaciones-vectores-matrices` | Pendiente |
-| 1 | Vectores y Matrices en el Desarrollo de Software | `vectores-matrices` | Pendiente |
-| 2 | Metodo de Gauss y Gauss Jordan | `gauss-gauss-jordan` | Pendiente |
-| 2 | Matrices inversas y determinantes | `matrices-inversas-determinantes` | Pendiente |
-| 2 | Sistemas de ecuaciones lineales | `sistemas-ecuaciones-lineales` | Pendiente |
-| 3 | Descomposiciones y aplicaciones del álgebra lineal | `descomposiciones-aplicaciones` | Pendiente |
-| 3 | Estructura espectral de matrices | `estructura-espectral-matrices` | Pendiente |
-| 3 | Transformaciones lineales y su representación matricial | `transformaciones-lineales` | Pendiente |
+| 1 | Álgebra lineal para desarrolladores | `algebra-lineal-desarrolladores` | Migrado |
+| 1 | Operaciones con vectores y matrices | `operaciones-vectores-matrices` | Migrado |
+| 1 | Vectores y matrices en el desarrollo de software | `vectores-matrices` | Migrado |
+| 2 | Método de Gauss y Gauss-Jordan | `gauss-gauss-jordan` | Migrado |
+| 2 | Matrices inversas y determinantes | `matrices-inversas-determinantes` | Migrado |
+| 2 | Sistemas de ecuaciones lineales | `sistemas-ecuaciones-lineales` | Migrado |
+| 3 | Descomposiciones y aplicaciones del álgebra lineal | `descomposiciones-aplicaciones` | Migrado |
+| 3 | Estructura espectral de matrices | `estructura-espectral-matrices` | Migrado |
+| 3 | Transformaciones lineales y su representación matricial | `transformaciones-lineales` | Migrado |
 
 </details>
 
@@ -442,19 +442,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Fundamentos matemáticos · 0 de 9</summary>
+<summary>Semestre 1 · Fundamentos matemáticos · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Ecuaciones y Desigualdades en Software | `ecuaciones-desigualdades` | Pendiente |
-| 1 | Funciones para el Desarrollo de Software | `funciones` | Pendiente |
-| 1 | Sistemas de Ecuaciones en Software | `sistemas-ecuaciones` | Pendiente |
-| 2 | Diagramas de Venn | `diagramas-de-venn` | Pendiente |
-| 2 | Lógica proposicional y tablas de verdad | `logica-proposicional-tablas-verdad` | Pendiente |
-| 2 | Operaciones con conjuntos y relaciones | `operaciones-conjuntos-relaciones` | Pendiente |
-| 3 | Propiedades de los numeros reales y complejos | `numeros-reales-complejos` | Pendiente |
-| 3 | Series aritmeticas y geometricas | `series-aritmeticas-geometricas` | Pendiente |
-| 3 | Sucesiones y limites | `sucesiones-limites` | Pendiente |
+| 1 | Ecuaciones y desigualdades en software | `ecuaciones-desigualdades` | Migrado |
+| 1 | Funciones para el desarrollo de software | `funciones` | Migrado |
+| 1 | Sistemas de ecuaciones en software | `sistemas-ecuaciones` | Migrado |
+| 2 | Diagramas de Venn | `diagramas-de-venn` | Migrado |
+| 2 | Lógica proposicional y tablas de verdad | `logica-proposicional-tablas-verdad` | Migrado |
+| 2 | Operaciones con conjuntos y relaciones | `operaciones-conjuntos-relaciones` | Migrado |
+| 3 | Propiedades de los números reales y complejos | `numeros-reales-complejos` | Migrado |
+| 3 | Series aritméticas y geométricas | `series-aritmeticas-geometricas` | Migrado |
+| 3 | Sucesiones y límites | `sucesiones-limites` | Migrado |
 
 </details>
 
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**172 de 331 OVAs en el formato nuevo (52 %).**
+**190 de 331 OVAs en el formato nuevo (57 %).**
