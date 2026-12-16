@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Agregación, GROUP BY y HAVING</title>
+    <!-- Formato de diapositivas · Familia Laboratorio de código -->
+    <link rel="stylesheet" href="../../../../../comun/vendor/fuentes/fuentes.css">
+    <link rel="stylesheet" href="../../../../../comun/vendor/reveal/reveal.css">
+    <link rel="stylesheet" href="../../../../../comun/familias/laboratorio.css">
+    <link rel="stylesheet" href="ova.css">
+</head>
+<body>
+
+<header class="barra">
+    <img src="img/logo.webp" alt="Logo CINTIA" class="barra-logo">
+    <div class="barra-titulo">
+        <span>Bases de Datos II · Unidad 1</span>
+        <strong>Agregación, GROUP BY y HAVING</strong>
+    </div>
+    <nav class="barra-nav" aria-label="Secciones del OVA">
+        <button type="button" data-ir="0" aria-label="Introducción"><i class="ico" data-icono="rocket"></i><em>Introducción</em></button>
+        <button type="button" data-ir="1" aria-label="Objetivos"><i class="ico" data-icono="target"></i><em>Objetivos</em></button>
+        <button type="button" data-ir="2" aria-label="Contenido"><i class="ico" data-icono="book-open"></i><em>Contenido</em></button>
+        <button type="button" data-ir="3" aria-label="Actividades"><i class="ico" data-icono="pencil-line"></i><em>Actividades</em></button>
+        <button type="button" data-ir="4" aria-label="Evaluación"><i class="ico" data-icono="list-checks"></i><em>Evaluación</em></button>
+        <button type="button" data-ir="5" aria-label="Recursos"><i class="ico" data-icono="paperclip"></i><em>Recursos</em></button>
+        <button type="button" data-ir="6" aria-label="Bibliografía"><i class="ico" data-icono="book-marked"></i><em>Bibliografía</em></button>
+    </nav>
+</header>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ 1. INTRODUCCIÓN ============ -->
+<section id="introduccion">
+
+    <section class="portada" data-anim="portada">
+        <div class="portada-grid">
+            <div>
+                <p class="etiqueta entra">Tecnólogo · Semestre 3 · Bases de Datos II</p>
+                <h1 class="titulo-xl entra">Agrupar para <span class="resalta">decidir</span></h1>
+                <p class="lead entra">Nadie decide mirando mil filas. Aprende a convertir el detalle en respuestas: cuánto se vendió, quién compra más, qué categoría deja más dinero.</p>
+                <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
+            </div>
+            <pre class="codigo portada-codigo" aria-label="Consulta SQL de ejemplo"><code><span class="kw">SELECT</span> estado,
+       <span class="kw">COUNT</span>(*) <span class="kw">AS</span> pedidos
+<span class="kw">FROM</span> pedidos
+<span class="kw">GROUP</span> <span class="kw">BY</span> estado;
+<span class="cm">-- de 10 filas a 3 respuestas</span></code></pre>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="lightbulb"></i> ¿Para qué sirve agrupar datos?</h2>
+        <p class="lead entra">Resumir es elegir qué mirar. Una buena consulta de resumen cambia una lista larga por una sola respuesta.</p>
+        <div class="tarjetas-3">
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="smartphone"></i></span><h3>En tu celular</h3><p>El resumen de gastos del mes o el tiempo de uso por aplicación son sumas agrupadas.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="chart-column"></i></span><h3>En el trabajo</h3><p>Todo tablero de ventas, notas o inventario parte de consultas con GROUP BY.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="map-pin"></i></span><h3>En la región</h3><p>Una distribuidora compara ventas por municipio para decidir a dónde enviar su próximo camión.</p></div>
+        </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> Sigues en <b>Distribuidora Sinú</b>. Al terminar armarás un mini tablero con subtotales por ciudad.</p>
+    </section>
+
+</section>
+
+<!-- ============ 2. OBJETIVOS ============ -->
+<section id="objetivos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
+    <ul class="objetivos">
+        <li class="entra"><i class="ico" data-icono="brain"></i><div><b>Aplicar</b> las funciones de agregación COUNT, SUM, AVG, MIN y MAX para resumir información, reconociendo cómo cada una trata los valores NULL.</div></li>
+        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Construir</b> consultas con GROUP BY y HAVING que respondan preguntas de negocio por categoría, cliente, vendedor o periodo, diferenciando con claridad el filtrado de filas (WHERE) del filtrado de grupos (HAVING).</div></li>
+        <li class="entra"><i class="ico" data-icono="puzzle"></i><div><b>Emplear</b> técnicas de agregación avanzadas, como la agregación condicional, STRING_AGG y ROLLUP, para producir reportes con subtotales y totales generales directamente desde SQL.</div></li>
+    </ul>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>7 descubrimientos</b> que suman XP.</p>
+</section>
+
+<!-- ============ 3. CONTENIDO ============ -->
+<section id="contenido">
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="sigma"></i> De diez filas a un número</h2>
+        <p class="lead entra">Toca cada función y mira cómo aplasta los diez productos en un solo valor.</p>
+        <div class="dos">
+            <div id="agr-tabla" class="entra"></div>
+            <div class="pila">
+                <div class="pestanas entra"><button type="button" class="pest " data-accion="agregado" data-v="COUNT" aria-pressed="false">COUNT</button><button type="button" class="pest " data-accion="agregado" data-v="SUM" aria-pressed="false">SUM</button><button type="button" class="pest " data-accion="agregado" data-v="AVG" aria-pressed="false">AVG</button><button type="button" class="pest " data-accion="agregado" data-v="MIN" aria-pressed="false">MIN</button><button type="button" class="pest " data-accion="agregado" data-v="MAX" aria-pressed="false">MAX</button></div>
+                <div id="agr-codigo" class="entra"></div>
+                <div class="valor-grande entra" id="agr-valor" aria-live="polite"></div>
+                <p class="explicacion entra" id="agr-texto"></p>
+            </div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="circle-help"></i> El NULL que no cuenta</h2>
+        <p class="lead entra">Tres vendedores, tres comisiones. Cambia la de Sofía y observa el promedio. <small>(Valores inventados para el ejemplo.)</small></p>
+        <div class="dos">
+            <div class="pila">
+                <div id="nul-tabla" class="entra"></div>
+                <div class="pestanas entra"><button type="button" class="pest " data-accion="comision" data-v="nulo" aria-pressed="false">Sin dato (NULL)</button><button type="button" class="pest " data-accion="comision" data-v="0" aria-pressed="false">Cero</button><button type="button" class="pest " data-accion="comision" data-v="300000" aria-pressed="false">300.000</button></div>
+            </div>
+            <div class="pila">
+                <div class="contadores entra" id="nul-cuentas" aria-live="polite"></div>
+                <p class="explicacion entra" id="nul-texto"></p>
+                <pre class="codigo chico entra" ><code><span class="cm">-- Si para ti «sin dato» significa cero, dilo:</span>
+<span class="kw">SELECT</span> <span class="kw">AVG</span>(<span class="kw">COALESCE</span>(comision, <span class="num">0</span>))
+<span class="kw">FROM</span> comisiones;</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="package"></i> La fábrica de grupos</h2>
+        <p class="lead entra">GROUP BY mete en la misma caja las filas que comparten un valor. Elige el criterio.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="fabrica" data-v="productos" aria-pressed="false">Productos por categoría</button><button type="button" class="pest " data-accion="fabrica" data-v="clientes" aria-pressed="false">Clientes por ciudad</button><button type="button" class="pest " data-accion="fabrica" data-v="pedidos" aria-pressed="false">Pedidos por estado</button></div>
+        <div class="dos ancha-izq" style="margin-top:14px">
+            <div id="fab-cajas" class="cajas entra"></div>
+            <div class="pila"><div id="fab-codigo" class="entra"></div><div id="fab-tabla" class="entra"></div></div>
+        </div>
+        <p class="explicacion entra" id="fab-texto" style="margin-top:12px" aria-live="polite"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="cpu"></i> Así piensa el motor</h2>
+        <p class="lead entra">Escribes SELECT de primero, pero la base de datos lo deja casi para el final. Síguele el rastro.</p>
+        <div class="dos ancha-izq">
+            <pre class="codigo chico entra" id="mot-codigo"><code><span class="linea" data-l="0"><span class="kw">SELECT</span> c.nombre,</span><span class="linea" data-l="1">       <span class="kw">SUM</span>(d.cantidad * d.precio_unitario) <span class="kw">AS</span> total</span><span class="linea" data-l="2"><span class="kw">FROM</span> clientes c</span><span class="linea" data-l="3"><span class="kw">JOIN</span> pedidos p <span class="kw">ON</span> p.id_cliente = c.id_cliente</span><span class="linea" data-l="4"><span class="kw">JOIN</span> detalle_pedido d <span class="kw">ON</span> d.id_pedido = p.id_pedido</span><span class="linea" data-l="5"><span class="kw">WHERE</span> p.estado &lt;&gt; <span class="str">'Cancelado'</span></span><span class="linea" data-l="6"><span class="kw">GROUP</span> <span class="kw">BY</span> c.id_cliente, c.nombre</span><span class="linea" data-l="7"><span class="kw">HAVING</span> <span class="kw">SUM</span>(d.cantidad * d.precio_unitario) &gt; <span class="num">500000</span></span><span class="linea" data-l="8"><span class="kw">ORDER</span> <span class="kw">BY</span> total <span class="kw">DESC</span>;</span></code></pre>
+            <div class="pila">
+                <div class="contadores entra" id="mot-cuentas"></div>
+                <p class="explicacion entra" id="mot-texto" aria-live="polite"></p>
+                <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="motor" ><i class="ico" data-icono="play"></i> Siguiente paso</button> <button type="button" class="btn btn-suave" data-accion="motor-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div>
+            </div>
+        </div>
+        <div class="embudo entra" id="mot-embudo"></div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="sliders-horizontal"></i> ¿WHERE o HAVING?</h2>
+        <p class="lead entra">WHERE saca filas antes de agrupar. HAVING saca grupos después. Usa los dos controles y mira a quién afecta cada uno.</p>
+        <div class="dos">
+            <div class="pila">
+                <div class="panel entra"><h3>WHERE: ¿qué pedidos cuentan?</h3><div class="pestanas entra"><button type="button" class="pest " data-accion="cancelados" data-v="si" aria-pressed="false">Todos los pedidos</button><button type="button" class="pest " data-accion="cancelados" data-v="no" aria-pressed="false">Sin cancelados</button></div></div>
+                <div class="panel entra" data-prevent-swipe><h3><label for="limite">HAVING: total mayor que <b id="lim-valor">$0</b></label></h3><input type="range" id="limite" min="0" max="1300000" step="100000" value="0" data-prevent-swipe></div>
+                <p class="explicacion entra" id="hav-texto" aria-live="polite"></p>
+            </div>
+            <div class="pila"><div id="hav-codigo" class="entra"></div><div id="hav-tabla" class="entra"></div></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="triangle-alert"></i> Totales inflados</h2>
+        <p class="lead entra">La Tienda La Esquina hizo 3 pedidos. Al unirlos con su detalle, cada pedido se repite. ¿Cuántos cuentas?</p>
+        <div class="dos">
+            <div class="pila"><div class="pestanas entra"><button type="button" class="pest codigo-btn" data-accion="inflado" data-v="filas" aria-pressed="false">COUNT(*)</button><button type="button" class="pest codigo-btn" data-accion="inflado" data-v="unicos" aria-pressed="false">COUNT(DISTINCT p.id_pedido)</button></div><div id="inf-tabla" class="entra"></div></div>
+            <div class="pila">
+                <div class="valor-grande entra" id="inf-valor" aria-live="polite"></div>
+                <p class="explicacion entra" id="inf-texto"></p>
+                <div id="inf-resumen" class="entra"></div>
+            </div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="clipboard-list"></i> Reportes con subtotales</h2>
+        <p class="lead entra">Tres técnicas para entregar un reporte terminado sin salir de SQL.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="reporte" data-v="filter" aria-pressed="false">Columnas por condición</button><button type="button" class="pest " data-accion="reporte" data-v="string" aria-pressed="false">Textos en una celda</button><button type="button" class="pest " data-accion="reporte" data-v="rollup" aria-pressed="false">Subtotales y total</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="rep-codigo" class="entra"></div><p class="explicacion entra" id="rep-texto" aria-live="polite"></p></div>
+            <div id="rep-tabla" class="entra"></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 4. ACTIVIDADES ============ -->
+<section id="actividades">
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="gamepad-2"></i> Centro de misiones</h2>
+        <p class="lead entra">Completa las misiones para ganar XP e insignias. Tu progreso se guarda en este navegador.</p>
+        <div class="centro">
+            <div class="xp-caja entra">
+                <div class="xp-cabecera"><span><i class="ico" data-icono="star"></i> Experiencia</span><span><i data-xp>0</i> / 190 XP</span></div>
+                <div class="xp-barra"><div data-xp-barra></div></div>
+                <ul class="misiones-lista">
+                    <li data-mision-estado="m1">Misión 1 · Indicadores del negocio <em>40 XP</em></li>
+                    <li data-mision-estado="m2">Misión 2 · Corrige los errores <em>40 XP</em></li>
+                    <li data-mision-estado="m3">Misión 3 · Mini tablero <em>40 XP</em></li>
+                    <li data-mision-estado="desc">Descubrimientos del contenido <em><span data-desc-numero>0</span>/7 · 70 XP</em></li>
+                </ul>
+            </div>
+            <div class="insignias">
+                <div class="insignia" data-insignia="m1"><i class="ico" data-icono="gauge"></i><b>Analista</b><small>Misión 1</small></div>
+                <div class="insignia" data-insignia="m2"><i class="ico" data-icono="scan-search"></i><b>Cazador de errores</b><small>Misión 2</small></div>
+                <div class="insignia" data-insignia="m3"><i class="ico" data-icono="chart-column"></i><b>Tablero maestro</b><small>Misión 3</small></div>
+                <div class="insignia" data-insignia="explorador"><i class="ico" data-icono="compass"></i><b>Explorador</b><small>Descubrimientos</small></div>
+            </div>
+        </div>
+        <p class="pista entra">La primera misión está en la siguiente lámina.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="gauge"></i> Misión 1 · Indicadores del negocio</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Gerencia pidió cuatro indicadores. Completa cada consulta o respuesta.</p>
+        <div class="dos" data-huecos="m1">
+            <div class="ficha-q entra"><p><b>Pedidos por estado</b></p><pre class="codigo mini" ><code><span class="kw">SELECT</span> estado, <select data-ok="COUNT(*)" data-pista="quieres saber cuántos pedidos hay en cada estado." aria-label="Completa el código"><option value="">¿?</option><option>SUM(estado)</option><option>COUNT(*)</option><option>MAX(estado)</option></select>
+<span class="kw">FROM</span> pedidos
+<span class="kw">GROUP</span> <span class="kw">BY</span> <select data-ok="estado" data-pista="se agrupa por lo que define cada fila del resultado: el estado." aria-label="Completa el código"><option value="">¿?</option><option>id_pedido</option><option>fecha</option><option>estado</option></select>;</code></pre><label>Pedidos entregados: <input type="text" inputmode="numeric" data-ok="7" data-pista="vuelve a «La fábrica de grupos» y cuenta la caja Entregado." aria-label="Pedidos entregados" autocomplete="off"></label></div>
+            <div class="ficha-q entra"><p><b>Ticket promedio por pedido entregado</b></p><pre class="codigo mini" ><code><span class="kw">SELECT</span> <select data-ok="AVG" data-pista="el ticket promedio es el promedio de los totales." aria-label="Completa el código"><option value="">¿?</option><option>AVG</option><option>COUNT</option><option>SUM</option></select>(total)
+<span class="kw">FROM</span> (<span class="kw">SELECT</span> <span class="kw">SUM</span>(d.cantidad * d.precio_unitario) <span class="kw">AS</span> total
+  <span class="kw">FROM</span> detalle_pedido d
+  <span class="kw">JOIN</span> pedidos p <span class="kw">ON</span> p.id_pedido = d.id_pedido
+  <span class="kw">WHERE</span> p.estado = <span class="str">'Entregado'</span>
+  <span class="kw">GROUP</span> <span class="kw">BY</span> <select data-ok="d.id_pedido" data-pista="primero necesitas una fila con el total de cada pedido." aria-label="Completa el código"><option value="">¿?</option><option>d.id_pedido</option><option>d.id_producto</option><option>p.estado</option></select>) t;</code></pre></div>
+            <div class="ficha-q entra"><p><b>Productos estrella</b> (pedidos entregados): Gaseosa, 60 unidades y $312.000 · Arroz, 33 y $808.500 · Café, 16 y $302.400</p>
+                <label>El más vendido en unidades: <select data-ok="Gaseosa 1.5 L" data-pista="compara solo las unidades, no el dinero." aria-label="Más vendido en unidades"><option value="">¿?</option><option>Arroz 5 kg</option><option>Café molido 500 g</option><option>Gaseosa 1.5 L</option></select></label>
+                <label>El que más dinero generó: <select data-ok="Arroz 5 kg" data-pista="ahora compara solo el dinero." aria-label="El que más dinero generó"><option value="">¿?</option><option>Arroz 5 kg</option><option>Café molido 500 g</option><option>Gaseosa 1.5 L</option></select></label></div>
+            <div class="ficha-q entra"><p><b>Salarios por cargo</b>, solo cargos con más de un empleado</p><pre class="codigo mini" ><code><span class="kw">SELECT</span> cargo, <span class="kw">AVG</span>(salario),
+       <span class="kw">MIN</span>(salario), <span class="kw">MAX</span>(salario)
+<span class="kw">FROM</span> empleados
+<span class="kw">GROUP</span> <span class="kw">BY</span> cargo
+<select data-ok="HAVING" data-pista="la condición usa un conteo, así que se aplica sobre los grupos." aria-label="Completa el código"><option value="">¿?</option><option>WHERE</option><option>HAVING</option><option>ORDER BY</option></select> <span class="kw">COUNT</span>(*) &gt; <select data-ok="1" data-pista="«más de un empleado» se escribe mayor que 1." aria-label="Completa el código"><option value="">¿?</option><option>0</option><option>1</option><option>2</option></select>;</code></pre></div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m1"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m1" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="scan-search"></i> Misión 2 · Encuentra y corrige los errores</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Cada consulta falla o engaña. Elige la corrección correcta.</p>
+        <div class="casos doble" data-casos="m2">
+            <div class="m3-caso entra" data-correcta="a" data-bien="queda una fila por ciudad: Montería 3 y las demás 1." data-mal="Montería tiene 3 clientes. ¿Qué columna no sabría cuál mostrar?"><p>Un cliente de cada ciudad… ¿cuál?</p><pre class="codigo mini" ><code><span class="kw">SELECT</span> ciudad, nombre, <span class="kw">COUNT</span>(*)
+<span class="kw">FROM</span> clientes <span class="kw">GROUP</span> <span class="kw">BY</span> ciudad;</code></pre>
+                <div><button type="button" data-opcion="a">Quitar nombre del SELECT</button><button type="button" data-opcion="b">Cambiar COUNT(*) por SUM(*)</button><button type="button" data-opcion="c">Agregar ORDER BY nombre</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="b" data-bien="WHERE actúa antes de que existan los grupos. Salen tres clientes: 1, 2 y 3." data-mal="el conteo solo existe después de agrupar. ¿Quién filtra grupos?"><p>Clientes con más de un pedido</p><pre class="codigo mini" ><code><span class="kw">SELECT</span> id_cliente, <span class="kw">COUNT</span>(*) <span class="kw">FROM</span> pedidos
+<span class="kw">WHERE</span> <span class="kw">COUNT</span>(*) &gt; <span class="num">1</span> <span class="kw">GROUP</span> <span class="kw">BY</span> id_cliente;</code></pre>
+                <div><button type="button" data-opcion="a">Poner WHERE después de GROUP BY</button><button type="button" data-opcion="b">Pasar la condición a HAVING</button><button type="button" data-opcion="c">Usar COUNT(id_cliente) en WHERE</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="c" data-bien="contar la columna ignora el NULL que dejó el LEFT JOIN: Mascotas queda en 0." data-mal="COUNT(*) cuenta filas. ¿Qué cuenta los productos que sí existen sin borrar a Mascotas?"><p>Dice que Mascotas tiene 1 producto, y no tiene</p><pre class="codigo mini" ><code><span class="kw">SELECT</span> ca.nombre, <span class="kw">COUNT</span>(*) <span class="kw">FROM</span> categorias ca
+<span class="kw">LEFT</span> <span class="kw">JOIN</span> productos pr <span class="kw">ON</span> pr.id_categoria = ca.id_categoria
+<span class="kw">GROUP</span> <span class="kw">BY</span> ca.nombre;</code></pre>
+                <div><button type="button" data-opcion="a">Cambiar LEFT por INNER JOIN</button><button type="button" data-opcion="b">Agregar DISTINCT al SELECT</button><button type="button" data-opcion="c">Usar COUNT(pr.id_producto)</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="a" data-bien="el salario se repetía por cada pedido. Filtra por cargo y Camila queda en $2.600.000." data-mal="Camila tiene 4 pedidos y gana $2.600.000. ¿Qué tabla está repitiendo su salario?"><p>Nómina de vendedores: a Camila le salen $10.400.000</p><pre class="codigo mini" ><code><span class="kw">SELECT</span> e.nombre, <span class="kw">SUM</span>(e.salario) <span class="kw">FROM</span> empleados e
+<span class="kw">JOIN</span> pedidos p <span class="kw">ON</span> p.id_empleado = e.id_empleado
+<span class="kw">GROUP</span> <span class="kw">BY</span> e.nombre;</code></pre>
+                <div><button type="button" data-opcion="a">Quitar el JOIN con pedidos</button><button type="button" data-opcion="b">Usar AVG(e.salario) y sumar después</button><button type="button" data-opcion="c">Agrupar también por p.fecha</button></div><p class="caso-nota" aria-live="polite"></p></div>
+        </div>
+        <div class="fila-centro"><p class="retro" data-retro="m2" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="chart-column"></i> Misión 3 · Mini tablero de ventas</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Estas son las ventas entregadas por ciudad y categoría. Lee el gráfico y decide qué conclusiones puede usar la gerencia.</p>
+        <div class="dos">
+            <div class="panel entra" id="tablero"></div>
+            <div class="casos" data-casos="m3">
+            <div class="m3-caso entra" data-correcta="a" data-bien="Granos suma $128.000 de sus $194.000, el 66 %." data-mal="mira qué parte ocupa Granos en la barra de San Pelayo."><p>«San Pelayo depende sobre todo de Granos».</p>
+                <div><button type="button" data-opcion="a">Válida</button><button type="button" data-opcion="b">No se sostiene</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="b" data-bien="solo sabes que esta empresa no les vendió lácteos a sus clientes de Cereté." data-mal="¿el gráfico habla de todo el municipio o de las ventas de una empresa?"><p>«En Cereté no se toman lácteos».</p>
+                <div><button type="button" data-opcion="a">Válida</button><button type="button" data-opcion="b">No se sostiene</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="a" data-bien="son $1.684.700 de $2.374.700, el 71 %." data-mal="compara la barra de Montería con la suma de todas."><p>«Montería aporta más de dos tercios de las ventas».</p>
+                <div><button type="button" data-opcion="a">Válida</button><button type="button" data-opcion="b">No se sostiene</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            </div>
+        </div>
+        <div class="fila-centro"><p class="retro" data-retro="m3" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Reto para entregar</h2>
+        <p class="lead entra">Trabaja sobre Distribuidora Sinú (el script está en Recursos). Entrega el código, el resultado y una frase que lo interprete en lenguaje de negocio.</p>
+        <div class="retos tres-col">
+            <div class="reto entra"><h3>Actividad 1. Indicadores del negocio</h3><p>Escribe una consulta para cada indicador:</p><ol><li>Número de pedidos por estado.</li><li>Ticket promedio por pedido entregado. Necesitas primero el total de cada pedido; en el tema 3 lo harás con una CTE.</li><li>Producto más vendido en unidades y producto que más dinero generó. ¿Coinciden?</li><li>Salario promedio, mínimo y máximo por cargo, solo para cargos con más de un empleado.</li></ol><p><b>Producto esperado:</b> script SQL con las cuatro consultas comentadas y una tabla resumen de resultados.</p></div>
+            <div class="reto entra"><h3>Actividad 2. Encuentra y corrige los errores</h3><p>Retoma las cuatro consultas de la misión 2. Para cada una explica el error, corrígela y muestra el resultado correcto. Ten en cuenta que la gerencia asegura que Mascotas no tiene productos y que en la última se quería la nómina de los vendedores.</p><p><b>Producto esperado:</b> cuadro de cuatro columnas: consulta original, error identificado, consulta corregida y resultado.</p></div>
+            <div class="reto entra"><h3>Actividad 3. Mini tablero de ventas</h3><p>Construye un reporte de ventas por ciudad y categoría, solo de pedidos entregados, con subtotales por ciudad y total general usando ROLLUP.</p><p>Con el resultado, haz en Excel, Google Sheets o Python un gráfico de barras apiladas y escribe tres conclusiones para la gerencia; por ejemplo, qué ciudad depende más de una sola categoría.</p><p><b>Producto esperado:</b> consulta SQL, captura del resultado, gráfico y un párrafo con las conclusiones.</p></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 5. EVALUACIÓN (las preguntas están en ova.js) ============ -->
+<section id="evaluacion" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
+    <p class="lead entra">Son 8 preguntas sobre funciones de agregación, grupos, filtros y reportes.</p>
+    <div class="quiz" data-quiz>
+        <div class="quiz-puntos" data-quiz-puntos></div>
+        <div class="quiz-tarjeta" data-quiz-tarjeta></div>
+    </div>
+</section>
+
+<!-- ============ 6. RECURSOS ============ -->
+<section id="recursos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Recursos para practicar y profundizar</h2>
+    <p class="lead entra">Escanea el código o abre el enlace.</p>
+    <ul class="recursos">
+        <li class="entra">
+            <img src="img/qr-script.png" alt="Código QR de Script de Distribuidora Sinú" loading="lazy">
+            <div><h3>Script de Distribuidora Sinú</h3><p>La base de datos de práctica, probada en PostgreSQL 18.</p>
+            <a href="recursos/bd_distribuidora_sinu.sql" download>Descargar el script <i class="ico" data-icono="file-text"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-dbfiddle.png" alt="Código QR de Editor SQL en línea DB Fiddle" loading="lazy">
+            <div><h3>Editor SQL en línea DB Fiddle</h3><p>Pega el script y prueba tus consultas sin instalar nada.</p>
+            <a href="https://www.db-fiddle.com/" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-postgresql.png" alt="Código QR de PostgreSQL 18: funciones de agregación" loading="lazy">
+            <div><h3>PostgreSQL 18: funciones de agregación</h3><p>La lista oficial de funciones para resumir, en inglés.</p>
+            <a href="https://www.postgresql.org/docs/18/functions-aggregate.html" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+    </ul>
+</section>
+
+<!-- ============ 7. BIBLIOGRAFÍA + CRÉDITOS ============ -->
+<section id="bibliografia" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
+    <ul class="biblio">
+        <li class="entra">Beaulieu, A. (2020). <i>Learning SQL: Generate, manipulate, and retrieve data</i> (3.ª ed.). O'Reilly Media.</li>
+        <li class="entra">Elmasri, R., &amp; Navathe, S. B. (2016). <i>Fundamentals of database systems</i> (7.ª ed.). Pearson. <a href="https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777" target="_blank" rel="noopener">https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777</a></li>
+        <li class="entra">Molinaro, A., &amp; de Graaf, R. (2020). <i>SQL cookbook: Query solutions and techniques for all SQL users</i> (2.ª ed.). O'Reilly Media.</li>
+        <li class="entra">Oracle. (s. f.). <i>MySQL 8.4 reference manual: MySQL handling of GROUP BY</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://dev.mysql.com/doc/refman/8.4/en/group-by-handling.html" target="_blank" rel="noopener">https://dev.mysql.com/doc/refman/8.4/en/group-by-handling.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025a). <i>PostgreSQL 18 documentation: Aggregate functions (tutorial)</i>. <a href="https://www.postgresql.org/docs/18/tutorial-agg.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/tutorial-agg.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025b). <i>PostgreSQL 18 documentation: Aggregate functions</i>. <a href="https://www.postgresql.org/docs/18/functions-aggregate.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/functions-aggregate.html</a></li>
+        <li class="entra">Silberschatz, A., Korth, H. F., &amp; Sudarshan, S. (2020). <i>Database system concepts</i> (7.ª ed.). McGraw-Hill. <a href="https://www.db-book.com/" target="_blank" rel="noopener">https://www.db-book.com/</a></li>
+        <li class="entra">Winand, M. (s. f.). <i>Modern SQL</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://modern-sql.com/" target="_blank" rel="noopener">https://modern-sql.com/</a></li>
+    </ul>
+    <footer class="creditos entra">
+        <p>Creado por:</p>
+        <p class="creditos-cintia">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
+        <p>Universidad de Córdoba</p>
+    </footer>
+</section>
+
+</div>
+</div>
+
+<script src="../../../../../comun/vendor/reveal/reveal.js"></script>
+<script src="../../../../../comun/vendor/gsap/gsap.min.js"></script>
+<script src="../../../../../comun/iconos.js"></script>
+<script src="../../../../../comun/motor.js"></script>
+<script src="ova.js"></script>
+<script src="https://elens.ecodestudio.dev/elens.js"></script>
+</body>
+</html>

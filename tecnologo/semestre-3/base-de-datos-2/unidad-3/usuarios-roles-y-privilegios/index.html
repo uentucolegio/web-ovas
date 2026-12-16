@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Usuarios, roles y privilegios</title>
+    <!-- Formato de diapositivas · Familia Laboratorio de código -->
+    <link rel="stylesheet" href="../../../../../comun/vendor/fuentes/fuentes.css">
+    <link rel="stylesheet" href="../../../../../comun/vendor/reveal/reveal.css">
+    <link rel="stylesheet" href="../../../../../comun/familias/laboratorio.css">
+    <link rel="stylesheet" href="ova.css">
+</head>
+<body>
+
+<header class="barra">
+    <img src="img/logo.webp" alt="Logo CINTIA" class="barra-logo">
+    <div class="barra-titulo">
+        <span>Bases de Datos II · Unidad 3</span>
+        <strong>Usuarios y privilegios</strong>
+    </div>
+    <nav class="barra-nav" aria-label="Secciones del OVA">
+        <button type="button" data-ir="0" aria-label="Introducción"><i class="ico" data-icono="rocket"></i><em>Introducción</em></button>
+        <button type="button" data-ir="1" aria-label="Objetivos"><i class="ico" data-icono="target"></i><em>Objetivos</em></button>
+        <button type="button" data-ir="2" aria-label="Contenido"><i class="ico" data-icono="book-open"></i><em>Contenido</em></button>
+        <button type="button" data-ir="3" aria-label="Actividades"><i class="ico" data-icono="pencil-line"></i><em>Actividades</em></button>
+        <button type="button" data-ir="4" aria-label="Evaluación"><i class="ico" data-icono="list-checks"></i><em>Evaluación</em></button>
+        <button type="button" data-ir="5" aria-label="Recursos"><i class="ico" data-icono="paperclip"></i><em>Recursos</em></button>
+        <button type="button" data-ir="6" aria-label="Bibliografía"><i class="ico" data-icono="book-marked"></i><em>Bibliografía</em></button>
+    </nav>
+</header>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ 1. INTRODUCCIÓN ============ -->
+<section id="introduccion">
+
+    <section class="portada" data-anim="portada">
+        <div class="portada-grid">
+            <div>
+                <p class="etiqueta entra">Tecnólogo · Semestre 3 · Bases de Datos II</p>
+                <h1 class="titulo-xl entra">Cada quien con su <span class="resalta">llave</span></h1>
+                <p class="lead entra">En una tienda, no todos tienen la llave de la caja. En una base de datos tampoco. Aprende a repartir las llaves.</p>
+                <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
+            </div>
+            <pre class="codigo portada-codigo" aria-label="Código de ejemplo"><code><span class="kw">SET</span> <span class="kw">ROLE</span> camila;
+
+<span class="kw">SELECT</span> nombre, salario
+<span class="kw">FROM</span> empleados;
+
+<span class="cm">-- ERROR:  permission denied</span>
+<span class="cm">--         for table empleados</span></code></pre>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="lightbulb"></i> ¿Para qué sirve repartir permisos?</h2>
+        <p class="lead entra">La regla se llama <b>mínimo privilegio</b>: cada persona recibe solo lo que necesita para trabajar. Ni un permiso más.</p>
+        <div class="tarjetas-3">
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="shield-check"></i></span><h3>Para limitar daños</h3><p>Si roban una clave, el ladrón solo puede hacer lo que podía esa persona.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="users"></i></span><h3>Para trabajar en orden</h3><p>El de bodega cambia el stock, pero no los precios. Cada quien en lo suyo.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="search"></i></span><h3>Para saber quién fue</h3><p>Con una cuenta por persona, siempre se sabe quién hizo cada cambio.</p></div>
+        </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> En <b>Distribuidora Sinú</b> hoy todos entran como <code>postgres</code>, que puede hacerlo todo. Tú vas a arreglarlo.</p>
+    </section>
+
+</section>
+
+<!-- ============ 2. OBJETIVOS ============ -->
+<section id="objetivos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
+    <ul class="objetivos">
+        <li class="entra"><i class="ico" data-icono="brain"></i><div><b>Diferenciar</b> los conceptos de usuario, rol, privilegio y propietario de un objeto, y explicar cómo se combinan para controlar el acceso a una base de datos.</div></li>
+        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Diseñar</b> e implementar un esquema de roles basado en el principio de mínimo privilegio, usando CREATE ROLE, GRANT y REVOKE sobre tablas, columnas y funciones.</div></li>
+        <li class="entra"><i class="ico" data-icono="puzzle"></i><div><b>Aplicar</b> mecanismos avanzados de control de acceso, como la seguridad a nivel de filas y las funciones SECURITY DEFINER, y verificar los permisos efectivos de cada usuario.</div></li>
+    </ul>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>7 descubrimientos</b> que suman XP.</p>
+</section>
+
+<!-- ============ 3. CONTENIDO ============ -->
+<section id="contenido">
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="users"></i> ¿Quién eres y qué puedes hacer?</h2>
+        <p class="lead entra">Son dos preguntas distintas. <b>Autenticar</b> es como mostrar la cédula en la puerta. <b>Autorizar</b> es decidir a qué cuartos entras.</p>
+        <div class="decide" data-decide="quien">
+            <p class="cuenta entra" id="quien-num"></p>
+            <p class="situacion entra" id="quien-caso" aria-live="polite"></p>
+            <div class="pestanas entra"><button type="button" class="pest " data-accion="quien" data-v="auten" aria-pressed="false">Autenticación: ¿quién eres?</button><button type="button" class="pest " data-accion="quien" data-v="autor" aria-pressed="false">Autorización: ¿qué puedes hacer?</button></div>
+            <p class="explicacion entra" id="quien-texto" aria-live="polite"></p>
+            <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="quien-sigue" ><i class="ico" data-icono="arrow-right"></i> Siguiente situación</button></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="briefcase"></i> Primero los roles, después las personas</h2>
+        <p class="lead entra">Un <b>rol de grupo</b> reúne los permisos de un cargo. Elige una novedad y compara cuánto trabajo da.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="roles" data-v="llega" aria-pressed="false">Sofía entra a ventas</button><button type="button" class="pest " data-accion="roles" data-v="cambia" aria-pressed="false">Jorge pasa a bodega</button><button type="button" class="pest " data-accion="roles" data-v="tabla" aria-pressed="false">Hay una tabla nueva</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><h3 class="entra">Permisos a cada persona</h3><div id="rol-sin" class="entra"></div></div>
+            <div class="pila"><h3 class="entra">Permisos al rol</h3><div id="rol-con" class="entra"></div></div>
+        </div>
+        <div class="dos" style="margin-top:12px"><div class="contadores dos-col entra" id="rol-cuentas"></div><p class="explicacion entra" id="rol-texto" aria-live="polite"></p></div>
+        <p class="nota entra">En PostgreSQL, un usuario es un rol que puede conectarse: lleva <code>LOGIN</code>. El rol de grupo lleva <code>NOLOGIN</code>.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="clipboard-list"></i> La matriz de permisos</h2>
+        <p class="lead entra">Elige un cargo y mira qué puede hacer en cada tabla.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="matriz" data-v="ven" aria-pressed="false">Vendedor</button><button type="button" class="pest " data-accion="matriz" data-v="bod" aria-pressed="false">Bodega</button><button type="button" class="pest " data-accion="matriz" data-v="ger" aria-pressed="false">Gerencia</button><button type="button" class="pest " data-accion="matriz" data-v="aud" aria-pressed="false">Auditor</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div id="mat-tabla" class="entra"></div>
+            <div class="pila"><div id="mat-codigo" class="entra"></div><p class="explicacion entra" id="mat-texto" aria-live="polite"></p></div>
+        </div>
+        <p class="nota entra">También hay permisos para borrar, vaciar, referenciar, crear disparadores y dar mantenimiento: DELETE, TRUNCATE, REFERENCES, TRIGGER y MAINTAIN.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="user-check"></i> Ponte en sus zapatos</h2>
+        <p class="lead entra">Con <code>SET ROLE</code> el administrador actúa como otra persona y prueba sus permisos. Ejecuta las seis órdenes.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="zapatos" data-v="c1" aria-pressed="false">Camila ve un precio</button><button type="button" class="pest " data-accion="zapatos" data-v="c2" aria-pressed="false">Camila cambia un precio</button><button type="button" class="pest " data-accion="zapatos" data-v="c3" aria-pressed="false">Camila ve salarios</button><button type="button" class="pest " data-accion="zapatos" data-v="c4" aria-pressed="false">Camila ve cargos</button><button type="button" class="pest " data-accion="zapatos" data-v="m1" aria-pressed="false">Mario suma stock</button><button type="button" class="pest " data-accion="zapatos" data-v="m2" aria-pressed="false">Mario cambia un precio</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="zap-codigo" class="entra"></div><pre class="consola corta entra" id="zap-consola" aria-live="polite"></pre></div>
+            <p class="explicacion entra" id="zap-texto"></p>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="chart-column"></i> El resumen sin el detalle</h2>
+        <p class="lead entra">Andrés audita las ventas: necesita los totales, pero no debe ver cada pedido. ¿Cómo se le da solo el resultado?</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="resumen" data-v="tabla" aria-pressed="false">Andrés lee la tabla</button><button type="button" class="pest " data-accion="resumen" data-v="fn" aria-pressed="false">Andrés llama la función</button><button type="button" class="pest " data-accion="resumen" data-v="cam" aria-pressed="false">Camila llama la función</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="res-codigo" class="entra"></div><pre class="consola corta entra" id="res-consola" aria-live="polite"></pre></div>
+            <div class="pila"><div class="panel entra"><h3>¿Con qué permisos se ejecuta?</h3><div id="res-flujo"></div></div><p class="explicacion entra" id="res-texto"></p></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="layers"></i> La misma consulta, distintas filas</h2>
+        <p class="lead entra">La <b>seguridad por filas</b> (RLS) agrega un filtro invisible a cada consulta, según quién la haga.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="filas" data-v="camila" aria-pressed="false">Camila</button><button type="button" class="pest " data-accion="filas" data-v="jorge" aria-pressed="false">Jorge</button><button type="button" class="pest " data-accion="filas" data-v="laura" aria-pressed="false">Laura</button><button type="button" class="pest " data-accion="filas" data-v="andres" aria-pressed="false">Andrés</button><button type="button" class="pest " data-accion="filas" data-v="otro" aria-pressed="false">Camila registra a nombre de Jorge</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="fil-codigo" class="entra"></div><pre class="codigo chico" ><code><span class="kw">CREATE</span> <span class="kw">POLICY</span> pol_vendedor_sus_pedidos
+<span class="kw">ON</span> pedidos <span class="kw">FOR</span> <span class="kw">ALL</span> <span class="kw">TO</span> rol_vendedor
+<span class="kw">USING</span> (id_empleado =
+       fn_id_empleado_de(current_user))
+<span class="kw">WITH</span> <span class="kw">CHECK</span> (id_empleado =
+       fn_id_empleado_de(current_user));</code></pre><p class="explicacion entra" id="fil-texto" aria-live="polite"></p></div>
+            <div class="pila"><p class="cuenta entra" id="fil-cuenta"></p><div id="fil-tabla" class="entra"></div></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="lock"></i> Cerrar, retirar y prever</h2>
+        <p class="lead entra">Repartir permisos también es saber quitarlos a tiempo. ¿Qué orden usas en cada caso?</p>
+        <div class="decide" data-decide="cierre">
+            <p class="cuenta entra" id="cierre-num"></p>
+            <p class="situacion entra" id="cierre-caso" aria-live="polite"></p>
+            <div class="pestanas entra"><button type="button" class="pest " data-accion="cierre" data-v="rev" aria-pressed="false">REVOKE</button><button type="button" class="pest " data-accion="cierre" data-v="nol" aria-pressed="false">ALTER ROLE … NOLOGIN</button><button type="button" class="pest " data-accion="cierre" data-v="def" aria-pressed="false">ALTER DEFAULT PRIVILEGES</button><button type="button" class="pest " data-accion="cierre" data-v="val" aria-pressed="false">VALID UNTIL</button></div>
+            <p class="explicacion entra" id="cierre-texto" aria-live="polite"></p>
+            <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="cierre-sigue" ><i class="ico" data-icono="arrow-right"></i> Siguiente situación</button></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 4. ACTIVIDADES ============ -->
+<section id="actividades">
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="gamepad-2"></i> Centro de misiones</h2>
+        <p class="lead entra">Completa las misiones para ganar XP e insignias. Tu progreso se guarda en este navegador.</p>
+        <div class="centro">
+            <div class="xp-caja entra">
+                <div class="xp-cabecera"><span><i class="ico" data-icono="star"></i> Experiencia</span><span><i data-xp>0</i> / 190 XP</span></div>
+                <div class="xp-barra"><div data-xp-barra></div></div>
+                <ul class="misiones-lista">
+                    <li data-mision-estado="m1">Misión 1 · El perfil de Diana <em>40 XP</em></li>
+                    <li data-mision-estado="m2">Misión 2 · Auditoría de permisos <em>40 XP</em></li>
+                    <li data-mision-estado="m3">Misión 3 · Proteger los contactos <em>40 XP</em></li>
+                    <li data-mision-estado="desc">Descubrimientos del contenido <em><span data-desc-numero>0</span>/7 · 70 XP</em></li>
+                </ul>
+            </div>
+            <div class="insignias">
+                <div class="insignia" data-insignia="m1"><i class="ico" data-icono="user-check"></i><b>Cerrajero</b><small>Misión 1</small></div>
+                <div class="insignia" data-insignia="m2"><i class="ico" data-icono="search"></i><b>Ojo de águila</b><small>Misión 2</small></div>
+                <div class="insignia" data-insignia="m3"><i class="ico" data-icono="shield-check"></i><b>Guardián de filas</b><small>Misión 3</small></div>
+                <div class="insignia" data-insignia="explorador"><i class="ico" data-icono="compass"></i><b>Explorador</b><small>Descubrimientos</small></div>
+            </div>
+        </div>
+        <p class="pista entra">La primera misión está en la siguiente lámina.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="user-check"></i> Misión 1 · El perfil de Diana</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Diana llega a facturación. Consulta pedidos, detalle y clientes, y cambia el estado de los pedidos. Nada más.</p>
+        <div data-huecos="m1">
+            <div class="dos">
+                <div class="pila entra"><h3>1. El rol y la persona</h3><pre class="codigo chico" ><code><span class="kw">CREATE</span> <span class="kw">ROLE</span> rol_facturacion <select data-ok="NOLOGIN" data-pista="nadie se conecta con un rol de grupo." aria-label="Completa el código"><option value="">¿?</option><option>LOGIN</option><option>NOLOGIN</option><option>SUPERUSER</option></select>;
+<span class="kw">GRANT</span> <span class="kw">USAGE</span> <span class="kw">ON</span> <span class="kw">SCHEMA</span> public
+  <span class="kw">TO</span> rol_facturacion;
+<span class="kw">GRANT</span> <select data-ok="SELECT" data-pista="solo necesita consultar." aria-label="Completa el código"><option value="">¿?</option><option>ALL PRIVILEGES</option><option>SELECT</option><option>SELECT, DELETE</option></select>
+  <span class="kw">ON</span> pedidos, detalle_pedido, clientes
+  <span class="kw">TO</span> rol_facturacion;
+<span class="kw">GRANT</span> <span class="kw">UPDATE</span> <select data-ok="(estado)" data-pista="solo puede cambiar una columna." aria-label="Completa el código"><option value="">¿?</option><option>(fecha)</option><option>en toda la tabla</option><option>(estado)</option></select>
+  <span class="kw">ON</span> pedidos <span class="kw">TO</span> rol_facturacion;
+<span class="kw">CREATE</span> <span class="kw">ROLE</span> diana <span class="kw">LOGIN</span>
+  <span class="kw">IN</span> <span class="kw">ROLE</span> <select data-ok="rol_facturacion" data-pista="debe ser miembro del rol que acabas de crear." aria-label="Completa el código"><option value="">¿?</option><option>rol_vendedor</option><option>rol_facturacion</option><option>rol_gerencia</option></select>;</code></pre></div>
+                <div class="pila entra"><h3>2. Su política de filas</h3><pre class="codigo chico" ><code><span class="kw">CREATE</span> <span class="kw">POLICY</span> pol_fact_ver <span class="kw">ON</span> pedidos
+  <span class="kw">FOR</span> <span class="kw">SELECT</span> <span class="kw">TO</span> rol_facturacion
+  <span class="kw">USING</span> (true);
+<span class="kw">CREATE</span> <span class="kw">POLICY</span> pol_fact_estado <span class="kw">ON</span> pedidos
+  <span class="kw">FOR</span> <select data-ok="UPDATE" data-pista="es la acción con la que se cambia el estado." aria-label="Completa el código"><option value="">¿?</option><option>DELETE</option><option>INSERT</option><option>UPDATE</option></select> <span class="kw">TO</span> rol_facturacion
+  <span class="kw">USING</span> (true) <span class="kw">WITH</span> <span class="kw">CHECK</span> (true);</code></pre>
+                <div class="ficha-q frases"><label><span>Sin estas políticas, ¿qué vería en pedidos?</span> <select data-ok="Ninguna fila" data-pista="pedidos tiene RLS activa: si ninguna política la incluye, no hay filas para ella." aria-label="Qué ve Diana sin políticas"><option value="">¿?</option><option>Todas las filas</option><option>Ninguna fila</option><option>Solo las suyas</option></select></label>
+                <label><span>Diana cambia la fecha de un pedido</span> <select data-ok="Negado" data-pista="revisa qué columna le diste." aria-label="Diana cambia la fecha"><option value="">¿?</option><option>Permitido</option><option>Negado</option></select></label>
+                <label><span>Diana cambia el estado a «Entregado»</span> <select data-ok="Permitido" data-pista="para eso le diste UPDATE." aria-label="Diana cambia el estado"><option value="">¿?</option><option>Negado</option><option>Permitido</option></select></label></div></div>
+            </div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m1"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m1" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="search"></i> Misión 2 · Auditoría de permisos</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Eres el auditor. Responde quién puede hacer qué y encuentra un hueco en la seguridad.</p>
+        <div class="casos doble" data-casos="m2">
+            <div class="m3-caso entra" data-correcta="b" data-bien="el vendedor solo lee productos." data-mal="repasa la matriz del vendedor."><p>¿Puede Camila actualizar productos? ¿Qué responde la base?</p><pre class="codigo mini" ><code><span class="kw">SELECT</span> has_table_privilege(<span class="str">'camila'</span>,
+  <span class="str">'productos'</span>, <span class="str">'UPDATE'</span>);</code></pre>
+                <div><button type="button" data-opcion="a">t (verdadero)</button><button type="button" data-opcion="b">f (falso)</button><button type="button" data-opcion="c">Un error</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="a" data-bien="su permiso es de una columna. Para verlo se usa has_column_privilege." data-mal="la pregunta es por la tabla completa, no por una columna."><p>Mario sí puede cambiar el stock. ¿Qué responde la base sobre toda la tabla?</p><pre class="codigo mini" ><code><span class="kw">SELECT</span> has_table_privilege(<span class="str">'mario'</span>,
+  <span class="str">'productos'</span>, <span class="str">'UPDATE'</span>);</code></pre>
+                <div><button type="button" data-opcion="a">f (falso)</button><button type="button" data-opcion="b">t (verdadero)</button><button type="button" data-opcion="c">Solo stock</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="c" data-bien="hay que unir esa vista con pg_auth_members para saber de qué roles es miembro." data-mal="¿a quién se le concedió el permiso: a ella o a su cargo?"><p>Buscas a «camila» en <code>role_table_grants</code> y no aparece ninguna fila, pero ella sí puede leer productos. ¿Por qué?</p>
+                <div><button type="button" data-opcion="a">La vista está dañada</button><button type="button" data-opcion="b">Camila es superusuaria</button><button type="button" data-opcion="c">El permiso lo tiene su rol</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="b" data-bien="ahí está el hueco: esa tabla no tiene seguridad por filas. Le falta su propia política." data-mal="la política se creó en pedidos. ¿Y en la otra tabla?"><p>Camila solo ve sus 4 pedidos. Ahora consulta <code>detalle_pedido</code>. ¿Qué ve?</p>
+                <div><button type="button" data-opcion="a">Solo las líneas de sus pedidos</button><button type="button" data-opcion="b">Las 22 líneas, de todos los vendedores</button><button type="button" data-opcion="c">Un error</button></div><p class="caso-nota" aria-live="polite"></p></div>
+        </div>
+        <div class="fila-centro"><p class="retro" data-retro="m2" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="shield-check"></i> Misión 3 · Proteger los contactos</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Cada vendedor ve nombre y teléfono de sus clientes. La gerente ve todo. El auditor, nada.</p>
+        <div data-huecos="m3">
+            <div class="dos">
+                <div class="pila entra"><pre class="codigo chico" ><code><span class="kw">GRANT</span> <span class="kw">SELECT</span> <select data-ok="(nombre, telefono)" data-pista="el vendedor no debe ver la cédula." aria-label="Completa el código"><option value="">¿?</option><option>(nombre, cedula)</option><option>(nombre, telefono)</option><option>en toda la tabla</option></select>
+  <span class="kw">ON</span> contactos <span class="kw">TO</span> rol_vendedor;
+<span class="kw">ALTER</span> <span class="kw">TABLE</span> contactos
+  <span class="kw">ENABLE</span> <span class="kw">ROW</span> <span class="kw">LEVEL</span> <span class="kw">SECURITY</span>;
+
+<span class="kw">CREATE</span> <span class="kw">POLICY</span> pol_contactos_venta
+<span class="kw">ON</span> contactos <span class="kw">FOR</span> <span class="kw">SELECT</span> <span class="kw">TO</span> rol_vendedor
+<span class="kw">USING</span> (<span class="kw">EXISTS</span> (
+  <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <select data-ok="pedidos" data-pista="busca la tabla que une a un cliente con su vendedor." aria-label="Completa el código"><option value="">¿?</option><option>productos</option><option>pedidos</option><option>cuentas</option></select> p
+  <span class="kw">WHERE</span> p.id_cliente = contactos.id_cliente
+    <span class="kw">AND</span> p.id_empleado =
+        fn_id_empleado_de(<select data-ok="current_user" data-pista="debe servir para cualquier vendedor que consulte." aria-label="Completa el código"><option value="">¿?</option><option>'camila'</option><option>current_user</option><option>id_contacto</option></select>)));
+
+<span class="kw">CREATE</span> <span class="kw">POLICY</span> pol_contactos_todo
+<span class="kw">ON</span> contactos <span class="kw">FOR</span> <span class="kw">SELECT</span>
+<span class="kw">TO</span> <select data-ok="rol_gerencia" data-pista="solo la gerente puede verlos todos." aria-label="Completa el código"><option value="">¿?</option><option>PUBLIC</option><option>rol_auditor</option><option>rol_gerencia</option></select> <span class="kw">USING</span> (true);</code></pre></div>
+                <div class="pila entra"><h3>Predice qué ve cada quien</h3>
+                <div class="caja-tabla" tabindex="0" role="region" aria-label="Pedidos por vendedor"><table class="sql ajusta"><thead><tr><th>contacto</th><th>pedidos de su tienda</th></tr></thead><tbody><tr><td>Rosa</td><td>Camila, Jorge, Sofía</td></tr><tr><td>Pedro Julio</td><td>Camila, Sofía</td></tr><tr><td>Luz Dary</td><td>Camila, Sofía</td></tr><tr><td>Ramiro</td><td>Jorge</td></tr><tr><td>Ana Lucía</td><td>Jorge</td></tr><tr><td>Héctor</td><td>ninguno</td></tr></tbody></table></div>
+                <div class="ficha-q columna"><label>Camila ve a… <select data-ok="Rosa, Pedro Julio y Luz Dary" data-pista="busca en qué tiendas aparece Camila." aria-label="Qué ve Camila"><option value="">¿?</option><option>Los seis</option><option>Rosa, Pedro Julio y Luz Dary</option><option>Rosa, Ramiro y Ana Lucía</option></select></label>
+                <label>Jorge ve a… <select data-ok="Rosa, Ramiro y Ana Lucía" data-pista="busca en qué tiendas aparece Jorge." aria-label="Qué ve Jorge"><option value="">¿?</option><option>Solo a Rosa</option><option>Rosa, Pedro Julio y Luz Dary</option><option>Rosa, Ramiro y Ana Lucía</option></select></label>
+                <label>Andrés, el auditor, recibe… <select data-ok="permission denied" data-pista="su rol nunca recibió SELECT en esa tabla. El permiso se revisa antes que la política." aria-label="Qué recibe Andrés"><option value="">¿?</option><option>Los seis contactos</option><option>Cero filas</option><option>permission denied</option></select></label></div></div>
+            </div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m3"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m3" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Reto para entregar</h2>
+        <p class="lead entra">Carga el script y conéctate con un usuario que pueda crear roles. Crea tú también el usuario de Sofía. Entrega el código, las capturas de cada prueba y tus respuestas.</p>
+        <div class="retos tres-col">
+            <div class="reto entra"><h3>Actividad 1. Un nuevo perfil: facturación</h3><ol><li>Crea <code>rol_facturacion</code> con los privilegios mínimos (privilegio por columna para el estado) y el usuario <code>diana</code>, miembro de ese rol.</li><li>Prueba con SET ROLE al menos dos acciones permitidas y tres no permitidas. Copia los mensajes de error.</li><li>pedidos tiene RLS activa: ¿qué ve Diana sin una política para su rol? Crea la que necesite y explica tu decisión.</li></ol><p><b>Producto esperado:</b> código, capturas de las pruebas y explicación.</p></div>
+            <div class="reto entra"><h3>Actividad 2. Auditoría de permisos</h3><ol><li>Muestra, para cada usuario, las tablas y privilegios que tiene por sus roles. Pista: combina <code>pg_auth_members</code> con <code>information_schema.role_table_grants</code>.</li><li>Con <code>has_table_privilege</code> verifica tres permisos y explica en qué se diferencia de la consulta anterior.</li><li>Redacta un informe corto con las debilidades del esquema y cómo las corregirías.</li></ol><p><b>Producto esperado:</b> consultas, resultados e informe.</p></div>
+            <div class="reto entra"><h3>Actividad 3. Proteger los datos de los contactos</h3><ol><li>Los vendedores solo ven nombre y teléfono de los contactos de sus clientes, la gerente ve todo y el auditor nada. Combina privilegios por columna y una política RLS.</li><li>Demuestra con SET ROLE que Camila y Jorge ven contactos distintos.</li><li>¿Qué ventajas y desventajas tendría usar una vista en lugar de RLS?</li></ol><p><b>Producto esperado:</b> código, capturas y respuesta argumentada.</p></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 5. EVALUACIÓN (las preguntas están en ova.js) ============ -->
+<section id="evaluacion" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
+    <p class="lead entra">Son 8 preguntas sobre usuarios, permisos y seguridad por filas.</p>
+    <div class="quiz" data-quiz>
+        <div class="quiz-puntos" data-quiz-puntos></div>
+        <div class="quiz-tarjeta" data-quiz-tarjeta></div>
+    </div>
+</section>
+
+<!-- ============ 6. RECURSOS ============ -->
+<section id="recursos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Recursos para practicar y profundizar</h2>
+    <p class="lead entra">Escanea el código o abre el enlace.</p>
+    <ul class="recursos">
+        <li class="entra">
+            <img src="img/qr-script.png" alt="Código QR de Script de Distribuidora Sinú" loading="lazy">
+            <div><h3>Script de Distribuidora Sinú</h3><p>La base de datos de la unidad 3, con los contactos y el usuario de cada empleado, para PostgreSQL 18. Todos los datos son ficticios.</p>
+            <a href="recursos/bd_distribuidora_sinu_u3.sql" download>Descargar el script <i class="ico" data-icono="file-text"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-roles.png" alt="Código QR de Roles de base de datos (PostgreSQL 18)" loading="lazy">
+            <div><h3>Roles de base de datos (PostgreSQL 18)</h3><p>La documentación oficial sobre usuarios y roles, en inglés.</p>
+            <a href="https://www.postgresql.org/docs/18/user-manag.html" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-filas.png" alt="Código QR de Políticas de seguridad por filas" loading="lazy">
+            <div><h3>Políticas de seguridad por filas</h3><p>Cómo crear y combinar políticas, en inglés.</p>
+            <a href="https://www.postgresql.org/docs/18/ddl-rowsecurity.html" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+    </ul>
+</section>
+
+<!-- ============ 7. BIBLIOGRAFÍA + CRÉDITOS ============ -->
+<section id="bibliografia" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
+    <ul class="biblio">
+        <li class="entra">Elmasri, R., &amp; Navathe, S. B. (2016). <i>Fundamentals of database systems</i> (7.ª ed.). Pearson. <a href="https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777" target="_blank" rel="noopener">https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777</a></li>
+        <li class="entra">Oracle. (s. f.). <i>MySQL 8.4 reference manual: Using roles</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://dev.mysql.com/doc/refman/8.4/en/roles.html" target="_blank" rel="noopener">https://dev.mysql.com/doc/refman/8.4/en/roles.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025a). <i>PostgreSQL 18 documentation: ALTER DEFAULT PRIVILEGES</i>. <a href="https://www.postgresql.org/docs/18/sql-alterdefaultprivileges.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/sql-alterdefaultprivileges.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025b). <i>PostgreSQL 18 documentation: CREATE FUNCTION</i>. <a href="https://www.postgresql.org/docs/18/sql-createfunction.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/sql-createfunction.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025c). <i>PostgreSQL 18 documentation: CREATE ROLE</i>. <a href="https://www.postgresql.org/docs/18/sql-createrole.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/sql-createrole.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025d). <i>PostgreSQL 18 documentation: Database roles</i>. <a href="https://www.postgresql.org/docs/18/user-manag.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/user-manag.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025e). <i>PostgreSQL 18 documentation: GRANT</i>. <a href="https://www.postgresql.org/docs/18/sql-grant.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/sql-grant.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025f). <i>PostgreSQL 18 documentation: Privileges</i>. <a href="https://www.postgresql.org/docs/18/ddl-priv.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/ddl-priv.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025g). <i>PostgreSQL 18 documentation: Row security policies</i>. <a href="https://www.postgresql.org/docs/18/ddl-rowsecurity.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/ddl-rowsecurity.html</a></li>
+        <li class="entra">Silberschatz, A., Korth, H. F., &amp; Sudarshan, S. (2020). <i>Database system concepts</i> (7.ª ed.). McGraw-Hill. <a href="https://www.db-book.com/" target="_blank" rel="noopener">https://www.db-book.com/</a></li>
+    </ul>
+    <footer class="creditos entra">
+        <p>Creado por:</p>
+        <p class="creditos-cintia">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
+        <p>Universidad de Córdoba</p>
+    </footer>
+</section>
+
+</div>
+</div>
+
+<script src="../../../../../comun/vendor/reveal/reveal.js"></script>
+<script src="../../../../../comun/vendor/gsap/gsap.min.js"></script>
+<script src="../../../../../comun/iconos.js"></script>
+<script src="../../../../../comun/motor.js"></script>
+<script src="ova.js"></script>
+<script src="https://elens.ecodestudio.dev/elens.js"></script>
+</body>
+</html>
