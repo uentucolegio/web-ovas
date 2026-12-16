@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 69 | 0 | 0 | 89 | ▰▰▰▰▱▱▱▱▱▱ 44 % |
+| Técnico | 158 | 73 | 0 | 0 | 85 | ▰▰▰▰▰▱▱▱▱▱ 46 % |
 | Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 166 | 49 | 0 | 116 | ▰▰▰▰▰▰▱▱▱▱ 65 % |
+| **Total** | 331 | 170 | 49 | 0 | 112 | ▰▰▰▰▰▰▰▱▱▱ 66 % |
 
 ## Avance por materia
 
@@ -33,7 +33,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Habilidades comunicativas I | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Inglés Técnico I | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Introducción a la programación web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 1 | Matemática Básica | pizarra | 10 | 3 | 0 | 7 | ▰▰▰▱▱▱▱▱▱▱ 30 % |
+| 1 | Matemática Básica | pizarra | 10 | 7 | 0 | 3 | ▰▰▰▰▰▰▰▱▱▱ 70 % |
 | 2 | Base de datos | laboratorio | 8 | 1 | 0 | 7 | ▰▱▱▱▱▱▱▱▱▱ 13 % |
 | 2 | Diseño de interfaces de usuario – Frontend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Estadística y probabilidad | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -163,17 +163,17 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Matemática Básica · 3 de 10</summary>
+<summary>Semestre 1 · Matemática Básica · 7 de 10</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
 | 1 | Ecuaciones y desigualdades lineales | `ecuaciones` | Migrado |
 | 1 | Funciones matemáticas | `funciones` | Migrado |
 | 1 | Sistemas de ecuaciones lineales | `sistemas-ecuaciones-lineales` | Migrado |
-| 2 | Diagramas de Venn | `diagramas-de-venn` | Pendiente |
-| 2 | Operaciones con Conjuntos y Relaciones | `operaciones-conjuntos-relaciones` | Pendiente |
-| 2 | Principios de Lógica Proposicional | `proposiciones-logicas` | Pendiente |
-| 2 | Tablas de Verdad | `tablas-de-verdad` | Pendiente |
+| 2 | Diagramas de Venn | `diagramas-de-venn` | Migrado |
+| 2 | Operaciones con conjuntos y relaciones | `operaciones-conjuntos-relaciones` | Migrado |
+| 2 | Principios de lógica proposicional | `proposiciones-logicas` | Migrado |
+| 2 | Tablas de verdad | `tablas-de-verdad` | Migrado |
 | 3 | Propiedades de los números reales y complejos | `numeros-reales-complejos` | Pendiente |
 | 3 | Series aritméticas y geométricas | `series-aritmeticas-geometricas` | Pendiente |
 | 3 | Guía de sucesiones matemáticas | `sucesiones` | Pendiente |
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**215 de 331 OVAs en el formato nuevo (65 %).**
+**219 de 331 OVAs en el formato nuevo (66 %).**

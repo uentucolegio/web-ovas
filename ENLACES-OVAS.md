@@ -134,9 +134,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 2**
 
 - [Diagramas de Venn (diagramas-de-venn)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-2/diagramas-de-venn/)
-- [Operaciones con Conjuntos y Relaciones](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-2/operaciones-conjuntos-relaciones/)
-- [Principios de Lógica Proposicional](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-2/proposiciones-logicas/)
-- [Tablas de Verdad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-2/tablas-de-verdad/)
+- [Operaciones con conjuntos y relaciones (operaciones-conjuntos-relaciones)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-2/operaciones-conjuntos-relaciones/)
+- [Principios de lógica proposicional](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-2/proposiciones-logicas/)
+- [Tablas de verdad](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/matematica-basica/unidad-2/tablas-de-verdad/)
 
 **Unidad 3**
 
@@ -468,7 +468,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 - [Diagramas de Venn (diagramas-de-venn)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-2/diagramas-de-venn/)
 - [Lógica proposicional y tablas de verdad](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-2/logica-proposicional-tablas-verdad/)
-- [Operaciones con conjuntos y relaciones](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-2/operaciones-conjuntos-relaciones/)
+- [Operaciones con conjuntos y relaciones (operaciones-conjuntos-relaciones)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/fundamentos-matematicos/unidad-2/operaciones-conjuntos-relaciones/)
 
 **Unidad 3**
 
