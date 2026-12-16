@@ -48,6 +48,8 @@ export const NOMBRES = {
     'requerimientos-sistemas-informacion': 'Requerimientos de sistemas de información',
   },
   'tecnologo/semestre-3': {
+    'base-de-datos-2': 'Bases de Datos II',
+    'electiva-libre-ii': 'Electiva Libre II',
     'ingles-ii': 'Inglés 2',
   },
 };

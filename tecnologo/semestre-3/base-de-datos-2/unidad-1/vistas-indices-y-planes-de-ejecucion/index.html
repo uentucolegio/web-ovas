@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Vistas, índices y planes de ejecución</title>
+    <!-- Formato de diapositivas · Familia Laboratorio de código -->
+    <link rel="stylesheet" href="../../../../../comun/vendor/fuentes/fuentes.css">
+    <link rel="stylesheet" href="../../../../../comun/vendor/reveal/reveal.css">
+    <link rel="stylesheet" href="../../../../../comun/familias/laboratorio.css">
+    <link rel="stylesheet" href="ova.css">
+</head>
+<body>
+
+<header class="barra">
+    <img src="img/logo.webp" alt="Logo CINTIA" class="barra-logo">
+    <div class="barra-titulo">
+        <span>Bases de Datos II · Unidad 1</span>
+        <strong>Vistas, índices y planes</strong>
+    </div>
+    <nav class="barra-nav" aria-label="Secciones del OVA">
+        <button type="button" data-ir="0" aria-label="Introducción"><i class="ico" data-icono="rocket"></i><em>Introducción</em></button>
+        <button type="button" data-ir="1" aria-label="Objetivos"><i class="ico" data-icono="target"></i><em>Objetivos</em></button>
+        <button type="button" data-ir="2" aria-label="Contenido"><i class="ico" data-icono="book-open"></i><em>Contenido</em></button>
+        <button type="button" data-ir="3" aria-label="Actividades"><i class="ico" data-icono="pencil-line"></i><em>Actividades</em></button>
+        <button type="button" data-ir="4" aria-label="Evaluación"><i class="ico" data-icono="list-checks"></i><em>Evaluación</em></button>
+        <button type="button" data-ir="5" aria-label="Recursos"><i class="ico" data-icono="paperclip"></i><em>Recursos</em></button>
+        <button type="button" data-ir="6" aria-label="Bibliografía"><i class="ico" data-icono="book-marked"></i><em>Bibliografía</em></button>
+    </nav>
+</header>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ 1. INTRODUCCIÓN ============ -->
+<section id="introduccion">
+
+    <section class="portada" data-anim="portada">
+        <div class="portada-grid">
+            <div>
+                <p class="etiqueta entra">Tecnólogo · Semestre 3 · Bases de Datos II</p>
+                <h1 class="titulo-xl entra">Consultas claras <span class="resalta">y veloces</span></h1>
+                <p class="lead entra">Una consulta correcta también puede ser eterna. Aprende a guardarla con nombre, a darle un atajo y a comprobar con números si mejoró.</p>
+                <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
+            </div>
+            <pre class="codigo portada-codigo" aria-label="Consulta SQL de ejemplo"><code><span class="kw">EXPLAIN</span> <span class="kw">ANALYZE</span>
+<span class="kw">SELECT</span> *
+<span class="kw">FROM</span> ventas_historico
+<span class="kw">WHERE</span> id_cliente = <span class="num">2026</span>;
+<span class="cm">-- 1.000.000 de filas…</span>
+<span class="cm">-- ¿54 ms o menos de 1 ms?</span></code></pre>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="lightbulb"></i> ¿Para qué sirve optimizar?</h2>
+        <p class="lead entra">Con 22 filas todo es rápido. Con un millón, la forma de buscar marca la diferencia entre responder y hacer esperar.</p>
+        <div class="tarjetas-3">
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="book-open"></i></span><h3>En un libro</h3><p>Para encontrar un tema no lees todas las páginas: vas al índice y saltas a la correcta.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="timer"></i></span><h3>En el trabajo</h3><p>Una pantalla que tarda en cargar suele esconder una consulta que recorre la tabla completa.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="shield-check"></i></span><h3>En la seguridad</h3><p>Una vista permite que el personal vea nombres y cargos sin ver los salarios.</p></div>
+        </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> Cierras la unidad en <b>Distribuidora Sinú</b> con un laboratorio de un millón de ventas que puedes repetir en tu computador.</p>
+    </section>
+
+</section>
+
+<!-- ============ 2. OBJETIVOS ============ -->
+<section id="objetivos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
+    <ul class="objetivos">
+        <li class="entra"><i class="ico" data-icono="brain"></i><div><b>Crear</b> vistas y vistas materializadas que simplifiquen consultas complejas, protejan columnas sensibles y centralicen la lógica de negocio, reconociendo cuándo una vista es actualizable.</div></li>
+        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Diseñar</b> índices de árbol B simples, compuestos, únicos y parciales de acuerdo con las consultas más frecuentes, entendiendo su costo en espacio y en operaciones de escritura.</div></li>
+        <li class="entra"><i class="ico" data-icono="puzzle"></i><div><b>Interpretar</b> los planes de ejecución generados con EXPLAIN y EXPLAIN ANALYZE para diagnosticar consultas lentas y comprobar, con mediciones, el efecto de un índice.</div></li>
+    </ul>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>7 descubrimientos</b> que suman XP.</p>
+</section>
+
+<!-- ============ 3. CONTENIDO ============ -->
+<section id="contenido">
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="scroll-text"></i> Una consulta con nombre</h2>
+        <p class="lead entra">Tres áreas necesitan el detalle de ventas. ¿Copias cinco JOIN tres veces o los guardas una sola?</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="vista" data-v="crear" aria-pressed="false">1. Crear la vista</button><button type="button" class="pest " data-accion="vista" data-v="usar" aria-pressed="false">2. Usarla</button><button type="button" class="pest " data-accion="vista" data-v="rapida" aria-pressed="false">3. ¿Es más rápida?</button></div>
+        <div class="dos ancha-izq" style="margin-top:14px">
+            <div id="vis-codigo" class="entra"></div>
+            <div class="pila"><p class="explicacion entra" id="vis-texto" aria-live="polite"></p><div id="vis-tabla" class="entra"></div></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="copy"></i> ¿En vivo o en foto?</h2>
+        <p class="lead entra">Una vista mira las tablas en vivo. Una vista <b>materializada</b> guarda una foto. Registra una venta y compara. <small>(La venta de $50.000 es de prueba.)</small></p>
+        <div class="fila-centro entra" style="margin:0 0 14px"><button type="button" class="btn " data-accion="vender" ><i class="ico" data-icono="plus"></i> Registrar venta de marzo</button> <button type="button" class="btn btn-suave" data-accion="refrescar" ><i class="ico" data-icono="refresh-cw"></i> REFRESH</button></div>
+        <div class="tres">
+            <div class="panel entra"><h3>Tablas base</h3><div id="fot-base"></div></div>
+            <div class="panel entra"><h3>Vista normal</h3><div id="fot-vista"></div></div>
+            <div class="panel entra"><h3>Vista materializada</h3><div id="fot-mat"></div></div>
+        </div>
+        <p class="explicacion entra" id="fot-texto" style="margin-top:14px" aria-live="polite"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="lock"></i> El portero de la vista</h2>
+        <p class="lead entra">Esta vista solo muestra clientes de Montería, y WITH CHECK OPTION cuida la puerta. Intenta cuatro cambios.</p>
+        <div class="dos">
+            <div class="pila">
+                <pre class="codigo chico entra" ><code><span class="kw">CREATE</span> <span class="kw">VIEW</span> v_clientes_monteria <span class="kw">AS</span>
+<span class="kw">SELECT</span> id_cliente, nombre, ciudad, email
+<span class="kw">FROM</span> clientes
+<span class="kw">WHERE</span> ciudad = <span class="str">'Montería'</span>
+<span class="kw">WITH</span> <span class="kw">CHECK</span> <span class="kw">OPTION</span>;</code></pre>
+                <div class="pestanas entra"><button type="button" class="pest " data-accion="portero" data-v="correo" aria-pressed="false">Cambiar el correo del cliente 7, de Montería</button><button type="button" class="pest " data-accion="portero" data-v="lorica" aria-pressed="false">Insertar una tienda de Lorica</button><button type="button" class="pest " data-accion="portero" data-v="mudar" aria-pressed="false">Mudar al cliente 2 a Cereté</button><button type="button" class="pest " data-accion="portero" data-v="ajeno" aria-pressed="false">Cambiar el correo del cliente 3, de Cereté</button></div>
+            </div>
+            <div class="pila"><div id="por-codigo" class="entra"></div><pre class="consola corta entra" id="por-consola" aria-live="polite"></pre><p class="explicacion entra" id="por-texto"></p></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="search"></i> Buscar sin recorrer todo</h2>
+        <p class="lead entra">Busca las ventas del cliente 2026 entre un millón de filas. El índice descarta casi todo en cada paso. <small>(Árbol simplificado.)</small></p>
+        <div class="dos ancha-izq">
+            <div class="btree entra" id="arb"></div>
+            <div class="pila">
+                <div class="contadores dos-col entra" id="arb-cuentas"></div>
+                <p class="explicacion entra" id="arb-texto" aria-live="polite"></p>
+                <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="arbol" ><i class="ico" data-icono="play"></i> Bajar un nivel</button> <button type="button" class="btn btn-suave" data-accion="arbol-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div>
+                <pre class="codigo chico entra" ><code><span class="kw">CREATE</span> <span class="kw">INDEX</span> idx_ventas_cliente
+<span class="kw">ON</span> ventas_historico (id_cliente);</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="list-ordered"></i> El orden sí importa</h2>
+        <p class="lead entra">El índice <code>(id_cliente, fecha)</code> está ordenado como un directorio: primero apellido, luego nombre. ¿A quién le sirve?</p>
+        <div class="dos">
+            <div class="pila">
+                <div class="pestanas entra"><button type="button" class="pest codigo-btn" data-accion="prefijo" data-v="cliente" aria-pressed="false">WHERE id_cliente = 2026</button><button type="button" class="pest codigo-btn" data-accion="prefijo" data-v="ambos" aria-pressed="false">WHERE id_cliente = 2026 AND fecha >= '2025-01-01'</button><button type="button" class="pest codigo-btn" data-accion="prefijo" data-v="fecha" aria-pressed="false">WHERE fecha = '2025-06-01'</button></div>
+                <p class="explicacion entra" id="pre-texto" aria-live="polite"></p>
+            </div>
+            <div class="pila entra"><div id="pre-tabla"></div><p class="cuenta">Un trozo del índice, con fechas de ejemplo</p></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="layers"></i> Lee un plan de abajo hacia arriba</h2>
+        <p class="lead entra">EXPLAIN muestra cómo resolvió el motor tu consulta. Empieza por lo más metido y sube: cada nodo le entrega filas al de encima.</p>
+        <div class="dos ancha-izq">
+            <pre class="codigo chico entra" id="pla-codigo"><code><span class="linea" data-l="0">HashAggregate</span><span class="linea" data-l="1">  Group Key: c.id_cliente</span><span class="linea" data-l="2">  -&gt;  Hash Join</span><span class="linea" data-l="3">        Hash Cond: (p.id_cliente = c.id_cliente)</span><span class="linea" data-l="4">        -&gt;  Hash Join</span><span class="linea" data-l="5">              Hash Cond: (d.id_pedido = p.id_pedido)</span><span class="linea" data-l="6">              -&gt;  Seq Scan on detalle_pedido d</span><span class="linea" data-l="7">              -&gt;  Hash</span><span class="linea" data-l="8">                    -&gt;  Seq Scan on pedidos p</span><span class="linea" data-l="9">        -&gt;  Hash</span><span class="linea" data-l="10">              -&gt;  Seq Scan on clientes c</span></code></pre>
+            <div class="pila">
+                <div class="contadores dos-col entra" id="pla-cuentas"></div>
+                <p class="explicacion entra" id="pla-texto" aria-live="polite"></p>
+                <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="plan" ><i class="ico" data-icono="play"></i> Siguiente nodo</button> <button type="button" class="btn btn-suave" data-accion="plan-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div>
+            </div>
+        </div>
+        <p class="nota entra">Con pocas filas, un <code>Seq Scan</code> es normal y hasta conviene. Preocúpate cuando aparezca en una tabla enorme para devolver muy poco.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="gauge"></i> Medir para creer</h2>
+        <p class="lead entra">Un millón de ventas, tres mediciones reales en PostgreSQL 18. Toca cada barra y lee qué hizo el motor.</p>
+        <div class="dos ancha-izq">
+            <div class="panel entra" id="med-barras"></div>
+            <div class="pila"><div id="med-codigo" class="entra"></div><div class="contadores dos-col entra" id="med-cuentas"></div><p class="explicacion entra" id="med-texto" aria-live="polite"></p></div>
+        </div>
+        <p class="nota entra">Tus tiempos serán parecidos, no idénticos: dependen de tu computador. Compara siempre antes y después en la misma máquina.</p>
+    </section>
+
+</section>
+
+<!-- ============ 4. ACTIVIDADES ============ -->
+<section id="actividades">
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="gamepad-2"></i> Centro de misiones</h2>
+        <p class="lead entra">Completa las misiones para ganar XP e insignias. Tu progreso se guarda en este navegador.</p>
+        <div class="centro">
+            <div class="xp-caja entra">
+                <div class="xp-cabecera"><span><i class="ico" data-icono="star"></i> Experiencia</span><span><i data-xp>0</i> / 190 XP</span></div>
+                <div class="xp-barra"><div data-xp-barra></div></div>
+                <ul class="misiones-lista">
+                    <li data-mision-estado="m1">Misión 1 · Capa de vistas <em>40 XP</em></li>
+                    <li data-mision-estado="m2">Misión 2 · Laboratorio de índices <em>40 XP</em></li>
+                    <li data-mision-estado="m3">Misión 3 · Consultas lentas <em>40 XP</em></li>
+                    <li data-mision-estado="desc">Descubrimientos del contenido <em><span data-desc-numero>0</span>/7 · 70 XP</em></li>
+                </ul>
+            </div>
+            <div class="insignias">
+                <div class="insignia" data-insignia="m1"><i class="ico" data-icono="layers"></i><b>Arquitecto de vistas</b><small>Misión 1</small></div>
+                <div class="insignia" data-insignia="m2"><i class="ico" data-icono="zap"></i><b>Índice de oro</b><small>Misión 2</small></div>
+                <div class="insignia" data-insignia="m3"><i class="ico" data-icono="gauge"></i><b>Médico de consultas</b><small>Misión 3</small></div>
+                <div class="insignia" data-insignia="explorador"><i class="ico" data-icono="compass"></i><b>Explorador</b><small>Descubrimientos</small></div>
+            </div>
+        </div>
+        <p class="pista entra">La primera misión está en la siguiente lámina.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="layers"></i> Misión 1 · Capa de vistas para la empresa</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Cada área pide algo distinto. Elige la mejor decisión.</p>
+        <div class="casos doble" data-casos="m1">
+            <div class="m3-caso entra" data-correcta="b" data-bien="así Sahagún y El Porvenir también salen en el resumen." data-mal="recuerda el tema 1: ¿qué JOIN conserva a los que no tienen pareja?"><p>Quieren un resumen con <b>todos</b> los clientes, incluso los que no han comprado. ¿Cómo unes clientes con pedidos dentro de la vista?</p>
+                <div><button type="button" data-opcion="a">INNER JOIN</button><button type="button" data-opcion="b">LEFT JOIN</button><button type="button" data-opcion="c">CROSS JOIN</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="a" data-bien="quien consulta la vista nunca ve el salario, y la tabla sigue completa." data-mal="el salario se necesita para la nómina. ¿Cómo lo escondes sin perderlo?"><p>El directorio interno debe mostrar nombre, cargo y jefe, pero no el salario.</p>
+                <div><button type="button" data-opcion="a">Vista sin la columna salario</button><button type="button" data-opcion="b">Borrar la columna salario</button><button type="button" data-opcion="c">Copiar la tabla cada mes</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="c" data-bien="rechaza cualquier cambio que saque la fila de Granos." data-mal="busca la cláusula que hace de portero."><p>El encargado de Granos solo puede tocar productos de su categoría desde su vista.</p>
+                <div><button type="button" data-opcion="a">Agregar ORDER BY</button><button type="button" data-opcion="b">Agregar DISTINCT</button><button type="button" data-opcion="c">Agregar WITH CHECK OPTION</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="b" data-bien="guarda el resultado y lo actualizas cada noche." data-mal="si aceptan datos de anoche, ¿te sirve una vista en vivo o una foto?"><p>El tablero de gerencia tarda 40 segundos y basta con datos de anoche.</p>
+                <div><button type="button" data-opcion="a">Vista normal</button><button type="button" data-opcion="b">Vista materializada con REFRESH nocturno</button><button type="button" data-opcion="c">Un índice en cada columna</button></div><p class="caso-nota" aria-live="polite"></p></div>
+        </div>
+        <div class="fila-centro"><p class="retro" data-retro="m1" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="zap"></i> Misión 2 · Laboratorio de índices</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">La consulta pide las ventas del <b>producto 3</b> en <b>enero de 2025</b>. <b>Parte 1.</b> Ordena las opciones de la mejor a la peor. <b>Parte 2.</b> Completa las conclusiones.</p>
+        <pre class="codigo chico entra" ><code><span class="kw">SELECT</span> * <span class="kw">FROM</span> ventas_historico
+<span class="kw">WHERE</span> id_producto = <span class="num">3</span> <span class="kw">AND</span> fecha <span class="kw">BETWEEN</span> <span class="str">'2025-01-01'</span> <span class="kw">AND</span> <span class="str">'2025-01-31'</span>;</code></pre>
+        <div class="entra"><div class="orden" data-orden="m2"><button type="button" class="orden-btn" data-n="3" data-pista="ayuda con enero, pero trae todos los productos. Hay opciones que descartan más.">Índice (fecha)</button><button type="button" class="orden-btn" data-n="1" data-pista="va de primero el que llega directo a las filas, sin leer de más.">Índice (id_producto, fecha)</button><button type="button" class="orden-btn" data-n="4" data-pista="es la única que obliga a leer todo.">Sin índice</button><button type="button" class="orden-btn" data-n="2" data-pista="recorre todo enero dentro del índice para separar el producto 3. ¿Hay una mejor?">Índice (fecha, id_producto)</button></div></div>
+        <div class="ficha-q entra frases" data-huecos="m2">
+            <label>En un índice compuesto va primero la columna que se compara con <select data-ok="= (igualdad)" data-pista="el mejor índice empieza por id_producto. ¿Con qué símbolo se compara?" aria-label="Columna que va primero"><option value="">¿?</option><option>= (igualdad)</option><option>BETWEEN (rango)</option></select></label>
+            <label>Cada índice nuevo hace que INSERT, UPDATE y DELETE sean <select data-ok="más lentos" data-pista="al escribir en la tabla también hay que actualizar sus índices." aria-label="Efecto en las escrituras"><option value="">¿?</option><option>más rápidos</option><option>igual de rápidos</option><option>más lentos</option></select></label>
+            <label>Si el índice ya contiene todas las columnas pedidas, el plan ideal es <select data-ok="Index Only Scan" data-pista="busca el nombre que dice «solo el índice»." aria-label="Plan ideal"><option value="">¿?</option><option>Seq Scan</option><option>Index Only Scan</option><option>Hash Join</option></select></label>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m2"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m2" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="gauge"></i> Misión 3 · Diagnóstico de consultas lentas</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Existe un índice en <code>id_cliente</code>, pero estas consultas no lo aprovechan bien. Elige el remedio.</p>
+        <div class="casos" data-casos="m3">
+            <div class="m3-caso entra" data-correcta="a" data-bien="la columna queda sola y el índice vuelve a servir." data-mal="el índice guarda números, no textos. Deja la columna sin transformar."><p>Convierte a texto el código de cada fila antes de comparar.</p><pre class="codigo mini" ><code><span class="kw">SELECT</span> * <span class="kw">FROM</span> ventas_historico <span class="kw">WHERE</span> <span class="kw">CAST</span>(id_cliente <span class="kw">AS</span> TEXT) = <span class="str">'2026'</span>;</code></pre>
+                <div><button type="button" data-opcion="a">Comparar con el número: id_cliente = 2026</button><button type="button" data-opcion="b">Agregar ORDER BY id_cliente</button><button type="button" data-opcion="c">Usar LIKE en vez de =</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="b" data-bien="con fecha >= '2025-01-01' AND fecha &lt; '2026-01-01' el índice resuelve las dos condiciones." data-mal="EXTRACT transforma la columna. ¿Cómo pides el año 2025 sin tocar fecha?"><p>Usa el índice para el cliente, pero revisa el año fila por fila.</p><pre class="codigo mini" ><code><span class="kw">SELECT</span> * <span class="kw">FROM</span> ventas_historico <span class="kw">WHERE</span> <span class="kw">EXTRACT</span>(<span class="kw">YEAR</span> <span class="kw">FROM</span> fecha) = <span class="num">2025</span> <span class="kw">AND</span> id_cliente = <span class="num">2026</span>;</code></pre>
+                <div><button type="button" data-opcion="a">Quitar el filtro del año</button><button type="button" data-opcion="b">Rango de fechas e índice (id_cliente, fecha)</button><button type="button" data-opcion="c">Índice único en fecha</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="c" data-bien="es la misma pregunta, pero con la columna sola a un lado." data-mal="resuélvelo como una ecuación: si 2x = 4052, ¿cuánto vale x?"><p>Multiplica el código de cada fila antes de comparar.</p><pre class="codigo mini" ><code><span class="kw">SELECT</span> * <span class="kw">FROM</span> ventas_historico <span class="kw">WHERE</span> id_cliente * <span class="num">2</span> = <span class="num">4052</span>;</code></pre>
+                <div><button type="button" data-opcion="a">Crear otro índice igual</button><button type="button" data-opcion="b">Usar SELECT DISTINCT</button><button type="button" data-opcion="c">Despejar: id_cliente = 2026</button></div><p class="caso-nota" aria-live="polite"></p></div>
+        </div>
+        <div class="fila-centro"><p class="retro" data-retro="m3" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Reto para entregar</h2>
+        <p class="lead entra">Trabaja sobre Distribuidora Sinú y la tabla <code>ventas_historico</code> (los dos scripts están en Recursos). Entrega un informe con el código, las capturas de los planes y tus interpretaciones.</p>
+        <div class="retos tres-col">
+            <div class="reto entra"><h3>Actividad 1. Capa de vistas para la empresa</h3><ol><li><code>v_resumen_clientes</code>: cliente, ciudad, número de pedidos, total comprado sin cancelados y fecha del último pedido. Deben aparecer todos los clientes.</li><li><code>v_empleados_publico</code>: nombre, cargo y nombre del jefe, sin salario. Explica por qué ayuda a la seguridad.</li><li>Una vista actualizable de los productos de Granos con WITH CHECK OPTION. Demuestra un UPDATE permitido y un INSERT rechazado.</li></ol><p><b>Producto esperado:</b> script con las tres vistas, consultas de prueba y capturas.</p></div>
+            <div class="reto entra"><h3>Actividad 2. Laboratorio de índices</h3><p>Con la consulta de la misión 2, mide con <code>EXPLAIN (ANALYZE, BUFFERS)</code>: (a) sin índices adicionales, (b) índice en fecha, (c) índice (id_producto, fecha) y (d) índice (fecha, id_producto).</p><p>Registra tiempo, tipo de recorrido y páginas leídas. Explica cuál orden es mejor y consulta el tamaño de cada índice con <code>pg_size_pretty( pg_relation_size( 'nombre_indice'))</code>.</p><p><b>Producto esperado:</b> tabla comparativa, capturas de los cuatro planes y conclusión.</p></div>
+            <div class="reto entra"><h3>Actividad 3. Diagnóstico de consultas lentas</h3><p>Para cada consulta de la misión 3, ejecuta EXPLAIN, identifica por qué no usa el índice <code>idx_ventas_cliente</code> y reescríbela, o crea el índice adecuado, para que lo aproveche. En la segunda responde: ¿se usa algún índice?, ¿cuál sería mejor?</p><p>Comprueba la mejora con EXPLAIN ANALYZE.</p><p><b>Producto esperado:</b> cuadro con consulta original, causa del problema, consulta corregida y tiempos antes y después.</p></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 5. EVALUACIÓN (las preguntas están en ova.js) ============ -->
+<section id="evaluacion" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
+    <p class="lead entra">Son 8 preguntas sobre vistas, elección de índices y lectura de planes.</p>
+    <div class="quiz" data-quiz>
+        <div class="quiz-puntos" data-quiz-puntos></div>
+        <div class="quiz-tarjeta" data-quiz-tarjeta></div>
+    </div>
+</section>
+
+<!-- ============ 6. RECURSOS ============ -->
+<section id="recursos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Recursos para practicar y profundizar</h2>
+    <p class="lead entra">Escanea el código o abre el enlace.</p>
+    <ul class="recursos">
+        <li class="entra">
+            <img src="img/qr-script.png" alt="Código QR de Scripts de práctica" loading="lazy">
+            <div><h3>Scripts de práctica</h3><p>La base de Distribuidora Sinú y la tabla de un millón de ventas, para PostgreSQL.</p>
+            <a href="recursos/bd_distribuidora_sinu.sql" download>Distribuidora Sinú <i class="ico" data-icono="file-text"></i></a><br>
+            <a href="recursos/ventas_historico.sql" download>Un millón de ventas <i class="ico" data-icono="file-text"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-dalibo.png" alt="Código QR de Visualizador de planes de Dalibo" loading="lazy">
+            <div><h3>Visualizador de planes de Dalibo</h3><p>Pega el resultado de EXPLAIN y míralo como un diagrama.</p>
+            <a href="https://explain.dalibo.com/" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-use-the-index.png" alt="Código QR de Use the index, Luke!" loading="lazy">
+            <div><h3>Use the index, Luke!</h3><p>Guía de rendimiento SQL para desarrolladores, en español.</p>
+            <a href="https://use-the-index-luke.com/es" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+    </ul>
+</section>
+
+<!-- ============ 7. BIBLIOGRAFÍA + CRÉDITOS ============ -->
+<section id="bibliografia" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
+    <ul class="biblio">
+        <li class="entra">Elmasri, R., &amp; Navathe, S. B. (2016). <i>Fundamentals of database systems</i> (7.ª ed.). Pearson. <a href="https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777" target="_blank" rel="noopener">https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777</a></li>
+        <li class="entra">Oracle. (s. f.-a). <i>MySQL 8.4 reference manual: CREATE VIEW statement</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://dev.mysql.com/doc/refman/8.4/en/create-view.html" target="_blank" rel="noopener">https://dev.mysql.com/doc/refman/8.4/en/create-view.html</a></li>
+        <li class="entra">Oracle. (s. f.-b). <i>MySQL 8.4 reference manual: EXPLAIN statement</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://dev.mysql.com/doc/refman/8.4/en/explain.html" target="_blank" rel="noopener">https://dev.mysql.com/doc/refman/8.4/en/explain.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025a). <i>PostgreSQL 18 documentation: CREATE MATERIALIZED VIEW</i>. <a href="https://www.postgresql.org/docs/18/sql-creatematerializedview.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/sql-creatematerializedview.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025b). <i>PostgreSQL 18 documentation: CREATE VIEW</i>. <a href="https://www.postgresql.org/docs/18/sql-createview.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/sql-createview.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025c). <i>PostgreSQL 18 documentation: Index types</i>. <a href="https://www.postgresql.org/docs/18/indexes-types.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/indexes-types.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025d). <i>PostgreSQL 18 documentation: Indexes</i>. <a href="https://www.postgresql.org/docs/18/indexes.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/indexes.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025e). <i>PostgreSQL 18 documentation: Using EXPLAIN</i>. <a href="https://www.postgresql.org/docs/18/using-explain.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/using-explain.html</a></li>
+        <li class="entra">Silberschatz, A., Korth, H. F., &amp; Sudarshan, S. (2020). <i>Database system concepts</i> (7.ª ed.). McGraw-Hill. <a href="https://www.db-book.com/" target="_blank" rel="noopener">https://www.db-book.com/</a></li>
+        <li class="entra">Winand, M. (s. f.). <i>Use the index, Luke! Guía de rendimiento SQL para desarrolladores</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://use-the-index-luke.com/es" target="_blank" rel="noopener">https://use-the-index-luke.com/es</a></li>
+        <li class="entra">Winand, M. (2012). <i>SQL performance explained: Everything developers need to know about SQL performance</i>. Markus Winand.</li>
+    </ul>
+    <footer class="creditos entra">
+        <p>Creado por:</p>
+        <p class="creditos-cintia">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
+        <p>Universidad de Córdoba</p>
+    </footer>
+</section>
+
+</div>
+</div>
+
+<script src="../../../../../comun/vendor/reveal/reveal.js"></script>
+<script src="../../../../../comun/vendor/gsap/gsap.min.js"></script>
+<script src="../../../../../comun/iconos.js"></script>
+<script src="../../../../../comun/motor.js"></script>
+<script src="ova.js"></script>
+<script src="https://elens.ecodestudio.dev/elens.js"></script>
+</body>
+</html>

@@ -51,8 +51,11 @@ Si la materia no aparece aquí, no la decidas sola: propón una familia según e
 | 2 | `estadistica` | pizarra |
 | 2 | `ingles-i` | idiomas |
 | 2 | `programacion-orientada-a-objetos` | laboratorio |
-| 2 | `requerimientos-sistemas-informacion` | taller (por confirmar) |
+| 2 | `requerimientos-sistemas-informacion` | taller |
+| 3 | `base-de-datos-2` | laboratorio |
+| 3 | `electiva-libre-ii` | laboratorio |
 | 3 | `ingles-ii` | idiomas |
+| 3 | `metodologia-de-la-investigacion` | taller |
 
 ## Componentes por familia
 
