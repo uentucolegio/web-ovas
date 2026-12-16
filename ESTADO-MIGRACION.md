@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 56 | 0 | 0 | 102 | ▰▰▰▰▱▱▱▱▱▱ 35 % |
+| Técnico | 158 | 61 | 0 | 0 | 97 | ▰▰▰▰▱▱▱▱▱▱ 39 % |
 | Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 153 | 49 | 0 | 129 | ▰▰▰▰▰▰▱▱▱▱ 61 % |
+| **Total** | 331 | 158 | 49 | 0 | 124 | ▰▰▰▰▰▰▱▱▱▱ 63 % |
 
 ## Avance por materia
 
@@ -43,7 +43,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 3 | Innovación y emprendimiento digital | taller | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Programación Web II – Backend | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Proyecto Web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 4 | 0 | 10 | ▰▰▰▱▱▱▱▱▱▱ 29 % |
+| 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 9 | 0 | 5 | ▰▰▰▰▰▰▱▱▱▱ 64 % |
 | 3 | Servicios de computación en la nube | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 
 ### Tecnólogo
@@ -330,7 +330,7 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · Seguridad en Aplicaciones Web · 4 de 14</summary>
+<summary>Semestre 3 · Seguridad en Aplicaciones Web · 9 de 14</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
@@ -338,11 +338,11 @@ Abre una materia para ver el estado de cada OVA.
 | 1 | Buenas prácticas básicas de seguridad | `buenas-practicas-seguridad` | Migrado |
 | 1 | Conceptos fundamentales de seguridad web | `conceptos-fundamentales-seguridad-web` | Migrado |
 | 1 | OWASP Top 10 | `owasp-top-10` | Migrado |
-| 2 | Autorización y Control de Acceso en APIs | `autorizacion-control-acceso-apis` | Pendiente |
-| 2 | Consultas Preparadas y Manejo Seguro de Bases de Datos | `consultas-preparadas-manejo-seguro-bd` | Pendiente |
-| 2 | Manejo de Errores y Respuestas HTTP | `manejo-errores-respuestas-http` | Pendiente |
-| 2 | Prevención de Inyección SQL y NoSQL | `prevencion-inyeccion-sql-nosql` | Pendiente |
-| 2 | Validación y Sanitización de Datos | `validacion-sanitizacion-datos` | Pendiente |
+| 2 | Autorización y control de acceso en APIs | `autorizacion-control-acceso-apis` | Migrado |
+| 2 | Consultas preparadas y manejo seguro de bases de datos | `consultas-preparadas-manejo-seguro-bd` | Migrado |
+| 2 | Manejo de errores y respuestas HTTP | `manejo-errores-respuestas-http` | Migrado |
+| 2 | Prevención de inyección SQL y NoSQL | `prevencion-inyeccion-sql-nosql` | Migrado |
+| 2 | Validación y sanitización de datos | `validacion-sanitizacion-datos` | Migrado |
 | 3 | 🛡️ Configuración segura de servidores web | `configuracion-segura-servidores-web` | Pendiente |
 | 3 | 🔒 HTTPS/TLS y certificados digitales | `https-tls-certificados-digitales` | Pendiente |
 | 3 | 📊 Monitoreo, auditoría y registro de eventos | `monitoreo-auditoria-registro-eventos` | Pendiente |
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**202 de 331 OVAs en el formato nuevo (61 %).**
+**207 de 331 OVAs en el formato nuevo (63 %).**

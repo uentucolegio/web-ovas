@@ -335,11 +335,11 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 2**
 
-- [Autorización y Control de Acceso en APIs](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/autorizacion-control-acceso-apis/)
-- [Consultas Preparadas y Manejo Seguro de Bases de Datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/consultas-preparadas-manejo-seguro-bd/)
-- [Manejo de Errores y Respuestas HTTP](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/manejo-errores-respuestas-http/)
-- [Prevención de Inyección SQL y NoSQL](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/prevencion-inyeccion-sql-nosql/)
-- [Validación y Sanitización de Datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/validacion-sanitizacion-datos/)
+- [Autorización y control de acceso en APIs](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/autorizacion-control-acceso-apis/)
+- [Consultas preparadas y manejo seguro de bases de datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/consultas-preparadas-manejo-seguro-bd/)
+- [Manejo de errores y respuestas HTTP](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/manejo-errores-respuestas-http/)
+- [Prevención de inyección SQL y NoSQL](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/prevencion-inyeccion-sql-nosql/)
+- [Validación y sanitización de datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/validacion-sanitizacion-datos/)
 
 **Unidad 3**
 
