@@ -81,10 +81,10 @@
        EVALUACIÓN: las 5 preguntas del OVA original.
        ===================================================== */
     const QUIZ = [
-        { pregunta: '¿Cuál opción describe mejor el "tiempo de respuesta"?', opciones: ['Cantidad de usuarios conectados', 'Tiempo que tarda una petición en recibir respuesta', 'Porcentaje de memoria usada', 'Número de servidores disponibles'], correcta: 1, bien: 'Es cuánto tarda en responder cada petición.', mal: 'Piensa en lo que siente el usuario: cuánto espera.', objetivo: 'o1' },
-        { pregunta: 'Si la tasa de error (5xx) aumenta cuando hay muchos usuarios, una causa probable es:', opciones: ['El sistema tiene demasiados backups', 'Saturación del servidor o fallas de configuración', 'Los usuarios tienen mala conexión siempre', 'El endpoint está bien pero el cliente no'], correcta: 1, bien: 'Errores bajo carga = saturación o configuración que no aguanta.', mal: 'Errores que crecen con la carga apuntan al servidor saturado.', objetivo: 'o1' },
-        { pregunta: 'Escalado horizontal significa:', opciones: ['Aumentar CPU/RAM a un solo servidor', 'Poner el sistema en modo mantenimiento', 'Agregar más instancias y repartir la carga', 'Cambiar de lenguaje de programación'], correcta: 2, bien: 'Horizontal = más instancias repartiendo el trabajo.', mal: '"Hacia afuera": más copias del servicio, no una más grande.', objetivo: 'o3' },
-        { pregunta: '¿En cuál componente suele aparecer un cuello de botella si hay consultas lentas?', opciones: ['Cliente', 'Base de datos', 'Balanceador', 'Navegador'], correcta: 1, bien: 'Las consultas lentas casi siempre nacen en la base de datos.', mal: 'Las consultas las ejecuta la base de datos: ahí se acumula la demora.', objetivo: 'o2' },
+        { pregunta: '¿Cuál opción describe mejor el "tiempo de respuesta"?', opciones: ['Cantidad de usuarios conectados', 'Tiempo que tarda una petición en recibir respuesta', 'Porcentaje de memoria usada', 'Número de servidores disponibles'], correcta: 1, bien: 'Es cuánto tarda en responder cada petición.', mal: 'Piensa en lo que siente el usuario: cuánto espera.', objetivo: 'o2' },
+        { pregunta: 'Si la tasa de error (5xx) aumenta cuando hay muchos usuarios, una causa probable es:', opciones: ['El sistema tiene demasiados backups', 'Saturación del servidor o fallas de configuración', 'Los usuarios tienen mala conexión siempre', 'El endpoint está bien pero el cliente no'], correcta: 1, bien: 'Errores bajo carga = saturación o configuración que no aguanta.', mal: 'Errores que crecen con la carga apuntan al servidor saturado.', objetivo: 'o2' },
+        { pregunta: 'Escalado horizontal significa:', opciones: ['Aumentar CPU/RAM a un solo servidor', 'Poner el sistema en modo mantenimiento', 'Agregar más instancias y repartir la carga', 'Cambiar de lenguaje de programación'], correcta: 2, bien: 'Horizontal = más instancias repartiendo el trabajo.', mal: '"Hacia afuera": más copias del servicio, no una más grande.', objetivo: 'o4' },
+        { pregunta: '¿En cuál componente suele aparecer un cuello de botella si hay consultas lentas?', opciones: ['Cliente', 'Base de datos', 'Balanceador', 'Navegador'], correcta: 1, bien: 'Las consultas lentas casi siempre nacen en la base de datos.', mal: 'Las consultas las ejecuta la base de datos: ahí se acumula la demora.', objetivo: 'o3' },
         { pregunta: '¿Para qué sirven las métricas en arquitectura?', opciones: ['Para decorar dashboards', 'Para decidir mejoras con datos y no con suposiciones', 'Para reemplazar pruebas', 'Para evitar documentar'], correcta: 1, bien: 'Métricas = decidir con datos observados.', mal: 'La regla era: primero mide, luego decide.', objetivo: 'o1' }
     ];
 
@@ -106,7 +106,7 @@
         },
         alClic,
         quiz: {
-            preguntas: QUIZ,
+            preguntas: QUIZ, mezclarOpciones: true,
             mensajes: { alto: '¡Mides y escalas como un ingeniero! Nada de adivinar.' }
         }
     });

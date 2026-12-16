@@ -88,7 +88,7 @@
         },
         alClic,
         quiz: {
-            preguntas: QUIZ,
+            preguntas: QUIZ, mezclarOpciones: true,
             mensajes: { alto: '¡Dominas las tendencias! Sabes dónde corre cada sistema.' }
         }
     });

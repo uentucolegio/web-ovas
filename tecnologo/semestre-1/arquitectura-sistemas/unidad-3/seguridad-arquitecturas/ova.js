@@ -87,7 +87,7 @@
         },
         alClic,
         quiz: {
-            preguntas: QUIZ,
+            preguntas: QUIZ, mezclarOpciones: true,
             mensajes: { alto: '¡Seguridad diseñada desde la primera línea! El sistema confía en ti.' }
         }
     });

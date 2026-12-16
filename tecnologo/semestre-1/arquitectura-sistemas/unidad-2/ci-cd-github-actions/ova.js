@@ -86,7 +86,7 @@
         },
         alClic,
         quiz: {
-            preguntas: QUIZ,
+            preguntas: QUIZ, mezclarOpciones: true,
             mensajes: { alto: '¡Dominas el pipeline! Tu código viaja con validación propia.' }
         }
     });

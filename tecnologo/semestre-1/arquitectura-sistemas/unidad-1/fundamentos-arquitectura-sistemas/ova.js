@@ -76,7 +76,7 @@
         },
         alClic,
         quiz: {
-            preguntas: QUIZ,
+            preguntas: QUIZ, mezclarOpciones: true,
             mensajes: { alto: '¡Dominas los fundamentos! Ya lees arquitecturas como un arquitecto.' }
         }
     });

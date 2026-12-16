@@ -67,11 +67,11 @@
         { pregunta: '¿Qué representa un endpoint?', opciones: ['El computador del usuario', 'La ruta URL para acceder a un recurso', 'El lenguaje de programación', 'El sistema operativo'], correcta: 1, bien: 'El endpoint es la ruta del recurso: /v1/productos.', mal: 'Es la dirección donde "vive" el recurso en la URL.', objetivo: 'o2' },
         { pregunta: 'Si quieres consultar la lista de productos, ¿qué método es el más apropiado?', opciones: ['POST', 'GET', 'DELETE', 'PATCH'], correcta: 1, bien: 'Consultar sin modificar → GET.', mal: 'Consultar no cambia nada: piensa en el verbo "obtener".', objetivo: 'o2' },
         { pregunta: '¿Qué código de estado es más común cuando un recurso no existe?', opciones: ['201', '404', '200', '500'], correcta: 1, bien: '404 = recurso no encontrado.', mal: '200 es éxito y 500 es error del servidor. ¿Cuál dice "no está"?', objetivo: 'o2' },
-        { pregunta: '¿Qué describe un Dockerfile?', opciones: ['Cómo construir una imagen para ejecutar el servicio', 'Cómo detener contenedores automáticamente', 'Cómo medir CPU', 'Cómo cambiar el navegador'], correcta: 0, bien: 'El Dockerfile es la receta para construir la imagen.', mal: 'Es la receta de construcción de la imagen del servicio.', objetivo: 'o2' },
+        { pregunta: '¿Qué describe un Dockerfile?', opciones: ['Cómo construir una imagen para ejecutar el servicio', 'Cómo detener contenedores automáticamente', 'Cómo medir CPU', 'Cómo cambiar el navegador'], correcta: 0, bien: 'El Dockerfile es la receta para construir la imagen.', mal: 'Es la receta de construcción de la imagen del servicio.', objetivo: 'o3' },
         { pregunta: 'En REST, ¿qué significa "stateless"?', opciones: ['Que el servidor no responde', 'Que cada petición trae lo necesario y no depende de peticiones anteriores', 'Que solo funciona con GET', 'Que siempre devuelve 500'], correcta: 1, bien: 'Stateless = cada petición es autosuficiente.', mal: '"Sin estado": el servidor no recuerda peticiones anteriores.', objetivo: 'o2' },
         { pregunta: '¿Qué ventaja típica ofrecen los microservicios frente al monolito?', opciones: ['Más simple en coordinación siempre', 'Despliegue independiente por servicio', 'Obliga a una sola base de datos', 'Elimina la necesidad de probar'], correcta: 1, bien: 'Cada servicio se despliega solo: publicas lo que cambió.', mal: 'La gracia es poder desplegar cada pieza por separado.', objetivo: 'o1' },
-        { pregunta: '¿Cuál comando se usa para ejecutar un contenedor a partir de una imagen?', opciones: ['docker build', 'docker run', 'docker ps', 'docker logs'], correcta: 1, bien: 'docker run lanza el contenedor desde la imagen.', mal: 'build construye, run ejecuta, ps lista, logs muestra.', objetivo: 'o2' },
-        { pregunta: 'En el ejemplo, ¿para qué sirve -p 8080:8000?', opciones: ['Para borrar la imagen', 'Para publicar el puerto del contenedor en el host', 'Para crear un volumen', 'Para cambiar el código'], correcta: 1, bien: '-p host:contenedor publica el puerto hacia afuera.', mal: 'El puerto del contenedor es privado hasta que lo publicas en el host.', objetivo: 'o2' }
+        { pregunta: '¿Cuál comando se usa para ejecutar un contenedor a partir de una imagen?', opciones: ['docker build', 'docker run', 'docker ps', 'docker logs'], correcta: 1, bien: 'docker run lanza el contenedor desde la imagen.', mal: 'build construye, run ejecuta, ps lista, logs muestra.', objetivo: 'o3' },
+        { pregunta: 'En el ejemplo, ¿para qué sirve -p 8080:8000?', opciones: ['Para borrar la imagen', 'Para publicar el puerto del contenedor en el host', 'Para crear un volumen', 'Para cambiar el código'], correcta: 1, bien: '-p host:contenedor publica el puerto hacia afuera.', mal: 'El puerto del contenedor es privado hasta que lo publicas en el host.', objetivo: 'o3' }
     ];
 
     /* Botones propios del OVA que no son data-accion */
@@ -91,7 +91,7 @@
         },
         alClic,
         quiz: {
-            preguntas: QUIZ,
+            preguntas: QUIZ, mezclarOpciones: true,
             mensajes: { alto: '¡Dominas REST! Diseñas endpoints con el vocabulario correcto.' }
         }
     });

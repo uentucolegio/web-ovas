@@ -91,7 +91,7 @@
         },
         alClic,
         quiz: {
-            preguntas: QUIZ,
+            preguntas: QUIZ, mezclarOpciones: true,
             mensajes: { alto: '¡Piensas como diseñador reactivo! El sistema sobrevive bajo tu criterio.' }
         }
     });

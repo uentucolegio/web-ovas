@@ -66,8 +66,8 @@
         { pregunta: 'Alta disponibilidad (HA) se refiere principalmente a:', opciones: ['Que el sistema tenga muchos usuarios', 'Que el sistema esté disponible la mayor parte del tiempo', 'Que el sistema use contraseñas fuertes', 'Que el sistema sea más barato'], correcta: 1, bien: 'HA = maximizar el tiempo en que el servicio está disponible.', mal: 'La disponibilidad se mide en tiempo activo, no en usuarios ni costos.', objetivo: 'o1' },
         { pregunta: 'Un SPOF es:', opciones: ['Un componente opcional', 'Un componente que, si falla, tumba todo el servicio', 'Un tipo de backup', 'Una métrica de rendimiento'], correcta: 1, bien: 'Single Point Of Failure: si esa pieza cae, todo cae.', mal: 'SPOF = punto ÚNICO de falla: una sola pieza crítica sin respaldo.', objetivo: 'o2' },
         { pregunta: 'Failover significa:', opciones: ['Aumentar memoria del servidor', 'Cambiar a un componente de respaldo cuando el principal falla', 'Comprimir archivos para ahorrar espacio', 'Bloquear a los usuarios'], correcta: 1, bien: 'Failover = el respaldo asume automáticamente.', mal: 'Piensa en "cambiar al suplente": el respaldo ya estaba listo.', objetivo: 'o3' },
-        { pregunta: 'RPO (Recovery Point Objective) indica:', opciones: ['Tiempo máximo para recuperar el servicio', 'Cantidad máxima de datos que se puede perder', 'Número de servidores necesarios', 'Tipo de autenticación'], correcta: 1, bien: 'RPO = cuánta información te puedes permitir perder (punto en el tiempo al que vuelves).', mal: 'RPO habla de datos, RTO de tiempo. ¿Cuál era cuál?', objetivo: 'o3' },
-        { pregunta: '¿Cuál acción es clave para confiar en tus backups?', opciones: ['Hacer el backup una vez y nunca tocarlo', 'Guardar el backup en el mismo servidor', 'Probar restauraciones periódicamente', 'Desactivar el monitoreo'], correcta: 2, bien: 'Un backup solo sirve si se probó que restaura.', mal: '¿De qué sirve una copia que nunca se verificó? Los backups se prueban.', objetivo: 'o3' }
+        { pregunta: 'RPO (Recovery Point Objective) indica:', opciones: ['Tiempo máximo para recuperar el servicio', 'Cantidad máxima de datos que se puede perder', 'Número de servidores necesarios', 'Tipo de autenticación'], correcta: 1, bien: 'RPO = cuánta información te puedes permitir perder (punto en el tiempo al que vuelves).', mal: 'RPO habla de datos, RTO de tiempo. ¿Cuál era cuál?', objetivo: 'o4' },
+        { pregunta: '¿Cuál acción es clave para confiar en tus backups?', opciones: ['Hacer el backup una vez y nunca tocarlo', 'Guardar el backup en el mismo servidor', 'Probar restauraciones periódicamente', 'Desactivar el monitoreo'], correcta: 2, bien: 'Un backup solo sirve si se probó que restaura.', mal: '¿De qué sirve una copia que nunca se verificó? Los backups se prueban.', objetivo: 'o4' }
     ];
 
     /* Botones propios del OVA que no son data-accion */
@@ -87,7 +87,7 @@
         },
         alClic,
         quiz: {
-            preguntas: QUIZ,
+            preguntas: QUIZ, mezclarOpciones: true,
             mensajes: { alto: '¡Diseñas para la falla! El sistema sobrevive contigo.' }
         }
     });

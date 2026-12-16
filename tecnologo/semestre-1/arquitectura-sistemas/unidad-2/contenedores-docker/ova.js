@@ -106,7 +106,7 @@
         },
         alClic,
         quiz: {
-            preguntas: QUIZ,
+            preguntas: QUIZ, mezclarOpciones: true,
             mensajes: { alto: '¡Manejas el ciclo de vida completo! Docker ya no es magia.' }
         }
     });
