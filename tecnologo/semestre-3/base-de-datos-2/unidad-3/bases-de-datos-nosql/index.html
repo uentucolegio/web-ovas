@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Bases de datos NoSQL: documental, clave-valor, columnar y de grafos</title>
+    <!-- Formato de diapositivas · Familia Laboratorio de código -->
+    <link rel="stylesheet" href="../../../../../comun/vendor/fuentes/fuentes.css">
+    <link rel="stylesheet" href="../../../../../comun/vendor/reveal/reveal.css">
+    <link rel="stylesheet" href="../../../../../comun/familias/laboratorio.css">
+    <link rel="stylesheet" href="ova.css">
+</head>
+<body>
+
+<header class="barra">
+    <img src="img/logo.webp" alt="Logo CINTIA" class="barra-logo">
+    <div class="barra-titulo">
+        <span>Bases de Datos II · Unidad 3</span>
+        <strong>Bases de datos NoSQL</strong>
+    </div>
+    <nav class="barra-nav" aria-label="Secciones del OVA">
+        <button type="button" data-ir="0" aria-label="Introducción"><i class="ico" data-icono="rocket"></i><em>Introducción</em></button>
+        <button type="button" data-ir="1" aria-label="Objetivos"><i class="ico" data-icono="target"></i><em>Objetivos</em></button>
+        <button type="button" data-ir="2" aria-label="Contenido"><i class="ico" data-icono="book-open"></i><em>Contenido</em></button>
+        <button type="button" data-ir="3" aria-label="Actividades"><i class="ico" data-icono="pencil-line"></i><em>Actividades</em></button>
+        <button type="button" data-ir="4" aria-label="Evaluación"><i class="ico" data-icono="list-checks"></i><em>Evaluación</em></button>
+        <button type="button" data-ir="5" aria-label="Recursos"><i class="ico" data-icono="paperclip"></i><em>Recursos</em></button>
+        <button type="button" data-ir="6" aria-label="Bibliografía"><i class="ico" data-icono="book-marked"></i><em>Bibliografía</em></button>
+    </nav>
+</header>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ 1. INTRODUCCIÓN ============ -->
+<section id="introduccion">
+
+    <section class="portada" data-anim="portada">
+        <div class="portada-grid">
+            <div>
+                <p class="etiqueta entra">Tecnólogo · Semestre 3 · Bases de Datos II</p>
+                <h1 class="titulo-xl entra">No todo cabe <span class="resalta">en una tabla</span></h1>
+                <p class="lead entra">Un pedido, una sesión, un camión que se mueve, una red de amigos. Cada dato tiene su forma. ¿Cuál le queda mejor?</p>
+                <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
+            </div>
+            <pre class="codigo portada-codigo" aria-label="Código de ejemplo"><code>{
+  _id: <span class="num">105</span>,
+  estado: <span class="str">'Entregado'</span>,
+  cliente: { ciudad: <span class="str">'San Pelayo'</span> },
+  lineas: [ <span class="str">'Queso'</span>, <span class="str">'Fríjol'</span> ]
+}</code></pre>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="lightbulb"></i> ¿Para qué sirve NoSQL?</h2>
+        <p class="lead entra">NoSQL significa «no solo SQL». No reemplaza a las tablas: resuelve lo que a ellas les cuesta.</p>
+        <div class="tarjetas-3">
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="trending-up"></i></span><h3>Muchísimos datos</h3><p>Reparte los datos entre muchos servidores cuando uno ya no alcanza.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="shapes"></i></span><h3>Datos que cambian de forma</h3><p>Un celular tiene pantalla y memoria. Una camisa, talla y color.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="zap"></i></span><h3>Respuestas al instante</h3><p>Una sesión o un carrito se leen en muy poco tiempo.</p></div>
+        </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> Los ejemplos de PostgreSQL los puedes ejecutar con el script. Los de MongoDB, Redis, Cassandra y Neo4j muestran el <b>resultado esperado</b>.</p>
+    </section>
+
+</section>
+
+<!-- ============ 2. OBJETIVOS ============ -->
+<section id="objetivos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
+    <ul class="objetivos">
+        <li class="entra"><i class="ico" data-icono="brain"></i><div><b>Explicar</b> por qué surgieron las bases de datos NoSQL, sus características comunes y los compromisos que implican, en particular el teorema CAP y la consistencia eventual.</div></li>
+        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Diferenciar</b> los cuatro modelos NoSQL principales (documental, clave-valor, de columnas anchas y de grafos) modelando y consultando con cada uno los datos de la Distribuidora Sinú.</div></li>
+        <li class="entra"><i class="ico" data-icono="puzzle"></i><div><b>Seleccionar</b> el modelo de datos más adecuado, relacional o NoSQL, a partir de los requerimientos de un sistema, y reconocer cuándo conviene combinarlos.</div></li>
+    </ul>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>7 descubrimientos</b> que suman XP.</p>
+</section>
+
+<!-- ============ 3. CONTENIDO ============ -->
+<section id="contenido">
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="file-text"></i> Un pedido, dos formas</h2>
+        <p class="lead entra">En la base relacional, el pedido 105 está repartido en varias tablas. Avanza y míralo convertirse en <b>un solo documento</b>.</p>
+        <div class="dos">
+            <div class="pila"><h3 class="entra">En tablas</h3><div id="agr-tabla" class="entra"></div><p class="explicacion entra" id="agr-texto" aria-live="polite"></p><div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="agregado" ><i class="ico" data-icono="play"></i> Siguiente paso</button> <button type="button" class="btn btn-suave" data-accion="agregado-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div></div>
+            <div class="pila"><h3 class="entra">En un documento</h3><div id="agr-doc" class="entra"></div></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="plug-zap"></i> Cuando la red se corta</h2>
+        <p class="lead entra">Hay dos copias del inventario: Montería y Lorica. Se corta la red entre ellas. En Montería se venden 5 bultos de arroz. <b>Lorica pregunta cuántos quedan.</b></p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="cap" data-v="c" aria-pressed="false">Prefiero consistencia</button><button type="button" class="pest " data-accion="cap" data-v="a" aria-pressed="false">Prefiero disponibilidad</button><button type="button" class="pest " data-accion="cap" data-v="e" aria-pressed="false">Vuelve la red</button></div>
+        <div id="cap-flujo" class="entra" style="margin-top:14px"></div>
+        <p class="explicacion entra" id="cap-texto" aria-live="polite" style="margin-top:14px"></p>
+        <p class="nota entra">Es el <b>teorema CAP</b>: cuando la red falla, no puedes tener a la vez consistencia (C) y disponibilidad (A). Muchos productos permiten ajustarlo en cada operación.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="copy"></i> Documentos: la misma pregunta, dos idiomas</h2>
+        <p class="lead entra">MongoDB guarda documentos. PostgreSQL también puede, con el tipo <code>JSONB</code>. Compara cómo se pregunta en cada uno.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="doc" data-v="ciudad" aria-pressed="false">Pedidos de Cereté</button><button type="button" class="pest " data-accion="doc" data-v="cafe" aria-pressed="false">¿Quién vendió café?</button><button type="button" class="pest " data-accion="doc" data-v="unidades" aria-pressed="false">Lo más vendido</button><button type="button" class="pest " data-accion="doc" data-v="campo" aria-pressed="false">Agregar un campo</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><h3 class="entra">MongoDB</h3><div id="doc-mongo" class="entra"></div></div>
+            <div class="pila"><h3 class="entra">PostgreSQL con JSONB</h3><div id="doc-pg" class="entra"></div></div>
+        </div>
+        <div class="dos" style="margin-top:12px"><div id="doc-tabla" class="entra" aria-live="polite"></div><p class="explicacion entra" id="doc-texto"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="lock"></i> Clave-valor: el casillero</h2>
+        <p class="lead entra">Cada dato vive en un casillero con nombre. Si sabes el nombre, lo abres al instante. <b>Redis</b> funciona así.</p>
+        <div class="dos">
+            <div class="pila"><div id="cla-codigo" class="entra"></div><pre class="consola corta entra" id="cla-consola" aria-live="polite"></pre></div>
+            <div class="pila"><div id="cla-tabla" class="entra"></div><p class="explicacion entra" id="cla-texto"></p><div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="clave" ><i class="ico" data-icono="play"></i> Siguiente paso</button> <button type="button" class="btn btn-suave" data-accion="clave-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="layers"></i> Columnas anchas: una tabla por pregunta</h2>
+        <p class="lead entra">En <b>Cassandra</b>, la clave decide en qué servidor queda cada fila. Primero piensas la pregunta y después creas la tabla.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="columnas" data-v="cliente" aria-pressed="false">Ventas del cliente 1</button><button type="button" class="pest " data-accion="columnas" data-v="error" aria-pressed="false">Ventas de Jorge</button><button type="button" class="pest " data-accion="columnas" data-v="vendedor" aria-pressed="false">Crear otra tabla</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="col-codigo" class="entra"></div><p class="explicacion entra" id="col-texto" aria-live="polite"></p></div>
+            <div id="col-sale" class="entra"></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="network"></i> Grafos: seguir las flechas</h2>
+        <p class="lead entra">En <b>Neo4j</b>, las relaciones se guardan como flechas. Preguntar es recorrerlas.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="grafo" data-v="jefes" aria-pressed="false">La cadena de mando de Camila</button><button type="button" class="pest " data-accion="grafo" data-v="tienda" aria-pressed="false">¿Quién atendió La Esquina?</button><button type="button" class="pest " data-accion="grafo" data-v="sql" aria-pressed="false">Comparar con SQL</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="panel entra"><div id="gra-dibujo"></div></div>
+            <div class="pila"><div id="gra-codigo" class="entra"></div><div id="gra-tabla" class="entra"></div><p class="explicacion entra" id="gra-texto" aria-live="polite"></p></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="target"></i> ¿Cuál le queda mejor?</h2>
+        <p class="lead entra">Lee cada necesidad y elige el modelo. La pregunta no es cuál es más moderno, sino <b>qué necesita cada parte</b>.</p>
+        <div class="decide" data-decide="elegir">
+            <p class="cuenta entra" id="elegir-num"></p>
+            <p class="situacion entra" id="elegir-caso" aria-live="polite"></p>
+            <div class="pestanas entra"><button type="button" class="pest " data-accion="elegir" data-v="rel" aria-pressed="false">Relacional</button><button type="button" class="pest " data-accion="elegir" data-v="doc" aria-pressed="false">Documental</button><button type="button" class="pest " data-accion="elegir" data-v="cla" aria-pressed="false">Clave-valor</button><button type="button" class="pest " data-accion="elegir" data-v="col" aria-pressed="false">Columnas anchas</button><button type="button" class="pest " data-accion="elegir" data-v="gra" aria-pressed="false">Grafos</button></div>
+            <p class="explicacion entra" id="elegir-texto" aria-live="polite"></p>
+            <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="elegir-sigue" ><i class="ico" data-icono="arrow-right"></i> Siguiente situación</button></div>
+        </div>
+        <p class="nota entra">Usar varios motores en un mismo sistema se llama <b>persistencia políglota</b>. Cada motor extra también se debe aprender, respaldar y cuidar.</p>
+    </section>
+
+</section>
+
+<!-- ============ 4. ACTIVIDADES ============ -->
+<section id="actividades">
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="gamepad-2"></i> Centro de misiones</h2>
+        <p class="lead entra">Completa las misiones para ganar XP e insignias. Tu progreso se guarda en este navegador.</p>
+        <div class="centro">
+            <div class="xp-caja entra">
+                <div class="xp-cabecera"><span><i class="ico" data-icono="star"></i> Experiencia</span><span><i data-xp>0</i> / 190 XP</span></div>
+                <div class="xp-barra"><div data-xp-barra></div></div>
+                <ul class="misiones-lista">
+                    <li data-mision-estado="m1">Misión 1 · De tablas a documento <em>40 XP</em></li>
+                    <li data-mision-estado="m2">Misión 2 · Cinco sistemas <em>40 XP</em></li>
+                    <li data-mision-estado="m3">Misión 3 · Varios motores <em>40 XP</em></li>
+                    <li data-mision-estado="desc">Descubrimientos del contenido <em><span data-desc-numero>0</span>/7 · 70 XP</em></li>
+                </ul>
+            </div>
+            <div class="insignias">
+                <div class="insignia" data-insignia="m1"><i class="ico" data-icono="file-text"></i><b>Arquitecto de documentos</b><small>Misión 1</small></div>
+                <div class="insignia" data-insignia="m2"><i class="ico" data-icono="scale"></i><b>Analista de datos</b><small>Misión 2</small></div>
+                <div class="insignia" data-insignia="m3"><i class="ico" data-icono="blocks"></i><b>Políglota</b><small>Misión 3</small></div>
+                <div class="insignia" data-insignia="explorador"><i class="ico" data-icono="compass"></i><b>Explorador</b><small>Descubrimientos</small></div>
+            </div>
+        </div>
+        <p class="pista entra">La primera misión está en la siguiente lámina.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="file-text"></i> Misión 1 · De tablas a documento</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Decide qué va dentro del documento y completa la consulta de lo más vendido.</p>
+        <div data-huecos="m1" class="dos">
+            <div class="pila entra"><h3>1. ¿Va adentro o se referencia?</h3>
+                <div class="ficha-q frases"><label><span>Las líneas de un pedido</span> <select data-ok="Va adentro" data-pista="siempre se leen junto con el pedido." aria-label="Líneas de un pedido"><option value="">¿?</option><option>Va adentro</option><option>Se referencia</option></select></label>
+                <label><span>El precio vigente de cada producto</span> <select data-ok="Se referencia" data-pista="cambia seguido y lo comparten muchos documentos." aria-label="Precio vigente"><option value="">¿?</option><option>Va adentro</option><option>Se referencia</option></select></label>
+                <label><span>El precio al que se vendió ese día</span> <select data-ok="Va adentro" data-pista="ese valor ya no debe cambiar." aria-label="Precio de venta"><option value="">¿?</option><option>Va adentro</option><option>Se referencia</option></select></label>
+                <label><span>Los 5.000 movimientos de una cuenta</span> <select data-ok="Se referencia" data-pista="la lista crece sin parar y el documento sería enorme." aria-label="Movimientos de una cuenta"><option value="">¿?</option><option>Va adentro</option><option>Se referencia</option></select></label></div>
+                <p class="explicacion">Adentro: lo que se lee junto y cambia poco. Por referencia: lo que se comparte, cambia mucho o crece sin límite.</p>
+            </div>
+            <div class="pila entra"><h3>2. Los productos más vendidos</h3><pre class="codigo chico" ><code>db.pedidos.aggregate([
+  { $match: { estado: <span class="str">'Entregado'</span> } },
+  { <select data-ok="$unwind" data-pista="necesitas un documento por cada línea: desenrolla la lista." aria-label="Completa el código"><option value="">¿?</option><option>$limit</option><option>$unwind</option><option>$set</option></select>: <span class="str">'$lineas'</span> },
+  { <select data-ok="$group" data-pista="cumple el papel de GROUP BY." aria-label="Completa el código"><option value="">¿?</option><option>$match</option><option>$sort</option><option>$group</option></select>: {
+      _id: <span class="str">'$lineas.producto'</span>,
+      unidades: { <select data-ok="$sum" data-pista="quieres sumar cantidades." aria-label="Completa el código"><option value="">¿?</option><option>$sum</option><option>$avg</option><option>$max</option></select>:
+        <span class="str">'$lineas.cantidad'</span> } } },
+  { $sort: { unidades: -<span class="num">1</span> } }
+])</code></pre>
+                <div class="ficha-q"><p>Pendientes: el 108 y el 110. Cancelado: el 107. Los demás están entregados.</p><p><code>find({ estado: 'Pendiente' })</code> devuelve <input type="text" inputmode="numeric" data-ok="2" data-pista="cuenta los pedidos pendientes." aria-label="Cantidad de pedidos pendientes" autocomplete="off"> documentos.</p></div></div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m1"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m1" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="scale"></i> Misión 2 · Cinco sistemas</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Elige un modelo para cada sistema. Si la red se corta, ¿qué prefieres cuidar?</p>
+        <div data-huecos="m2">
+            <div class="caja-tabla entra" tabindex="0" role="region" aria-label="Cinco sistemas"><table class="sql grande ajusta"><thead><tr><th>Sistema</th><th>Modelo</th><th>Si se corta la red</th></tr></thead><tbody>
+                <tr><td>Notas de una universidad</td><td><select data-ok="Relacional" data-pista="datos con forma fija y reglas estrictas." aria-label="Modelo para: Notas de una universidad"><option value="">¿?</option><option>Relacional</option><option>Documental</option><option>Clave-valor</option><option>Columnas anchas</option><option>Grafos</option></select></td><td><select data-ok="Consistencia" data-pista="nadie quiere ver una nota equivocada." aria-label="Prioridad de: Notas de una universidad"><option value="">¿?</option><option>Consistencia</option><option>Disponibilidad</option></select></td></tr>
+                <tr><td>Contador de «me gusta» de una red social</td><td><select data-ok="Clave-valor" data-pista="es un contador que sube muchas veces por segundo." aria-label="Modelo para: Contador de «me gusta» de una red social"><option value="">¿?</option><option>Relacional</option><option>Documental</option><option>Clave-valor</option><option>Columnas anchas</option><option>Grafos</option></select></td><td><select data-ok="Disponibilidad" data-pista="no pasa nada si el contador se atrasa un momento." aria-label="Prioridad de: Contador de «me gusta» de una red social"><option value="">¿?</option><option>Consistencia</option><option>Disponibilidad</option></select></td></tr>
+                <tr><td>Inventario de 40 farmacias</td><td><select data-ok="Relacional" data-pista="cada venta descuenta existencias dentro de una transacción." aria-label="Modelo para: Inventario de 40 farmacias"><option value="">¿?</option><option>Relacional</option><option>Documental</option><option>Clave-valor</option><option>Columnas anchas</option><option>Grafos</option></select></td><td><select data-ok="Consistencia" data-pista="no puedes vender un medicamento que ya no está." aria-label="Prioridad de: Inventario de 40 farmacias"><option value="">¿?</option><option>Consistencia</option><option>Disponibilidad</option></select></td></tr>
+                <tr><td>Ubicación de 200 motos, cada pocos segundos</td><td><select data-ok="Columnas anchas" data-pista="son muchísimas escrituras, ordenadas por tiempo." aria-label="Modelo para: Ubicación de 200 motos, cada pocos segundos"><option value="">¿?</option><option>Relacional</option><option>Documental</option><option>Clave-valor</option><option>Columnas anchas</option><option>Grafos</option></select></td><td><select data-ok="Disponibilidad" data-pista="perder un punto del mapa no es grave; dejar de recibirlos sí." aria-label="Prioridad de: Ubicación de 200 motos, cada pocos segundos"><option value="">¿?</option><option>Consistencia</option><option>Disponibilidad</option></select></td></tr>
+                <tr><td>Cuentas falsas que comparten celular o dirección</td><td><select data-ok="Grafos" data-pista="la clave está en cómo se conectan las cuentas." aria-label="Modelo para: Cuentas falsas que comparten celular o dirección"><option value="">¿?</option><option>Relacional</option><option>Documental</option><option>Clave-valor</option><option>Columnas anchas</option><option>Grafos</option></select></td><td><em>No aplica aquí</em></td></tr>
+            </tbody></table></div>
+            <p class="nota entra">Es una buena respuesta, no la única. Lo que cuenta es poder <b>justificarla</b>.</p>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m2"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m2" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="blocks"></i> Misión 3 · Varios motores</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">La distribuidora quiere una app para que las tiendas hagan pedidos. Resuelve los cuatro casos.</p>
+        <div class="casos doble" data-casos="m3">
+            <div class="m3-caso entra" data-correcta="b" data-bien="necesitas transacciones ACID." data-mal="recuerda las transacciones de la unidad 2."><p><b>Los pedidos y los pagos.</b> Si algo falla a mitad de camino, no puede quedar un pago sin pedido.</p>
+                <div><button type="button" data-opcion="a">Redis</button><button type="button" data-opcion="b">PostgreSQL</button><button type="button" data-opcion="c">Neo4j</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="a" data-bien="se guarda una copia rápida que vence sola. Eso es una caché." data-mal="busca algo muy rápido, que se lea por su clave."><p><b>El catálogo tarda en abrir.</b> Casi no cambia y todos lo consultan.</p>
+                <div><button type="button" data-opcion="a">Copia en Redis, con vencimiento</button><button type="button" data-opcion="b">Otra tabla en Cassandra</button><button type="button" data-opcion="c">Comprar más celulares</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="c" data-bien="al tener dos motores, hay que mantenerlos sincronizados. Se puede borrar la copia cuando cambia el precio." data-mal="piensa en dónde estaba guardado el precio viejo."><p><b>Cambió un precio</b> y la app sigue mostrando el viejo durante 10 minutos. ¿Qué pasó?</p>
+                <div><button type="button" data-opcion="a">PostgreSQL perdió el dato</button><button type="button" data-opcion="b">El cliente no pagó</button><button type="button" data-opcion="c">La copia todavía no vencía</button></div><p class="caso-nota" aria-live="polite"></p></div>
+            <div class="m3-caso entra" data-correcta="b" data-bien="un solo motor alcanza y es más fácil de cuidar. Después creces." data-mal="cada motor extra es más trabajo para esa persona."><p><b>Apenas hay 30 tiendas</b> y una sola persona cuida el sistema. ¿Con qué empiezas?</p>
+                <div><button type="button" data-opcion="a">Los cinco motores de una vez</button><button type="button" data-opcion="b">Un PostgreSQL con JSONB</button><button type="button" data-opcion="c">Solo Cassandra</button></div><p class="caso-nota" aria-live="polite"></p></div>
+        </div>
+        <div class="fila-centro"><p class="retro" data-retro="m3" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Reto para entregar</h2>
+        <p class="lead entra">Usa la edición gratuita de cada producto. Si no puedes instalar ninguno, haz la actividad 1 con JSONB en PostgreSQL.</p>
+        <div class="retos tres-col">
+            <div class="reto entra"><h3>Actividad 1. Del modelo relacional al documental</h3><ol><li>Diseña la colección <code>pedidos</code> en MongoDB (o <code>pedidos_doc</code> en PostgreSQL) y carga los 10 pedidos. Justifica qué embebiste y qué referenciaste.</li><li>Comprueba los resultados esperados de <code>find</code> y <code>aggregate</code>. Si alguno difiere, explica por qué.</li><li>Escribe tres consultas que ya hiciste en SQL en la unidad 1 y compara la dificultad.</li></ol><p><b>Producto esperado:</b> diseño justificado, código, capturas y comparación.</p></div>
+            <div class="reto entra"><h3>Actividad 2. Análisis de casos y teorema CAP</h3><p>Indica el modelo, si priorizas consistencia o disponibilidad y por qué, para:</p><ol><li>Las notas de una universidad.</li><li>Los «me gusta» de una red social.</li><li>El inventario de 40 farmacias.</li><li>La ubicación de 200 motos.</li><li>La detección de cuentas falsas en una billetera digital.</li></ol><p><b>Producto esperado:</b> tabla con sistema, modelo, prioridad CAP y justificación de al menos cinco líneas por caso.</p></div>
+            <div class="reto entra"><h3>Actividad 3. Persistencia políglota</h3><ol><li>Propón la arquitectura de una app con pedidos, recomendaciones y seguimiento del camión. Usa al menos dos modelos y dibuja el diagrama.</li><li>Implementa una pieza: la caché en Redis, las ubicaciones en Cassandra o el grafo en Neo4j.</li><li>Explica cómo sincronizas los datos con PostgreSQL y qué pasa si falla.</li></ol><p><b>Producto esperado:</b> diagrama, implementación con capturas y análisis.</p></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 5. EVALUACIÓN (las preguntas están en ova.js) ============ -->
+<section id="evaluacion" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
+    <p class="lead entra">Son 8 preguntas sobre los modelos y cómo elegirlos.</p>
+    <div class="quiz" data-quiz>
+        <div class="quiz-puntos" data-quiz-puntos></div>
+        <div class="quiz-tarjeta" data-quiz-tarjeta></div>
+    </div>
+</section>
+
+<!-- ============ 6. RECURSOS ============ -->
+<section id="recursos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Recursos para practicar y profundizar</h2>
+    <p class="lead entra">Escanea el código o abre el enlace.</p>
+    <ul class="recursos">
+        <li class="entra">
+            <img src="img/qr-script.png" alt="Código QR de Script de Distribuidora Sinú" loading="lazy">
+            <div><h3>Script de Distribuidora Sinú</h3><p>La base de datos de la unidad 3, con los contactos y el usuario de cada empleado, para PostgreSQL 18. Todos los datos son ficticios.</p>
+            <a href="recursos/bd_distribuidora_sinu_u3.sql" download>Descargar el script <i class="ico" data-icono="file-text"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-modelado.png" alt="Código QR de Modelado de datos (MongoDB)" loading="lazy">
+            <div><h3>Modelado de datos (MongoDB)</h3><p>Cómo decidir qué va adentro del documento, en inglés.</p>
+            <a href="https://www.mongodb.com/docs/manual/data-modeling/" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-nosql.png" alt="Código QR de NoSQL distilled (Sadalage y Fowler)" loading="lazy">
+            <div><h3>NoSQL distilled (Sadalage y Fowler)</h3><p>La página del libro que explica la persistencia políglota, en inglés.</p>
+            <a href="https://martinfowler.com/books/nosql.html" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+    </ul>
+</section>
+
+<!-- ============ 7. BIBLIOGRAFÍA + CRÉDITOS ============ -->
+<section id="bibliografia" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
+    <ul class="biblio">
+        <li class="entra">Brewer, E. (2012). CAP twelve years later: How the “rules” have changed. <i>Computer, 45</i>(2), 23–29. <a href="https://doi.org/10.1109/MC.2012.37" target="_blank" rel="noopener">https://doi.org/10.1109/MC.2012.37</a></li>
+        <li class="entra">Elmasri, R., &amp; Navathe, S. B. (2016). <i>Fundamentals of database systems</i> (7.ª ed.). Pearson. <a href="https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777" target="_blank" rel="noopener">https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777</a></li>
+        <li class="entra">Kleppmann, M. (2017). <i>Designing data-intensive applications: The big ideas behind reliable, scalable, and maintainable systems</i>. O'Reilly Media. <a href="https://dataintensive.net/" target="_blank" rel="noopener">https://dataintensive.net/</a></li>
+        <li class="entra">MongoDB. (s. f.-a). <i>Data modeling</i>. MongoDB manual. Recuperado el 14 de diciembre de 2026, de <a href="https://www.mongodb.com/docs/manual/data-modeling/" target="_blank" rel="noopener">https://www.mongodb.com/docs/manual/data-modeling/</a></li>
+        <li class="entra">MongoDB. (s. f.-b). <i>MongoDB CRUD operations</i>. MongoDB manual. Recuperado el 14 de diciembre de 2026, de <a href="https://www.mongodb.com/docs/manual/crud/" target="_blank" rel="noopener">https://www.mongodb.com/docs/manual/crud/</a></li>
+        <li class="entra">Neo4j. (s. f.). <i>Introduction</i>. Neo4j Cypher manual. Recuperado el 14 de diciembre de 2026, de <a href="https://neo4j.com/docs/cypher-manual/current/introduction/" target="_blank" rel="noopener">https://neo4j.com/docs/cypher-manual/current/introduction/</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025a). <i>PostgreSQL 18 documentation: JSON functions and operators</i>. <a href="https://www.postgresql.org/docs/18/functions-json.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/functions-json.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025b). <i>PostgreSQL 18 documentation: JSON types</i>. <a href="https://www.postgresql.org/docs/18/datatype-json.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/datatype-json.html</a></li>
+        <li class="entra">Redis. (s. f.). <i>Understand Redis data types</i>. Redis docs. Recuperado el 14 de diciembre de 2026, de <a href="https://redis.io/docs/latest/develop/data-types/" target="_blank" rel="noopener">https://redis.io/docs/latest/develop/data-types/</a></li>
+        <li class="entra">Sadalage, P. J., &amp; Fowler, M. (2012). <i>NoSQL distilled: A brief guide to the emerging world of polyglot persistence</i>. Addison-Wesley. <a href="https://martinfowler.com/books/nosql.html" target="_blank" rel="noopener">https://martinfowler.com/books/nosql.html</a></li>
+        <li class="entra">Silberschatz, A., Korth, H. F., &amp; Sudarshan, S. (2020). <i>Database system concepts</i> (7.ª ed.). McGraw-Hill. <a href="https://www.db-book.com/" target="_blank" rel="noopener">https://www.db-book.com/</a></li>
+        <li class="entra">solid IT. (s. f.). <i>DB-Engines ranking</i>. DB-Engines. Recuperado el 14 de diciembre de 2026, de <a href="https://db-engines.com/en/ranking" target="_blank" rel="noopener">https://db-engines.com/en/ranking</a></li>
+        <li class="entra">The Apache Software Foundation. (s. f.). <i>Data modeling</i>. Apache Cassandra documentation. Recuperado el 14 de diciembre de 2026, de <a href="https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/index.html" target="_blank" rel="noopener">https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/index.html</a></li>
+    </ul>
+    <footer class="creditos entra">
+        <p>Creado por:</p>
+        <p class="creditos-cintia">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
+        <p>Universidad de Córdoba</p>
+    </footer>
+</section>
+
+</div>
+</div>
+
+<script src="../../../../../comun/vendor/reveal/reveal.js"></script>
+<script src="../../../../../comun/vendor/gsap/gsap.min.js"></script>
+<script src="../../../../../comun/iconos.js"></script>
+<script src="../../../../../comun/motor.js"></script>
+<script src="ova.js"></script>
+<script src="https://elens.ecodestudio.dev/elens.js"></script>
+</body>
+</html>
