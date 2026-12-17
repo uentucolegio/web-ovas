@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 83 | 0 | 0 | 75 | ▰▰▰▰▰▱▱▱▱▱ 53 % |
+| Técnico | 158 | 92 | 0 | 0 | 66 | ▰▰▰▰▰▰▱▱▱▱ 58 % |
 | Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 180 | 49 | 0 | 102 | ▰▰▰▰▰▰▰▱▱▱ 69 % |
+| **Total** | 331 | 189 | 49 | 0 | 93 | ▰▰▰▰▰▰▰▱▱▱ 72 % |
 
 ## Avance por materia
 
@@ -37,7 +37,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Base de datos | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Diseño de interfaces de usuario – Frontend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Estadística y probabilidad | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 2 | Habilidades comunicativas II | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Habilidades comunicativas II | taller | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Inglés Técnico II | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Programación Web I – Backend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Innovación y emprendimiento digital | taller | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -230,19 +230,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 2 · Habilidades comunicativas II · 0 de 9</summary>
+<summary>Semestre 2 · Habilidades comunicativas II · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Comunicación técnica y estructuración de documentos técnicos | `comunicacion-tecnica-documentos-tecnicos` | Pendiente |
-| 1 | Lenguaje técnico, precisión terminológica y coherencia textual | `lenguaje-tecnico-precision-terminologica` | Pendiente |
-| 1 | Uso de plantillas, normas básicas de estilo y práctica de documentación técnica | `plantillas-normas-estilo-documentacion` | Pendiente |
-| 2 | Comunicación en entornos digitales | `comunicacion-entornos-digitales` | Pendiente |
-| 2 | Comunicación visual y presentaciones efectivas | `comunicacion-visual-presentaciones` | Pendiente |
-| 2 | Netiqueta, identidad digital y seguridad comunicativa | `netiqueta-identidad-digital-seguridad` | Pendiente |
-| 3 | Argumentación oral y escrita | `argumentacion-oral-escrita` | Pendiente |
-| 3 | Comunicación efectiva en equipos interdisciplinarios | `comunicacion-efectiva-equipos-interdisciplinarios` | Pendiente |
-| 3 | Técnicas de persuasión ética y comunicación asertiva | `persuasion-etica-comunicacion-asertiva` | Pendiente |
+| 1 | Comunicación técnica y estructuración de documentos técnicos | `comunicacion-tecnica-documentos-tecnicos` | Migrado |
+| 1 | Lenguaje técnico, precisión terminológica y coherencia textual | `lenguaje-tecnico-precision-terminologica` | Migrado |
+| 1 | Uso de plantillas, normas básicas de estilo y práctica de documentación técnica | `plantillas-normas-estilo-documentacion` | Migrado |
+| 2 | Comunicación en entornos digitales | `comunicacion-entornos-digitales` | Migrado |
+| 2 | Comunicación visual y presentaciones efectivas | `comunicacion-visual-presentaciones` | Migrado |
+| 2 | Netiqueta, identidad digital y seguridad comunicativa | `netiqueta-identidad-digital-seguridad` | Migrado |
+| 3 | Argumentación oral y escrita | `argumentacion-oral-escrita` | Migrado |
+| 3 | Comunicación efectiva en equipos interdisciplinarios | `comunicacion-efectiva-equipos-interdisciplinarios` | Migrado |
+| 3 | Técnicas de persuasión ética y comunicación asertiva | `persuasion-etica-comunicacion-asertiva` | Migrado |
 
 </details>
 
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**229 de 331 OVAs en el formato nuevo (69 %).**
+**238 de 331 OVAs en el formato nuevo (72 %).**

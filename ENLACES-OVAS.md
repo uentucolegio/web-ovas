@@ -222,7 +222,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 - [Argumentación oral y escrita](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/habilidades-comunicativas-2/unidad-3/argumentacion-oral-escrita/)
 - [Comunicación efectiva en equipos interdisciplinarios](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/habilidades-comunicativas-2/unidad-3/comunicacion-efectiva-equipos-interdisciplinarios/)
-- [Técnicas de persuasión ética y comunicación asertiva](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/habilidades-comunicativas-2/unidad-3/persuasion-etica-comunicacion-asertiva/)
+- [Persuasión ética y comunicación asertiva](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/habilidades-comunicativas-2/unidad-3/persuasion-etica-comunicacion-asertiva/)
 
 #### Inglés Técnico II  ·  9 OVAs
 
