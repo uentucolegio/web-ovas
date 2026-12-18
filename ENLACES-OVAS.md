@@ -486,15 +486,15 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 2**
 
-- [Bucles y ciclos (for, while)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-2/bucles-ciclos-for-while/)
+- [Bucles · ciclos FOR y WHILE](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-2/bucles-ciclos-for-while/)
 - [Estructuras repetitivas y su aplicación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-2/estructuras-repetitivas-aplicacion/)
-- [Problemas típicos de repetición en algoritmos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-2/problemas-repeticion-algoritmos/)
+- [Problemas de repetición en algoritmos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-2/problemas-repeticion-algoritmos/)
 
 **Unidad 3**
 
-- [Programación Estructurada: Modularidad y Patrones Algorítmicos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-3/programacion-estructurada-modularidad/)
-- [Pruebas de Escritorio: Validación de Algoritmos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-3/pruebas-de-escritorio/)
-- [Representación Algorítmica: Diagramas de Flujo y Pseudocódigo](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-3/diagramas-flujo-pseudocodigo/)
+- [Diagramas de flujo y pseudocódigo](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-3/diagramas-flujo-pseudocodigo/)
+- [Programación estructurada — modularidad y patrones](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-3/programacion-estructurada-modularidad/)
+- [Pruebas de escritorio](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/introduccion-logica-programacion/unidad-3/pruebas-de-escritorio/)
 
 ### Semestre 2
 

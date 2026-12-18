@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 92 | 0 | 0 | 66 | ▰▰▰▰▰▰▱▱▱▱ 58 % |
-| Tecnólogo | 173 | 97 | 49 | 0 | 27 | ▰▰▰▰▰▰▰▰▱▱ 84 % |
-| **Total** | 331 | 189 | 49 | 0 | 93 | ▰▰▰▰▰▰▰▱▱▱ 72 % |
+| Tecnólogo | 173 | 106 | 49 | 0 | 18 | ▰▰▰▰▰▰▰▰▰▱ 90 % |
+| **Total** | 331 | 198 | 49 | 0 | 84 | ▰▰▰▰▰▰▰▱▱▱ 75 % |
 
 ## Avance por materia
 
@@ -55,7 +55,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Arquitectura de sistemas de información | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Competencias comunicativas | taller | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Fundamentos matemáticos | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 1 | Introducción a la lógica de programación | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Introducción a la lógica de programación | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Base de datos 1 | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Electiva libre 1 | laboratorio | 10 | 10 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Estadística | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
@@ -459,19 +459,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Introducción a la lógica de programación · 0 de 9</summary>
+<summary>Semestre 1 · Introducción a la lógica de programación · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Concepto de algoritmo y su importancia | `concepto-algoritmo-importancia` | Pendiente |
-| 1 | Estructura secuencial y condicional | `estructura-secuencial-condicional` | Pendiente |
-| 1 | Identificación de problemas y soluciones lógicas | `identificacion-problemas-soluciones-logicas` | Pendiente |
-| 2 | Bucles y ciclos (for, while) | `bucles-ciclos-for-while` | Pendiente |
-| 2 | Estructuras repetitivas y su aplicación | `estructuras-repetitivas-aplicacion` | Pendiente |
-| 2 | Problemas típicos de repetición en algoritmos | `problemas-repeticion-algoritmos` | Pendiente |
-| 3 | Representación Algorítmica: Diagramas de Flujo y Pseudocódigo | `diagramas-flujo-pseudocodigo` | Pendiente |
-| 3 | Programación Estructurada: Modularidad y Patrones Algorítmicos | `programacion-estructurada-modularidad` | Pendiente |
-| 3 | Pruebas de Escritorio: Validación de Algoritmos | `pruebas-de-escritorio` | Pendiente |
+| 1 | Concepto de algoritmo y su importancia | `concepto-algoritmo-importancia` | Migrado |
+| 1 | Estructura secuencial y condicional | `estructura-secuencial-condicional` | Migrado |
+| 1 | Identificación de problemas y soluciones lógicas | `identificacion-problemas-soluciones-logicas` | Migrado |
+| 2 | Bucles: ciclos FOR y WHILE | `bucles-ciclos-for-while` | Migrado |
+| 2 | Estructuras repetitivas y su aplicación | `estructuras-repetitivas-aplicacion` | Migrado |
+| 2 | Problemas de repetición en algoritmos | `problemas-repeticion-algoritmos` | Migrado |
+| 3 | Diagramas de flujo y pseudocódigo | `diagramas-flujo-pseudocodigo` | Migrado |
+| 3 | Modularidad y patrones algorítmicos | `programacion-estructurada-modularidad` | Migrado |
+| 3 | Pruebas de escritorio | `pruebas-de-escritorio` | Migrado |
 
 </details>
 
@@ -681,4 +681,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**238 de 331 OVAs en el formato nuevo (72 %).**
+**247 de 331 OVAs en el formato nuevo (75 %).**
