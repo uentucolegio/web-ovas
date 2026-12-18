@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 101 | 0 | 0 | 57 | ▰▰▰▰▰▰▱▱▱▱ 64 % |
+| Técnico | 158 | 110 | 0 | 0 | 48 | ▰▰▰▰▰▰▰▱▱▱ 70 % |
 | Tecnólogo | 181 | 124 | 57 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| **Total** | 339 | 225 | 57 | 0 | 57 | ▰▰▰▰▰▰▰▰▱▱ 83 % |
+| **Total** | 339 | 234 | 57 | 0 | 48 | ▰▰▰▰▰▰▰▰▰▱ 86 % |
 
 ## Avance por materia
 
@@ -44,7 +44,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 3 | Programación Web II – Backend | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Proyecto Web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 14 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 3 | Servicios de computación en la nube | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Servicios de computación en la nube | sala | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 
 ### Tecnólogo
 
@@ -353,19 +353,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · Servicios de computación en la nube · 0 de 9</summary>
+<summary>Semestre 3 · Servicios de computación en la nube · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Cómo se estructura una app en la nube | `estructura-de-una-app-en-la-nube` | Pendiente |
-| 1 | ¿Qué es la nube? Conceptos y modelos de servicio | `que-es-la-nube` | Pendiente |
-| 1 | Tipos de nube, regiones y disponibilidad | `tipos-de-nube-regiones-y-disponibilidad` | Pendiente |
-| 2 | Bases de datos y redes en la nube | `bases-de-datos-y-redes` | Pendiente |
-| 2 | Identidad, accesos y seguridad en la nube | `identidad-accesos-y-seguridad` | Pendiente |
-| 2 | Servicios de cómputo y almacenamiento en la nube | `servicios-de-computo-y-almacenamiento` | Pendiente |
-| 3 | Arquitectura y despliegue en la nube | `arquitectura-y-despliegue` | Pendiente |
-| 3 | Integración con bases de datos y exposición segura | `integracion-bd-y-exposicion-segura` | Pendiente |
-| 3 | Monitoreo, escalado y control de costos | `monitoreo-escalado-y-costos` | Pendiente |
+| 1 | Cómo se estructura una app en la nube | `estructura-de-una-app-en-la-nube` | Migrado |
+| 1 | ¿Qué es la nube? Conceptos y modelos de servicio | `que-es-la-nube` | Migrado |
+| 1 | Tipos de nube, regiones y disponibilidad | `tipos-de-nube-regiones-y-disponibilidad` | Migrado |
+| 2 | Bases de datos y redes en la nube | `bases-de-datos-y-redes` | Migrado |
+| 2 | Identidad, accesos y seguridad en la nube | `identidad-accesos-y-seguridad` | Migrado |
+| 2 | Servicios de cómputo y almacenamiento en la nube | `servicios-de-computo-y-almacenamiento` | Migrado |
+| 3 | Arquitectura y despliegue en la nube | `arquitectura-y-despliegue` | Migrado |
+| 3 | Integración con bases de datos y exposición segura | `integracion-bd-y-exposicion-segura` | Migrado |
+| 3 | Monitoreo, escalado y control de costos | `monitoreo-escalado-y-costos` | Migrado |
 
 </details>
 
@@ -698,4 +698,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**282 de 339 OVAs en el formato nuevo (83 %).**
+**291 de 339 OVAs en el formato nuevo (86 %).**
