@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Subconsultas y expresiones de tabla comunes (CTE)</title>
+    <!-- Formato de diapositivas · Familia Laboratorio de código -->
+    <link rel="stylesheet" href="../../../../../comun/vendor/fuentes/fuentes.css">
+    <link rel="stylesheet" href="../../../../../comun/vendor/reveal/reveal.css">
+    <link rel="stylesheet" href="../../../../../comun/familias/laboratorio.css">
+    <link rel="stylesheet" href="ova.css">
+</head>
+<body>
+
+<header class="barra">
+    <img src="img/logo.webp" alt="Logo CINTIA" class="barra-logo">
+    <div class="barra-titulo">
+        <span>Bases de Datos II · Unidad 1</span>
+        <strong>Subconsultas y CTE</strong>
+    </div>
+    <nav class="barra-nav" aria-label="Secciones del OVA">
+        <button type="button" data-ir="0" aria-label="Introducción"><i class="ico" data-icono="rocket"></i><em>Introducción</em></button>
+        <button type="button" data-ir="1" aria-label="Objetivos"><i class="ico" data-icono="target"></i><em>Objetivos</em></button>
+        <button type="button" data-ir="2" aria-label="Contenido"><i class="ico" data-icono="book-open"></i><em>Contenido</em></button>
+        <button type="button" data-ir="3" aria-label="Actividades"><i class="ico" data-icono="pencil-line"></i><em>Actividades</em></button>
+        <button type="button" data-ir="4" aria-label="Evaluación"><i class="ico" data-icono="list-checks"></i><em>Evaluación</em></button>
+        <button type="button" data-ir="5" aria-label="Recursos"><i class="ico" data-icono="paperclip"></i><em>Recursos</em></button>
+        <button type="button" data-ir="6" aria-label="Bibliografía"><i class="ico" data-icono="book-marked"></i><em>Bibliografía</em></button>
+    </nav>
+</header>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ 1. INTRODUCCIÓN ============ -->
+<section id="introduccion">
+
+    <section class="portada" data-anim="portada">
+        <div class="portada-grid">
+            <div>
+                <p class="etiqueta entra">Tecnólogo · Semestre 3 · Bases de Datos II</p>
+                <h1 class="titulo-xl entra">Consultas <span class="resalta">por etapas</span></h1>
+                <p class="lead entra">Hay preguntas que necesitan otra respuesta antes. Aprende a poner una consulta dentro de otra y, cuando se enreden, a ordenarlas como una receta.</p>
+                <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
+            </div>
+            <pre class="codigo portada-codigo" aria-label="Consulta SQL de ejemplo"><code><span class="kw">WITH</span> ventas <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> …        <span class="cm">-- paso 1</span>
+),
+promedio <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> … <span class="kw">FROM</span> ventas  <span class="cm">-- paso 2</span>
+)
+<span class="kw">SELECT</span> …          <span class="cm">-- respuesta</span></code></pre>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="lightbulb"></i> ¿Para qué sirve dividir una consulta?</h2>
+        <p class="lead entra">¿Quién sacó más que el promedio del curso? Antes de responder, necesitas el promedio. Así piensan las subconsultas.</p>
+        <div class="tarjetas-3">
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="trending-up"></i></span><h3>Para comparar</h3><p>Saber si un precio, una nota o una venta está por encima de lo normal exige calcular primero qué es lo normal.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="briefcase"></i></span><h3>En el trabajo</h3><p>Los reportes serios se arman por etapas con nombre, para que otra persona pueda revisarlos.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="network"></i></span><h3>En las organizaciones</h3><p>Un organigrama, un árbol de carpetas o una lista de piezas tienen niveles que se recorren con una CTE recursiva.</p></div>
+        </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> Sigues en <b>Distribuidora Sinú</b>. Al terminar clasificarás a sus clientes en Oro, Plata y Bronce con una sola consulta.</p>
+    </section>
+
+</section>
+
+<!-- ============ 2. OBJETIVOS ============ -->
+<section id="objetivos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
+    <ul class="objetivos">
+        <li class="entra"><i class="ico" data-icono="brain"></i><div><b>Diferenciar</b> las subconsultas simples de las correlacionadas, según su dependencia de la consulta externa y el tipo de resultado que devuelven (escalar, lista o tabla).</div></li>
+        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Utilizar</b> subconsultas en las cláusulas WHERE, FROM y SELECT, junto con los operadores IN, EXISTS, ANY y ALL, evitando errores comunes como la trampa de NOT IN con valores NULL.</div></li>
+        <li class="entra"><i class="ico" data-icono="puzzle"></i><div><b>Organizar</b> consultas complejas por etapas mediante expresiones de tabla comunes (CTE), incluidas las CTE recursivas para recorrer jerarquías y generar series de datos.</div></li>
+    </ul>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>6 descubrimientos</b> que suman XP.</p>
+</section>
+
+<!-- ============ 3. CONTENIDO ============ -->
+<section id="contenido">
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="search"></i> Una consulta dentro de otra</h2>
+        <p class="lead entra">¿Qué productos tienen menos existencias que el promedio? Sigue los tres pasos en orden.</p>
+        <div class="dos">
+            <div class="pila">
+                <div class="pestanas entra"><button type="button" class="pest " data-accion="dentro" data-v="1" aria-pressed="false">1. Lo de adentro</button><button type="button" class="pest " data-accion="dentro" data-v="2" aria-pressed="false">2. Reemplazar</button><button type="button" class="pest " data-accion="dentro" data-v="3" aria-pressed="false">3. Comparar</button></div>
+                <div id="den-codigo" class="entra"></div>
+                <p class="explicacion entra" id="den-texto" aria-live="polite"></p>
+            </div>
+            <div id="den-tabla" class="entra"></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="repeat"></i> ¿Simple o correlacionada?</h2>
+        <p class="lead entra">¿Qué productos cuestan más que el promedio <b>de su propia categoría</b>? Aquí la consulta de adentro cambia con cada fila.</p>
+        <div class="dos ancha-izq">
+            <div id="cor-tabla" class="entra"></div>
+            <div class="pila">
+                <pre class="codigo chico entra" ><code><span class="kw">SELECT</span> pr.nombre, pr.precio
+<span class="kw">FROM</span> productos pr
+<span class="kw">WHERE</span> pr.precio &gt; (
+  <span class="kw">SELECT</span> <span class="kw">AVG</span>(p2.precio)
+  <span class="kw">FROM</span> productos p2
+  <span class="kw">WHERE</span> p2.id_categoria = pr.id_categoria
+);</code></pre>
+                <div class="contadores dos-col entra" id="cor-cuentas"></div>
+                <p class="explicacion entra" id="cor-texto" aria-live="polite"></p>
+                <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="correlacion" ><i class="ico" data-icono="play"></i> Siguiente fila</button> <button type="button" class="btn btn-suave" data-accion="correlacion-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div>
+            </div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="puzzle"></i> ¿Dónde la pongo?</h2>
+        <p class="lead entra">El lugar depende de lo que necesites: un filtro, una tabla o una columna.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="lugar" data-v="WHERE" aria-pressed="false">En WHERE: filtrar</button><button type="button" class="pest " data-accion="lugar" data-v="FROM" aria-pressed="false">En FROM: una tabla</button><button type="button" class="pest " data-accion="lugar" data-v="SELECT" aria-pressed="false">En SELECT: una columna</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="lug-codigo" class="entra"></div><p class="explicacion entra" id="lug-texto" aria-live="polite"></p></div>
+            <div class="pila entra"><p class="cuenta" id="lug-tipo"></p><div id="lug-tabla"></div></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="triangle-alert"></i> La trampa de NOT IN</h2>
+        <p class="lead entra">¿Qué categorías no tienen productos? Sabes que es Mascotas (la 5). Prueba tres consultas y mira cuál te miente.</p>
+        <div class="pestanas entra"><button type="button" class="pest codigo-btn" data-accion="trampa" data-v="notin" aria-pressed="false">NOT IN</button><button type="button" class="pest codigo-btn" data-accion="trampa" data-v="filtrada" aria-pressed="false">NOT IN sin NULL</button><button type="button" class="pest codigo-btn" data-accion="trampa" data-v="exists" aria-pressed="false">NOT EXISTS</button></div>
+        <div class="dos" style="margin-top:14px">
+            <div class="pila"><div id="tra-codigo" class="entra"></div><div id="tra-tabla" class="entra"></div></div>
+            <div class="pila"><div id="tra-pasos" class="entra"></div><p class="explicacion entra" id="tra-texto" aria-live="polite"></p></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="scroll-text"></i> De muñeca rusa a receta</h2>
+        <p class="lead entra">¿Qué ciudades venden más que el promedio de las ciudades? Mira la misma respuesta escrita de dos formas.</p>
+        <div class="pestanas entra"><button type="button" class="pest " data-accion="receta" data-v="rusa" aria-pressed="false">Anidada</button><button type="button" class="pest " data-accion="receta" data-v="p1" aria-pressed="false">CTE · paso 1</button><button type="button" class="pest " data-accion="receta" data-v="p2" aria-pressed="false">CTE · paso 2</button><button type="button" class="pest " data-accion="receta" data-v="fin" aria-pressed="false">CTE · respuesta</button></div>
+        <div class="dos ancha-izq" style="margin-top:14px">
+            <div id="rec-codigo" class="entra"></div>
+            <div class="pila"><p class="explicacion entra" id="rec-texto" aria-live="polite"></p><div id="rec-tabla" class="entra"></div></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
+        <h2 class="entra"><i class="ico" data-icono="network"></i> El organigrama que se arma solo</h2>
+        <p class="lead entra">Una CTE recursiva se llama a sí misma: cada ciclo busca a quienes dependen de los que acaban de llegar.</p>
+        <div class="dos">
+            <div class="pila">
+                <pre class="codigo chico entra" ><code><span class="kw">WITH</span> <span class="kw">RECURSIVE</span> organigrama <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> id_empleado, nombre, <span class="num">1</span> <span class="kw">AS</span> nivel
+  <span class="kw">FROM</span> empleados <span class="kw">WHERE</span> id_jefe <span class="kw">IS</span> <span class="kw">NULL</span>  <span class="cm">-- base</span>
+  <span class="kw">UNION</span> <span class="kw">ALL</span>
+  <span class="kw">SELECT</span> e.id_empleado, e.nombre, o.nivel + <span class="num">1</span>
+  <span class="kw">FROM</span> empleados e
+  <span class="kw">JOIN</span> organigrama o <span class="kw">ON</span> e.id_jefe = o.id_empleado
+)
+<span class="kw">SELECT</span> nivel, nombre <span class="kw">FROM</span> organigrama;</code></pre>
+                <p class="explicacion entra" id="org-texto" aria-live="polite"></p>
+                <div class="fila-centro" style="margin:0"><button type="button" class="btn " data-accion="organigrama" ><i class="ico" data-icono="play"></i> Siguiente ciclo</button> <button type="button" class="btn btn-suave" data-accion="organigrama-otra" ><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button></div>
+            </div>
+            <div class="arbol entra" id="org-arbol"></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 4. ACTIVIDADES ============ -->
+<section id="actividades">
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="gamepad-2"></i> Centro de misiones</h2>
+        <p class="lead entra">Completa las misiones para ganar XP e insignias. Tu progreso se guarda en este navegador.</p>
+        <div class="centro">
+            <div class="xp-caja entra">
+                <div class="xp-cabecera"><span><i class="ico" data-icono="star"></i> Experiencia</span><span><i data-xp>0</i> / 180 XP</span></div>
+                <div class="xp-barra"><div data-xp-barra></div></div>
+                <ul class="misiones-lista">
+                    <li data-mision-estado="m1">Misión 1 · Tres caminos <em>40 XP</em></li>
+                    <li data-mision-estado="m2">Misión 2 · Consultas correlacionadas <em>40 XP</em></li>
+                    <li data-mision-estado="m3">Misión 3 · Reporte por etapas <em>40 XP</em></li>
+                    <li data-mision-estado="desc">Descubrimientos del contenido <em><span data-desc-numero>0</span>/6 · 60 XP</em></li>
+                </ul>
+            </div>
+            <div class="insignias">
+                <div class="insignia" data-insignia="m1"><i class="ico" data-icono="route"></i><b>Caminante</b><small>Misión 1</small></div>
+                <div class="insignia" data-insignia="m2"><i class="ico" data-icono="scale"></i><b>Comparador</b><small>Misión 2</small></div>
+                <div class="insignia" data-insignia="m3"><i class="ico" data-icono="list-ordered"></i><b>Maestro de etapas</b><small>Misión 3</small></div>
+                <div class="insignia" data-insignia="explorador"><i class="ico" data-icono="compass"></i><b>Explorador</b><small>Descubrimientos</small></div>
+            </div>
+        </div>
+        <p class="pista entra">La primera misión está en la siguiente lámina.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="route"></i> Misión 1 · Tres caminos, un mismo resultado</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Encuentra los productos que nunca se han vendido de tres formas distintas. Luego responde la pregunta final.</p>
+        <div data-huecos="m1">
+            <div class="tres">
+                <div class="pila entra"><h3>a) LEFT JOIN</h3><pre class="codigo chico" ><code><span class="kw">SELECT</span> pr.nombre
+<span class="kw">FROM</span> productos pr
+<span class="kw">LEFT</span> <span class="kw">JOIN</span> detalle_pedido d
+  <span class="kw">ON</span> d.id_producto = pr.id_producto
+<span class="kw">WHERE</span> d.id_producto <select data-ok="IS NULL" data-pista="en a), quédate con los que no encontraron pareja." aria-label="Completa el código"><option value="">¿?</option><option>IS NULL</option><option>= 0</option><option>IS NOT NULL</option></select>;</code></pre></div>
+                <div class="pila entra"><h3>b) NOT EXISTS</h3><pre class="codigo chico" ><code><span class="kw">SELECT</span> pr.nombre
+<span class="kw">FROM</span> productos pr
+<span class="kw">WHERE</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> (
+  <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> detalle_pedido d
+  <span class="kw">WHERE</span> d.id_producto =
+    <select data-ok="pr.id_producto" data-pista="en b), la consulta de adentro debe mirar el producto de afuera." aria-label="Completa el código"><option value="">¿?</option><option>d.id_producto</option><option>pr.id_producto</option><option>pr.id_categoria</option></select>);</code></pre></div>
+                <div class="pila entra"><h3>c) NOT IN</h3><pre class="codigo chico" ><code><span class="kw">SELECT</span> nombre
+<span class="kw">FROM</span> productos
+<span class="kw">WHERE</span> id_producto <select data-ok="NOT IN" data-pista="en c), buscas los que no están en la lista de vendidos." aria-label="Completa el código"><option value="">¿?</option><option>IN</option><option>NOT IN</option><option>&lt;> ANY</option></select> (
+  <span class="kw">SELECT</span> id_producto
+  <span class="kw">FROM</span> detalle_pedido
+);</code></pre></div>
+            </div>
+            <div class="ficha-q entra" style="margin-top:14px"><label>Si <code>detalle_pedido.id_producto</code> admitiera NULL y apareciera uno, ¿qué devolvería la versión c)? <select data-ok="Cero filas, aunque haya productos sin vender" data-pista="recuerda «La trampa de NOT IN»: un NULL en la lista deja todo en desconocido." aria-label="Efecto de un NULL en NOT IN"><option value="">¿?</option><option>El mismo resultado</option><option>Todos los productos</option><option>Cero filas, aunque haya productos sin vender</option></select></label></div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m1"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m1" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="scale"></i> Misión 2 · Consultas correlacionadas de negocio</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Cada fila se compara con algo. Completa contra qué. En <code>totales</code> y <code>ventas</code> ya están hechas las sumas.</p>
+        <div class="tres" data-huecos="m2">
+            <div class="pila entra"><h3>El pedido mayor de cada cliente</h3><pre class="codigo chico" ><code><span class="cm">-- totales: un total por pedido</span>
+<span class="kw">SELECT</span> t.id_cliente, t.id_pedido,
+       t.fecha, t.total
+<span class="kw">FROM</span> totales t
+<span class="kw">WHERE</span> t.total = (
+  <span class="kw">SELECT</span> <select data-ok="MAX" data-pista="en la primera buscas el total más alto." aria-label="Completa el código"><option value="">¿?</option><option>MAX</option><option>AVG</option><option>COUNT</option></select>(t2.total)
+  <span class="kw">FROM</span> totales t2
+  <span class="kw">WHERE</span> t2.id_cliente =
+    <select data-ok="t.id_cliente" data-pista="compara con los pedidos del mismo cliente de la fila de afuera." aria-label="Completa el código"><option value="">¿?</option><option>t.id_cliente</option><option>t.id_pedido</option><option>t2.id_cliente</option></select>);</code></pre></div>
+            <div class="pila entra"><h3>Vendedores sobre el promedio</h3><pre class="codigo chico" ><code><span class="cm">-- ventas: un total por vendedor</span>
+<span class="cm">-- (pedidos entregados)</span>
+<span class="kw">SELECT</span> v.vendedor, v.total
+<span class="kw">FROM</span> ventas v
+<span class="kw">WHERE</span> v.total <select data-ok=">" data-pista="en la segunda, «supera» significa mayor que." aria-label="Completa el código"><option value="">¿?</option><option>&lt;</option><option>=</option><option>></option></select> (
+  <span class="kw">SELECT</span> <select data-ok="AVG(total)" data-pista="necesitas el promedio de todos los vendedores." aria-label="Completa el código"><option value="">¿?</option><option>SUM(total)</option><option>AVG(total)</option><option>MIN(total)</option></select>
+  <span class="kw">FROM</span> ventas);</code></pre></div>
+            <div class="pila entra"><h3>Stock por debajo de su categoría</h3><pre class="codigo chico" ><code><span class="kw">SELECT</span> pr.nombre, pr.stock
+<span class="kw">FROM</span> productos pr
+<span class="kw">WHERE</span> pr.stock <select data-ok="&lt;" data-pista="en la tercera buscas existencias menores que el promedio." aria-label="Completa el código"><option value="">¿?</option><option>&lt;</option><option>></option><option>=</option></select> (
+  <span class="kw">SELECT</span> <span class="kw">AVG</span>(p2.stock)
+  <span class="kw">FROM</span> productos p2
+  <span class="kw">WHERE</span> p2.id_categoria =
+    <select data-ok="pr.id_categoria" data-pista="el promedio debe ser el de la categoría del producto de afuera." aria-label="Completa el código"><option value="">¿?</option><option>p2.id_categoria</option><option>pr.id_categoria</option><option>pr.id_producto</option></select>);</code></pre></div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m2"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m2" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="list-ordered"></i> Misión 3 · Reporte por etapas</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra"><b>Parte 1.</b> Toca las etapas en el orden en que deben escribirse. <b>Parte 2.</b> Clasifica a los clientes: Oro, más de $800.000; Plata, de $200.000 a $800.000; Bronce, menos de $200.000.</p>
+        <div class="entra"><div class="orden" data-orden="m3"><button type="button" class="orden-btn" data-n="3" data-pista="el total de la empresa se saca sumando los resúmenes de cada cliente.">general: suma de lo vendido a todos</button><button type="button" class="orden-btn" data-n="1" data-pista="es la base: todo lo demás se calcula con ella.">compras: total de cada pedido no cancelado</button><button type="button" class="orden-btn" data-n="4" data-pista="necesita el resumen de cada cliente y el total general.">SELECT final: participación y clasificación</button><button type="button" class="orden-btn" data-n="2" data-pista="se apoya en los totales de cada pedido.">resumen: total y pedidos por cliente, incluidos los de cero</button></div></div>
+        <div class="dos" data-huecos="m3" style="margin-top:12px">
+            <div class="entra"><pre class="codigo chico" ><code><span class="kw">SELECT</span> r.cliente, r.total, r.pedidos,
+  <span class="kw">ROUND</span>(<span class="num">100.0</span> * r.total / g.total, <span class="num">1</span>) <span class="kw">AS</span> porcentaje,
+  <span class="kw">CASE</span> <span class="kw">WHEN</span> r.total &gt; <span class="num">800000</span> <span class="kw">THEN</span> <span class="str">'Oro'</span>
+       <span class="kw">WHEN</span> r.total &gt;= <span class="num">200000</span> <span class="kw">THEN</span> <span class="str">'Plata'</span>
+       <span class="kw">ELSE</span> <span class="str">'Bronce'</span> <span class="kw">END</span> <span class="kw">AS</span> nivel
+<span class="kw">FROM</span> resumen r <span class="kw">CROSS</span> <span class="kw">JOIN</span> general g
+<span class="kw">ORDER</span> <span class="kw">BY</span> r.total <span class="kw">DESC</span>;</code></pre></div>
+            <div class="ficha-q entra clasifica">
+                <label>Tienda La Esquina · $1.348.900 <select data-ok="Oro" data-pista="La Esquina compró más de un millón." aria-label="Nivel de Tienda La Esquina"><option value="">¿?</option><option>Oro</option><option>Plata</option><option>Bronce</option></select></label>
+                <label>Autoservicio Cereté · $362.400 <select data-ok="Plata" data-pista="Cereté está entre $200.000 y $800.000." aria-label="Nivel de Autoservicio Cereté"><option value="">¿?</option><option>Oro</option><option>Plata</option><option>Bronce</option></select></label>
+                <label>Granero San Pelayo · $194.000 <select data-ok="Bronce" data-pista="San Pelayo no alcanza los $200.000." aria-label="Nivel de Granero San Pelayo"><option value="">¿?</option><option>Oro</option><option>Plata</option><option>Bronce</option></select></label>
+                <label>Tienda El Porvenir · $0 <select data-ok="Bronce" data-pista="El Porvenir no ha comprado, y aun así debe aparecer clasificada." aria-label="Nivel de Tienda El Porvenir"><option value="">¿?</option><option>Oro</option><option>Plata</option><option>Bronce</option></select></label>
+            </div>
+        </div>
+        <div class="fila-centro"><button type="button" class="btn " data-accion="comprobar" data-mision="m3"><i class="ico" data-icono="circle-check"></i> Comprobar</button><p class="retro" data-retro="m3" aria-live="polite"></p></div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Reto para entregar</h2>
+        <p class="lead entra">Trabaja sobre Distribuidora Sinú (el script está en Recursos). Entrega cada consulta comentada, su resultado y la respuesta a las preguntas.</p>
+        <div class="retos tres-col">
+            <div class="reto entra"><h3>Actividad 1. Tres caminos, un mismo resultado</h3><p>Encuentra los productos que nunca se han vendido: (a) con LEFT JOIN y IS NULL, (b) con NOT EXISTS y (c) con NOT IN.</p><p>Responde: ¿las tres devuelven lo mismo? ¿Qué pasaría con NOT IN si <code>detalle_pedido.id_producto</code> admitiera NULL? Compruébalo agregando la condición necesaria o explícalo con lógica de tres valores.</p><p><b>Producto esperado:</b> tres consultas, sus resultados y un párrafo de análisis.</p></div>
+            <div class="reto entra"><h3>Actividad 2. Consultas correlacionadas de negocio</h3><ol><li>Para cada cliente, muestra su pedido de mayor valor (id, fecha y total) con una subconsulta correlacionada.</li><li>Lista los vendedores cuyo total vendido en pedidos entregados supera el promedio de ventas de todos los vendedores.</li><li>Muestra los productos cuyo stock es menor que el stock promedio de su categoría, con el promedio como columna de referencia.</li></ol><p><b>Producto esperado:</b> script SQL comentado y capturas de resultado.</p></div>
+            <div class="reto entra"><h3>Actividad 3. Reporte por etapas con CTE</h3><p>Para cada cliente, incluidos los que no han comprado, muestra: total sin cancelados, número de pedidos, participación porcentual y clasificación Oro, Plata o Bronce. Usa al menos tres CTE con nombres descriptivos.</p><p><b>Reto adicional:</b> con una CTE recursiva, genera los días de febrero de 2026 y muestra las ventas diarias, incluidos los días en cero.</p><p><b>Producto esperado:</b> consulta final, resultado de cada CTE por separado y resultado final.</p></div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ============ 5. EVALUACIÓN (las preguntas están en ova.js) ============ -->
+<section id="evaluacion" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
+    <p class="lead entra">Son 8 preguntas sobre tipos de subconsulta, operadores y CTE.</p>
+    <div class="quiz" data-quiz>
+        <div class="quiz-puntos" data-quiz-puntos></div>
+        <div class="quiz-tarjeta" data-quiz-tarjeta></div>
+    </div>
+</section>
+
+<!-- ============ 6. RECURSOS ============ -->
+<section id="recursos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Recursos para practicar y profundizar</h2>
+    <p class="lead entra">Escanea el código o abre el enlace.</p>
+    <ul class="recursos">
+        <li class="entra">
+            <img src="img/qr-script.png" alt="Código QR de Script de Distribuidora Sinú" loading="lazy">
+            <div><h3>Script de Distribuidora Sinú</h3><p>La base de datos de práctica, probada en PostgreSQL 18.</p>
+            <a href="recursos/bd_distribuidora_sinu.sql" download>Descargar el script <i class="ico" data-icono="file-text"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-dbfiddle.png" alt="Código QR de Editor SQL en línea DB Fiddle" loading="lazy">
+            <div><h3>Editor SQL en línea DB Fiddle</h3><p>Pega el script y prueba tus consultas sin instalar nada.</p>
+            <a href="https://www.db-fiddle.com/" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-postgresql.png" alt="Código QR de PostgreSQL 18: consultas WITH (CTE)" loading="lazy">
+            <div><h3>PostgreSQL 18: consultas WITH (CTE)</h3><p>La documentación oficial de las CTE y la recursión, en inglés.</p>
+            <a href="https://www.postgresql.org/docs/18/queries-with.html" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+    </ul>
+</section>
+
+<!-- ============ 7. BIBLIOGRAFÍA + CRÉDITOS ============ -->
+<section id="bibliografia" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
+    <ul class="biblio">
+        <li class="entra">Beaulieu, A. (2020). <i>Learning SQL: Generate, manipulate, and retrieve data</i> (3.ª ed.). O'Reilly Media.</li>
+        <li class="entra">Elmasri, R., &amp; Navathe, S. B. (2016). <i>Fundamentals of database systems</i> (7.ª ed.). Pearson. <a href="https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777" target="_blank" rel="noopener">https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000002531/9780133970777</a></li>
+        <li class="entra">Molinaro, A., &amp; de Graaf, R. (2020). <i>SQL cookbook: Query solutions and techniques for all SQL users</i> (2.ª ed.). O'Reilly Media.</li>
+        <li class="entra">Oracle. (s. f.-a). <i>MySQL 8.4 reference manual: Subqueries</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://dev.mysql.com/doc/refman/8.4/en/subqueries.html" target="_blank" rel="noopener">https://dev.mysql.com/doc/refman/8.4/en/subqueries.html</a></li>
+        <li class="entra">Oracle. (s. f.-b). <i>MySQL 8.4 reference manual: WITH (common table expressions)</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://dev.mysql.com/doc/refman/8.4/en/with.html" target="_blank" rel="noopener">https://dev.mysql.com/doc/refman/8.4/en/with.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025a). <i>PostgreSQL 18 documentation: Subquery expressions</i>. <a href="https://www.postgresql.org/docs/18/functions-subquery.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/functions-subquery.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2025b). <i>PostgreSQL 18 documentation: WITH queries (common table expressions)</i>. <a href="https://www.postgresql.org/docs/18/queries-with.html" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/queries-with.html</a></li>
+        <li class="entra">Silberschatz, A., Korth, H. F., &amp; Sudarshan, S. (2020). <i>Database system concepts</i> (7.ª ed.). McGraw-Hill. <a href="https://www.db-book.com/" target="_blank" rel="noopener">https://www.db-book.com/</a></li>
+        <li class="entra">Winand, M. (s. f.). <i>Modern SQL</i>. Recuperado el 14 de diciembre de 2026, de <a href="https://modern-sql.com/" target="_blank" rel="noopener">https://modern-sql.com/</a></li>
+    </ul>
+    <footer class="creditos entra">
+        <p>Creado por:</p>
+        <p class="creditos-cintia">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
+        <p>Universidad de Córdoba</p>
+    </footer>
+</section>
+
+</div>
+</div>
+
+<script src="../../../../../comun/vendor/reveal/reveal.js"></script>
+<script src="../../../../../comun/vendor/gsap/gsap.min.js"></script>
+<script src="../../../../../comun/iconos.js"></script>
+<script src="../../../../../comun/motor.js"></script>
+<script src="ova.js"></script>
+<script src="https://elens.ecodestudio.dev/elens.js"></script>
+</body>
+</html>
