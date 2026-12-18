@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 92 | 0 | 0 | 66 | ▰▰▰▰▰▰▱▱▱▱ 58 % |
+| Técnico | 158 | 101 | 0 | 0 | 57 | ▰▰▰▰▰▰▱▱▱▱ 64 % |
 | Tecnólogo | 181 | 124 | 57 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| **Total** | 339 | 216 | 57 | 0 | 66 | ▰▰▰▰▰▰▰▰▱▱ 81 % |
+| **Total** | 339 | 225 | 57 | 0 | 57 | ▰▰▰▰▰▰▰▰▱▱ 83 % |
 
 ## Avance por materia
 
@@ -41,7 +41,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Inglés Técnico II | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Programación Web I – Backend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Innovación y emprendimiento digital | taller | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 3 | Programación Web II – Backend | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Programación Web II – Backend | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Proyecto Web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 14 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Servicios de computación en la nube | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
@@ -297,19 +297,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · Programación Web II – Backend · 0 de 9</summary>
+<summary>Semestre 3 · Programación Web II – Backend · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Acceso Avanzado a Datos | `acceso-avanzado-datos` | Pendiente |
-| 1 | Refactorización de APIs - Arquitectura por Capas | `refactorizacion-apis` | Pendiente |
-| 1 | Ruteo Avanzado y Middlewares | `ruteo-avanzado-middlewares` | Pendiente |
-| 2 | Autenticación y autorización en APIs | `autenticacion-autorizacion-apis` | Pendiente |
-| 2 | Protección de la API: CORS, rate limiting, consultas parametrizadas y manejo seguro de errores | `proteccion-api` | Pendiente |
-| 2 | Validación y sanitización de datos en APIs | `validacion-sanitizacion-apis` | Pendiente |
-| 3 | Arquitectura backend organizada - Capas, módulos y patrones simples | `arquitectura-capas-modulos-patrones` | Pendiente |
-| 3 | Documentación y Despliegue | `documentacion-despliegue` | Pendiente |
-| 3 | Pruebas de la API | `pruebas-api` | Pendiente |
+| 1 | Acceso avanzado a datos | `acceso-avanzado-datos` | Migrado |
+| 1 | Refactorización de API | `refactorizacion-apis` | Migrado |
+| 1 | Ruteo avanzado y middlewares | `ruteo-avanzado-middlewares` | Migrado |
+| 2 | Autenticación y autorización en API | `autenticacion-autorizacion-apis` | Migrado |
+| 2 | Protección de la API | `proteccion-api` | Migrado |
+| 2 | Validación y sanitización de datos | `validacion-sanitizacion-apis` | Migrado |
+| 3 | Arquitectura backend | `arquitectura-capas-modulos-patrones` | Migrado |
+| 3 | Documentación y despliegue | `documentacion-despliegue` | Migrado |
+| 3 | Pruebas de la API | `pruebas-api` | Migrado |
 
 </details>
 
@@ -698,4 +698,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**273 de 339 OVAs en el formato nuevo (81 %).**
+**282 de 339 OVAs en el formato nuevo (83 %).**

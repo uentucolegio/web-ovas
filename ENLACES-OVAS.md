@@ -288,21 +288,21 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Acceso Avanzado a Datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-1/acceso-avanzado-datos/)
-- [Refactorización de APIs - Arquitectura por Capas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-1/refactorizacion-apis/)
-- [Ruteo Avanzado y Middlewares](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-1/ruteo-avanzado-middlewares/)
+- [Acceso avanzado a datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-1/acceso-avanzado-datos/)
+- [Refactorización de API](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-1/refactorizacion-apis/)
+- [Ruteo avanzado y middlewares](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-1/ruteo-avanzado-middlewares/)
 
 **Unidad 2**
 
-- [Autenticación y autorización en APIs](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-2/autenticacion-autorizacion-apis/)
-- [Protección de la API: CORS, rate limiting, consultas parametrizadas y manejo seguro de errores](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-2/proteccion-api/)
-- [Validación y sanitización de datos en APIs](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-2/validacion-sanitizacion-apis/)
+- [Autenticación y autorización en API](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-2/autenticacion-autorizacion-apis/)
+- [Protección de la API](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-2/proteccion-api/)
+- [Validación y sanitización de datos (validacion-sanitizacion-apis)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-2/validacion-sanitizacion-apis/)
 
 **Unidad 3**
 
-- [Arquitectura backend organizada - Capas, módulos y patrones simples](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-3/arquitectura-capas-modulos-patrones/)
+- [Arquitectura backend](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-3/arquitectura-capas-modulos-patrones/)
 - [Pruebas de la API](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-3/pruebas-api/)
-- [Documentación y Despliegue](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-3/documentacion-despliegue/)
+- [Documentación y despliegue](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/backend-2/unidad-3/documentacion-despliegue/)
 
 #### Proyecto Web  ·  9 OVAs
 
@@ -339,7 +339,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 - [Consultas preparadas y manejo seguro de bases de datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/consultas-preparadas-manejo-seguro-bd/)
 - [Manejo de errores y respuestas HTTP](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/manejo-errores-respuestas-http/)
 - [Prevención de inyección SQL y NoSQL](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/prevencion-inyeccion-sql-nosql/)
-- [Validación y sanitización de datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/validacion-sanitizacion-datos/)
+- [Validación y sanitización de datos (validacion-sanitizacion-datos)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/seguridad-aplicaciones-web/unidad-2/validacion-sanitizacion-datos/)
 
 **Unidad 3**
 
