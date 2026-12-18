@@ -1,4 +1,5 @@
-# Familias
+
+| 3 | `estructuras-de-datos` | laboratorio |# Familias
 
 Cada materia tiene una familia. Todos los OVAs de una materia usan la misma, para que el estudiante reconozca el ambiente. La plantilla de cada familia está en `_plantillas/<familia>/`, y su ejemplo completo es el piloto indicado: antes de escribir un OVA, **abre el piloto de su familia** y reutiliza sus componentes.
 
