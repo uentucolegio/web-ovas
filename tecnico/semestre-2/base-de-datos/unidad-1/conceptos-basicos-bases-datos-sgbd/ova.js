@@ -346,6 +346,7 @@
         alIniciar: () => { pintarTabla(); pintarViaje(); cargarMensajes(); },
         quiz: {
             preguntas: QUIZ,
+            mezclarOpciones: true,
             mensajes: { alto: '¡Excelente! Ya sabes por qué una aplicación web necesita una base de datos y un SGBD.' }
         }
     });
