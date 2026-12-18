@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 92 | 0 | 0 | 66 | ▰▰▰▰▰▰▱▱▱▱ 58 % |
-| Tecnólogo | 181 | 115 | 57 | 0 | 9 | ▰▰▰▰▰▰▰▰▰▰ 95 % |
-| **Total** | 339 | 207 | 57 | 0 | 75 | ▰▰▰▰▰▰▰▰▱▱ 78 % |
+| Tecnólogo | 181 | 124 | 57 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
+| **Total** | 339 | 216 | 57 | 0 | 66 | ▰▰▰▰▰▰▰▰▱▱ 81 % |
 
 ## Avance por materia
 
@@ -58,7 +58,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Introducción a la lógica de programación | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Base de datos 1 | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Electiva libre 1 | laboratorio | 10 | 10 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 2 | Estadística | pizarra | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 2 | Estadística | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Inglés 1 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Programación orientada a objetos | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Requerimientos de sistemas de información | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -515,19 +515,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 2 · Estadística · 0 de 9</summary>
+<summary>Semestre 2 · Estadística · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Medidas de Tendencia Central y Dispersión | `medidas-tendencia-dispersion` | Pendiente |
-| 1 | Población, Muestra y Variables | `poblacion-muestra-variables` | Pendiente |
-| 1 | Tablas de Frecuencia y Visualización de Datos | `tablas-frecuencia` | Pendiente |
-| 2 | Aplicaciones de la Probabilidad en Pruebas, Errores y Sistemas | `aplicaciones-probabilidad` | Pendiente |
-| 2 | Experimentos Aleatorios, Eventos y Espacio Muestral | `experimentos-aleatorios` | Pendiente |
-| 2 | Probabilidad Condicional e Independencia | `probabilidad-condicional` | Pendiente |
-| 3 | Intervalos de Confianza | `intervalos-de-confianza` | Pendiente |
-| 3 | Muestreo y Estimación Puntual | `muestreo-estimacion` | Pendiente |
-| 3 | Pruebas de Hipótesis | `pruebas-de-hipotesis` | Pendiente |
+| 1 | Medidas de tendencia central y dispersión | `medidas-tendencia-dispersion` | Migrado |
+| 1 | Población, muestra y variables | `poblacion-muestra-variables` | Migrado |
+| 1 | Tablas de frecuencia y visualización de datos | `tablas-frecuencia` | Migrado |
+| 2 | Aplicaciones de la probabilidad en pruebas, errores y sistemas | `aplicaciones-probabilidad` | Migrado |
+| 2 | Experimentos aleatorios, eventos y espacio muestral | `experimentos-aleatorios` | Migrado |
+| 2 | Probabilidad condicional e independencia | `probabilidad-condicional` | Migrado |
+| 3 | Intervalos de confianza | `intervalos-de-confianza` | Migrado |
+| 3 | Muestreo y estimación puntual | `muestreo-estimacion` | Migrado |
+| 3 | Pruebas de hipótesis | `pruebas-de-hipotesis` | Migrado |
 
 </details>
 
@@ -698,4 +698,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**264 de 339 OVAs en el formato nuevo (78 %).**
+**273 de 339 OVAs en el formato nuevo (81 %).**

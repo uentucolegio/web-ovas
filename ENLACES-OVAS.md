@@ -189,7 +189,7 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 1**
 
 - [Conceptos fundamentales de estadística](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-1/conceptos-fundamentales-estadistica/)
-- [Medidas de tendencia central y dispersión](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-1/medidas-tendencia-central-dispersion/)
+- [Medidas de tendencia central y dispersión (medidas-tendencia-central-dispersion)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-1/medidas-tendencia-central-dispersion/)
 - [Organización y presentación de datos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-2/estadistica-y-probabilidad/unidad-1/organizacion-presentacion-datos/)
 
 **Unidad 2**
@@ -546,21 +546,21 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Medidas de Tendencia Central y Dispersión](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-1/medidas-tendencia-dispersion/)
-- [Población, Muestra y Variables](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-1/poblacion-muestra-variables/)
-- [Tablas de Frecuencia y Visualización de Datos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-1/tablas-frecuencia/)
+- [Medidas de tendencia central y dispersión (medidas-tendencia-dispersion)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-1/medidas-tendencia-dispersion/)
+- [Población, muestra y variables](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-1/poblacion-muestra-variables/)
+- [Tablas de frecuencia y visualización de datos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-1/tablas-frecuencia/)
 
 **Unidad 2**
 
-- [Aplicaciones de la Probabilidad en Pruebas, Errores y Sistemas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-2/aplicaciones-probabilidad/)
-- [Experimentos Aleatorios, Eventos y Espacio Muestral](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-2/experimentos-aleatorios/)
-- [Probabilidad Condicional e Independencia](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-2/probabilidad-condicional/)
+- [Aplicaciones de la probabilidad en pruebas, errores y sistemas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-2/aplicaciones-probabilidad/)
+- [Experimentos aleatorios, eventos y espacio muestral](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-2/experimentos-aleatorios/)
+- [Probabilidad condicional e independencia](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-2/probabilidad-condicional/)
 
 **Unidad 3**
 
-- [Intervalos de Confianza](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-3/intervalos-de-confianza/)
-- [Muestreo y Estimación Puntual](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-3/muestreo-estimacion/)
-- [Pruebas de Hipótesis](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-3/pruebas-de-hipotesis/)
+- [Intervalos de confianza](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-3/intervalos-de-confianza/)
+- [Muestreo y estimación puntual](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-3/muestreo-estimacion/)
+- [Pruebas de hipótesis](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-2/estadistica/unidad-3/pruebas-de-hipotesis/)
 
 #### Inglés 1  ·  12 OVAs
 
