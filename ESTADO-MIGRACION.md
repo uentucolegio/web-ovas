@@ -19,8 +19,8 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
 | Técnico | 158 | 92 | 0 | 0 | 66 | ▰▰▰▰▰▰▱▱▱▱ 58 % |
-| Tecnólogo | 173 | 106 | 49 | 0 | 18 | ▰▰▰▰▰▰▰▰▰▱ 90 % |
-| **Total** | 331 | 198 | 49 | 0 | 84 | ▰▰▰▰▰▰▰▱▱▱ 75 % |
+| Tecnólogo | 181 | 115 | 57 | 0 | 9 | ▰▰▰▰▰▰▰▰▰▰ 95 % |
+| **Total** | 339 | 207 | 57 | 0 | 75 | ▰▰▰▰▰▰▰▰▱▱ 78 % |
 
 ## Avance por materia
 
@@ -52,7 +52,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 |---:|---|---|---:|---:|---:|---:|---|
 | 1 | Álgebra Lineal | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Aprendizaje autónomo | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 1 | Arquitectura de sistemas de información | sala | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Arquitectura de sistemas de información | sala | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Competencias comunicativas | taller | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Fundamentos matemáticos | pizarra | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Introducción a la lógica de programación | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -64,6 +64,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Requerimientos de sistemas de información | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Bases de Datos II | laboratorio | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Electiva Libre II | laboratorio | 1 | 1 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
+| 3 | estructuras de datos | sin asignar | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Inglés 2 | idiomas | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de desarrollo de software | sin asignar | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | metodologia de la investigacion | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -408,19 +409,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Arquitectura de sistemas de información · 0 de 9</summary>
+<summary>Semestre 1 · Arquitectura de sistemas de información · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Fundamentos de arquitectura de sistemas | `fundamentos-arquitectura-sistemas` | Pendiente |
-| 1 | Principios de sistemas reactivos | `principios-sistemas-reactivos` | Pendiente |
-| 1 | Tendencias actuales en arquitectura de sistemas | `tendencias-arquitectura-sistemas` | Pendiente |
-| 2 | CI/CD con GitHub Actions | `ci-cd-github-actions` | Pendiente |
-| 2 | Contenedores (Docker) | `contenedores-docker` | Pendiente |
-| 2 | Microservicios y API REST | `microservicios-api-rest` | Pendiente |
-| 3 | Alta Disponibilidad y Resiliencia | `alta-disponibilidad-resiliencia` | Pendiente |
-| 3 | Rendimiento y Escalabilidad | `rendimiento-escalabilidad` | Pendiente |
-| 3 | Seguridad en Arquitecturas | `seguridad-arquitecturas` | Pendiente |
+| 1 | Fundamentos de arquitectura de sistemas | `fundamentos-arquitectura-sistemas` | Migrado |
+| 1 | Principios de sistemas reactivos | `principios-sistemas-reactivos` | Migrado |
+| 1 | Tendencias actuales en arquitectura de sistemas | `tendencias-arquitectura-sistemas` | Migrado |
+| 2 | CI/CD con GitHub Actions | `ci-cd-github-actions` | Migrado |
+| 2 | Contenedores (Docker) | `contenedores-docker` | Migrado |
+| 2 | Microservicios y API REST | `microservicios-api-rest` | Migrado |
+| 3 | Alta disponibilidad y resiliencia | `alta-disponibilidad-resiliencia` | Migrado |
+| 3 | Rendimiento y escalabilidad | `rendimiento-escalabilidad` | Migrado |
+| 3 | Seguridad en arquitecturas | `seguridad-arquitecturas` | Migrado |
 
 </details>
 
@@ -620,6 +621,22 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
+<summary>Semestre 3 · estructuras de datos · 8 de 8</summary>
+
+| Unidad | OVA | Carpeta | Estado |
+|---:|---|---|---|
+| 1 | Arreglos estáticos y dinámicos | `arreglos-estaticos-dinamicos` | Nuevo |
+| 1 | Listas enlazadas simples, dobles y circulares | `listas-enlazadas` | Nuevo |
+| 1 | Tipos abstractos de datos y su implementación en un lenguaje orientado a objetos | `tipos-abstractos-de-datos` | Nuevo |
+| 2 | Colas, colas circulares y colas de prioridad | `colas` | Nuevo |
+| 2 | Pilas: operaciones, implementación y aplicaciones | `pilas` | Nuevo |
+| 2 | Recursividad: caso base, caso recursivo y pila de llamadas | `recursividad` | Nuevo |
+| 2 | Tablas hash: funciones hash y manejo de colisiones | `tablas-hash` | Nuevo |
+| 3 | Algoritmos de ordenamiento y búsqueda | `ordenamiento-busqueda` | Nuevo |
+
+</details>
+
+<details>
 <summary>Semestre 3 · Inglés 2 · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
@@ -681,4 +698,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**247 de 331 OVAs en el formato nuevo (75 %).**
+**264 de 339 OVAs en el formato nuevo (78 %).**

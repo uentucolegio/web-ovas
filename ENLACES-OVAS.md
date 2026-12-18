@@ -432,9 +432,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 3**
 
-- [Alta Disponibilidad y Resiliencia](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/arquitectura-sistemas/unidad-3/alta-disponibilidad-resiliencia/)
-- [Rendimiento y Escalabilidad](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/arquitectura-sistemas/unidad-3/rendimiento-escalabilidad/)
-- [Seguridad en Arquitecturas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/arquitectura-sistemas/unidad-3/seguridad-arquitecturas/)
+- [Alta disponibilidad y resiliencia](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/arquitectura-sistemas/unidad-3/alta-disponibilidad-resiliencia/)
+- [Rendimiento y escalabilidad](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/arquitectura-sistemas/unidad-3/rendimiento-escalabilidad/)
+- [Seguridad en arquitecturas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/arquitectura-sistemas/unidad-3/seguridad-arquitecturas/)
 
 #### Competencias comunicativas  ·  9 OVAs
 
@@ -662,6 +662,25 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 - [Fundamentos de diseño de interfaces](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/electiva-libre-ii/unidad-1/fundamentos-de-diseno-de-interfaces-t1/)
 
+#### estructuras de datos  ·  8 OVAs
+
+**Unidad 1**
+
+- [Arreglos estáticos y dinámicos · Memoria con propósito](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/estructuras-de-datos/unidad-1/arreglos-estaticos-dinamicos/)
+- [Listas enlazadas simples, dobles y circulares](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/estructuras-de-datos/unidad-1/listas-enlazadas/)
+- [Tipos abstractos de datos · Contratos que protegen el estado](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/estructuras-de-datos/unidad-1/tipos-abstractos-de-datos/)
+
+**Unidad 2**
+
+- [Colas, colas circulares y colas de prioridad](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/estructuras-de-datos/unidad-2/colas/)
+- [Pilas: operaciones, implementación y aplicaciones](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/estructuras-de-datos/unidad-2/pilas/)
+- [Recursividad: caso base, caso recursivo y pila de llamadas](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/estructuras-de-datos/unidad-2/recursividad/)
+- [Tablas hash: funciones hash y manejo de colisiones](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/estructuras-de-datos/unidad-2/tablas-hash/)
+
+**Unidad 3**
+
+- [Algoritmos de ordenamiento y búsqueda](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-3/estructuras-de-datos/unidad-3/ordenamiento-busqueda/)
+
 #### Inglés 2  ·  12 OVAs
 
 **Unidad 1**
@@ -733,4 +752,4 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 ---
 
-**331 OVAs enlazados.**
+**339 OVAs enlazados.**
