@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 119 | 0 | 0 | 39 | ▰▰▰▰▰▰▰▰▱▱ 75 % |
+| Técnico | 158 | 128 | 0 | 0 | 30 | ▰▰▰▰▰▰▰▰▱▱ 81 % |
 | Tecnólogo | 181 | 124 | 57 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| **Total** | 339 | 243 | 57 | 0 | 39 | ▰▰▰▰▰▰▰▰▰▱ 88 % |
+| **Total** | 339 | 252 | 57 | 0 | 30 | ▰▰▰▰▰▰▰▰▰▱ 91 % |
 
 ## Avance por materia
 
@@ -32,7 +32,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 1 | Fundamentos de programación | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Habilidades comunicativas I | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Inglés Técnico I | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 1 | Introducción a la programación web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Introducción a la programación web | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Matemática Básica | pizarra | 10 | 10 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Base de datos | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 2 | Diseño de interfaces de usuario – Frontend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -147,19 +147,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Introducción a la programación web · 0 de 9</summary>
+<summary>Semestre 1 · Introducción a la programación web · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Recurso Educativo Digital (RED) | `css-basico-selectores-y-propiedades` | Pendiente |
-| 1 | Recurso Educativo Digital (RED) | `diseno-responsivo-con-css` | Pendiente |
-| 1 | Elementos y etiquetas HTML | `elementos-y-etiquetas-html` | Pendiente |
-| 1 | Recurso Educativo Digital (RED) | `introduccion-a-flexbox-y-grid-layout` | Pendiente |
-| 2 | DOM en JavaScript | `dom` | Pendiente |
-| 2 | Eventos y Funciones en JavaScript | `eventos-funciones` | Pendiente |
-| 2 | Validación de Formularios en JavaScript | `formularios` | Pendiente |
-| 2 | Fundamentos de JavaScript | `fundamentos` | Pendiente |
-| 3 | Eventos y Funciones en JavaScript | `proyecto-final` | Pendiente |
+| 1 | CSS básico: selectores y propiedades | `css-basico-selectores-y-propiedades` | Migrado |
+| 1 | Diseño responsivo con CSS | `diseno-responsivo-con-css` | Migrado |
+| 1 | Elementos y etiquetas HTML | `elementos-y-etiquetas-html` | Migrado |
+| 1 | Introducción a Flexbox y Grid Layout | `introduccion-a-flexbox-y-grid-layout` | Migrado |
+| 2 | DOM en JavaScript | `dom` | Migrado |
+| 2 | Eventos y funciones en JavaScript | `eventos-funciones` | Migrado |
+| 2 | Validación de formularios en JavaScript | `formularios` | Migrado |
+| 2 | Fundamentos de JavaScript | `fundamentos` | Migrado |
+| 3 | Proyecto final integrador | `proyecto-final` | Migrado |
 
 </details>
 
@@ -698,4 +698,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**300 de 339 OVAs en el formato nuevo (88 %).**
+**309 de 339 OVAs en el formato nuevo (91 %).**

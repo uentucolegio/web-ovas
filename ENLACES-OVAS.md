@@ -107,21 +107,21 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
+- [CSS básico: selectores y propiedades](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/css-basico-selectores-y-propiedades/)
+- [Diseño responsivo con CSS](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/diseno-responsivo-con-css/)
 - [Elementos y etiquetas HTML](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/elementos-y-etiquetas-html/)
-- [Recurso Educativo Digital (RED) (css-basico-selectores-y-propiedades)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/css-basico-selectores-y-propiedades/)
-- [Recurso Educativo Digital (RED) (diseno-responsivo-con-css)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/diseno-responsivo-con-css/)
-- [Recurso Educativo Digital (RED) (introduccion-a-flexbox-y-grid-layout)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/introduccion-a-flexbox-y-grid-layout/)
+- [Introducción a Flexbox y Grid Layout](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-1/introduccion-a-flexbox-y-grid-layout/)
 
 **Unidad 2**
 
 - [DOM en JavaScript](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-2/dom/)
-- [Eventos y Funciones en JavaScript (eventos-funciones)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-2/eventos-funciones/)
+- [Eventos y funciones en JavaScript](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-2/eventos-funciones/)
 - [Fundamentos de JavaScript](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-2/fundamentos/)
-- [Validación de Formularios en JavaScript](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-2/formularios/)
+- [Validación de formularios en JavaScript](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-2/formularios/)
 
 **Unidad 3**
 
-- [Eventos y Funciones en JavaScript (proyecto-final)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-3/proyecto-final/)
+- [Proyecto final integrador](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/introduccion-programacion-web/unidad-3/proyecto-final/)
 
 #### Matemática Básica  ·  10 OVAs
 
