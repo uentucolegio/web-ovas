@@ -3,775 +3,530 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OVA: 🔁 Bucles Iterativos</title>
-    <link rel="stylesheet" href="tailwind.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        /* =============================================
-           ESTILOS BASE — NO MODIFICAR
-           ============================================= */
-        body {
-            font-family: 'Poppins', sans-serif;
-            overflow-x: hidden;
-            max-width: 100vw;
+    <title>OVA: Bucles iterativos</title>
+    <!-- Formato de diapositivas · Familia Laboratorio de código (basado en piloto/bucles-iterativos) -->
+    <link rel="stylesheet" href="../../../../../comun/vendor/fuentes/fuentes.css">
+    <link rel="stylesheet" href="../../../../../comun/vendor/reveal/reveal.css">
+    <link rel="stylesheet" href="../../../../../comun/familias/laboratorio.css">
+    <link rel="stylesheet" href="ova.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "../../../../../comun/vendor/three/three.module.min.js",
+            "three/addons/": "../../../../../comun/vendor/three/addons/"
         }
-        html {
-            overflow-x: hidden;
-            max-width: 100vw;
-        }
-        aside.w-64 {
-            position: fixed;
-            height: 100vh;
-            overflow-y: auto;
-        }
-        @media (min-width: 768px) {
-            main.flex-1 { margin-left: 16rem; }
-        }
-        .md\:hidden.mb-6 {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            z-index: 50;
-            background-color: #f8fafc;
-            padding: 1rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        @media (max-width: 767px) {
-            main.flex-1 {
-                padding-top: 12rem;
-                padding-left: 0.5rem;
-                padding-right: 0.5rem;
-                overflow-x: hidden;
-                max-width: 100vw;
-            }
-            * { box-sizing: border-box; }
-            body, html, main, .accordion-panel, .content-section {
-                overflow-x: hidden !important;
-                max-width: 100vw !important;
-            }
-            pre { overflow-x: auto; max-width: 100%; }
-            h2 { font-size: 1.5rem !important; }
-            h3 { font-size: 1.25rem !important; }
-            h4 { font-size: 1.125rem !important; }
-            .accordion-panel {
-                overflow-x: hidden;
-                max-width: 100%;
-                padding: 0.5rem !important;
-            }
-            .content-section {
-                overflow-x: hidden;
-                max-width: 100%;
-                padding-left: 0 !important;
-                padding-right: 0 !important;
-            }
-            .speech-controls { flex-wrap: wrap; gap: 0.5rem; }
-            .speech-controls button { font-size: 0.75rem; padding: 0.25rem 0.75rem; }
-        }
-        .sidebar-link {
-            transition: all 0.3s ease;
-            border-left: 4px solid transparent;
-        }
-        .sidebar-link.active, .sidebar-link:hover {
-            background-color: #e6f4ea;
-            color: #166534;
-            border-left-color: #22c55e;
-        }
-        .content-pane {
-            display: none;
-            animation: fadeIn 0.5s ease-in-out;
-        }
-        .content-pane.active { display: block; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        .quiz-option:hover { background-color: #f0fdf4; }
-        .quiz-option.selected {
-            background-color: #dcfce7;
-            border-color: #22c55e;
-        }
-        .accordion-btn { cursor: pointer; }
-        .accordion-panel { transition: all 0.3s ease; }
-        .zoom-image-wrap {
-            position: relative;
-            display: block;
-            width: 100%;
-        }
-        .zoom-image-wrap img {
-            display: block;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        .zoom-btn {
-            position: absolute;
-            top: 0.75rem;
-            right: 0.75rem;
-            z-index: 2;
-            background: rgba(22, 101, 52, 0.92);
-            color: #fff;
-            border: 0;
-            border-radius: 9999px;
-            padding: 0.45rem 0.8rem;
-            font-size: 0.75rem;
-            font-weight: 700;
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
-            transition: transform 0.2s ease, background-color 0.2s ease;
-        }
-        .zoom-btn:hover { background: rgba(21, 128, 61, 0.98); transform: translateY(-1px); }
-        .zoom-btn:focus { outline: 2px solid #86efac; outline-offset: 2px; }
-        .zoom-modal {
-            position: fixed;
-            inset: 0;
-            z-index: 60;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-            background: rgba(15, 23, 42, 0.72);
-            backdrop-filter: blur(4px);
-        }
-        .zoom-modal.active { display: flex; }
-        .zoom-modal-content {
-            position: relative;
-            width: min(96vw, 1100px);
-            max-height: 92vh;
-            overflow: auto;
-            background: #fff;
-            border-radius: 1rem;
-            padding: 1rem;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
-        }
-        .zoom-modal-close {
-            position: absolute;
-            top: 0.75rem;
-            right: 0.75rem;
-            border: 0;
-            border-radius: 9999px;
-            background: #14532d;
-            color: white;
-            width: 2.25rem;
-            height: 2.25rem;
-            font-size: 1.1rem;
-            font-weight: 700;
-            line-height: 1;
-        }
-        .zoom-modal-close:hover { background: #166534; }
-        /* =============================================
-           ESTILOS PERSONALIZADOS DEL OVA
-           Agrega aquí los estilos propios de este OVA
-           ============================================= */
-    </style>
+    }
+    </script>
 </head>
-<body class="bg-slate-50">
-
-    <div class="flex min-h-screen">
-
-        <!-- =============================================
-             SIDEBAR — NO MODIFICAR ESTRUCTURA NI ESTILOS
-             Solo cambiar los textos de los enlaces si es necesario
-             ============================================= -->
-        <aside class="w-64 bg-white shadow-lg flex-shrink-0 hidden md:flex md:flex-col">
-            <div class="p-4">
-                <div style="width:150px;height:150px;" class="p-2 mx-auto flex items-center justify-center bg-white rounded-full shadow-lg border-2 border-green-500 transition-shadow duration-300 hover:shadow-green-400">
-                    <img src="img/logo.webp" alt="Logo OVA" class="w-5/6 h-5/6 object-contain" loading="lazy">
-                </div>
-            </div>
-            <nav class="mt-6 flex-1">
-                <a href="#" class="sidebar-link active flex items-center py-3 px-6 font-medium text-slate-700" data-target="introduccion"><span class="mr-3 text-xl">🚀</span> Introducción</a>
-                <a href="#" class="sidebar-link flex items-center py-3 px-6 font-medium text-slate-700" data-target="objetivos"><span class="mr-3 text-xl">🎯</span> Objetivos</a>
-                <a href="#" class="sidebar-link flex items-center py-3 px-6 font-medium text-slate-700" data-target="contenido"><span class="mr-3 text-xl">📚</span> Contenido</a>
-                <a href="#" class="sidebar-link flex items-center py-3 px-6 font-medium text-slate-700" data-target="actividades"><span class="mr-3 text-xl">✍️</span> Actividades</a>
-                <a href="#" class="sidebar-link flex items-center py-3 px-6 font-medium text-slate-700" data-target="evaluacion"><span class="mr-3 text-xl">✔️</span> Evaluación</a>
-                <a href="#" class="sidebar-link flex items-center py-3 px-6 font-medium text-slate-700" data-target="recursos"><span class="mr-3 text-xl">📖</span> Recursos</a>
-                <a href="#" class="sidebar-link flex items-center py-3 px-6 font-medium text-slate-700" data-target="bibliografia"><span class="mr-3 text-xl">📚</span> Bibliografía</a>
-            </nav>
-        </aside>
-
-        <!-- =============================================
-             CONTENIDO PRINCIPAL
-             ============================================= -->
-        <main class="flex-1 p-4 sm:p-6 md:p-10 bg-gray-50">
-
-            <!-- MOBILE HEADER — NO MODIFICAR -->
-            <div class="md:hidden mb-6 flex flex-col items-center">
-                <div style="width:100px;height:100px;" class="p-2 flex items-center justify-center bg-white rounded-full shadow-lg transition-shadow duration-300 hover:shadow-green-400 mb-2">
-                    <img src="img/logo.webp" alt="Logo OVA" class="w-5/6 h-5/6 object-contain" loading="lazy">
-                </div>
-                <select id="mobile-nav" class="w-full mt-2 p-2 border rounded-md bg-white shadow-sm">
-                    <option value="introduccion">🚀 Introducción</option>
-                    <option value="objetivos">🎯 Objetivos</option>
-                    <option value="contenido">📚 Contenido</option>
-                    <option value="actividades">✍️ Actividades</option>
-                    <option value="evaluacion">✔️ Evaluación</option>
-                    <option value="recursos">📖 Recursos</option>
-                    <option value="bibliografia">📚 Bibliografía</option>
-                </select>
-            </div>
-
-            <!-- =============================================
-                 SECCIÓN: INTRODUCCIÓN
-                 ============================================= -->
-            <div id="introduccion" class="content-pane active">
-                <h2 class="text-2xl sm:text-3xl font-bold text-green-800 mb-4">🔁 Bucles (Para, Mientras, Repetir Mientras Que)</h2>
-
-                <!-- [INICIO CONTENIDO — INTRODUCCIÓN] -->
-                                <p class="mb-4">Las estructuras de control iterativas permiten repetir un conjunto de instrucciones de manera automática hasta cumplir una condición, lo que resulta esencial para optimizar procesos y reducir errores en programación.</p>
-                                <p class="mb-4">Así como en la vida cotidiana repetimos acciones como practicar una rutina de ejercicios, cocinar varias porciones de un plato o revisar correos uno tras otro, en programación utilizamos bucles como <strong>Mientras</strong>, <strong>Repetir Mientras Que</strong> y <strong>Para</strong> para ejecutar instrucciones múltiples veces sin necesidad de escribirlas repetidamente.</p>
-                <div class="mt-8 p-4 sm:p-6 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
-                    <p class="text-green-800">
-                        <span class="text-xl">✨</span> Su aplicación facilita desde tareas sencillas, como mostrar tablas de multiplicar o calcular promedios, hasta procesos como validar datos de forma continua o simular la adición de productos en un carrito de compras. <span class="text-xl">🔄</span>
-                    </p>
-                </div>
-
-                <!-- [FIN CONTENIDO — INTRODUCCIÓN] -->
-
-            </div>
-
-            <!-- =============================================
-                 SECCIÓN: OBJETIVOS
-                 ============================================= -->
-            <div id="objetivos" class="content-pane">
-                <h2 class="text-2xl sm:text-3xl font-bold text-green-800 mb-6">🎯 Objetivos de aprendizaje</h2>
-                <ul class="space-y-4">
-
-                    <!-- [INICIO CONTENIDO — OBJETIVOS] -->
-                    <li class="flex items-start p-4 bg-white rounded-lg shadow-sm">
-                        <span class="text-green-700 mr-3 text-2xl">🧠</span>
-                        <span>Comprender el concepto de iteración y las diferencias entre ejecución secuencial, condicional e iterativa.</span>
-                    </li>
-
-                    <li class="flex items-start p-4 bg-white rounded-lg shadow-sm">
-                        <span class="text-green-700 mr-3 text-2xl">🔧</span>
-                        <span>Reconocer el papel de las estructuras de control como herramientas para automatizar procesos repetitivos.</span>
-                    </li>
-
-                    <li class="flex items-start p-4 bg-white rounded-lg shadow-sm">
-                        <span class="text-green-700 mr-3 text-2xl">🔁</span>
-                        <span>Aplicar los ciclos Para, Mientras y Repetir Mientras Que en la construcción de algoritmos.</span>
-                    </li>
-
-                    <li class="flex items-start p-4 bg-white rounded-lg shadow-sm">
-                        <span class="text-green-700 mr-3 text-2xl">🧩</span>
-                        <span>Aplicar estas estructuras iterativas en la resolución de problemas prácticos.</span>
-                    </li>
-
-                    <!-- [FIN CONTENIDO — OBJETIVOS] -->
-
-                </ul>
-            </div>
-
-            <!-- =============================================
-                 SECCIÓN: CONTENIDO
-                 ============================================= -->
-            <div id="contenido" class="content-pane">
-                <div class="w-full max-w-8xl mx-auto">
-
-                    <!-- [INICIO CONTENIDO — ACORDEÓN 1] -->
-                    <div class="mb-4">
-                        <button type="button" class="w-full flex justify-between items-center p-4 bg-green-100 border border-green-300 rounded-t-lg focus:outline-none font-bold text-green-800 text-lg accordion-btn mb-2 text-left" data-target="#panel-subtema-1">
-                            <span>🔄 1. Concepto de iteración</span>
-                            <span class="ml-2">➕</span>
-                        </button>
-                    </div>
-                    <div id="panel-subtema-1" class="accordion-panel hidden bg-white border border-t-0 border-green-300 rounded-b-lg p-4 mb-6">
-                        <div class="space-y-6 text-slate-700 leading-relaxed">
-                            <div id="subtema-1-contenido" class="content-section">
-                                <p class="mb-4">La <strong>iteración</strong> es el proceso de ejecutar repetidamente un conjunto de instrucciones de forma controlada hasta que se cumpla una condición o se alcance un número específico de repeticiones. En programación, esta técnica permite automatizar tareas repetitivas, optimizar el código y disminuir la probabilidad de errores al no tener que duplicar instrucciones innecesariamente.</p>
-                                <p class="mt-4 mb-2">Existen tres formas principales de ejecutar instrucciones: la <strong>ejecución secuencial</strong> (las instrucciones se ejecutan una tras otra sin saltos ni repeticiones), la <strong>ejecución condicional</strong> (el programa toma decisiones según una condición) y la <strong>ejecución iterativa</strong> (se repite un conjunto de instrucciones hasta cumplir una condición o un número determinado de repeticiones).</p>
-
-                                <div class="space-y-4">
-                                    <div class="p-4 bg-white border border-slate-200 rounded-lg">
-                                        <h3 class="font-bold text-green-800 mb-1">Secuencial</h3>
-                                        <p class="text-sm">Calentar agua → agregar café → servir. Sin saltos ni repeticiones.</p>
-                                    </div>
-                                    <div class="p-4 bg-white border border-slate-200 rounded-lg">
-                                        <h3 class="font-bold text-green-800 mb-1">Condicional</h3>
-                                        <p class="text-sm">Agregar azúcar al café solo si la persona lo prefiere dulce.</p>
-                                    </div>
-                                    <div class="p-4 bg-white border border-slate-200 rounded-lg">
-                                        <h3 class="font-bold text-green-800 mb-1">Iterativa</h3>
-                                        <p class="text-sm">Servir jugo a 5 personas repitiendo el mismo proceso hasta completar la cantidad deseada.</p>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                    <!-- [FIN CONTENIDO — ACORDEÓN 1] -->
-
-                    <!-- [INICIO CONTENIDO — ACORDEÓN 2] -->
-                    <div class="mb-4">
-                        <button type="button" class="w-full flex justify-between items-center p-4 bg-green-100 border border-green-300 rounded-t-lg focus:outline-none font-bold text-green-800 text-lg accordion-btn mb-2 text-left" data-target="#panel-subtema-2">
-                            <span>🔢 2. Ciclo Para (for)</span>
-                            <span class="ml-2">➕</span>
-                        </button>
-                    </div>
-                    <div id="panel-subtema-2" class="accordion-panel hidden bg-white border border-t-0 border-green-300 rounded-b-lg p-4 mb-6">
-                        <div class="space-y-6 text-slate-700 leading-relaxed">
-                            <div id="subtema-2-contenido" class="content-section">
-                                <p class="mb-4">El ciclo <strong>Para</strong> se utiliza cuando se conoce de antemano el número exacto de repeticiones que debe ejecutar un conjunto de instrucciones. Es ideal para recorrer un rango de valores, realizar conteos o ejecutar procesos controlados por un contador. Se basa en tres elementos esenciales: el valor inicial, la condición de fin y el actualizador.</p>
-
-                                <figure class="my-6">
-                                    <div class="zoom-image-wrap max-w-3xl mx-auto">
-                                        <button type="button" class="zoom-btn" data-zoom-image="img/fig1.png" data-zoom-alt="Elementos del ciclo Para (for)">🔍 Ampliar</button>
-                                        <img src="img/fig1.png" alt="Elementos del ciclo Para (for)" class="w-full rounded-lg border border-green-200 shadow-sm">
-                                    </div>
-                                    <figcaption class="text-sm text-slate-500 mt-2 text-center">Figura: Elementos esenciales del ciclo Para — valor inicial, condición de fin y actualizador.</figcaption>
-                                </figure>
-
-                                <div class="space-y-4">
-                                    <div class="p-4 bg-white border border-slate-200 rounded-lg">
-                                        <h3 class="font-bold text-green-800 mb-1">Sintaxis general</h3>
-                                        <p class="text-sm">Para variable = valor_inicial Hasta valor_final Con Paso incremento Hacer<br>&nbsp;&nbsp;// Instrucciones a repetir<br>FinPara</p>
-                                    </div>
-                                </div>
-
-                                <figure class="my-6">
-                                    <div class="zoom-image-wrap max-w-3xl mx-auto">
-                                        <button type="button" class="zoom-btn" data-zoom-image="img/fig5.png" data-zoom-alt="Ejemplo: tabla de multiplicar del 5">🔍 Ampliar</button>
-                                        <img src="img/fig5.png" alt="Ejemplo: tabla de multiplicar del 5" class="w-full rounded-lg border border-green-200 shadow-sm">
-                                    </div>
-                                    <figcaption class="text-sm text-slate-500 mt-2 text-center">Figura: Ejemplo del ciclo Para generando la tabla de multiplicar del 5.</figcaption>
-                                </figure>
-
-                                <div class="mt-6 p-4 sm:p-6 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
-                                    <p class="text-green-800"><span class="text-xl">🔢</span> En este ejemplo, i inicia en 1, la condición de fin es 'Hasta 10' y el actualizador incrementa i de uno en uno, por lo que el ciclo ejecuta diez repeticiones mostrando 5 x 1 = 5 hasta 5 x 10 = 50.</p>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                    <!-- [FIN CONTENIDO — ACORDEÓN 2] -->
-
-                    <!-- [INICIO CONTENIDO — ACORDEÓN 3] -->
-                    <div class="mb-4">
-                        <button type="button" class="w-full flex justify-between items-center p-4 bg-green-100 border border-green-300 rounded-t-lg focus:outline-none font-bold text-green-800 text-lg accordion-btn mb-2 text-left" data-target="#panel-subtema-3">
-                            <span>🔃 3. Ciclo Mientras (While)</span>
-                            <span class="ml-2">➕</span>
-                        </button>
-                    </div>
-                    <div id="panel-subtema-3" class="accordion-panel hidden bg-white border border-t-0 border-green-300 rounded-b-lg p-4 mb-6">
-                        <div class="space-y-6 text-slate-700 leading-relaxed">
-                            <div id="subtema-3-contenido" class="content-section">
-                                <p class="mb-4">El ciclo <strong>Mientras</strong> permite repetir un conjunto de instrucciones mientras una condición sea verdadera. Es ideal para situaciones en las que no se conoce con exactitud cuántas veces debe repetirse el proceso, ya que la cantidad de iteraciones depende del cumplimiento de una condición lógica. A diferencia del ciclo Para, que se controla mediante un contador, el ciclo Mientras se basa en la evaluación de una expresión booleana que determina si el bloque de instrucciones continúa ejecutándose o si finaliza.</p>
-
-                                <figure class="my-6">
-                                    <div class="zoom-image-wrap max-w-3xl mx-auto">
-                                        <button type="button" class="zoom-btn" data-zoom-image="img/fig2.png" data-zoom-alt="Ciclo Mientras (While)">🔍 Ampliar</button>
-                                        <img src="img/fig2.png" alt="Ciclo Mientras (While)" class="w-full rounded-lg border border-green-200 shadow-sm">
-                                    </div>
-                                    <figcaption class="text-sm text-slate-500 mt-2 text-center">Figura: Diagrama de flujo del ciclo Mientras — la condición se evalúa antes de ejecutar el bloque.</figcaption>
-                                </figure>
-
-                                <div class="space-y-4">
-                                    <div class="p-4 bg-white border border-slate-200 rounded-lg">
-                                        <h3 class="font-bold text-green-800 mb-1">Sintaxis general</h3>
-                                        <p class="text-sm">Mientras (condición) Hacer<br>&nbsp;&nbsp;// Instrucciones a repetir<br>FinMientras</p>
-                                    </div>
-                                    <div class="p-4 bg-white border border-slate-200 rounded-lg">
-                                        <h3 class="font-bold text-green-800 mb-1">Ejemplo: imprimir del 1 al 5</h3>
-                                        <p class="text-sm">Inicio<br>i <- 1<br>Mientras i &lt;= 5 Hacer<br>&nbsp;&nbsp;Escribir 'Número: ', i<br>&nbsp;&nbsp;i <- i + 1<br>FinMientras<br>Fin</p>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                    <!-- [FIN CONTENIDO — ACORDEÓN 3] -->
-
-                    <!-- [INICIO CONTENIDO — ACORDEÓN 4] -->
-                    <div class="mb-4">
-                        <button type="button" class="w-full flex justify-between items-center p-4 bg-green-100 border border-green-300 rounded-t-lg focus:outline-none font-bold text-green-800 text-lg accordion-btn mb-2 text-left" data-target="#panel-subtema-4">
-                            <span>🔂 4. Ciclo Repetir Mientras Que (Do-While)</span>
-                            <span class="ml-2">➕</span>
-                        </button>
-                    </div>
-                    <div id="panel-subtema-4" class="accordion-panel hidden bg-white border border-t-0 border-green-300 rounded-b-lg p-4 mb-6">
-                        <div class="space-y-6 text-slate-700 leading-relaxed">
-                            <div id="subtema-4-contenido" class="content-section">
-                                <p class="mb-4">El ciclo <strong>Repetir Mientras Que</strong> ejecuta un bloque de instrucciones al menos una vez, independientemente de si la condición es verdadera o falsa en la primera evaluación. Esto se debe a que la condición se verifica al final del ciclo, no al inicio, lo que lo diferencia del ciclo Mientras. Es ideal cuando se desea asegurar una primera ejecución antes de validar la condición, como en procesos de validación de entrada de datos.</p>
-
-                                <figure class="my-6">
-                                    <div class="zoom-image-wrap max-w-3xl mx-auto">
-                                        <button type="button" class="zoom-btn" data-zoom-image="img/fig3.png" data-zoom-alt="Ciclo Repetir Mientras Que (Do-While)">🔍 Ampliar</button>
-                                        <img src="img/fig3.png" alt="Ciclo Repetir Mientras Que (Do-While)" class="w-full rounded-lg border border-green-200 shadow-sm">
-                                    </div>
-                                    <figcaption class="text-sm text-slate-500 mt-2 text-center">Figura: Diagrama de flujo del ciclo Repetir Mientras Que — se ejecuta al menos una vez.</figcaption>
-                                </figure>
-
-                                <div class="space-y-4">
-                                    <div class="p-4 bg-white border border-slate-200 rounded-lg">
-                                        <h3 class="font-bold text-green-800 mb-1">Sintaxis general</h3>
-                                        <p class="text-sm">Repetir<br>&nbsp;&nbsp;// Instrucciones a ejecutar<br>Hasta Que (condición)</p>
-                                    </div>
-                                    <div class="p-4 bg-white border border-slate-200 rounded-lg">
-                                        <h3 class="font-bold text-green-800 mb-1">Ejemplo: validar un número positivo</h3>
-                                        <p class="text-sm">Repetir<br>&nbsp;&nbsp;Escribir 'Ingrese un número mayor que cero: '<br>&nbsp;&nbsp;Leer número<br>Hasta Que número &gt; 0<br>Escribir 'Número válido ingresado: ', número</p>
-                                    </div>
-                                </div>
-
-                                <div class="mt-6 p-4 sm:p-6 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
-                                    <p class="text-green-800"><span class="text-xl">✅</span> Este tipo de ciclo es especialmente útil para validar entradas del usuario o procesos que deben ejecutarse al menos una vez antes de verificar una condición.</p>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                    <!-- [FIN CONTENIDO — ACORDEÓN 4] -->
-
-                    <!-- [INICIO CONTENIDO — ACORDEÓN 5] -->
-                    <div class="mb-4">
-                        <button type="button" class="w-full flex justify-between items-center p-4 bg-green-100 border border-green-300 rounded-t-lg focus:outline-none font-bold text-green-800 text-lg accordion-btn mb-2 text-left" data-target="#panel-subtema-5">
-                            <span>🎯 5. ¿Qué tipo de bucle usar?</span>
-                            <span class="ml-2">➕</span>
-                        </button>
-                    </div>
-                    <div id="panel-subtema-5" class="accordion-panel hidden bg-white border border-t-0 border-green-300 rounded-b-lg p-4 mb-6">
-                        <div class="space-y-6 text-slate-700 leading-relaxed">
-                            <div id="subtema-5-contenido" class="content-section">
-                                <p class="mb-4">Elegir la estructura de control adecuada depende del problema: si el número de repeticiones se conoce de antemano, conviene usar el ciclo Para; si depende de una condición que puede cumplirse en cualquier momento, se recomienda el ciclo Mientras; y si es necesario garantizar al menos una ejecución antes de validar, se debe usar el ciclo Repetir Mientras Que.</p>
-
-                                <figure class="my-6">
-                                    <div class="zoom-image-wrap max-w-3xl mx-auto">
-                                        <button type="button" class="zoom-btn" data-zoom-image="img/fig4.png" data-zoom-alt="¿Qué tipo de bucle usar?">🔍 Ampliar</button>
-                                        <img src="img/fig4.png" alt="¿Qué tipo de bucle usar?" class="w-full rounded-lg border border-green-200 shadow-sm">
-                                    </div>
-                                    <figcaption class="text-sm text-slate-500 mt-2 text-center">Figura: Comparación entre los ciclos Para, Mientras y Repetir Mientras Que.</figcaption>
-                                </figure>
-
-                                <div class="mt-6 p-4 sm:p-6 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
-                                    <p class="text-green-800"><span class="text-xl">🎯</span> Reconocer qué tipo de bucle usar es tan importante como saber escribir su sintaxis: una elección incorrecta puede generar bucles infinitos o resultados inesperados.</p>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                    <!-- [FIN CONTENIDO — ACORDEÓN 5] -->
-
-
-                </div>
-            </div>
-
-            <!-- =============================================
-                 SECCIÓN: ACTIVIDADES
-                 ============================================= -->
-            <div id="actividades" class="content-pane">
-                <h2 class="text-2xl sm:text-3xl font-bold text-green-800 mb-6">✍️ Actividades</h2>
-                <div class="space-y-6">
-
-                    <!-- [INICIO CONTENIDO — ACTIVIDADES] -->
-
-                    <div class="bg-white border-l-4 border-green-500 rounded-lg shadow-sm p-6">
-                        <h3 class="text-xl font-bold text-green-700 mb-3">☕ Actividad 1: Tabla de multiplicar con ciclo Para (Individual)</h3>
-                        <p class="mb-4 text-slate-700 leading-relaxed">
-                            Diseña en PSeInt un algoritmo que, usando un ciclo Para, genere la tabla de multiplicar de un número ingresado por el usuario, mostrando los resultados del 1 al 10.
-                        </p>
-                        <div class="mt-4 p-4 bg-green-50 rounded-lg border border-green-200">
-                            <p class="text-sm text-green-800 mb-2">
-                                <span class="font-bold">📝 Producto esperado:</span> pseudocódigo del algoritmo con el ciclo Para correctamente aplicado y su salida esperada.
-                            </p>
-                            <p class="text-sm text-green-800">
-                                <span class="font-bold">🔎 Enfoque:</span> aplicar correctamente los tres elementos del ciclo Para (valor inicial, condición de fin y actualizador).
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="bg-white border-l-4 border-green-500 rounded-lg shadow-sm p-6">
-                        <h3 class="text-xl font-bold text-green-700 mb-3">👥 Actividad 2: Validación de datos y menú repetitivo (Grupal)</h3>
-                        <p class="mb-4 text-slate-700 leading-relaxed">
-                            En grupos de máximo tres integrantes, resuelvan las siguientes situaciones: (1) diseñen un algoritmo con ciclo Repetir Mientras Que que solicite una edad y no permita continuar hasta que el valor ingresado sea mayor que cero; (2) diseñen un algoritmo con ciclo Mientras que simule un menú de una tienda local que siga mostrando opciones mientras el usuario no seleccione 'salir'.
-                        </p>
-                        <div class="mt-4 p-4 bg-green-50 rounded-lg border border-green-200">
-                            <p class="text-sm text-green-800 mb-2">
-                                <span class="font-bold">📝 Producto esperado:</span> pseudocódigo de ambos algoritmos, identificando claramente qué tipo de ciclo se usó en cada caso y por qué.
-                            </p>
-                            <p class="text-sm text-green-800">
-                                <span class="font-bold">👥 Modalidad:</span> trabajo colaborativo en equipos de máximo tres estudiantes.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- [FIN CONTENIDO — ACTIVIDADES] -->
-
-                </div>
-            </div>
-
-            <!-- =============================================
-                 SECCIÓN: EVALUACIÓN
-                 ============================================= -->
-            <div id="evaluacion" class="content-pane">
-                <h2 class="text-2xl sm:text-3xl font-bold text-green-800 mb-6">✔️ Evaluación</h2>
-                <div class="bg-white p-6 rounded-lg shadow-md">
-                    <p class="text-slate-600 mb-6">Cuestionario de autoevaluación sobre el concepto de iteración, los tipos de ejecución y los ciclos Para, Mientras y Repetir Mientras Que.</p>
-                    <div id="quiz-container"></div>
-                    <button id="submit-quiz-btn" class="mt-6 bg-green-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700 transition-colors">Finalizar evaluación</button>
-                    <div id="quiz-result" class="mt-4 text-lg font-bold"></div>
-                </div>
-            </div>
-
-            <!-- =============================================
-                 SECCIÓN: RECURSOS
-                 ============================================= -->
-            <div id="recursos" class="content-pane">
-                <h2 class="text-2xl sm:text-3xl font-bold text-green-800 mb-6">📎 Anexos</h2>
-                <p class="text-slate-700 leading-relaxed mb-6">Material complementario asociado a los conceptos desarrollados en esta unidad.</p>
-                <ul class="space-y-4">
-
-                    <!-- [INICIO CONTENIDO — ANEXOS] -->
-
-                    <li class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow border-l-4 border-green-500 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h3 class="font-bold text-green-700 mb-2">📗 Lógica de programación</h3>
-                            <p class="text-slate-600 mb-2">Libro de referencia de Trejos Buriticá (2023) sobre los fundamentos de la lógica de programación.</p>
-                            <a href="https://edicionesdelau.com/producto/logica-de-programacion-2a-edicion/" target="_blank" class="underline text-slate-700 hover:text-green-700 text-sm">Abrir anexo</a>
-                        </div>
-                        <div class="flex-shrink-0">
-                            <div class="bg-green-50 border border-green-300 rounded flex items-center justify-center p-2" style="width:2.5cm;height:2.5cm;">
-                                <img src="img/qr-anexo-1.png" alt="QR 📗 Lógica de programación" class="max-w-full max-h-full object-contain" loading="lazy">
-                            </div>
-                        </div>
-                    </li>
-
-
-                    <li class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow border-l-4 border-green-500 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h3 class="font-bold text-green-700 mb-2">📘 Solucionario en pseudocódigo</h3>
-                            <p class="text-slate-600 mb-2">Ejercicios resueltos de lógica de programación en pseudocódigo, de Trejos Buriticá (2021).</p>
-                            <a href="https://edicionesdelau.com/producto/logica-de-programacion-solucionario-en-pseudocodigo-ejercicios-resueltos/" target="_blank" class="underline text-slate-700 hover:text-green-700 text-sm">Abrir anexo</a>
-                        </div>
-                        <div class="flex-shrink-0">
-                            <div class="bg-green-50 border border-green-300 rounded flex items-center justify-center p-2" style="width:2.5cm;height:2.5cm;">
-                                <img src="img/qr-anexo-2.png" alt="QR 📘 Solucionario en pseudocódigo" class="max-w-full max-h-full object-contain" loading="lazy">
-                            </div>
-                        </div>
-                    </li>
-
-
-                    <li class="bg-white p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow border-l-4 border-green-500 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h3 class="font-bold text-green-700 mb-2">📙 Fundamentos de programación usando PSeInt</h3>
-                            <p class="text-slate-600 mb-2">Texto de apoyo de García Santillán (2014) para practicar algoritmos con la herramienta PSeInt.</p>
-                            <a href="https://www.publicacionesupec.org/index.php/carchi/catalog/book/64" target="_blank" class="underline text-slate-700 hover:text-green-700 text-sm">Abrir anexo</a>
-                        </div>
-                        <div class="flex-shrink-0">
-                            <div class="bg-green-50 border border-green-300 rounded flex items-center justify-center p-2" style="width:2.5cm;height:2.5cm;">
-                                <img src="img/qr-anexo-3.png" alt="QR 📙 Fundamentos de programación usando PSeInt" class="max-w-full max-h-full object-contain" loading="lazy">
-                            </div>
-                        </div>
-                    </li>
-
-                    <!-- [FIN CONTENIDO — ANEXOS] -->
-
-                </ul>
-            </div>
-
-            <!-- =============================================
-                 SECCIÓN: BIBLIOGRAFÍA
-                 ============================================= -->
-            <div id="bibliografia" class="content-pane">
-                <h2 class="text-2xl sm:text-3xl font-bold text-green-800 mb-6">📚 Bibliografía</h2>
-                <div class="space-y-6">
-
-                    <!-- [INICIO CONTENIDO — BIBLIOGRAFÍA] -->
-
-                    <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow border-l-4 border-green-500">
-                        <span class="block text-slate-700">
-                            Trejos Buriticá, O. I. (2023). <i>Lógica de programación</i>. Ediciones de la U.
-                        </span>
-                    </div>
-
-
-                    <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow border-l-4 border-green-500">
-                        <span class="block text-slate-700">
-                            Trejos Buriticá, O. I. (2021). <i>Lógica de programación: solucionario en pseudocódigo. Ejercicios resueltos</i>. Ediciones de la U.
-                        </span>
-                    </div>
-
-
-                    <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow border-l-4 border-green-500">
-                        <span class="block text-slate-700">
-                            García Santillán, I. (Ed.). (2014). <i>Fundamentos de programación usando PSeInt</i>. Unidad de Producción y Difusión Científica y Académica.
-                        </span>
-                    </div>
-
-                    <!-- [FIN CONTENIDO — BIBLIOGRAFÍA] -->
-
-                </div>
-            </div>
-
-            <!-- =============================================
-                 FOOTER CON CRÉDITOS — NO MODIFICAR
-                 ============================================= -->
-            <footer class="mt-12 pt-6 border-t-2 border-slate-200 text-center">
-                <p class="text-slate-600 font-medium">Creado por:</p>
-                <p class="text-green-800 font-bold text-lg">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
-                <p class="text-slate-500 text-sm">Universidad de Córdoba</p>
-            </footer>
-
-        </main>
+<body>
+
+<!-- ============ BARRA SUPERIOR: identidad + navegación por secciones ============ -->
+<header class="barra">
+    <img src="img/logo.webp" alt="Logo CINTIA" class="barra-logo">
+    <div class="barra-titulo">
+        <span>Fundamentos de Programación · Unidad 2</span>
+        <strong><i class="ico" data-icono="repeat"></i> Bucles iterativos</strong>
     </div>
+    <nav class="barra-nav" aria-label="Secciones del OVA">
+        <button type="button" data-ir="0"><span aria-hidden="true"><i class="ico" data-icono="rocket"></i></span><em>Introducción</em></button>
+        <button type="button" data-ir="1"><span aria-hidden="true"><i class="ico" data-icono="target"></i></span><em>Objetivos</em></button>
+        <button type="button" data-ir="2"><span aria-hidden="true"><i class="ico" data-icono="book-open"></i></span><em>Contenido</em></button>
+        <button type="button" data-ir="3"><span aria-hidden="true"><i class="ico" data-icono="pencil-line"></i></span><em>Actividades</em></button>
+        <button type="button" data-ir="4"><span aria-hidden="true"><i class="ico" data-icono="list-checks"></i></span><em>Evaluación</em></button>
+        <button type="button" data-ir="5"><span aria-hidden="true"><i class="ico" data-icono="paperclip"></i></span><em>Recursos</em></button>
+        <button type="button" data-ir="6"><span aria-hidden="true"><i class="ico" data-icono="book-marked"></i></span><em>Bibliografía</em></button>
+    </nav>
+</header>
 
-    <div id="zoom-modal" class="zoom-modal" aria-hidden="true">
-        <div class="zoom-modal-content">
-            <button type="button" class="zoom-modal-close" id="zoom-modal-close" aria-label="Cerrar imagen ampliada">×</button>
-            <img id="zoom-modal-image" src="" alt="" class="w-full h-auto rounded-lg">
+<div class="reveal">
+<div class="slides">
+
+<!-- =========================================================
+     1. INTRODUCCIÓN
+     ========================================================= -->
+<section id="introduccion">
+
+    <section class="portada" data-anim="portada">
+        <div class="portada-grid">
+            <div>
+                <p class="etiqueta entra">Técnico · Semestre 1 · Fundamentos de Programación</p>
+                <h1 class="titulo-xl entra">Bucles<br><span class="resalta">iterativos</span></h1>
+                <p class="lead entra">Para, Mientras y Repetir Mientras Que: cómo lograr que el computador repita el trabajo por ti.</p>
+                <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
+            </div>
+            <div class="portada-bucle" aria-hidden="true">
+                <svg viewBox="0 0 320 320">
+                    <defs>
+                        <linearGradient id="grad-anillo" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#22c55e"/>
+                            <stop offset="1" stop-color="#15803d"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="160" cy="160" r="120" class="anillo-fondo"/>
+                    <path id="anillo" d="M160,40 a120,120 0 1,1 -0.1,0" class="anillo"/>
+                    <polygon points="160,26 178,40 160,54" class="anillo-punta"/>
+                    <circle r="16" class="anillo-bola" cx="160" cy="40"/>
+                    <text x="160" y="128" class="anillo-texto">i =</text>
+                    <text x="160" y="218" class="anillo-numero" data-portada-i>1</text>
+                </svg>
+            </div>
         </div>
-    </div>
+    </section>
 
-    <!-- =============================================
-         SCRIPTS
-         ============================================= -->
+    <section data-anim="entrada">
+        <h2 class="entra">¿Por qué repetir?</h2>
+        <p class="lead entra">Las estructuras de control iterativas repiten un conjunto de instrucciones de manera automática hasta cumplir una condición: así se optimizan los procesos y se reducen los errores.</p>
+        <div class="tarjetas-3">
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="dumbbell"></i></span><h3>Rutina de ejercicios</h3><p>Diez sentadillas: la misma acción, diez veces.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="chef-hat"></i></span><h3>Cocinar porciones</h3><p>Repetir la receta para cada plato.</p></div>
+            <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="mail"></i></span><h3>Revisar correos</h3><p>Abrir, leer y archivar… uno tras otro.</p></div>
+        </div>
+        <p class="nota fragment fade-up">En programación usamos <b>Mientras</b>, <b>Repetir Mientras Que</b> y <b>Para</b> para ejecutar instrucciones muchas veces sin escribirlas una y otra vez.</p>
+    </section>
 
-    <!-- Script de navegación entre secciones — NO MODIFICAR -->
-    <script>
-        // Navegación desktop (sidebar)
-        document.querySelectorAll('.sidebar-link').forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = this.dataset.target;
-                document.querySelectorAll('.content-pane').forEach(p => p.classList.remove('active'));
-                document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
-                document.getElementById(target).classList.add('active');
-                this.classList.add('active');
-            });
-        });
+    <section data-anim="usos">
+        <h2 class="entra"><i class="ico" data-icono="sparkles"></i> ¿Dónde los vas a usar?</h2>
+        <p class="lead entra">Desde tareas sencillas hasta procesos más completos:</p>
+        <div class="usos">
+            <div class="uso"><span><i class="ico" data-icono="hash"></i></span>Mostrar tablas de multiplicar</div>
+            <div class="uso"><span><i class="ico" data-icono="chart-column"></i></span>Calcular promedios</div>
+            <div class="uso"><span><i class="ico" data-icono="circle-check"></i></span>Validar datos de forma continua</div>
+            <div class="uso"><span><i class="ico" data-icono="shopping-cart"></i></span>Agregar productos a un carrito de compras</div>
+        </div>
+    </section>
 
-        // Navegación mobile (select)
-        document.getElementById('mobile-nav').addEventListener('change', function() {
-            document.querySelectorAll('.content-pane').forEach(p => p.classList.remove('active'));
-            document.getElementById(this.value).classList.add('active');
-        });
+</section>
 
-        // Acordeones
-        document.querySelectorAll('.accordion-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const targetId = this.dataset.target;
-                const panel = document.querySelector(targetId);
-                const icon = this.querySelector('span:last-child');
-                if (panel.classList.contains('hidden')) {
-                    panel.classList.remove('hidden');
-                    icon.textContent = '➖';
-                } else {
-                    panel.classList.add('hidden');
-                    icon.textContent = '➕';
-                }
-            });
-        });
+<!-- =========================================================
+     2. OBJETIVOS
+     ========================================================= -->
+<section id="objetivos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
+    <ul class="objetivos">
+        <li class="entra"><span aria-hidden="true"><i class="ico" data-icono="brain"></i></span><div><b>Comprender</b> el concepto de iteración y las diferencias entre ejecución secuencial, condicional e iterativa.</div></li>
+        <li class="entra"><span aria-hidden="true"><i class="ico" data-icono="wrench"></i></span><div><b>Reconocer</b> el papel de las estructuras de control como herramientas para automatizar procesos repetitivos.</div></li>
+        <li class="entra"><span aria-hidden="true"><i class="ico" data-icono="repeat"></i></span><div><b>Aplicar</b> los ciclos Para, Mientras y Repetir Mientras Que en la construcción de algoritmos.</div></li>
+        <li class="entra"><span aria-hidden="true"><i class="ico" data-icono="puzzle"></i></span><div><b>Aplicar</b> estas estructuras iterativas en la resolución de problemas prácticos.</div></li>
+    </ul>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>descubrimientos</b> que suman XP.</p>
+</section>
 
-    </script>
+<!-- =========================================================
+     3. CONTENIDO
+     ========================================================= -->
+<section id="contenido">
 
-    <!-- =============================================
-         QUIZ — Define aquí las preguntas de evaluación
-         ============================================= -->
-    <script>
-        const quizData = [
-            {
-                question: "En programación, una iteración se utiliza principalmente para:",
-                options: ["Garantizar que una instrucción se ejecute solo una vez", "Repetir un conjunto de instrucciones hasta cumplir una condición", "Declarar variables dentro de un bloque de código", "Establecer una relación entre dos valores lógicos"],
-                correct: 1
-            },
-            {
-                question: "Analiza: Para i = 1 Hasta 5 Con Paso 1 Hacer: resultado = 3 * i; Escribir 'i, resultado'. ¿Cuántas veces se ejecutará el ciclo y cuál será la última línea mostrada?",
-                options: ["4 veces – '3 x 4 = 12'", "5 veces – '3 x 5 = 15'", "6 veces – '3 x 6 = 18'", "3 veces – '3 x 3 = 9'"],
-                correct: 1
-            },
-            {
-                question: "¿Qué ocurrirá con un ciclo Mientras x <= 4 Hacer que escribe x y luego hace x = x + 1, iniciando en x = 1?",
-                options: ["Imprimirá los números del 1 al 3", "Imprimirá los números del 1 al 4", "Se ejecutará infinitamente", "No imprimirá nada"],
-                correct: 1
-            },
-            {
-                question: "¿Cuál es la característica principal de un ciclo Repetir Mientras Que?",
-                options: ["Se ejecuta solo si la condición inicial es verdadera", "Evalúa la condición antes de ejecutar el bloque", "Se ejecuta al menos una vez antes de verificar la condición", "No puede incluir lecturas de datos"],
-                correct: 2
-            },
-            {
-                question: "¿Cuál de los siguientes ciclos es más adecuado si no se sabe cuántas veces se repetirá la acción, pero debe ejecutarse mientras una condición siga siendo verdadera?",
-                options: ["Ciclo Para", "Ciclo Mientras", "Ninguno de los anteriores", "Condicional Si-Entonces"],
-                correct: 1
-            }
-        ];
+    <!-- 3.1 Tres formas de ejecutar -->
+    <section data-anim="tres-formas">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="refresh-cw"></i> 1. Concepto de iteración</h2>
+        <p class="lead entra">La iteración es el proceso de ejecutar repetidamente un conjunto de instrucciones de forma controlada hasta que se cumpla una condición o se alcance un número específico de repeticiones.</p>
+        <div class="formas">
+            <article class="forma">
+                <h3>Secuencial</h3>
+                <svg viewBox="0 0 220 170" aria-hidden="true">
+                    <rect x="50" y="8" width="120" height="32" rx="9" class="caja" data-sec="0"/><text x="110" y="29" class="caja-txt">Calentar agua</text>
+                    <rect x="50" y="68" width="120" height="32" rx="9" class="caja" data-sec="1"/><text x="110" y="89" class="caja-txt">Agregar café</text>
+                    <rect x="50" y="128" width="120" height="32" rx="9" class="caja" data-sec="2"/><text x="110" y="149" class="caja-txt">Servir</text>
+                    <path d="M110 40 V68 M110 100 V128" class="flecha"/>
+                    <path d="M34 24 V144" class="ruta"/>
+                    <circle r="7" cx="34" cy="24" class="ficha" data-ficha="sec"/>
+                </svg>
+                <p>Una instrucción tras otra, sin saltos ni repeticiones.</p>
+            </article>
+            <article class="forma">
+                <h3>Condicional</h3>
+                <svg viewBox="0 0 220 170" aria-hidden="true">
+                    <polygon points="110,6 190,44 110,82 30,44" class="rombo" data-cond="rombo"/>
+                    <text x="110" y="40" class="caja-txt">¿La quiere</text><text x="110" y="56" class="caja-txt">dulce?</text>
+                    <path d="M30 44 H14 V128 M190 44 H206 V128" class="flecha"/>
+                    <rect x="0" y="128" width="96" height="34" rx="9" class="caja" data-cond="si"/><text x="48" y="150" class="caja-txt">Sí: azúcar</text>
+                    <rect x="124" y="128" width="96" height="34" rx="9" class="caja" data-cond="no"/><text x="172" y="150" class="caja-txt">No: servir</text>
+                    <circle r="7" cx="30" cy="44" class="ficha" data-ficha="cond"/>
+                </svg>
+                <p>El programa decide según una condición.</p>
+            </article>
+            <article class="forma">
+                <h3>Iterativa</h3>
+                <svg viewBox="0 0 220 170" aria-hidden="true">
+                    <path id="ruta-iter" d="M70 30 H150 A22 22 0 0 1 150 74 H70 A22 22 0 0 1 70 30 Z" class="ruta"/>
+                    <text x="110" y="57" class="caja-txt fuerte">Servir jugo</text>
+                    <text x="110" y="104" class="contador-txt" data-iter-txt>Persona 0 de 5</text>
+                    <g data-vasos>
+                        <rect x="23" y="120" width="26" height="38" rx="4" class="vaso"/>
+                        <rect x="63" y="120" width="26" height="38" rx="4" class="vaso"/>
+                        <rect x="103" y="120" width="26" height="38" rx="4" class="vaso"/>
+                        <rect x="143" y="120" width="26" height="38" rx="4" class="vaso"/>
+                        <rect x="183" y="120" width="26" height="38" rx="4" class="vaso"/>
+                    </g>
+                    <circle r="7" cx="70" cy="30" class="ficha" data-ficha="iter"/>
+                </svg>
+                <p>Servir jugo a 5 personas: el mismo proceso, cinco veces.</p>
+            </article>
+        </div>
+        <button type="button" class="btn btn-suave" data-accion="repetir-formas">↻ Ver de nuevo</button>
+    </section>
 
-        // Renderizado del quiz — NO MODIFICAR
-        const quizContainer = document.getElementById('quiz-container');
-        quizData.forEach((item, index) => {
-            const div = document.createElement('div');
-            div.classList.add('mb-6');
-            div.innerHTML = `
-                <p class="font-semibold text-slate-800 mb-3">${index + 1}. ${item.question}</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 options-grid">
-                    ${item.options.map((opt, i) => `
-                        <div class="quiz-option border-2 border-slate-200 rounded-lg p-3 cursor-pointer transition-colors"
-                             data-question="${index}" data-option="${i}">
-                            <span class="font-medium text-green-700 mr-2">${String.fromCharCode(65+i)}.</span> ${opt}
-                        </div>
-                    `).join('')}
+    <!-- 3.2 Anatomía del ciclo Para -->
+    <section data-auto-animate data-anim="anatomia">
+        <h2><i class="ico" data-icono="hash"></i> 2. Ciclo Para (for)</h2>
+        <p class="lead">Se usa cuando conoces <b>de antemano</b> cuántas veces se repite. Se basa en tres elementos:</p>
+        <pre class="codigo grande" data-id="codigo-para"><code><span class="kw">Para</span> <span class="p-ini" data-parte="ini">i ← 1</span> <span class="kw">Hasta</span> <span class="p-fin" data-parte="fin">10</span> <span class="kw">Con Paso</span> <span class="p-paso" data-parte="paso">1</span> <span class="kw">Hacer</span>
+    <span class="cm">// Instrucciones a repetir</span>
+<span class="kw">FinPara</span></code></pre>
+        <div class="partes">
+            <div class="parte ini fragment" data-resalta="ini"><b>Valor inicial</b><p>Con qué valor arranca la variable: <code>i ← 1</code>.</p></div>
+            <div class="parte fin fragment" data-resalta="fin"><b>Condición de fin</b><p>Hasta qué valor se repite: <code>Hasta 10</code>.</p></div>
+            <div class="parte paso fragment" data-resalta="paso"><b>Actualizador</b><p>Cuánto cambia la variable en cada vuelta: <code>Con Paso 1</code>.</p></div>
+        </div>
+    </section>
+
+    <!-- 3.3 Visualizador del ciclo Para -->
+    <section data-auto-animate data-anim="traza">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2><i class="ico" data-icono="play"></i> El ciclo Para, paso a paso: la tabla del 5</h2>
+        <div class="traza" data-programa="para-tabla5" data-descubrimiento="para">
+            <pre class="codigo" data-id="codigo-para"><code data-codigo></code></pre>
+            <div class="traza-panel">
+                <div class="traza-dato"><span>Variable</span><b><em>i</em> = <i data-var="i">—</i></b></div>
+                <div class="traza-dato"><span>Condición</span><b data-cond>¿i ≤ 10?</b></div>
+                <div class="traza-dato"><span>Vuelta</span><b><i data-vuelta>0</i> de 10</b></div>
+                <div class="consola" data-consola aria-live="polite"></div>
+            </div>
+            <p class="traza-nota" data-nota>Pulsa <b>Paso</b> para ejecutar una instrucción o <b>Reproducir</b> para verlo completo.</p>
+            <div class="traza-botones">
+                <button type="button" class="btn" data-traza="paso">▸ Paso</button>
+                <button type="button" class="btn" data-traza="reproducir"><i class="ico" data-icono="play"></i> Reproducir</button>
+                <button type="button" class="btn btn-suave" data-traza="reiniciar"><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3.4 Escalera 3D -->
+    <section data-anim="escalera">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="footprints"></i> Cada vuelta, un escalón</h2>
+        <div class="escalera-grid">
+            <div class="escalera-lienzo" id="escalera-3d" role="img"
+                 aria-label="Escalera en espiral de 10 escalones. Cada escalón es una vuelta del ciclo Para i ← 1 Hasta 10; sobre el escalón i aparece el resultado de 5 × i, desde 5 hasta 50."></div>
+            <div class="escalera-info">
+                <p>En <code>Para i ← 1 Hasta 10</code>, cada vuelta sube un escalón. La esfera muestra el valor de <b>i</b> y el resultado de <b>5 × i</b>.</p>
+                <div class="escalera-estado">
+                    <div><span>i</span><b data-esc-i>0</b></div>
+                    <div><span>5 × i</span><b data-esc-r>—</b></div>
                 </div>
-            `;
-            quizContainer.appendChild(div);
-        });
+                <div class="traza-botones">
+                    <button type="button" class="btn" data-accion="escalera-subir"><i class="ico" data-icono="play"></i> Subir</button>
+                    <button type="button" class="btn btn-suave" data-accion="escalera-reiniciar"><i class="ico" data-icono="rotate-ccw"></i> Reiniciar</button>
+                </div>
+                <p class="pista">Arrastra la escena para girarla.</p>
+                <p class="alternativa" data-escalera-alternativa hidden>Tu navegador no puede mostrar la escena 3D. En ella, una esfera sube una escalera en espiral de 10 escalones: en el escalón 1 aparece 5 × 1 = 5, en el 2 aparece 10, y así hasta 5 × 10 = 50 en el escalón 10.</p>
+            </div>
+        </div>
+    </section>
 
-        document.querySelectorAll('.quiz-option').forEach(opt => {
-            opt.addEventListener('click', function() {
-                const q = this.dataset.question;
-                document.querySelectorAll(`[data-question="${q}"]`).forEach(o => o.classList.remove('selected'));
-                this.classList.add('selected');
-            });
-        });
+    <!-- 3.5 Ciclo Mientras -->
+    <section data-anim="traza">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2><i class="ico" data-icono="repeat"></i> 3. Ciclo Mientras (While)</h2>
+        <p class="lead">Repite <b>mientras</b> una condición sea verdadera. La condición se revisa <b>antes</b> de cada vuelta, así que el bloque podría no ejecutarse nunca.</p>
+        <div class="mientras-grid">
+            <svg class="flujo" viewBox="0 0 300 440" data-flujo aria-label="Diagrama de flujo del ciclo Mientras: Inicio, i toma 1, se pregunta si i es menor o igual a 5; si es verdadero escribe el número, aumenta i y vuelve a la pregunta; si es falso termina.">
+                <path d="M150 44 V70 M150 104 V132 M150 208 V236 M150 270 V298" class="flecha"/>
+                <path d="M150 332 V344 H272 V170 H232" class="flecha vuelta"/>
+                <path d="M68 170 H24 V400 H112" class="flecha"/>
+                <text x="250" y="160" class="flujo-etq si">Sí ↓</text>
+                <text x="22" y="160" class="flujo-etq no">No</text>
+                <rect x="95" y="10" width="110" height="34" rx="17" class="nodo" data-nodo="inicio"/><text x="150" y="32" class="caja-txt">Inicio</text>
+                <rect x="85" y="70" width="130" height="34" rx="8" class="nodo" data-nodo="asig"/><text x="150" y="92" class="caja-txt">i ← 1</text>
+                <polygon points="150,132 232,170 150,208 68,170" class="nodo" data-nodo="cond"/><text x="150" y="175" class="caja-txt">¿i ≤ 5?</text>
+                <rect x="70" y="236" width="160" height="34" rx="8" class="nodo" data-nodo="cuerpo"/><text x="150" y="258" class="caja-txt">Escribir "Número: ", i</text>
+                <rect x="85" y="298" width="130" height="34" rx="8" class="nodo" data-nodo="incr"/><text x="150" y="320" class="caja-txt">i ← i + 1</text>
+                <rect x="112" y="384" width="110" height="34" rx="17" class="nodo" data-nodo="fin"/><text x="167" y="406" class="caja-txt">Fin</text>
+                <circle r="9" class="ficha" data-ficha="flujo" cx="150" cy="27"/>
+            </svg>
+            <div class="traza compacta" data-programa="mientras-1a5" data-descubrimiento="mientras">
+                <pre class="codigo"><code data-codigo></code></pre>
+                <div class="traza-panel">
+                    <div class="traza-dato"><span>Variable</span><b><em>i</em> = <i data-var="i">—</i></b></div>
+                    <div class="traza-dato"><span>Condición</span><b data-cond>¿i ≤ 5?</b></div>
+                    <div class="consola" data-consola aria-live="polite"></div>
+                </div>
+                <p class="traza-nota" data-nota>Ejemplo: imprimir del 1 al 5.</p>
+                <div class="traza-botones">
+                    <button type="button" class="btn" data-traza="paso">▸ Paso</button>
+                    <button type="button" class="btn" data-traza="reproducir"><i class="ico" data-icono="play"></i> Reproducir</button>
+                    <button type="button" class="btn btn-suave" data-traza="reiniciar"><i class="ico" data-icono="rotate-ccw"></i></button>
+                </div>
+            </div>
+        </div>
+    </section>
 
-        document.getElementById('submit-quiz-btn').addEventListener('click', () => {
-            let score = 0;
-            quizData.forEach((item, index) => {
-                const selected = document.querySelector(`.quiz-option.selected[data-question="${index}"]`);
-                if (selected && parseInt(selected.dataset.option) === item.correct) score++;
-            });
-            const result = document.getElementById('quiz-result');
-            const pct = Math.round((score / quizData.length) * 100);
-            result.textContent = `Obtuviste ${score} de ${quizData.length} (${pct}%)`;
-            result.className = `mt-4 text-lg font-bold ${pct >= 60 ? 'text-green-700' : 'text-red-600'}`;
-        });
+    <!-- 3.6 Ciclo Repetir Mientras Que -->
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="repeat-1"></i> 4. Ciclo Repetir Mientras Que (Do-While)</h2>
+        <p class="lead entra">Ejecuta el bloque <b>al menos una vez</b>, porque la condición se revisa <b>al final</b>. Es ideal para validar los datos que escribe el usuario.</p>
+        <div class="repetir-grid">
+            <div>
+                <pre class="codigo"><code><span class="kw">Repetir</span>
+    <span class="kw">Escribir</span> <span class="str">'Ingrese un número mayor que cero: '</span>
+    <span class="kw">Leer</span> número
+<span class="kw">Hasta Que</span> número &gt; 0
+<span class="kw">Escribir</span> <span class="str">'Número válido ingresado: '</span>, número</code></pre>
+                <svg class="flujo-mini" viewBox="0 0 380 120" aria-hidden="true">
+                    <rect x="10" y="40" width="110" height="40" rx="9" class="nodo" data-rnodo="leer"/><text x="65" y="65" class="caja-txt">Leer número</text>
+                    <polygon points="200,20 270,60 200,100 130,60" class="nodo" data-rnodo="cond"/><text x="200" y="65" class="caja-txt">¿número &gt; 0?</text>
+                    <rect x="290" y="40" width="80" height="40" rx="9" class="nodo" data-rnodo="valido"/><text x="330" y="65" class="caja-txt">Válido</text>
+                    <path d="M120 60 H130 M270 60 H290" class="flecha"/>
+                    <path d="M200 100 V114 H65 V80" class="flecha vuelta" data-rnodo="vuelta"/>
+                    <text x="132" y="112" class="flujo-etq no">No: repite</text>
+                </svg>
+            </div>
+            <div class="simulador">
+                <p class="simulador-titulo"><i class="ico" data-icono="monitor"></i> Pruébalo</p>
+                <label class="campo">Ingrese un número mayor que cero:
+                    <input type="number" inputmode="numeric" data-rep-entrada>
+                </label>
+                <div class="traza-botones">
+                    <button type="button" class="btn" data-accion="repetir-enviar">Enviar</button>
+                    <button type="button" class="btn btn-suave" data-accion="repetir-reiniciar"><i class="ico" data-icono="rotate-ccw"></i></button>
+                </div>
+                <div class="traza-dato"><span>Vueltas</span><b data-rep-vueltas>0</b></div>
+                <div class="consola" data-rep-consola aria-live="polite"></div>
+                <p class="pista">Prueba primero con 0 o con un número negativo.</p>
+            </div>
+        </div>
+    </section>
 
-        // Zoom de imágenes del contenido
-        const zoomModal = document.getElementById('zoom-modal');
-        const zoomModalImage = document.getElementById('zoom-modal-image');
-        const zoomModalClose = document.getElementById('zoom-modal-close');
+    <!-- 3.7 Mientras vs Repetir -->
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="scale"></i> Mientras vs. Repetir: la prueba de fuego</h2>
+        <p class="lead entra">Con <b>x ← 10</b> la condición es falsa desde el principio. ¿Cuántas veces se ejecuta cada ciclo?</p>
+        <div class="carriles">
+            <div class="carril" data-carril="mientras">
+                <h3>Mientras</h3>
+<pre class="codigo"><code>x ← 10
+<span class="kw">Mientras</span> x &lt; 5 <span class="kw">Hacer</span>
+    <span class="kw">Escribir</span> x
+<span class="kw">FinMientras</span></code></pre>
+                <div class="carril-pasos"><span data-paso="cond">1 · ¿x &lt; 5?</span><span data-paso="cuerpo">2 · Escribir x</span></div>
+                <div class="carril-res">Ejecuciones del bloque: <b data-ejec>?</b></div>
+            </div>
+            <div class="carril" data-carril="repetir">
+                <h3>Repetir Mientras Que</h3>
+<pre class="codigo"><code>x ← 10
+<span class="kw">Repetir</span>
+    <span class="kw">Escribir</span> x
+<span class="kw">Hasta Que</span> x &gt;= 5</code></pre>
+                <div class="carril-pasos"><span data-paso="cuerpo">1 · Escribir x</span><span data-paso="cond">2 · ¿x &gt;= 5?</span></div>
+                <div class="carril-res">Ejecuciones del bloque: <b data-ejec>?</b></div>
+            </div>
+        </div>
+        <div class="fila-centro">
+            <button type="button" class="btn" data-accion="comparar"><i class="ico" data-icono="play"></i> Ejecutar los dos</button>
+            <p class="conclusion" data-comparar-conclusion hidden>Mientras revisó la condición primero y <b>no se ejecutó ni una vez</b>. Repetir ejecutó el bloque <b>una vez</b> antes de revisarla.</p>
+        </div>
+    </section>
 
-        function closeZoomModal() {
-            zoomModal.classList.remove('active');
-            zoomModal.setAttribute('aria-hidden', 'true');
-            zoomModalImage.src = '';
-            zoomModalImage.alt = '';
-        }
+    <!-- 3.8 ¿Qué bucle usar? -->
+    <section data-anim="entrada">
+        <span class="descubre-chip" data-desc-cuenta><i class="ico" data-icono="search"></i> Descubrimientos 0/6</span>
+        <h2 class="entra"><i class="ico" data-icono="target"></i> 5. ¿Qué tipo de bucle usar?</h2>
+        <p class="lead entra">Responde y sigue el camino hasta el ciclo adecuado.</p>
+        <div class="arbol">
+            <div class="arbol-paso" data-arbol-paso="1">
+                <p>¿Sabes de antemano cuántas veces se repite?</p>
+                <div><button type="button" class="btn" data-arbol="para">Sí</button><button type="button" class="btn btn-suave" data-arbol="2">No</button></div>
+            </div>
+            <div class="arbol-paso" data-arbol-paso="2" hidden>
+                <p>¿Debe ejecutarse al menos una vez antes de validar la condición?</p>
+                <div><button type="button" class="btn" data-arbol="repetir">Sí</button><button type="button" class="btn btn-suave" data-arbol="mientras">No</button></div>
+            </div>
+            <div class="arbol-resultado" data-arbol-resultado hidden></div>
+            <button type="button" class="btn btn-suave" data-arbol="reiniciar" hidden><i class="ico" data-icono="rotate-ccw"></i> Empezar de nuevo</button>
+        </div>
+        <p class="aviso entra"><i class="ico" data-icono="triangle-alert"></i> Elegir el ciclo equivocado puede producir <b>bucles infinitos</b> o resultados inesperados.</p>
+    </section>
 
-        document.querySelectorAll('.zoom-btn').forEach(button => {
-            button.addEventListener('click', () => {
-                zoomModalImage.src = button.dataset.zoomImage;
-                zoomModalImage.alt = button.dataset.zoomAlt || 'Imagen ampliada';
-                zoomModal.classList.add('active');
-                zoomModal.setAttribute('aria-hidden', 'false');
-            });
-        });
+</section>
 
-        zoomModalClose.addEventListener('click', closeZoomModal);
-        zoomModal.addEventListener('click', event => {
-            if (event.target === zoomModal) closeZoomModal();
-        });
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && zoomModal.classList.contains('active')) closeZoomModal();
-        });
-    </script>
+<!-- =========================================================
+     4. ACTIVIDADES
+     ========================================================= -->
+<section id="actividades">
 
-    <!-- =============================================
-         SCRIPTS DE ACTIVIDADES INTERACTIVAS
-         ============================================= -->
-    <script>
-        // Agrega aquí el código JavaScript de los elementos interactivos
-        // de la sección de Contenido y Actividades.
-        // Ejemplos: calculadoras, simuladores, drag & drop, etc.
-    </script>
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="pencil-line"></i> Centro de misiones</h2>
+        <p class="lead entra">Completa las misiones para ganar XP e insignias. También suman los descubrimientos que hiciste en el contenido.</p>
+        <div class="centro">
+            <div class="xp-caja">
+                <div class="xp-cabecera"><span><i class="ico" data-icono="star"></i> Experiencia</span><b><i data-xp>0</i> / 160 XP</b></div>
+                <div class="xp-barra"><div data-xp-barra></div></div>
+                <ul class="misiones-lista">
+                    <li data-mision-estado="m1"><i class="ico" data-icono="hash"></i> Misión 1 · Arma el ciclo Para <em>30 XP</em></li>
+                    <li data-mision-estado="m2"><i class="ico" data-icono="scan-search"></i> Misión 2 · ¿Cuántas vueltas? <em>30 XP</em></li>
+                    <li data-mision-estado="m3"><i class="ico" data-icono="hammer"></i> Misión 3 · Elige el bucle <em>40 XP</em></li>
+                    <li data-mision-estado="desc"><i class="ico" data-icono="search"></i> Descubrimientos del contenido <em><span data-desc-numero>0</span>/6 · 60 XP</em></li>
+                </ul>
+            </div>
+            <div class="insignias">
+                <div class="insignia" data-insignia="contador"><span><i class="ico" data-icono="hash"></i></span><b>Contador experto</b><small>Misión 1</small></div>
+                <div class="insignia" data-insignia="detective"><span><i class="ico" data-icono="scan-search"></i></span><b>Detective de bucles</b><small>Misión 2</small></div>
+                <div class="insignia" data-insignia="arquitecto"><span><i class="ico" data-icono="hammer"></i></span><b>Arquitecto de ciclos</b><small>Misión 3</small></div>
+                <div class="insignia" data-insignia="explorador"><span><i class="ico" data-icono="compass"></i></span><b>Explorador</b><small>6 descubrimientos</small></div>
+            </div>
+        </div>
+        <p class="pista entra">Baja <kbd>↓</kbd> para empezar la primera misión.</p>
+    </section>
 
-    <!-- Plugin de accesibilidad — NO MODIFICAR NI MOVER -->
-    <script src="https://elens.ecodestudio.dev/elens.js"></script>
+    <section data-anim="entrada" data-mision="m1">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="hash"></i> Misión 1 · Arma el ciclo Para</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Completa el algoritmo para que muestre la <b>tabla del 7</b>, del 7 x 1 al 7 x 10.</p>
+        <div class="m1-codigo entra">
+            <span class="kw">Para</span> i ← <input type="text" data-m1="ini" aria-label="Valor inicial" size="3">
+            <span class="kw">Hasta</span> <input type="text" data-m1="fin" aria-label="Condición de fin" size="3">
+            <span class="kw">Con Paso</span> <input type="text" data-m1="paso" aria-label="Actualizador" size="3">
+            <span class="kw">Hacer</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Escribir</span> <span class="str">"7 x "</span>, i, <span class="str">" = "</span>, <input type="text" data-m1="expr" aria-label="Operación que se escribe" size="7"><br>
+            <span class="kw">FinPara</span>
+        </div>
+        <div class="fila-centro">
+            <button type="button" class="btn" data-accion="m1">Comprobar</button>
+            <p class="retro" data-retro="m1" aria-live="polite"></p>
+        </div>
+    </section>
+
+    <section data-anim="entrada" data-mision="m2">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="scan-search"></i> Misión 2 · ¿Cuántas vueltas?</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">Lee cada algoritmo y escribe cuántas veces se ejecuta el bloque.</p>
+        <div class="m2-grid">
+            <div class="m2-caso entra">
+<pre class="codigo"><code><span class="kw">Para</span> i ← 2 <span class="kw">Hasta</span> 10 <span class="kw">Con Paso</span> 2 <span class="kw">Hacer</span>
+    <span class="kw">Escribir</span> i
+<span class="kw">FinPara</span></code></pre>
+                <label class="campo">Vueltas: <input type="number" data-m2="0" min="0"></label>
+                <p class="explica" data-explica="0" hidden>i vale 2, 4, 6, 8 y 10: <b>5 vueltas</b>.</p>
+            </div>
+            <div class="m2-caso entra">
+<pre class="codigo"><code>x ← 1
+<span class="kw">Mientras</span> x &lt;= 20 <span class="kw">Hacer</span>
+    x ← x * 2
+<span class="kw">FinMientras</span></code></pre>
+                <label class="campo">Vueltas: <input type="number" data-m2="1" min="0"></label>
+                <p class="explica" data-explica="1" hidden>x vale 1, 2, 4, 8 y 16 al entrar; con 32 ya no se cumple: <b>5 vueltas</b>.</p>
+            </div>
+            <div class="m2-caso entra">
+<pre class="codigo"><code>n ← 0
+<span class="kw">Repetir</span>
+    n ← n + 1
+<span class="kw">Hasta Que</span> n &gt;= 3</code></pre>
+                <label class="campo">Vueltas: <input type="number" data-m2="2" min="0"></label>
+                <p class="explica" data-explica="2" hidden>n pasa a 1, 2 y 3; con 3 se cumple la condición: <b>3 vueltas</b>.</p>
+            </div>
+        </div>
+        <div class="fila-centro">
+            <button type="button" class="btn" data-accion="m2">Comprobar</button>
+            <p class="retro" data-retro="m2" aria-live="polite"></p>
+        </div>
+    </section>
+
+    <section data-anim="entrada" data-mision="m3">
+        <div class="mision-cabecera entra"><h2><i class="ico" data-icono="hammer"></i> Misión 3 · Elige el bucle</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
+        <p class="lead entra">¿Qué ciclo usarías en cada situación?</p>
+        <div class="m3-grid">
+            <div class="m3-caso entra" data-correcta="para"><p>Mostrar la tabla de multiplicar del 9, del 1 al 10.</p><div><button type="button" data-m3="para">Para</button><button type="button" data-m3="mientras">Mientras</button><button type="button" data-m3="repetir">Repetir</button></div></div>
+            <div class="m3-caso entra" data-correcta="mientras"><p>Mostrar el menú de una tienda mientras el usuario no elija «salir».</p><div><button type="button" data-m3="para">Para</button><button type="button" data-m3="mientras">Mientras</button><button type="button" data-m3="repetir">Repetir</button></div></div>
+            <div class="m3-caso entra" data-correcta="repetir"><p>Pedir la edad y no dejar continuar hasta que sea mayor que cero.</p><div><button type="button" data-m3="para">Para</button><button type="button" data-m3="mientras">Mientras</button><button type="button" data-m3="repetir">Repetir</button></div></div>
+            <div class="m3-caso entra" data-correcta="mientras"><p>Sumar notas mientras el usuario no escriba −1 (puede que no escriba ninguna).</p><div><button type="button" data-m3="para">Para</button><button type="button" data-m3="mientras">Mientras</button><button type="button" data-m3="repetir">Repetir</button></div></div>
+        </div>
+        <p class="retro" data-retro="m3" aria-live="polite"></p>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Retos para entregar</h2>
+        <div class="retos">
+            <div class="reto entra">
+                <h3><i class="ico" data-icono="coffee"></i> Actividad 1 · Tabla de multiplicar con ciclo Para <em>(individual)</em></h3>
+                <p>Diseña en PSeInt un algoritmo que, usando un ciclo Para, genere la tabla de multiplicar de un número ingresado por el usuario, mostrando los resultados del 1 al 10.</p>
+                <p><b><i class="ico" data-icono="file-pen-line"></i> Producto esperado:</b> pseudocódigo del algoritmo con el ciclo Para correctamente aplicado y su salida esperada.</p>
+                <p><b><i class="ico" data-icono="search"></i> Enfoque:</b> aplicar correctamente los tres elementos del ciclo Para (valor inicial, condición de fin y actualizador).</p>
+            </div>
+            <div class="reto entra">
+                <h3><i class="ico" data-icono="users"></i> Actividad 2 · Validación de datos y menú repetitivo <em>(grupal)</em></h3>
+                <p>En grupos de máximo tres integrantes, resuelvan las siguientes situaciones: (1) diseñen un algoritmo con ciclo Repetir Mientras Que que solicite una edad y no permita continuar hasta que el valor ingresado sea mayor que cero; (2) diseñen un algoritmo con ciclo Mientras que simule un menú de una tienda local que siga mostrando opciones mientras el usuario no seleccione «salir».</p>
+                <p><b><i class="ico" data-icono="file-pen-line"></i> Producto esperado:</b> pseudocódigo de ambos algoritmos, identificando claramente qué tipo de ciclo se usó en cada caso y por qué.</p>
+            </div>
+        </div>
+    </section>
+
+</section>
+
+<!-- =========================================================
+     5. EVALUACIÓN
+     ========================================================= -->
+<section id="evaluacion" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
+    <p class="lead entra">Siete preguntas sobre la iteración y los ciclos Para, Mientras y Repetir Mientras Que.</p>
+    <div class="quiz" data-quiz>
+        <div class="quiz-puntos" data-quiz-puntos></div>
+        <div class="quiz-tarjeta" data-quiz-tarjeta></div>
+    </div>
+</section>
+
+<!-- =========================================================
+     6. RECURSOS
+     ========================================================= -->
+<section id="recursos" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Anexos</h2>
+    <p class="lead entra">Material complementario de la unidad. Escanea el código o abre el enlace.</p>
+    <ul class="recursos">
+        <li class="entra">
+            <img src="img/qr-anexo-1.png" alt="Código QR del anexo Lógica de programación" loading="lazy">
+            <div><h3><i class="ico" data-icono="book"></i> Lógica de programación</h3><p>Libro de referencia de Trejos Buriticá (2023) sobre los fundamentos de la lógica de programación.</p>
+            <a href="https://edicionesdelau.com/producto/logica-de-programacion-2a-edicion/" target="_blank" rel="noopener">Abrir anexo <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-anexo-2.png" alt="Código QR del anexo Solucionario en pseudocódigo" loading="lazy">
+            <div><h3><i class="ico" data-icono="book-text"></i> Solucionario en pseudocódigo</h3><p>Ejercicios resueltos de lógica de programación en pseudocódigo, de Trejos Buriticá (2021).</p>
+            <a href="https://edicionesdelau.com/producto/logica-de-programacion-solucionario-en-pseudocodigo-ejercicios-resueltos/" target="_blank" rel="noopener">Abrir anexo <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+        <li class="entra">
+            <img src="img/qr-anexo-3.png" alt="Código QR del anexo Fundamentos de programación usando PSeInt" loading="lazy">
+            <div><h3><i class="ico" data-icono="notebook-text"></i> Fundamentos de programación usando PSeInt</h3><p>Texto de apoyo de García Santillán (2014) para practicar algoritmos con PSeInt.</p>
+            <a href="https://www.publicacionesupec.org/index.php/carchi/catalog/book/64" target="_blank" rel="noopener">Abrir anexo <i class="ico" data-icono="external-link"></i></a></div>
+        </li>
+    </ul>
+</section>
+
+<!-- =========================================================
+     7. BIBLIOGRAFÍA + CRÉDITOS
+     ========================================================= -->
+<section id="bibliografia" data-anim="entrada">
+    <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
+    <ul class="biblio">
+        <li class="entra">Trejos Buriticá, O. I. (2023). <i>Lógica de programación</i>. Ediciones de la U.</li>
+        <li class="entra">Trejos Buriticá, O. I. (2021). <i>Lógica de programación: solucionario en pseudocódigo. Ejercicios resueltos</i>. Ediciones de la U.</li>
+        <li class="entra">García Santillán, I. (Ed.). (2014). <i>Fundamentos de programación usando PSeInt</i>. Unidad de Producción y Difusión Científica y Académica.</li>
+    </ul>
+    <footer class="creditos entra">
+        <p>Creado por:</p>
+        <p class="creditos-cintia">Centro de Innovación en TIC para el apoyo de la Docencia CINTIA</p>
+        <p>Universidad de Córdoba</p>
+    </footer>
+</section>
+
+</div>
+</div>
+
+<script src="../../../../../comun/vendor/reveal/reveal.js"></script>
+<script src="../../../../../comun/vendor/gsap/gsap.min.js"></script>
+<script src="../../../../../comun/vendor/gsap/MotionPathPlugin.min.js"></script>
+<script src="../../../../../comun/iconos.js"></script>
+<script src="../../../../../comun/motor.js"></script>
+<script src="ova.js"></script>
+<script type="module" src="escalera-3d.js"></script>
+<script src="https://elens.ecodestudio.dev/elens.js"></script>
 </body>
 </html>
