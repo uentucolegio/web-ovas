@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 110 | 0 | 0 | 48 | ▰▰▰▰▰▰▰▱▱▱ 70 % |
+| Técnico | 158 | 119 | 0 | 0 | 39 | ▰▰▰▰▰▰▰▰▱▱ 75 % |
 | Tecnólogo | 181 | 124 | 57 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| **Total** | 339 | 234 | 57 | 0 | 48 | ▰▰▰▰▰▰▰▰▰▱ 86 % |
+| **Total** | 339 | 243 | 57 | 0 | 39 | ▰▰▰▰▰▰▰▰▰▱ 88 % |
 
 ## Avance por materia
 
@@ -29,7 +29,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | Semestre | Materia | Familia | OVAs | Hechos | En borrador | Pendientes | Avance |
 |---:|---|---|---:|---:|---:|---:|---|
 | 1 | Aprendizaje autónomo | taller | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
-| 1 | Fundamentos de programación | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Fundamentos de programación | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Habilidades comunicativas I | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Inglés Técnico I | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Introducción a la programación web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
@@ -96,19 +96,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Fundamentos de programación · 0 de 9</summary>
+<summary>Semestre 1 · Fundamentos de programación · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | 🧩 Concepto de algoritmo | `concepto-de-algoritmo` | Pendiente |
-| 1 | 🔀 Estructuras de control | `estructuras-de-control` | Pendiente |
-| 1 | 🔍 Identificación y análisis de problemas | `identificacion-analisis-problemas` | Pendiente |
-| 2 | 🔁 Bucles Iterativos | `bucles-iterativos` | Pendiente |
-| 2 | 🎛️ Control de Ciclos | `control-de-ciclos` | Pendiente |
-| 2 | 🧠 Resolución de Problemas con Ciclos | `resolucion-problemas-ciclos` | Pendiente |
-| 3 | 📐 Estándares de Representación | `estandares-de-representacion` | Pendiente |
-| 3 | 🧩 Modularidad y Patrones de Uso Frecuente | `modularidad-patrones-uso-frecuente` | Pendiente |
-| 3 | 🔍 Pruebas de Escritorio y Verificación | `pruebas-escritorio-verificacion` | Pendiente |
+| 1 | Concepto de algoritmo | `concepto-de-algoritmo` | Migrado |
+| 1 | Estructuras de control | `estructuras-de-control` | Migrado |
+| 1 | Identificación y análisis de problemas | `identificacion-analisis-problemas` | Migrado |
+| 2 | Bucles iterativos | `bucles-iterativos` | Migrado |
+| 2 | Control de ciclos | `control-de-ciclos` | Migrado |
+| 2 | Resolución de problemas con ciclos | `resolucion-problemas-ciclos` | Migrado |
+| 3 | Estándares de representación | `estandares-de-representacion` | Migrado |
+| 3 | Modularidad y patrones de uso frecuente | `modularidad-patrones-uso-frecuente` | Migrado |
+| 3 | Pruebas de escritorio y verificación | `pruebas-escritorio-verificacion` | Migrado |
 
 </details>
 
@@ -698,4 +698,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**291 de 339 OVAs en el formato nuevo (86 %).**
+**300 de 339 OVAs en el formato nuevo (88 %).**

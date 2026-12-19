@@ -44,21 +44,21 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [🔀 Estructuras de control](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-1/estructuras-de-control/)
-- [🔍 Identificación y análisis de problemas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-1/identificacion-analisis-problemas/)
-- [🧩 Concepto de algoritmo](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-1/concepto-de-algoritmo/)
+- [Concepto de algoritmo](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-1/concepto-de-algoritmo/)
+- [Estructuras de control](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-1/estructuras-de-control/)
+- [Identificación y análisis de problemas](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-1/identificacion-analisis-problemas/)
 
 **Unidad 2**
 
-- [🎛️ Control de Ciclos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-2/control-de-ciclos/)
-- [🔁 Bucles Iterativos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-2/bucles-iterativos/)
-- [🧠 Resolución de Problemas con Ciclos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-2/resolucion-problemas-ciclos/)
+- [Bucles iterativos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-2/bucles-iterativos/)
+- [Control de ciclos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-2/control-de-ciclos/)
+- [Resolución de problemas con ciclos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-2/resolucion-problemas-ciclos/)
 
 **Unidad 3**
 
-- [📐 Estándares de Representación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-3/estandares-de-representacion/)
-- [🔍 Pruebas de Escritorio y Verificación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-3/pruebas-escritorio-verificacion/)
-- [🧩 Modularidad y Patrones de Uso Frecuente](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-3/modularidad-patrones-uso-frecuente/)
+- [Estándares de representación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-3/estandares-de-representacion/)
+- [Modularidad y patrones de uso frecuente](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-3/modularidad-patrones-uso-frecuente/)
+- [Pruebas de escritorio y verificación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/fundamentos-de-programacion/unidad-3/pruebas-escritorio-verificacion/)
 
 #### Habilidades comunicativas I  ·  9 OVAs
 
