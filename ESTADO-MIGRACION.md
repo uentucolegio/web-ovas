@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 128 | 0 | 0 | 30 | ▰▰▰▰▰▰▰▰▱▱ 81 % |
+| Técnico | 158 | 137 | 0 | 0 | 21 | ▰▰▰▰▰▰▰▰▰▱ 87 % |
 | Tecnólogo | 181 | 124 | 57 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| **Total** | 339 | 252 | 57 | 0 | 30 | ▰▰▰▰▰▰▰▰▰▱ 91 % |
+| **Total** | 339 | 261 | 57 | 0 | 21 | ▰▰▰▰▰▰▰▰▰▱ 94 % |
 
 ## Avance por materia
 
@@ -42,7 +42,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 | 2 | Programación Web I – Backend | laboratorio | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Innovación y emprendimiento digital | taller | 8 | 8 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Programación Web II – Backend | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 3 | Proyecto Web | laboratorio | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 3 | Proyecto Web | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Seguridad en Aplicaciones Web | laboratorio | 14 | 14 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 3 | Servicios de computación en la nube | sala | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 
@@ -314,19 +314,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 3 · Proyecto Web · 0 de 9</summary>
+<summary>Semestre 3 · Proyecto Web · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Identificación del problema, necesidad y usuarios objetivo | `identificacion-problema-necesidad-usuarios` | Pendiente |
-| 1 | Objetivos, requerimientos, alcance y entregables | `objetivos-requerimientos-alcance-entregables` | Pendiente |
-| 1 | Plan de trabajo, roles, tiempos, herramientas de gestión y control de versiones | `plan-trabajo-roles-herramientas-control-versiones` | Pendiente |
-| 2 | Diseño UX/UI, wireframes, prototipos y guía de estilos | `diseno-ux-ui-wireframes-prototipos` | Pendiente |
-| 2 | JavaScript, validación de formularios y consumo simple de APIs | `javascript-validacion-formularios-consumo-apis` | Pendiente |
-| 2 | Maquetación HTML5, CSS, Flexbox, Grid y diseño responsivo | `maquetacion-html5-css-flexbox-grid-responsivo` | Pendiente |
-| 3 | Integración Frontend-Backend y Autenticación | `integracion-frontend-backend-autenticacion` | Pendiente |
-| 3 | Modelo de Datos, CRUD y API Backend | `modelo-datos-crud-api-backend` | Pendiente |
-| 3 | Pruebas, Documentación y Despliegue | `pruebas-documentacion-despliegue` | Pendiente |
+| 1 | Identificación del problema, la necesidad y los usuarios | `identificacion-problema-necesidad-usuarios` | Migrado |
+| 1 | Objetivos, requerimientos, alcance y entregables | `objetivos-requerimientos-alcance-entregables` | Migrado |
+| 1 | Plan de trabajo, roles, herramientas y control de versiones | `plan-trabajo-roles-herramientas-control-versiones` | Migrado |
+| 2 | Diseño UX/UI, wireframes y prototipos | `diseno-ux-ui-wireframes-prototipos` | Migrado |
+| 2 | JavaScript, validación de formularios y consumo de APIs | `javascript-validacion-formularios-consumo-apis` | Migrado |
+| 2 | Maquetación con HTML5, CSS, Flexbox, Grid y diseño responsivo | `maquetacion-html5-css-flexbox-grid-responsivo` | Migrado |
+| 3 | Integración frontend-backend, autenticación y manejo de errores | `integracion-frontend-backend-autenticacion` | Migrado |
+| 3 | Modelo de datos, CRUD y API del backend | `modelo-datos-crud-api-backend` | Migrado |
+| 3 | Pruebas, documentación técnica, manual de usuario y despliegue | `pruebas-documentacion-despliegue` | Migrado |
 
 </details>
 
@@ -698,4 +698,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**309 de 339 OVAs en el formato nuevo (91 %).**
+**318 de 339 OVAs en el formato nuevo (94 %).**

@@ -308,21 +308,21 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Identificación del problema, necesidad y usuarios objetivo](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-1/identificacion-problema-necesidad-usuarios/)
+- [Identificación del problema, la necesidad y los usuarios](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-1/identificacion-problema-necesidad-usuarios/)
 - [Objetivos, requerimientos, alcance y entregables](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-1/objetivos-requerimientos-alcance-entregables/)
-- [Plan de trabajo, roles, tiempos, herramientas de gestión y control de versiones](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-1/plan-trabajo-roles-herramientas-control-versiones/)
+- [Plan de trabajo, roles, herramientas y control de versiones](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-1/plan-trabajo-roles-herramientas-control-versiones/)
 
 **Unidad 2**
 
-- [Diseño UX/UI, wireframes, prototipos y guía de estilos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-2/diseno-ux-ui-wireframes-prototipos/)
-- [JavaScript, validación de formularios y consumo simple de APIs](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-2/javascript-validacion-formularios-consumo-apis/)
-- [Maquetación HTML5, CSS, Flexbox, Grid y diseño responsivo](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-2/maquetacion-html5-css-flexbox-grid-responsivo/)
+- [Diseño UX/UI, wireframes y prototipos](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-2/diseno-ux-ui-wireframes-prototipos/)
+- [JavaScript, validación de formularios y consumo de APIs](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-2/javascript-validacion-formularios-consumo-apis/)
+- [Maquetación con HTML5, CSS, Flexbox, Grid y diseño responsivo](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-2/maquetacion-html5-css-flexbox-grid-responsivo/)
 
 **Unidad 3**
 
-- [Integración Frontend-Backend y Autenticación](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-3/integracion-frontend-backend-autenticacion/)
-- [Modelo de Datos, CRUD y API Backend](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-3/modelo-datos-crud-api-backend/)
-- [Pruebas, Documentación y Despliegue](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-3/pruebas-documentacion-despliegue/)
+- [Integración frontend-backend, autenticación y manejo de errores](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-3/integracion-frontend-backend-autenticacion/)
+- [Modelo de datos, CRUD y API del backend](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-3/modelo-datos-crud-api-backend/)
+- [Pruebas, documentación técnica, manual de usuario y despliegue](https://uentucolegio.github.io/web-ovas/tecnico/semestre-3/proyecto-web/unidad-3/pruebas-documentacion-despliegue/)
 
 #### Seguridad en Aplicaciones Web  ·  14 OVAs
 
