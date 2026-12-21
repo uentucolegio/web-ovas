@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 137 | 0 | 0 | 21 | ▰▰▰▰▰▰▰▰▰▱ 87 % |
+| Técnico | 158 | 149 | 0 | 0 | 9 | ▰▰▰▰▰▰▰▰▰▱ 94 % |
 | Tecnólogo | 181 | 124 | 57 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| **Total** | 339 | 261 | 57 | 0 | 21 | ▰▰▰▰▰▰▰▰▰▱ 94 % |
+| **Total** | 339 | 273 | 57 | 0 | 9 | ▰▰▰▰▰▰▰▰▰▰ 97 % |
 
 ## Avance por materia
 
@@ -28,7 +28,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Semestre | Materia | Familia | OVAs | Hechos | En borrador | Pendientes | Avance |
 |---:|---|---|---:|---:|---:|---:|---|
-| 1 | Aprendizaje autónomo | taller | 12 | 0 | 0 | 12 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Aprendizaje autónomo | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Fundamentos de programación | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Habilidades comunicativas I | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
 | 1 | Inglés Técnico I | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -76,22 +76,22 @@ Abre una materia para ver el estado de cada OVA.
 ### Técnico
 
 <details>
-<summary>Semestre 1 · Aprendizaje autónomo · 0 de 12</summary>
+<summary>Semestre 1 · Aprendizaje autónomo · 12 de 12</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Aprendizaje autónomo — Unidad 1, Tema 1 | `tema-1` | Pendiente |
-| 1 | Aprendizaje autónomo — Unidad 1, Tema 2 | `tema-2` | Pendiente |
-| 1 | Aprendizaje autónomo — Unidad 1, Tema 3 | `tema-3` | Pendiente |
-| 1 | Aprendizaje autónomo — Unidad 1, Tema 4 | `tema-4` | Pendiente |
-| 2 | Aprendizaje autónomo — Unidad 2, Tema 1 | `tema-1` | Pendiente |
-| 2 | Aprendizaje autónomo — Unidad 2, Tema 2 | `tema-2` | Pendiente |
-| 2 | Aprendizaje autónomo — Unidad 2, Tema 3 | `tema-3` | Pendiente |
-| 2 | Aprendizaje autónomo — Unidad 2, Tema 4 | `tema-4` | Pendiente |
-| 3 | Aprendizaje autónomo — Unidad 3, Tema 1 | `tema-1` | Pendiente |
-| 3 | Aprendizaje autónomo — Unidad 3, Tema 2 | `tema-2` | Pendiente |
-| 3 | Aprendizaje autónomo — Unidad 3, Tema 3 | `tema-3` | Pendiente |
-| 3 | Aprendizaje autónomo — Unidad 3, Tema 4 | `tema-4` | Pendiente |
+| 1 | Concepto de aprendizaje autónomo | `tema-1` | Migrado |
+| 1 | Metacognición y autorregulación del aprendizaje | `tema-2` | Migrado |
+| 1 | Estrategias de planificación del aprendizaje | `tema-3` | Migrado |
+| 1 | Gestión de recursos para el aprendizaje | `tema-4` | Migrado |
+| 2 | Pensamiento crítico y reflexivo | `tema-1` | Migrado |
+| 2 | Estrategias para la reflexión continua | `tema-2` | Migrado |
+| 2 | Evaluación del progreso en el aprendizaje | `tema-3` | Migrado |
+| 2 | Autoevaluación y mejora continua | `tema-4` | Migrado |
+| 3 | Fuentes de información para la actualización tecnológica | `tema-1` | Migrado |
+| 3 | Herramientas digitales para la autoformación | `tema-2` | Migrado |
+| 3 | Evaluación de la fiabilidad de las fuentes de información | `tema-3` | Migrado |
+| 3 | Estrategias de aprendizaje continuo | `tema-4` | Migrado |
 
 </details>
 
@@ -698,4 +698,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**318 de 339 OVAs en el formato nuevo (94 %).**
+**330 de 339 OVAs en el formato nuevo (97 %).**

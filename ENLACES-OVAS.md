@@ -21,24 +21,24 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Aprendizaje autónomo — Unidad 1, Tema 1](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-1/tema-1/)
-- [Aprendizaje autónomo — Unidad 1, Tema 2](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-1/tema-2/)
-- [Aprendizaje autónomo — Unidad 1, Tema 3](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-1/tema-3/)
-- [Aprendizaje autónomo — Unidad 1, Tema 4](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-1/tema-4/)
+- [Concepto de aprendizaje autónomo](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-1/tema-1/)
+- [Metacognición y autorregulación del aprendizaje (tema-2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-1/tema-2/)
+- [Estrategias de planificación del aprendizaje](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-1/tema-3/)
+- [Gestión de recursos para el aprendizaje (tema-4)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-1/tema-4/)
 
 **Unidad 2**
 
-- [Aprendizaje autónomo — Unidad 2, Tema 1](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-2/tema-1/)
-- [Aprendizaje autónomo — Unidad 2, Tema 2](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-2/tema-2/)
-- [Aprendizaje autónomo — Unidad 2, Tema 3](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-2/tema-3/)
-- [Aprendizaje autónomo — Unidad 2, Tema 4](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-2/tema-4/)
+- [Pensamiento crítico y reflexivo](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-2/tema-1/)
+- [Estrategias para la reflexión continua](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-2/tema-2/)
+- [Evaluación del progreso en el aprendizaje (tema-3)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-2/tema-3/)
+- [Autoevaluación y mejora continua (tema-4)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-2/tema-4/)
 
 **Unidad 3**
 
-- [Aprendizaje autónomo — Unidad 3, Tema 1](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-3/tema-1/)
-- [Aprendizaje autónomo — Unidad 3, Tema 2](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-3/tema-2/)
-- [Aprendizaje autónomo — Unidad 3, Tema 3](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-3/tema-3/)
-- [Aprendizaje autónomo — Unidad 3, Tema 4](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-3/tema-4/)
+- [Fuentes de información para la actualización tecnológica](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-3/tema-1/)
+- [Herramientas digitales para la autoformación (tema-2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-3/tema-2/)
+- [Evaluación de la fiabilidad de las fuentes de información](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-3/tema-3/)
+- [Estrategias de aprendizaje continuo (tema-4)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/aprendizaje-autonomo/unidad-3/tema-4/)
 
 #### Fundamentos de programación  ·  9 OVAs
 
@@ -398,23 +398,23 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 **Unidad 1**
 
 - [Concepto de Aprendizaje Autónomo](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-1/tema-1/)
-- [Metacognición y autorregulación del aprendizaje](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-1/tema-2/)
+- [Metacognición y autorregulación del aprendizaje (tema-2)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-1/tema-2/)
 - [Planificación del aprendizaje](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-1/tema-3/)
-- [Gestión de recursos para el aprendizaje](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-1/tema-4/)
+- [Gestión de recursos para el aprendizaje (tema-4)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-1/tema-4/)
 
 **Unidad 2**
 
 - [Introducción al Pensamiento Crítico](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-1/)
 - [Reflexión continua sobre el aprendizaje](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-2/)
-- [Evaluación del progreso en el aprendizaje](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-3/)
-- [Autoevaluación y mejora continua](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-4/)
+- [Evaluación del progreso en el aprendizaje (tema-3)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-3/)
+- [Autoevaluación y mejora continua (tema-4)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-2/tema-4/)
 
 **Unidad 3**
 
 - [Introducción a las Fuentes de Información](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-1/)
-- [Herramientas digitales para la autoformación](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-2/)
+- [Herramientas digitales para la autoformación (tema-2)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-2/)
 - [Evaluación de la fiabilidad de las fuentes](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-3/)
-- [Estrategias de aprendizaje continuo](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-4/)
+- [Estrategias de aprendizaje continuo (tema-4)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/aprendizaje-autonomo/unidad-3/tema-4/)
 
 #### Arquitectura de sistemas de información  ·  9 OVAs
 
