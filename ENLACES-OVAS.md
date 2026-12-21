@@ -64,9 +64,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Recurso Educativo Digital (RED) (unidad1-tema1)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-1/unidad1-tema1/)
-- [Recurso Educativo Digital (RED) (unidad1-tema2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-1/unidad1-tema2/)
-- [Recurso Educativo Digital (RED) (unidad1-tema3)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-1/unidad1-tema3/)
+- [Técnicas de redacción clara y concisa (unidad1-tema1)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-1/unidad1-tema1/)
+- [Estructura de informes y documentos técnicos (unidad1-tema2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-1/unidad1-tema2/)
+- [Revisión y corrección de textos (unidad1-tema3)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-1/unidad1-tema3/)
 
 **Unidad 2**
 
@@ -76,9 +76,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 3**
 
-- [Técnicas de oratoria y expresión oral (unidad3-tema1)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-3/unidad3-tema1/)
-- [Técnicas de oratoria y expresión oral (unidad3-tema2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-3/unidad3-tema2/)
-- [Técnicas de oratoria y expresión oral (unidad3-tema3)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-3/unidad3-tema3/)
+- [Habilidades de escucha activa (unidad3-tema1)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-3/unidad3-tema1/)
+- [Comunicación asertiva y resolución de conflictos (unidad3-tema2)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-3/unidad3-tema2/)
+- [Trabajo colaborativo en equipos (unidad3-tema3)](https://uentucolegio.github.io/web-ovas/tecnico/semestre-1/habilidades-comunicativas-1/unidad-3/unidad3-tema3/)
 
 #### Inglés Técnico I  ·  9 OVAs
 
@@ -440,9 +440,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 1**
 
-- [Estructura de informes y documentos técnicos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-1/estructura-informes-documentos-tecnicos/)
-- [Revisión y corrección de textos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-1/revision-correccion-textos/)
-- [Técnicas de redacción clara y concisa](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-1/tecnicas-redaccion-clara-concisa/)
+- [Estructura de informes y documentos técnicos (estructura-informes-documentos-tecnicos)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-1/estructura-informes-documentos-tecnicos/)
+- [Revisión y corrección de textos (revision-correccion-textos)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-1/revision-correccion-textos/)
+- [Técnicas de redacción clara y concisa (tecnicas-redaccion-clara-concisa)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-1/tecnicas-redaccion-clara-concisa/)
 
 **Unidad 2**
 
@@ -452,9 +452,9 @@ Cada enlace abre el OVA directamente en el navegador; no requiere descargar nada
 
 **Unidad 3**
 
-- [Comunicación asertiva y resolución de conflictos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-3/comunicacion-asertiva-resolucion-conflictos/)
-- [Habilidades de escucha activa](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-3/habilidades-escucha-activa/)
-- [Trabajo colaborativo en equipos](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-3/trabajo-colaborativo-equipos/)
+- [Comunicación asertiva y resolución de conflictos (comunicacion-asertiva-resolucion-conflictos)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-3/comunicacion-asertiva-resolucion-conflictos/)
+- [Habilidades de escucha activa (habilidades-escucha-activa)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-3/habilidades-escucha-activa/)
+- [Trabajo colaborativo en equipos (trabajo-colaborativo-equipos)](https://uentucolegio.github.io/web-ovas/tecnologo/semestre-1/competencias-comunicativas/unidad-3/trabajo-colaborativo-equipos/)
 
 #### Fundamentos matemáticos  ·  9 OVAs
 

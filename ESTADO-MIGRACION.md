@@ -18,9 +18,9 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 
 | Programa | OVAs | Migrados | Nuevos | En borrador | Pendientes | Avance |
 |---|---:|---:|---:|---:|---:|---|
-| Técnico | 158 | 149 | 0 | 0 | 9 | ▰▰▰▰▰▰▰▰▰▱ 94 % |
+| Técnico | 158 | 158 | 0 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | Tecnólogo | 181 | 124 | 57 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| **Total** | 339 | 273 | 57 | 0 | 9 | ▰▰▰▰▰▰▰▰▰▰ 97 % |
+| **Total** | 339 | 282 | 57 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 
 ## Avance por materia
 
@@ -30,7 +30,7 @@ Un OVA cuenta como hecho cuando está en el formato nuevo y su ficha `ova.json` 
 |---:|---|---|---:|---:|---:|---:|---|
 | 1 | Aprendizaje autónomo | taller | 12 | 12 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Fundamentos de programación | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
-| 1 | Habilidades comunicativas I | taller | 9 | 0 | 0 | 9 | ▱▱▱▱▱▱▱▱▱▱ 0 % |
+| 1 | Habilidades comunicativas I | taller | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Inglés Técnico I | idiomas | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Introducción a la programación web | laboratorio | 9 | 9 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
 | 1 | Matemática Básica | pizarra | 10 | 10 | 0 | 0 | ▰▰▰▰▰▰▰▰▰▰ 100 % |
@@ -113,19 +113,19 @@ Abre una materia para ver el estado de cada OVA.
 </details>
 
 <details>
-<summary>Semestre 1 · Habilidades comunicativas I · 0 de 9</summary>
+<summary>Semestre 1 · Habilidades comunicativas I · 9 de 9</summary>
 
 | Unidad | OVA | Carpeta | Estado |
 |---:|---|---|---|
-| 1 | Recurso Educativo Digital (RED) | `unidad1-tema1` | Pendiente |
-| 1 | Recurso Educativo Digital (RED) | `unidad1-tema2` | Pendiente |
-| 1 | Recurso Educativo Digital (RED) | `unidad1-tema3` | Pendiente |
-| 2 | Técnicas de oratoria y expresión oral | `unidad2-tema1` | Pendiente |
-| 2 | Presentaciones efectivas en público | `unidad2-tema2` | Pendiente |
-| 2 | Uso de medios audiovisuales en presentaciones | `unidad2-tema3` | Pendiente |
-| 3 | Técnicas de oratoria y expresión oral | `unidad3-tema1` | Pendiente |
-| 3 | Técnicas de oratoria y expresión oral | `unidad3-tema2` | Pendiente |
-| 3 | Técnicas de oratoria y expresión oral | `unidad3-tema3` | Pendiente |
+| 1 | Técnicas de redacción clara y concisa | `unidad1-tema1` | Migrado |
+| 1 | Estructura de informes y documentos técnicos | `unidad1-tema2` | Migrado |
+| 1 | Revisión y corrección de textos | `unidad1-tema3` | Migrado |
+| 2 | Técnicas de oratoria y expresión oral | `unidad2-tema1` | Migrado |
+| 2 | Presentaciones efectivas en público | `unidad2-tema2` | Migrado |
+| 2 | Uso de medios audiovisuales en presentaciones | `unidad2-tema3` | Migrado |
+| 3 | Habilidades de escucha activa | `unidad3-tema1` | Migrado |
+| 3 | Comunicación asertiva y resolución de conflictos | `unidad3-tema2` | Migrado |
+| 3 | Trabajo colaborativo en equipos | `unidad3-tema3` | Migrado |
 
 </details>
 
@@ -698,4 +698,4 @@ Abre una materia para ver el estado de cada OVA.
 
 ---
 
-**330 de 339 OVAs en el formato nuevo (97 %).**
+**339 de 339 OVAs en el formato nuevo (100 %).**
