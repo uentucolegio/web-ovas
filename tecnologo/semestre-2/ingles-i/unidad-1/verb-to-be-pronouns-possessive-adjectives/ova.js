@@ -86,7 +86,7 @@
         else { be.f = +boton.dataset.formaBe; be.formas.add(be.f); }
         pintarBe(true);
         voz.hablar(partesBe().map(([w]) => w).join(' '), null);
-        if (be.pron.size === PRON.length && be.formas.size === FORMAS_BE.length) descubrir('tobe', boton);
+        if (be.pron.size === PRON.length && be.formas.size === FORMAS_BE.length) abrirMini('tobe');
     }
 
     /* =====================================================
@@ -194,14 +194,14 @@
        MISIONES 1 Y 3 · PASO 1: huecos escritos (actividades 1 y 3 del OVA anterior)
        ===================================================== */
     const PRONOMBRES = [
-        ['___ is from England.', 'John', 'he'], ['___ is in Carrboro.', 'Mary', 'she'], ['___ are married.', 'Adam and Anna', 'they'],
+        ['___ is from England.', 'John', 'he'], ['___ is in Lorica.', 'Mary', 'she'], ['___ are married.', 'Adam and Anna', 'they'],
         ['___ is at home.', 'Bill', 'he'], ['___ is at school.', 'Donna', 'she'], ['___ are at work.', 'The teachers', 'they'],
         ['___ is small.', 'This apartment', 'it'], ['___ are at school.', 'The students', 'they'], ['___ is on the desk.', 'The book', 'it'],
         ['___ are on the table.', 'The books', 'they'], ['___ is open.', 'The door', 'it'], ['___ are in the lab.', 'Ana and I', 'we']
     ];
     const POSESIVOS_M3 = [
         ['I\'m looking for ___ notebook.', 'my'], ['She loves ___ new phone.', 'her'], ['He left ___ keys on the table.', 'his'],
-        ['The dog is playing with ___ toy.', 'its'], ['We are going to visit ___ grandparents.', 'our'], ['They took ___ umbrellas.', 'their'],
+        ['The app has ___ own logo.', 'its'], ['We are going to visit ___ grandparents.', 'our'], ['They took ___ umbrellas.', 'their'],
         ['Ana, is this ___ book?', 'your'], ['Carlos has a new car. That is ___ car.', 'his'], ['Students, don\'t forget ___ homework.', 'your'],
         ['The children are in ___ classroom.', 'their']
     ];
@@ -249,7 +249,7 @@
        MISIÓN 2: am, is or are? (actividad 2 del OVA anterior)
        ===================================================== */
     const BE_M2 = [
-        ['Mark ___ from the United States.', 'is'], ['Rita ___ in Chapel Hill.', 'is'], ['Charlie and Sue ___ married.', 'are'], ['I ___ at work.', 'am'],
+        ['Mark ___ from the United States.', 'is'], ['Rita ___ in Cereté.', 'is'], ['Charlie and Sue ___ married.', 'are'], ['I ___ at work.', 'am'],
         ['She ___ at home.', 'is'], ['They ___ at work.', 'are'], ['This house ___ small.', 'is'], ['The teachers ___ at school.', 'are'],
         ['She ___ in the classroom.', 'is'], ['The pen ___ on the desk.', 'is'], ['The flowers ___ on the table.', 'are'], ['They ___ from Honduras.', 'are'],
         ['The door ___ closed.', 'is'], ['I ___ at home.', 'am']
@@ -290,8 +290,9 @@
     }
     function errorTexto(v) {
         let m;
-        if ((m = v.match(/(^|[.!?,]\s*|\b(and|but) )i (is|are)\b/))) return `Con «I» va «am»: I am, no I ${m[3]}.`;
-        if ((m = v.match(/\b(he|she|it) (am|are)\b/))) return `Con ${m[1]} va «is»: ${m[1]} is, no ${m[1]} ${m[2]}.`;
+        // «Carlos and I are…» es correcto: con and solo se marca «and I is»
+        if ((m = v.match(/(^|[.!?,]\s*|\b(?:but|and(?= i is)) )i (is|are)\b/))) return `Con «I» va «am»: I am, no I ${m[2]}.`;
+        if ((m = v.match(/(?<!\band )\b(he|she|it) (am|are)\b/))) return `Con ${m[1]} va «is»: ${m[1]} is, no ${m[1]} ${m[2]}.`;
         if ((m = v.match(/\b(we|they) (am|is)\b/))) return `Con ${m[1]} va «are»: ${m[1]} are, no ${m[1]} ${m[2]}.`;
         if (/\b(he|she|i) (have|has) \d+ years\b/.test(v)) return 'La edad se dice con be: She is 20 years old.';
         if ((m = v.match(/\b(lost|fixed|in|on|with|of|has|have|changed|updated) it's\b/))) return `Aquí va el posesivo «its» (sin apóstrofe): ${m[1]} its…`;
@@ -343,7 +344,7 @@
             bien: 'Correcto: dos personas → they.', mal: 'Dos o más personas se reemplazan con they.', objetivo: 'o1' },
         { pregunta: '«The laptop is on the table. ___ is new.» Complete with the correct pronoun.', opciones: ['It', 'He', 'She', 'They'], correcta: 0,
             bien: 'Correcto: una cosa → it.', mal: 'Una cosa se reemplaza con it.', objetivo: 'o1' },
-        { pregunta: 'Which is correct: «The cat is licking ___ paw.»', opciones: ['its', 'it\'s', 'their', 'his'], correcta: 0,
+        { pregunta: 'Which is correct: «The cat is licking ___ paw.»', opciones: ['its', 'it\'s', 'their', 'it'], correcta: 0,
             bien: 'Correcto: its es posesivo.', mal: 'La pata le pertenece al gato: posesivo its, sin apóstrofe.', objetivo: 'o1' },
         { pregunta: 'Complete: «___ from Canada.» (I)', opciones: ['I am', 'I is', 'I are', 'I be'], correcta: 0,
             bien: 'Correcto: I am.', mal: 'Con I siempre va am: I am from Canada.', objetivo: 'o2' },
@@ -354,10 +355,42 @@
     ];
 
     /* =====================================================
+       PREGUNTA DE COMPROBACIÓN: aparece al terminar de explorar una
+       lámina; el descubrimiento se gana al responderla bien.
+       ===================================================== */
+    const MINIS = {
+        tobe: { q: '«My classmates ___ from Montería.»', o: ['is', 'are', 'am'], r: 1, di: 'My classmates are from Montería.',
+            bien: 'Correct! My classmates = they, y con they va are.', mal: 'My classmates son varias personas: ¿qué pronombre las reemplaza?' }
+    };
+    function pintarMinis() {
+        Object.entries(MINIS).forEach(([id, m]) => {
+            const fila = $(`[data-mini="${id}"]`), hecho = !!estado.descubrimientos[id];
+            fila.innerHTML = `<span><b>Quick question:</b> ${m.q}</span><div>${m.o.map((o, k) => `<button type="button" data-mini-op="${k}"${hecho && k === m.r ? ' class="ok"' : ''}>${o}</button>`).join('')}</div>`;
+            fila.classList.toggle('bien', hecho); fila.hidden = !hecho;
+        });
+    }
+    function abrirMini(id) {
+        const fila = $(`[data-mini="${id}"]`);
+        if (!fila.hidden) return;
+        fila.hidden = false;
+        retro(id, true, 'Ya exploraste la lámina. Responde la pregunta para ganar el descubrimiento.');
+    }
+    function elegirMini(boton) {
+        const fila = boton.closest('[data-mini]'), id = fila.dataset.mini, m = MINIS[id], ok = +boton.dataset.miniOp === m.r;
+        if (fila.classList.contains('bien')) return;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        retro(id, ok, ok ? m.bien : m.mal);
+        if (ok) { voz.hablar(m.di, null); descubrir(id, boton); }
+    }
+
+    /* =====================================================
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.miniOp !== undefined) return elegirMini(b);
         if (b.dataset.pron !== undefined || b.dataset.formaBe !== undefined) return tocarBe(b);
         if (b.dataset.elige !== undefined) return elegirJuego(b);
         if (b.dataset.itsT !== undefined) return verIts(b);
@@ -375,7 +408,7 @@
         alClic,
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
         alIniciar: () => {
-            pintarBe(false); pintarJuegos(); pintarIts(); pintarPaises(); pintarPosesivos();
+            pintarBe(false); pintarJuegos(); pintarIts(); pintarPaises(); pintarPosesivos(); pintarMinis();
             pintarHuecos('pron', PRONOMBRES, !!estado.misiones.m1);
             if (estado.misiones.m1) retro('m1', true, 'Misión completada: los doce pronombres están bien.');
             pintarBeM2();

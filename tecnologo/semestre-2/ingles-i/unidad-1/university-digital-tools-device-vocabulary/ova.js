@@ -53,7 +53,7 @@
                 ['Bookstore', 'where you buy textbooks and school supplies', 1], ['Student lounge', 'a place to relax and chat between classes', 1]
             ],
             opciones: [['registrar', 'Registrar\'s Office'], ['salud', 'Health Center'], ['libreria', 'Bookstore']],
-            filas: [{ t: 'You need to update your enrollment information.', r: 'registrar' }, { t: 'You feel sick and need to see a doctor.', r: 'salud' }, { t: 'You need to buy your textbooks for the semester.', r: 'libreria' }],
+            filas: [{ t: 'You study at the University of Córdoba and need to update your enrollment.', r: 'registrar' }, { t: 'You feel sick and need to see a doctor.', r: 'salud' }, { t: 'You need to buy your textbooks for the semester.', r: 'libreria' }],
             mal: 'Lee otra vez qué se hace en cada lugar.'
         },
         objetos: {
@@ -93,7 +93,7 @@
         },
         acciones: {
             items: [
-                ['App', 'a program you use on a device'], ['Website', 'a page on the internet'], ['Download', 'to get a file from the internet'], ['Upload', 'to send a file to the internet'],
+                ['App', 'a program you use on a device'], ['Website', 'a group of pages on the internet'], ['Download', 'to get a file from the internet'], ['Upload', 'to send a file to the internet'],
                 ['Save', 'to keep your work'], ['Open', 'to start a file or app'], ['Close', 'to finish using a file or app'], ['Click', 'to press the mouse button'],
                 ['Type', 'to write with the keyboard'], ['Search', 'to look for information'],
                 ['Install', 'to set up a new app on your device', 1], ['Update', 'to get the newest version of an app', 1], ['Delete', 'to remove a file or app completely', 1],

@@ -85,7 +85,7 @@
         revisarNumeros(boton);
     }
     function revisarNumeros(boton) {
-        if (numVista.vistos.size >= 6 && numVista.tipos.size === 2) descubrir('numeros', boton || $('[data-numero-texto]'));
+        if (numVista.vistos.size >= 6 && numVista.tipos.size === 2) abrirMini('numeros');
     }
 
     /* =====================================================
@@ -94,7 +94,7 @@
     const NUM_TECH = [
         { t: '$19.99', l: 'Nineteen dollars and ninety-nine cents (o «nineteen ninety-nine»).' },
         { t: 'version 2.5', l: 'Version two point five.' },
-        { t: 'Error 404', l: 'Error four oh four: cada dígito por separado.' },
+        { t: 'Error 404', l: 'Error four oh four: dígito por dígito. Los códigos redondos, como 500, se leen «five hundred».' },
         { t: '+57 300 123 4567', l: 'Los teléfonos se leen dígito por dígito: three zero zero, one two three…' }
     ];
     const TECH_JUEGO = [{ t: '$49.99', r: 'price' }, { t: 'version 3.0', r: 'version' }, { t: 'Error 500', r: 'error' }, { t: '$9.50', r: 'price' }];
@@ -209,7 +209,7 @@
         ['Could you explain that, please?', 'para pedir una aclaración'],
         ['Can I go to the bathroom?', 'para pedir permiso de salir'],
         ['Here you are.', 'para entregar algo'],
-        ['I\'m sorry, I was late.', 'para disculparte por llegar tarde'],
+        ['I\'m sorry I\'m late.', 'para disculparte por llegar tarde'],
         ['Can I turn in my assignment tomorrow?', 'para pedir un día más para entregar la tarea'],
         ['Excuse me, may I sit here?', 'para pedir permiso de sentarte, con cortesía'],
         ['I need more time, please.', 'para pedir más tiempo en un examen o actividad'],
@@ -224,7 +224,7 @@
         aulaOida.add(i); boton.classList.add('oido');
         $('[data-aula-uso]').innerHTML = `<b>${t}</b> · Se usa ${uso}.`;
         voz.hablar(t, boton);
-        if (aulaOida.size >= 10) descubrir('aula', boton);
+        if (aulaOida.size >= 10) abrirMini('aula');
     }
 
     /* =====================================================
@@ -258,14 +258,14 @@
        MISIÓN 2: Scheduling time (actividades 1 y 2 del OVA anterior)
        ===================================================== */
     const TRENES = [
-        { n: 'Stephanie\'s train', filas: [['Silver Springs', '12:30'], ['Clark Road', '12:40'], ['Ashley Drive', '1:00'], ['Michigan Lane', '1:25'], ['Miller Park', { h: 0, r: '1:45' }]] },
-        { n: 'Sarah\'s train', filas: [['Silver Springs', '1:00'], ['Clark Road', { h: 2, r: '1:10' }], ['Ashley Drive', { h: 3, r: '1:30' }], ['Michigan Lane', { h: 4, r: '1:55' }], ['Miller Park', '2:15']] }
+        { n: 'Stephanie\'s bus', filas: [['University of Córdoba', '12:30'], ['City Park', '12:40'], ['Shopping Center', '1:00'], ['Main Market', '1:25'], ['Bus Terminal', { h: 0, r: '1:45' }]] },
+        { n: 'Sarah\'s bus', filas: [['University of Córdoba', '1:00'], ['City Park', { h: 2, r: '1:10' }], ['Shopping Center', { h: 3, r: '1:30' }], ['Main Market', { h: 4, r: '1:55' }], ['Bus Terminal', '2:15']] }
     ];
     const RESP_M2 = { 0: '1:45', 1: 'after', 2: '1:10', 3: '1:30', 4: '1:55' };
     function pintarTrenes() {
         const hecho = !!estado.misiones.m2;
         const celda = c => typeof c === 'string' ? c : `<input type="text" data-hueco="${c.h}" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Hora de llegada"${hecho ? ` value="${c.r}" disabled` : ''}>`;
-        $('[data-trenes]').innerHTML = TRENES.map((t, k) => `<div class="tren"><p class="mini-titulo">${I('timer')} ${t.n}</p><table><thead><tr><th>Station</th><th>Arrival time</th></tr></thead><tbody>${t.filas.map(([s, c]) => `<tr><td>${s}</td><td>${celda(c)}</td></tr>`).join('')}</tbody></table>${k === 0 ? `<label class="antes-despues">Will she get there before or after 1:25? <input type="text" data-hueco="1" autocomplete="off" spellcheck="false" aria-label="Before o after"${hecho ? ' value="after" disabled' : ''}></label>` : ''}</div>`).join('');
+        $('[data-trenes]').innerHTML = TRENES.map((t, k) => `<div class="tren"><p class="mini-titulo">${I('timer')} ${t.n}</p><table><thead><tr><th>Stop</th><th>Time</th></tr></thead><tbody>${t.filas.map(([s, c]) => `<tr><td>${s}</td><td>${celda(c)}</td></tr>`).join('')}</tbody></table>${k === 0 ? `<label class="antes-despues">Will she get there before or after 1:25? <input type="text" data-hueco="1" autocomplete="off" spellcheck="false" aria-label="Before o after"${hecho ? ' value="after" disabled' : ''}></label>` : ''}</div>`).join('');
         if (hecho) { $$('[data-hueco]').forEach(i => i.classList.add('bien')); retro('m2', true, 'Misión completada: los dos horarios están completos.'); }
     }
     function comprobarHuecos(boton) {
@@ -276,7 +276,7 @@
             const ok = k === '1' ? /^after\b/.test(normalizar(v)) : minutosHora(v) !== null && minutosHora(v) === minutosHora(r);
             inp.classList.toggle('bien', ok); inp.classList.toggle('mal', !ok && v !== '');
             if (ok) bien++;
-            else if (!pista && v) pista = k === '0' ? '12:30 + 1 hour and 15 minutes = ?' : k === '1' ? 'Compara 1:45 con 1:25: ¿before o after?' : 'El tren de Sarah sale 30 minutos después: suma 30 minutos a cada hora de Stephanie.';
+            else if (!pista && v) pista = k === '0' ? '12:30 + 1 hour and 15 minutes = ?' : k === '1' ? 'Compara 1:45 con 1:25: ¿before o after?' : 'El bus de Sarah sale 30 minutos después: suma 30 minutos a cada hora de Stephanie.';
         });
         const total = Object.keys(RESP_M2).length;
         if (bien === total) {
@@ -343,7 +343,7 @@
         const horas = (v.match(/\b\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?|o'clock)|\b\d{1,2}:\d{2}\b/g) || []).length;
         const dias = new Set(v.match(DIAS_RE) || []).size;
         const fecha = new RegExp(`\\bthe \\w+(-\\w+)? of (${MESES_RE})\\b|\\b(${MESES_RE}) \\d{1,2}(st|nd|rd|th)\\b|\\bthe \\d{1,2}(st|nd|rd|th) of (${MESES_RE})\\b`).test(v) ? 1 : 0;
-        const aula = /\b(can i ask a question|can you repeat|can you spell|i don't understand|i have a question|could you explain|can i go to the bathroom|here you are|i was late|can i turn in|may i sit|i need more time|i didn't catch that)\b/.test(v) ? 1 : 0;
+        const aula = /\b(can i ask a question|can you repeat|can you spell|i don't understand|i have a question|could you explain|can i go to the bathroom|here you are|i was late|i'm late|i am late|can i turn in|may i sit|i need more time|i didn't catch that)\b/.test(v) ? 1 : 0;
         const r = { oraciones: [frases.length, 5], horas: [horas, 3], dias: [dias, 2], fecha: [fecha, 1], aula: [aula, 1] };
         Object.entries(r).forEach(([k, [n, meta]]) => {
             $(`[data-req="${k}"]`).classList.toggle('cumple', n >= meta);
@@ -417,10 +417,44 @@
     ];
 
     /* =====================================================
+       PREGUNTA DE COMPROBACIÓN: aparece al terminar de explorar una
+       lámina; el descubrimiento se gana al responderla bien.
+       ===================================================== */
+    const MINIS = {
+        numeros: { q: 'the ordinal number of «twelve» is…', o: ['twelveth', 'twelve', 'twelfth'], r: 2, di: 'twelve, twelfth',
+            bien: 'Correct! twelve → twelfth: la v cambia a f.', mal: 'Es uno de los ordinales irregulares: mira la nota de la lámina.' },
+        aula: { q: 'you give your homework to the teacher. You say…', o: ['Here you are.', 'I need more time, please.', 'Excuse me, may I sit here?'], r: 0, di: 'Here you are.',
+            bien: 'Correct! Here you are se usa al entregar algo.', mal: 'Estás entregando algo. Busca la expresión que se usa para entregar.' }
+    };
+    function pintarMinis() {
+        Object.entries(MINIS).forEach(([id, m]) => {
+            const fila = $(`[data-mini="${id}"]`), hecho = !!estado.descubrimientos[id];
+            fila.innerHTML = `<span><b>Quick question:</b> ${m.q}</span><div>${m.o.map((o, k) => `<button type="button" data-mini-op="${k}"${hecho && k === m.r ? ' class="ok"' : ''}>${o}</button>`).join('')}</div>`;
+            fila.classList.toggle('bien', hecho); fila.hidden = !hecho;
+        });
+    }
+    function abrirMini(id) {
+        const fila = $(`[data-mini="${id}"]`);
+        if (!fila.hidden) return;
+        fila.hidden = false;
+        retro(id, true, 'Ya exploraste la lámina. Responde la pregunta para ganar el descubrimiento.');
+    }
+    function elegirMini(boton) {
+        const fila = boton.closest('[data-mini]'), id = fila.dataset.mini, m = MINIS[id], ok = +boton.dataset.miniOp === m.r;
+        if (fila.classList.contains('bien')) return;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        retro(id, ok, ok ? m.bien : m.mal);
+        if (ok) { voz.hablar(m.di, null); descubrir(id, boton); }
+    }
+
+    /* =====================================================
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.miniOp !== undefined) return elegirMini(b);
         if (b.dataset.tipo !== undefined) return tocarTipo(b);
         if (b.dataset.numTech !== undefined) return verTech(b);
         if (b.dataset.tech !== undefined) return elegirTech(b);
@@ -439,7 +473,7 @@
         alClic,
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
         alIniciar: () => {
-            pintarNumero(false); pintarTech(); pintarFechas(); pintarHoras(); pintarAula();
+            pintarNumero(false); pintarTech(); pintarFechas(); pintarHoras(); pintarAula(); pintarMinis();
             pintarTrenes(); pintarTiempo(); cargarTexto();
         },
         quiz: {

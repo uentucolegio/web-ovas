@@ -270,13 +270,13 @@
         ada: {
             tarjetas: [ ['', '1815', 'Born', 'Ada Lovelace was born in London in 1815.'], ['', 'As a girl', 'Studied', 'She studied mathematics and science at home with private teachers.'],
                 ['', '1833', 'Met', 'She met Charles Babbage, the inventor of a calculating machine.'], ['', '1843', 'Wrote', 'She wrote notes with an algorithm for his Analytical Engine: the first computer program.'],
-                ['', 'Today', 'Famous', 'She is famous as the first programmer. A programming language, Ada, has her name.']],
+                ['', 'Today', 'Famous', 'She is famous as the first programmer. A programming language, Ada, is named after her.']],
             pista: 'Toca para leer',
             pregunta: ['why is Ada Lovelace famous?', ['She built the first laptop', 'She wrote the first computer program', 'She founded a company'], 1, 'Correct! The first computer program.', 'Lee la tarjeta de 1843.'],
             fin: '¡Excelente! Lees una biografía por partes.'
         },
         linea: {
-            tarjetas: [ ['', '1843', 'Ada Lovelace', 'wrote the first algorithm for a machine.'], ['', '1936', 'Alan Turing', 'described the «Turing machine», the base of modern computers.'],
+            tarjetas: [ ['', '1843', 'Ada Lovelace', 'wrote the first algorithm for a machine.'], ['', '1936', 'Alan Turing', 'described the «Turing machine», the basis of modern computers.'],
                 ['', '1952', 'Grace Hopper', 'created one of the first compilers.'], ['', '1969', 'Margaret Hamilton', 'led the software team of the Apollo 11 mission to the Moon.'],
                 ['', '1989', 'Tim Berners-Lee', 'invented the World Wide Web at CERN.'], ['', '1991', 'Linus Torvalds', 'started Linux as a university student.']],
             pista: 'Toca para ver qué hizo',
@@ -298,7 +298,7 @@
         famosa: {
             tarjetas: [ ['', 'is famous for…', '', '<b>es famosa por</b><br>«Turing is famous for his work on computers.»', 'Turing is famous for his work on computers.'],
                 ['', 'is known as…', '', '<b>es conocida como</b><br>«Ada Lovelace is known as the first programmer.»', 'Ada Lovelace is known as the first programmer.'],
-                ['', 'was the first… to…', '', '<b>fue la primera en…</b><br>«Hopper was the first to use the word bug for a computer error.»', 'Hopper was one of the first people to use the word bug.'],
+                ['', 'was the first… to…', '', '<b>fue la primera en…</b><br>«Ada Lovelace was the first to publish an algorithm for a machine.»', 'Ada Lovelace was the first to publish an algorithm for a machine.'],
                 ['', 'is called the father / mother of…', '', '<b>es llamado el padre / la madre de…</b><br>«Turing is called the father of computer science.»', 'Turing is called the father of computer science.']],
             pista: 'Toca para ver el ejemplo',
             pregunta: ['complete: «Tim Berners-Lee is famous ___ the World Wide Web.»', ['for', 'of', 'to'], 0, 'Correct! famous for.', 'Se dice famous for.'],
@@ -330,7 +330,7 @@
             filas: [ ['Where was Linus Torvalds born?', ['In Helsinki, Finland', 'In London', 'In New York'], 0],
                 ['What did he study?', ['Mathematics', 'Computer science', 'Physics'], 1],
                 ['How old was he in 1991?', ['18', '21', '25'], 1],
-                ['What did he call his project?', ['Git', 'Linux', 'Android'], 1],
+                ['What was the name of his project?', ['Git', 'Linux', 'Android'], 1],
                 ['What did he create in 2005?', ['Git', 'Android', 'A website'], 0]],
             pista: 'Escanea la biografía: busca años y nombres.', fin: '¡Biografía comprendida! Ahora escribe la tuya.', hecho: 'Paso 1 completo. Sigue con el paso 2: tu biografía.' }
     };
@@ -340,12 +340,12 @@
         requisitos: [ ['oraciones', 6, v => contarOraciones(v)],
             ['anios', 2, v => contarDistintos(v, /\b(1[5-9]\d\d|20[0-2]\d)\b/g)],
             ['verbos', 3, v => contarDistintos(v, /\b(was born|grew up|studied|worked|invented|created|founded|won|died|designed|developed|wrote|started|joined|built|led|discovered|helped|received|moved|programmed)\b/g)],
-            ['famoso', 1, v => /\b(is|was|are|were) (famous for|known as|the first|one of the first|called the (father|mother))\b/.test(v) ? 1 : 0]],
-        pistas: { oraciones: 'escribe al menos 6 oraciones', anios: 'incluye 2 años distintos (was born in 1906…)', verbos: 'usa 3 verbos de biografía (studied, created, founded…)', famoso: 'di por qué es famoso (is famous for, is known as, was the first)' },
+            ['famoso', 1, v => /\b(is|was|are|were) (famous for|(?:best |well |also )?known (?:for|as)|the first|one of the first|called the (father|mother))\b/.test(v) ? 1 : 0]],
+        pistas: { oraciones: 'escribe al menos 6 oraciones', anios: 'incluye 2 años distintos (was born in 1906…)', verbos: 'usa 3 verbos de biografía (studied, created, founded…)', famoso: 'di por qué es famoso (is famous for, is known for, was the first)' },
         errores: [ [v => { const m = [...v.matchAll(/\b([a-z]+) (born|borned) (in|on)\b/g)].find(x => !['was', 'were', 'is', 'are', 'be', 'been'].includes(x[1])); return m ? `Nacer se dice con was: «${m[1]} was born ${m[3]}…».` : null; }, m => m],
             [/\b(is|are) born in (1[5-9]|20)\d\d\b/, 'Para un año pasado usa was: «was born in…».'],
-            [/\bdid (he|she|they|it) ([a-z]+ed|wrote|built|won|led|made)\b/, m => `En la pregunta con did el verbo va en base: no «did ${m[1]} ${m[2]}».`],
-            [/\b(he|she|they|[a-z]+) (dead|was died) in\b/, m => `Morir en pasado es died: «${m[1]} died in…».`],
+            [/\bdid (he|she|they|it) ((?!(?:need|succeed|proceed|exceed|feed|speed)\b)[a-z]+ed|wrote|built|won|led|made)\b/, m => `En la pregunta con did el verbo va en base: no «did ${m[1]} ${m[2]}».`],
+            [/\b(he|she|they|[a-z]+) (?<!found )(dead|was died) in\b/, m => `Morir en pasado es died: «${m[1]} died in…».`],
             [/\bwhen did (he|she|they) (born|was born)\b/, 'Se pregunta «When was he born?», sin did.'],
             [/\b(invented|created|founded|designed|developed) (in|on) (19|20)\d\d (the|a|an) /, 'Pon primero qué creó y después el año: «He created Linux in 1991».'],
             [/\bfamous of\b/, 'Se dice «famous for».']],

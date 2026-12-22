@@ -258,11 +258,11 @@
             tarjetas: [ ['plus', 'work → worked', '+ ed', 'Regla general: se agrega -ed.<br>«I worked on the login page.»', 'I worked on the login page.'],
                 ['plus', 'save → saved', 'termina en e: + d', 'Si el verbo termina en e, solo se agrega -d.<br>«She saved the file.»', 'She saved the file.'],
                 ['refresh-cw', 'copy → copied', 'consonante + y: -ied', 'La y cambia a i y se agrega -ed.<br>«He copied the code.»', 'He copied the code.'],
-                ['copy', 'stop → stopped', 'se dobla la consonante', 'Consonante + vocal + consonante: se dobla la última letra.<br>«The program stopped.»', 'The program stopped.'],
+                ['copy', 'stop → stopped', 'se dobla la consonante', 'Verbo de una sílaba que termina en consonante + vocal + consonante: se dobla la última letra, excepto w, x, y (fix → fixed).<br>«The program stopped.»', 'The program stopped.'],
                 ['play', 'play → played', 'vocal + y: + ed', 'Si antes de la y hay vocal, la y no cambia.<br>«We played the demo video.»', 'We played the demo video.']],
             juego: { filas: [ ['install → installed', 'ed'], ['update → updated', 'd'], ['try → tried', 'ied'], ['test → tested', 'ed'], ['delete → deleted', 'd'], ['study → studied', 'ied']],
                 cats: [ ['ed', '+ ed'], ['d', '+ d'], ['ied', 'y → ied']], mal: 'Mira la última letra del verbo base: ¿termina en e, en consonante + y o en otra letra?' },
-            pregunta: ['what is the past of «plan»?', ['planed', 'planned', 'planted'], 1, 'Correct! plan → planned: se dobla la n.', 'Consonante + vocal + consonante: se dobla la última letra.'],
+            pregunta: ['what is the past of «plan»?', ['planed', 'planned', 'planted'], 1, 'Correct! plan → planned: se dobla la n.', 'Plan tiene una sílaba y termina en consonante + vocal + consonante: se dobla la última letra.'],
             fin: '¡Muy bien! Escribes bien el -ed de los verbos regulares.'
         },
         sonidos: {
@@ -324,7 +324,7 @@
                 ['Leader: «What ___ you do then?»', ['did', 'was', 'do'], 0],
                 ['Carlos: «I ___ the user manual.»', ['update', 'updated', 'updateed'], 1],
                 ['Leader: «___ the tests successful, Ana?»', ['Did', 'Was', 'Were'], 2],
-                ['Ana: «Yes. But I ___ the error in the payment page.»', ['didn\'t find', 'didn\'t found', 'not found'], 0]],
+                ['Ana: «Yes. But I ___ the error on the payment page.»', ['didn\'t find', 'didn\'t found', 'not found'], 0]],
             pista: 'Did para preguntas con verbos; was / were con adjetivos; didn\'t + verbo base.', fin: '¡Reunión lista! Ahora cuenta tu propio día.', hecho: 'Paso 1 completo. Sigue con el paso 2: tu día de ayer.' }
     };
     const LISTAS = {
@@ -342,7 +342,7 @@
     const FALSOS = { goed: 'went', writed: 'wrote', buyed: 'bought', sended: 'sent', maked: 'made', haved: 'had', finded: 'found', getted: 'got', thinked: 'thought', teached: 'taught',
         runned: 'ran', builded: 'built', speaked: 'spoke', knowed: 'knew', gived: 'gave', taked: 'took', comed: 'came', seed: 'saw', eated: 'ate', leaved: 'left', meeted: 'met', telled: 'told', sayed: 'said', payed: 'paid', choosed: 'chose', breaked: 'broke', forgetted: 'forgot', drived: 'drove' };
     const BASES = { go: 'went', have: 'had', make: 'made', write: 'wrote', work: 'worked', study: 'studied', fix: 'fixed', do: 'did', get: 'got', send: 'sent', test: 'tested', install: 'installed', finish: 'finished' };
-    const NO_REG = new Set(['need', 'red', 'bed', 'speed', 'seed', 'feed', 'used', 'tired', 'interested', 'bored', 'excited', 'worried', 'ed', 'shared']);
+    const NO_REG = new Set(['need', 'red', 'bed', 'speed', 'seed', 'feed', 'used', 'tired', 'interested', 'bored', 'excited', 'worried', 'ed']);
     const ESCRITURA = {
         requisitos: [ ['oraciones', 6, v => contarOraciones(v)],
             ['regulares', 3, v => new Set((v.match(/\b[a-z]{3,}ed\b/g) || []).filter(w => !NO_REG.has(w) && !FALSOS[w])).size],
@@ -350,8 +350,8 @@
             ['negativa', 1, v => /\b(didn't|did not) [a-z]+/.test(v) ? 1 : 0]],
         pistas: { oraciones: 'escribe al menos 6 oraciones', regulares: 'usa 3 verbos regulares distintos (worked, fixed, tested…)', irregulares: 'usa 3 verbos irregulares distintos (went, had, wrote…)', negativa: 'agrega una negativa (I didn\'t finish the task)' },
         errores: [ [v => { const w = (v.match(/[a-z]+/g) || []).find(x => FALSOS[x]); return w ? `«${w}» no existe: es un verbo irregular. Escribe «${FALSOS[w]}».` : null; }, m => m],
-            [/\b(didn't|did not) ([a-z]+ed|went|had|made|wrote|found|got|bought|sent|built|began|took|came|knew|thought|saw|gave|ran|lost|taught|spoke|ate|left|met|told|said)\b/, m => `Después de didn't va el verbo base: no «didn't ${m[2]}».`],
-            [/\bdid (i|you|he|she|we|they|it) ([a-z]+ed|went|had|made|wrote|found|got|sent|saw)\b/, m => `En la pregunta con did el verbo va en base: no «did ${m[1]} ${m[2]}».`],
+            [/\b(didn't|did not) ((?!(?:need|succeed|proceed|exceed|feed|speed)\b)[a-z]+ed|went|had|made|wrote|found|got|bought|sent|built|began|took|came|knew|thought|saw|gave|ran|lost|taught|spoke|ate|left|met|told|said)\b/, m => `Después de didn't va el verbo base: no «didn't ${m[2]}».`],
+            [/\bdid (i|you|he|she|we|they|it) ((?!(?:need|succeed|proceed|exceed|feed|speed)\b)[a-z]+ed|went|had|made|wrote|found|got|sent|saw)\b/, m => `En la pregunta con did el verbo va en base: no «did ${m[1]} ${m[2]}».`],
             [/\b(was|were) (fix|work|install|test|send|write|go|make|study|update|finish|do)\b/, m => `Para una acción no uses ${m[1]}: escribe «${BASES[m[2]] || m[2] + 'ed'}».`],
             [v => { for (const o of v.split(/[.!?]+/)) { if (!/\b(yesterday|last (night|week|month|year|monday|tuesday|wednesday|thursday|friday|weekend)|ago)\b/.test(o)) continue; const m = o.match(/\b(i|we|they) (go|have|make|write|work|study|fix|do|get|send|test|install|finish)\b/); if (m) return `Hablas del pasado: escribe «${m[1] === 'i' ? 'I' : m[1]} ${BASES[m[2]]}», no «${m[1] === 'i' ? 'I' : m[1]} ${m[2]}».`; } return null; }, m => m]],
         antes: 'Primero completa el paso 1: la reunión del equipo (lámina anterior).',
@@ -367,8 +367,8 @@
         { pregunta: 'Choose the correct sentence.', opciones: ['We built a new website last year.', 'We builded a new website last year.', 'We build a new website last year.', 'We was build a new website last year.'], correcta: 0, bien: 'Correcto: build → built.', mal: 'Build es irregular: built.', objetivo: 'o1' },
         { pregunta: 'Complete: «She ___ the email yesterday.»', opciones: ['sent', 'sended', 'send', 'sends'], correcta: 0, bien: 'Correcto: send → sent.', mal: 'Send es irregular: sent.', objetivo: 'o1' },
         { pregunta: 'Which is the correct negative?', opciones: ['I didn\'t find the error.', 'I didn\'t found the error.', 'I not found the error.', 'I wasn\'t find the error.'], correcta: 0, bien: 'Correcto: didn\'t + verbo base.', mal: 'Después de didn\'t va el verbo base: find.', objetivo: 'o3' },
-        { pregunta: 'Complete the question: «___ you install the update?»', opciones: ['Did', 'Do', 'Were', 'Was'], correcta: 0, bien: 'Correcto: Did + sujeto + verbo base.', mal: 'Con un verbo de acción se pregunta con Did.', objetivo: 'o3' },
-        { pregunta: 'Complete: «The tests ___ successful.»', opciones: ['were', 'was', 'did', 'are'], correcta: 0, bien: 'Correcto: the tests (plural) → were.', mal: 'Sujeto plural: were.', objetivo: 'o3' },
+        { pregunta: 'Complete the question: «___ you install the update yesterday?»', opciones: ['Did', 'Do', 'Were', 'Was'], correcta: 0, bien: 'Correcto: Did + sujeto + verbo base.', mal: 'Con un verbo de acción se pregunta con Did.', objetivo: 'o3' },
+        { pregunta: 'Complete: «The tests ___ successful yesterday.»', opciones: ['were', 'was', 'did', 'are'], correcta: 0, bien: 'Correcto: the tests (plural) → were.', mal: 'Sujeto plural: were.', objetivo: 'o3' },
         { pregunta: 'Which sentence tells what you did yesterday?', opciones: ['Yesterday I went to the lab and wrote a report.', 'Yesterday I go to the lab and write a report.', 'Yesterday I going to the lab.', 'Yesterday I was go to the lab.'], correcta: 0, bien: 'Correcto: went y wrote.', mal: 'Con yesterday usa el pasado: went, wrote.', objetivo: 'o4' }
     ];
 
