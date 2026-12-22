@@ -64,7 +64,7 @@
             <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="database"></i></span><h3>Guardar</h3><p>Tablas y cuatro operaciones: crear, leer, actualizar y eliminar.</p></div>
             <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="router"></i></span><h3>Entregar</h3><p>Una API con rutas que responden en JSON.</p></div>
         </div>
-        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> El ejemplo de todo el OVA es una app de pedidos para una tienda de barrio. El mismo razonamiento sirve para el proyecto de tu equipo.</p>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="sparkles"></i> El ejemplo de todo el OVA es una app de pedidos para una tienda de barrio de Montería. El mismo razonamiento sirve para el proyecto de tu equipo.</p>
     </section>
 
 </section>
@@ -108,8 +108,8 @@
             <template data-para="producto"><h3>Producto</h3><p>Un producto aparece en muchos pedidos y un pedido tiene muchos productos: relación <b>N:M</b> (muchos a muchos).</p></template>
             <template data-para="detalle"><h3>Detalle de pedido</h3><p>Entidad <b>intermedia</b>: convierte la relación N:M en dos relaciones 1:N y guarda cuánto se pidió.</p></template>
         </div>
-        <div data-practica="modelo-pregunta">
-            <div class="m3-caso entra" data-correcta="b" data-explica="Un usuario hace muchos pedidos, y cada pedido es de un solo usuario." data-pista="¿Cuántos pedidos puede hacer un usuario? ¿Y de cuántos usuarios es un pedido?"><p>¿Qué tipo de relación hay entre Usuario y Pedido?</p><div><button type="button" data-popcion="a">1:1</button><button type="button" data-popcion="b">1:N</button><button type="button" data-popcion="c">N:M</button></div></div>
+        <div class="comprueba" data-practica="modelo" aria-live="polite" hidden>
+            <div class="m3-caso" data-correcta="b" data-explica="Un usuario hace muchos pedidos, y cada pedido es de un solo usuario." data-pista="¿Cuántos pedidos puede hacer un usuario? ¿Y de cuántos usuarios es un pedido?"><p>¿Qué tipo de relación hay entre Usuario y Pedido?</p><div><button type="button" data-popcion="a">1:1</button><button type="button" data-popcion="b">1:N</button><button type="button" data-popcion="c">N:M</button></div></div>
         </div>
     </section>
 
@@ -130,6 +130,7 @@
   usuario_id INT NOT NULL,
   fecha      DATE NOT NULL,
   estado     VARCHAR(20) DEFAULT <span class="str">'pendiente'</span>,
+  total      DECIMAL(10,2) NOT NULL DEFAULT 0,
   <button type="button" data-ver="fk">FOREIGN KEY (usuario_id)</button>
     REFERENCES usuarios(id)
 );</code></pre>
@@ -138,6 +139,9 @@
             <template data-para="pk"><h3>Clave primaria</h3><p>Identifica de forma única cada fila. Aquí es el <code>id</code>, que aumenta solo con <code>AUTO_INCREMENT</code>.</p></template>
             <template data-para="columna"><h3>Una columna</h3><p>El atributo «nombre»: texto de hasta 100 caracteres. <code>NOT NULL</code> obliga a llenarlo.</p></template>
             <template data-para="fk"><h3>Clave foránea</h3><p>Guarda el <code>id</code> de otra tabla y así materializa la relación: <code>usuario_id</code> apunta a <code>usuarios(id)</code>.</p></template>
+            <div class="comprueba" data-practica="tablas" aria-live="polite" hidden>
+                <div class="m3-caso" data-correcta="b" data-explica="usuario_id guarda el id del usuario que hizo el pedido." data-pista="Busca la columna que guarda el id de otra tabla."><p>¿Qué columna de <code>pedidos</code> la une con <code>usuarios</code>?</p><div><button type="button" data-popcion="a"><code>id</code></button><button type="button" data-popcion="b"><code>usuario_id</code></button><button type="button" data-popcion="c"><code>estado</code></button></div></div>
+            </div>
         </div>
     </section>
 
@@ -167,7 +171,7 @@
     <section data-anim="entrada">
         <span class="descubre-chip" data-desc-cuenta>Descubrimientos</span>
         <h2 class="entra"><i class="ico" data-icono="router"></i> API REST: ruta, controlador, base de datos</h2>
-        <p class="lead entra">El frontend no toca la base de datos: le pide al backend por una ruta. Sigue la petición de un producto nuevo.</p>
+        <p class="lead entra">El frontend no toca la base de datos: le pide al backend. Sigue la petición.</p>
         <div class="traza entra" data-programa="peticion">
             <pre class="codigo"><code data-codigo></code></pre>
             <div class="traza-panel"><div class="consola" data-consola aria-live="polite"></div></div>
@@ -197,9 +201,10 @@
             <template data-para="404"><h3>404 Not Found</h3><p>No existe: la ruta está mal escrita o ese id no está en la base de datos.</p></template>
             <template data-para="500"><h3>500 Internal Server Error</h3><p>Falló algo dentro del servidor. El detalle se registra allí; al usuario no se le muestra.</p></template>
         </div>
-        <div class="casos cols-2" data-practica="nombres">
-            <div class="m3-caso entra" data-correcta="a" data-explica="El método ya dice qué se hace; la ruta nombra el recurso." data-pista="La ruta debe nombrar el recurso, no la acción."><p>¿Cuál ruta es mejor para borrar el pedido 9?</p><div><button type="button" data-popcion="a"><code>DELETE /api/pedidos/9</code></button><button type="button" data-popcion="b"><code>GET /api/borrarPedido?id=9</code></button></div></div>
-            <div class="m3-caso entra" data-correcta="b" data-explica="Minúsculas, descriptivos y siempre iguales." data-pista="El mismo dato debe llamarse igual en todas partes."><p>¿Cuáles nombres son coherentes entre tablas?</p><div><button type="button" data-popcion="a"><code>idUsr</code> y <code>id_usuario</code></button><button type="button" data-popcion="b"><code>usuario_id</code> en todas</button></div></div>
+        <div class="casos cols-3 comprueba" data-practica="codigos" aria-live="polite" hidden>
+            <div class="m3-caso" data-correcta="c" data-explica="201 Created: el POST creó un recurso nuevo." data-pista="Mira qué respondió el POST de arriba."><p>Un POST guardó bien un pedido. ¿Qué código responde la API?</p><div><button type="button" data-popcion="a">404</button><button type="button" data-popcion="b">500</button><button type="button" data-popcion="c">201</button></div></div>
+            <div class="m3-caso" data-correcta="a" data-explica="El método ya dice qué se hace; la ruta nombra el recurso." data-pista="La ruta debe nombrar el recurso, no la acción."><p>¿Cuál ruta es mejor para borrar el pedido 9?</p><div><button type="button" data-popcion="a"><code>DELETE /api/pedidos/9</code></button><button type="button" data-popcion="b"><code>GET /api/borrarPedido?id=9</code></button></div></div>
+            <div class="m3-caso" data-correcta="b" data-explica="Minúsculas, descriptivos y siempre iguales." data-pista="El mismo dato debe llamarse igual en todas partes."><p>¿Cuáles nombres son coherentes entre tablas?</p><div><button type="button" data-popcion="a"><code>idUsr</code> y <code>id_usuario</code></button><button type="button" data-popcion="b"><code>usuario_id</code> en todas</button></div></div>
         </div>
     </section>
 
@@ -286,7 +291,12 @@
     <section data-anim="entrada">
         <h2 class="entra"><i class="ico" data-icono="file-pen-line"></i> Para entregar · El backend de tu equipo</h2>
         <p class="lead entra">Lleva lo aprendido a tu proyecto.</p>
-        <div class="retos-3" style="--cols: 2">
+        <div class="retos-3" style="--cols: 3">
+            <div class="reto entra">
+                <h3><i class="ico" data-icono="network"></i> El modelo y las tablas</h3>
+                <p>Dibujen el diagrama entidad-relación de su proyecto con al menos 3 entidades, sus atributos y sus relaciones.</p><p>Escriban el <code>CREATE TABLE</code> de cada una, con su clave primaria y sus claves foráneas, y ejecútenlo.</p>
+                <p><b>Producto esperado:</b> diagrama y script SQL ejecutado sin errores.</p>
+            </div>
             <div class="reto entra">
                 <h3><i class="ico" data-icono="database"></i> El CRUD de tu proyecto</h3>
                 <p>Escribe en tu cuaderno 4 operaciones reales del proyecto de tu equipo, una por cada letra del CRUD, con su sentencia SQL y su método HTTP.</p><p>Por ejemplo: registrar cliente, listar servicios, cambiar estado, eliminar reserva.</p>
@@ -348,7 +358,7 @@
         <li class="entra">Cabezas Granado, L. M. y González Lozano, F. J. (2021). <i>Curso de PHP 8 y MySQL 8</i>. Anaya Multimedia.</li>
         <li class="entra">Rubiales Gómez, M. (2021). <i>Curso de desarrollo Web. HTML, CSS y JavaScript</i>. Anaya Multimedia.</li>
         <li class="entra">Recio García, J. A. (2016). <i>HTML5, CSS3 y JQuery: curso práctico</i>. RA-MA.</li>
-        <li class="entra">Orós Cabello, J. C. (2014). <i>Diseño de páginas Web con XHTML, JavaScript y CSS</i>. RA-MA.</li>
+        <li class="entra">Oracle. (s. f.). <i>MySQL 8.0 Reference Manual</i>. https://dev.mysql.com/doc/refman/8.0/en/</li>
         <li class="entra">Mozilla Developer Network. (s. f.). <i>Programación de sitios web del lado del servidor</i>. MDN Web Docs. https://developer.mozilla.org/es/docs/Learn/Server-side</li>
         <li class="entra">Mozilla Developer Network. (s. f.). <i>Métodos de petición HTTP</i>. MDN Web Docs. https://developer.mozilla.org/es/docs/Web/HTTP/Methods</li>
         <li class="entra">OpenJS Foundation. (s. f.). <i>Express: infraestructura de aplicaciones web Node.js</i>. https://expressjs.com/es/</li>

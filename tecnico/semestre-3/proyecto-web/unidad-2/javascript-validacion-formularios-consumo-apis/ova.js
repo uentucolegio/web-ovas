@@ -13,7 +13,7 @@
     });
 
     /* ==== KIT INICIO · piezas comunes de los OVAs de Proyecto Web ==== */
-    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir, completarMision, retro, registrar } = ova;
+    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir: otorgar, completarMision, retro, registrar } = ova;
     const esperar = ms => (MOVIMIENTO ? ms : 0);
     const pulso = (el, color) => { if (el) gsap.fromTo(el, { scale: 1.35, color: color || '#f59e0b' }, { scale: 1, color: '', duration: .5, ease: 'back.out(3)', clearProps: 'color,transform' }); };
     const sacudir = el => { if (el) gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); };
@@ -246,6 +246,17 @@
     }
     /* ==== KIT FIN ==== */
 
+    /* ---------- Comprobar lo explorado: explorar no da XP por sí solo. Si la lámina tiene <div data-practica="id" data-comprueba hidden>,
+       al terminar de explorar aparece esa pregunta y el descubrimiento se gana al responderla bien. ---------- */
+    function descubrir(id, origen) {
+        const p = $(`[data-practica="${id}"][data-comprueba]`);
+        if (p && !$$('.m3-caso', p).every(c => c.classList.contains('resuelto'))) {
+            if (p.hidden) { p.hidden = false; gsap.from(p, { y: 14, opacity: 0, duration: .4, clearProps: 'all' }); }
+            return;
+        }
+        otorgar(id, origen);
+    }
+
     /* ---------- Eventos: un formulario real y su consola ---------- */
     function montarEventos() {
         const f = $('[data-eventos]'), con = $('[data-consola-ev]'), vistos = new Set();
@@ -297,25 +308,35 @@
     const PROGRAMAS = {
         peticion: {
             vars: ['Estado'],
-            lineas: ['<span class="kw">async function</span> cargarCitas() {', '  mostrar(<span class="str">\'Cargando…\'</span>);', '  <span class="kw">try</span> {', '    <span class="kw">const</span> response = <span class="kw">await</span> fetch(url);', '    <span class="kw">const</span> citas = <span class="kw">await</span> response.json();', '    mostrar(citas);', '  } <span class="kw">catch</span> (error) {', '    mostrar(<span class="str">\'No pudimos cargar. Intenta de nuevo.\'</span>);', '  }', '}'],
+            lineas: ['<span class="kw">async function</span> cargarCitas() {', '  mostrar(<span class="str">\'Cargando…\'</span>);', '  <span class="kw">try</span> {', '    <span class="kw">const</span> response = <span class="kw">await</span> fetch(url);', '    <span class="kw">if</span> (!response.ok) <span class="kw">throw new</span> Error(<span class="str">\'No se pudo cargar\'</span>);', '    <span class="kw">const</span> citas = <span class="kw">await</span> response.json();', '    mostrar(citas);', '  } <span class="kw">catch</span> (error) {', '    mostrar(<span class="str">\'No pudimos cargar. Intenta de nuevo.\'</span>);', '  }', '}'],
             pasos: () => {
                 const inicio = [
                     { linea: 0, nota: '<code>async</code> marca la función: dentro de ella se puede usar <code>await</code>.' },
                     { linea: 1, vars: { Estado: 'carga' }, salida: 'Cargando…', nota: 'Estado de <b>carga</b>: el usuario sabe que algo está pasando.' },
                     { linea: 3, nota: '<code>await fetch(url)</code> espera la respuesta sin congelar la página.' }];
-                return inicio.concat(modo === 'exito' ? [
-                    { linea: 4, nota: '<code>response.json()</code> convierte la respuesta en un objeto de JavaScript.' },
-                    { linea: 5, vars: { Estado: 'éxito' }, salida: ['Firulais · martes', 'Misifú · jueves'], nota: 'Estado de <b>éxito</b>: los datos ya se ven en la interfaz.' }
-                ] : [
-                    { linea: 6, nota: 'La petición falló: el resto del <code>try</code> no se ejecuta y se salta al <code>catch</code>.' },
-                    { linea: 7, vars: { Estado: 'error' }, salida: 'No pudimos cargar. Intenta de nuevo.', nota: 'Estado de <b>error</b>: un mensaje claro, en lugar de una página muda.' }
-                ]);
+                const aviso = { linea: 8, vars: { Estado: 'error' }, salida: 'No pudimos cargar. Intenta de nuevo.', nota: 'Estado de <b>error</b>: un mensaje claro, en lugar de una página muda.' };
+                return inicio.concat({
+                    exito: [
+                        { linea: 4, nota: '<code>response.ok</code> es verdadero (código 200): la función sigue.' },
+                        { linea: 5, nota: '<code>response.json()</code> convierte la respuesta en un objeto de JavaScript.' },
+                        { linea: 6, vars: { Estado: 'éxito' }, salida: ['Firulais · martes', 'Misifú · jueves'], nota: 'Estado de <b>éxito</b>: los datos ya se ven en la interfaz.' }
+                    ],
+                    falla: [
+                        { linea: 7, nota: 'No hubo respuesta: <code>fetch</code> falla y se salta al <code>catch</code>. Solo falla por sí mismo si no hay conexión o el navegador bloquea la petición.' },
+                        aviso
+                    ],
+                    servidor: [
+                        { linea: 4, nota: 'Llegó una respuesta, pero con código 500. <code>fetch</code> no falla con un 404 o un 500: por eso revisas <code>response.ok</code> y lanzas el error tú.' },
+                        { linea: 7, nota: 'El <code>throw</code> salta al <code>catch</code>. Sin esa línea, el error se mostraría como si fueran citas.' },
+                        aviso
+                    ]
+                }[modo]);
             },
             alPaso: (s, t) => {
                 if (t.k < t.pasos.length) return;
                 modosVistos.add(modo);
-                if (modosVistos.size === 2) descubrir('async', $('[data-nota]', t.raiz));
-                else $('[data-nota]', t.raiz).innerHTML += ' <b>Ahora prueba el otro caso.</b>';
+                if (modosVistos.size === 3) descubrir('async', $('[data-nota]', t.raiz));
+                else $('[data-nota]', t.raiz).innerHTML += ' <b>Ahora prueba otro caso.</b>';
             }
         }
     };
@@ -342,13 +363,34 @@
     /* ---------- Misión 3: mensajes ---------- */
     const CAMPOS = { incompleto: ['Formulario incompleto', 'mal'], invalido: ['Dato inválido', 'ojo'], exito: ['Acción correcta', 'bien'], fallo: ['Fallo al cargar', 'mal'] };
     const JERGA = /\b(null|undefined|nan|exception|excepci[oó]n|fetch|servidor|server|json|api|http|backend|frontend|status|query|cors|error\s*\d+|\d{3}\s*error|c[oó]digo \d+)\b/i;
-    const ACCION = /(escrib|complet|llen|revis|eleg|elig|selecc|ingres|intent|prueb|prob|vuelv|verific|corrig|agreg|usa|debe|recarg|esper)/i;
+// Formas verbales que dicen qué hacer (escribe, escriba, escribir…). Empiezan palabra: «problema» o «usuario» no cuentan.
+    const ACCION = new RegExp('(?<![a-z])(' + [
+        '(escrib|complet|llen|revis|ingres|intent|verifi[cq]u?|agregu?|anad|digit|diligenci|cambi|actuali[zc]|recargu?|esper|utili[zc]|us|consult|confirm|borr|quit|copi|adjunt|acept|contact|comuni[cq]u?|llam|to[cq]u?|puls|presion|mar[cq]u?|bus[cq]u?|colo[cq]u?|seleccion|conect|desli[zc]|acort|mir|ajust|prueb|prob|le)(a|e|ar|er|ir)(l[aeo]s?|te|se|nos)?',
+        'introdu(ce|zca|cir)(l[aeo]s?)?', '(corrige|corrija|corregir|elige|elija|elegir|incluye|incluya|incluir|sube|suba|subir|abre|abra|abrir)(l[aeo]s?)?', 'vuelv[ae]|volver', 'pon(er|ga|l[aeo]s?)?',
+        'debes?|deben|tienes? que|puedes?|hay que|por favor|necesitas?'
+    ].join('|') + ')(?![a-z])', 'i');
+    const sinTildes = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    /* Ninguna lista de verbos está completa: si solo falta ese punto, el estudiante confirma su mensaje con un segundo «Comprobar». */
+    let porConfirmar = null, confirmado = null;
+    const firma = v => JSON.stringify(v), DICEN_QUE_HACER = v => ['incompleto', 'invalido', 'fallo'].every(k => ACCION.test(sinTildes(v[k])));
+    function comprobarMensajes(b) {
+        const v = talleres.m3.leer(), otras = TALLERES.m3.reglas.filter(r => !r.accion);
+        if (!DICEN_QUE_HACER(v) && otras.every(r => r.ok(v))) {
+            if (porConfirmar !== firma(v)) {
+                porConfirmar = firma(v);
+                retro('m3', false, 'No reconocí una acción en todos los mensajes de error y advertencia. ¿Cada uno le dice al usuario qué hacer? Si falta, agrégalo. Si ya lo dice con otro verbo, pulsa «Comprobar» otra vez.');
+                return;
+            }
+            confirmado = firma(v);
+        }
+        comprobarTaller(b);
+    }
     const TALLERES = {
         m3: {
             reglas: [
                 { texto: 'Los 4 mensajes tienen al menos 4 palabras', ok: v => Object.keys(CAMPOS).every(k => palabras(v[k]) >= 4) },
                 { texto: 'Ninguno usa palabras técnicas (error 404, null, servidor…)', ok: v => Object.keys(CAMPOS).some(k => v[k].trim()) && !Object.keys(CAMPOS).some(k => JERGA.test(v[k])) },
-                { texto: 'Los de error y advertencia dicen qué hacer (escribe, revisa, intenta…)', ok: v => ['incompleto', 'invalido', 'fallo'].every(k => ACCION.test(v[k])) },
+                { texto: 'Los de error y advertencia dicen qué hacer (escribe, revisa, intenta…)', accion: true, ok: v => DICEN_QUE_HACER(v) || confirmado === firma(v) },
                 { texto: 'El de éxito confirma algo, sin la palabra «error»', ok: v => palabras(v.exito) >= 3 && !/error|fall/i.test(v.exito) },
                 { texto: 'Los cuatro son distintos', ok: v => { const t = Object.keys(CAMPOS).map(k => v[k].trim().toLowerCase()).filter(Boolean); return t.length === 4 && new Set(t).size === 4; } }
             ],
@@ -365,14 +407,14 @@
         { pregunta: '¿Qué método de JavaScript se usa para «escuchar» cuando el usuario hace click en un botón?', opciones: ['addEventListener', 'getElementById', 'fetch', 'JSON.parse'], correcta: 0, bien: 'Así es: conecta un evento con una función.', mal: 'Listener significa «oyente» en inglés.', objetivo: 'o2' },
         { pregunta: '¿Qué atributo HTML exige que un campo no se deje vacío?', opciones: ['pattern', 'required', 'type', 'minlength'], correcta: 1, bien: 'Correcto: required quiere decir «requerido».', mal: 'Recuerda qué te frenó al enviar el formulario vacío.', objetivo: 'o3' },
         { pregunta: 'Un usuario escribió mal su correo. ¿Cuál es el mejor mensaje?', opciones: ['«Error 400»', '«Revisa tu correo: debe tener una arroba, como ana@ejemplo.com»', '«Dato incorrecto»', '«undefined»'], correcta: 1, bien: 'Exacto: dice qué pasó y cómo corregirlo.', mal: 'Busca el que le dice a la persona qué hacer.', objetivo: 'o4' },
-        { pregunta: 'En un bloque try/catch usado con fetch, ¿qué ocurre si la petición falla?', opciones: ['Se ejecuta el bloque try de nuevo', 'Se ejecuta el bloque catch', 'La página se recarga automáticamente', 'No pasa nada'], correcta: 1, bien: 'Correcto: ahí se muestra el estado de error.', mal: 'Catch significa «atrapar».', objetivo: 'o5' },
+        { pregunta: 'En un bloque try/catch usado con fetch, ¿qué ocurre si se cae la conexión?', opciones: ['Se ejecuta el bloque try de nuevo', 'Se ejecuta el bloque catch', 'La página se recarga automáticamente', 'No pasa nada'], correcta: 1, bien: 'Correcto: ahí se muestra el estado de error.', mal: 'Recuerda el caso «La red falla»: catch significa «atrapar».', objetivo: 'o5' },
         { pregunta: '¿Qué hace «const { nombre, fecha } = reserva;»?', opciones: ['Crea una nueva reserva', 'Extrae nombre y fecha del objeto reserva en variables separadas', 'Elimina la reserva', 'Convierte reserva a JSON'], correcta: 1, bien: 'Así es: se llama destructuring.', mal: 'Las llaves están a la izquierda del igual: reciben datos.', objetivo: 'o6' },
         { pregunta: 'Según las buenas prácticas, ¿dónde NO se debe escribir una contraseña o llave de API?', opciones: ['En una base de datos segura', 'Directamente en el código JavaScript del frontend', 'En el backend', 'En un archivo de configuración protegido'], correcta: 1, bien: 'Correcto: ese código lo puede ver cualquiera.', mal: '¿Qué código puede abrir cualquier persona desde su navegador?', objetivo: 'o5' },
         { pregunta: '¿Qué formato se usa comúnmente para representar los datos que envía o recibe una API?', opciones: ['HTML', 'JSON', 'CSS', 'Markdown'], correcta: 1, bien: 'Exacto: texto con pares de nombre y valor.', mal: 'Es el que convierte response.json().', objetivo: 'o6' }
     ];
 
     ova.arrancar({
-        acciones: { agregar, huecos: comprobarHuecos, taller: comprobarTaller, copiar: copiarTaller },
+        acciones: { agregar, huecos: comprobarHuecos, taller: comprobarMensajes, copiar: copiarTaller },
         alClic: b => { if (b.dataset.modo) cambiarModo(b); else clicKit(b); },
         alIniciar: () => {
             montarEventos(); montarValidacion(); montarTrazas(PROGRAMAS); montarTalleres(TALLERES);

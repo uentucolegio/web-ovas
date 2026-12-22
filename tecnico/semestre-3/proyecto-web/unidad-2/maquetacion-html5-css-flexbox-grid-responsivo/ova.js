@@ -175,6 +175,15 @@
         retro(caja.dataset.ordenar, true, '');
     }
 
+    /** Al terminar de explorar aparece la pregunta de la lámina (data-practica="id"): el descubrimiento llega al acertarla. */
+    function alTerminar(id, b) {
+        const p = $(`[data-practica="${id}"]`);
+        if (!p) { descubrir(id, b); return; }
+        if (!p.hidden) return;
+        p.hidden = false; gsap.from(p, { y: 14, opacity: 0, duration: .35, clearProps: 'all' });
+        if (MOVIL) p.scrollIntoView({ block: 'nearest' });
+    }
+
     /* ---------- Explorar: <div data-explora="descubrimiento"> con botones data-ver="k", un <div data-panel> y
        <template data-para="k">…</template>. Al ver todos se gana el descubrimiento. ---------- */
     const alExplorar = {};
@@ -185,7 +194,7 @@
         const t = $(`template[data-para="${b.dataset.ver}"]`, g);
         if (t && panel) { panel.innerHTML = t.innerHTML; gsap.from(panel.children, { y: 12, opacity: 0, duration: .35, stagger: .06, clearProps: 'all' }); }
         if (alExplorar[id]) alExplorar[id](b.dataset.ver, g);
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(id, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) alTerminar(id, b);
     }
 
     /* ---------- Escalera: <div data-escalera="descubrimiento"> con <ol><li hidden>…</li></ol> y un botón data-escalon ---------- */
@@ -193,7 +202,7 @@
         const g = b.closest('[data-escalera]'), li = $$('ol > li', g).find(x => x.hidden);
         if (!li) return;
         li.hidden = false; gsap.from(li, { y: -14, opacity: 0, duration: .4, clearProps: 'all' });
-        if (!$$('ol > li', g).some(x => x.hidden)) { b.disabled = true; $$('[data-al-final]', g).forEach(x => { x.hidden = false; }); descubrir(g.dataset.escalera, b); }
+        if (!$$('ol > li', g).some(x => x.hidden)) { b.disabled = true; $$('[data-al-final]', g).forEach(x => { x.hidden = false; }); alTerminar(g.dataset.escalera, b); }
     }
 
     /* ---------- Taller: el estudiante escribe y el OVA revisa lo que se puede comprobar ----------
@@ -304,9 +313,11 @@
     /* ---------- Misión 3: revisar la estructura HTML5 ---------- */
     const leerHtml = t => new DOMParser().parseFromString(t, 'text/html').body;
     const tieneEtiqueta = (t, e) => new RegExp(`<${e}[\\s>]`, 'i').test(t) && new RegExp(`</${e}>`, 'i').test(t);
+    /** El código sin comentarios ni scripts: no cuentan para la estructura */
+    const limpio = t => t.replace(/<!--[\s\S]*?-->/g, '').replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
     const balanceado = t => {
-        const VACIAS = ['img', 'br', 'hr', 'input', 'meta', 'link'], pila = [];
-        for (const m of t.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(\/?)([a-z][a-z0-9]*)[^>]*?(\/?)>/gi)) {
+        const VACIAS = ['img', 'br', 'hr', 'input', 'meta', 'link', 'source', 'wbr', 'area', 'base', 'col', 'embed', 'track'], pila = [];
+        for (const m of limpio(t).matchAll(/<(\/?)([a-z][a-z0-9]*)[^>]*?(\/?)>/gi)) {
             const e = m[2].toLowerCase(); if (VACIAS.includes(e) || m[3]) continue;
             if (!m[1]) pila.push(e); else if (pila.pop() !== e) return false;
         }
@@ -317,9 +328,9 @@
             reglas: [
                 { texto: '<code>header</code> con un título <code>h1</code>', ok: v => tieneEtiqueta(v.html, 'header') && !!leerHtml(v.html).querySelector('header h1') },
                 { texto: '<code>nav</code> con al menos un enlace', ok: v => tieneEtiqueta(v.html, 'nav') && !!leerHtml(v.html).querySelector('nav a') },
-                { texto: 'Un solo <code>main</code>', ok: v => (v.html.match(/<main[\s>]/gi) || []).length === 1 && tieneEtiqueta(v.html, 'main') },
+                { texto: 'Un solo <code>main</code>', ok: v => (limpio(v.html).match(/<main[\s>]/gi) || []).length === 1 && tieneEtiqueta(v.html, 'main') },
                 { texto: '<code>section</code> o <code>article</code> dentro de <code>main</code>', ok: v => !!leerHtml(v.html).querySelector('main section, main article') },
-                { texto: '<code>footer</code> al final', ok: v => tieneEtiqueta(v.html, 'footer') && /<\/footer>\s*(<\/body>\s*(<\/html>\s*)?)?$/i.test(v.html.trim()) },
+                { texto: '<code>footer</code> al final', ok: v => tieneEtiqueta(limpio(v.html), 'footer') && /<\/footer>\s*(<\/body>\s*(<\/html>\s*)?)?$/i.test(limpio(v.html).trim()) },
                 { texto: 'Todas las etiquetas se cierran en orden', ok: v => /<[a-z]/i.test(v.html) && balanceado(v.html) }
             ],
             copia: v => v.html

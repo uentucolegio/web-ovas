@@ -15,7 +15,7 @@
     });
 
     /* ==== KIT INICIO · piezas comunes de los OVAs de Proyecto Web ==== */
-    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir, completarMision, retro, registrar } = ova;
+    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir: otorgar, completarMision, retro, registrar } = ova;
     const esperar = ms => (MOVIMIENTO ? ms : 0);
     const pulso = (el, color) => { if (el) gsap.fromTo(el, { scale: 1.35, color: color || '#f59e0b' }, { scale: 1, color: '', duration: .5, ease: 'back.out(3)', clearProps: 'color,transform' }); };
     const sacudir = el => { if (el) gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); };
@@ -248,6 +248,17 @@
     }
     /* ==== KIT FIN ==== */
 
+    /* ---------- Comprobar lo explorado: explorar no da XP por sí solo. Si la lámina tiene <div data-practica="id" data-comprueba hidden>,
+       al terminar de explorar aparece esa pregunta y el descubrimiento se gana al responderla bien. ---------- */
+    function descubrir(id, origen) {
+        const p = $(`[data-practica="${id}"][data-comprueba]`);
+        if (p && !$$('.m3-caso', p).every(c => c.classList.contains('resuelto'))) {
+            if (p.hidden) { p.hidden = false; gsap.from(p, { y: 14, opacity: 0, duration: .4, clearProps: 'all' }); }
+            return;
+        }
+        otorgar(id, origen);
+    }
+
     /* ---------- Costo del cambio ---------- */
     const FASES = [
         ['Formulación', 'Basta borrar un párrafo y reescribirlo.'],
@@ -319,10 +330,11 @@
         { pregunta: '¿Qué describe mejor un «problema» en la formulación de un proyecto web?', opciones: ['Una idea de aplicación que se quiere construir', 'Una situación que genera dificultad o afecta negativamente a alguien', 'Un listado de funciones del sistema', 'El nombre tentativo del proyecto'], correcta: 1, bien: 'Correcto: el problema es lo que ocurre, no lo que se construye.', mal: 'Piensa en lo que ocurre antes de que exista una solución.', objetivo: 'o1' },
         { pregunta: 'Un equipo dice: «Vamos a hacer una app con login, carrito y pagos». ¿Qué error comete al formular así su proyecto?', opciones: ['Ninguno, así se debe empezar todo proyecto', 'Empieza por la solución sin haber descrito el problema ni la necesidad', 'Describe demasiado bien el problema', 'Usa demasiados usuarios objetivo'], correcta: 1, bien: 'Así es: nadie sabe todavía qué problema resuelve esa app.', mal: '¿La frase dice qué ocurre y a quién le ocurre?', objetivo: 'o1' },
         { pregunta: '¿Cuál de estas situaciones es una buena oportunidad para un proyecto web de un semestre?', opciones: ['Resolver el tráfico de todas las ciudades del país', 'En la peluquería del barrio las citas se anotan en un cuaderno y a veces se cruzan', 'Crear una red social que reemplace a las que existen', 'El computador del salón tiene el teclado dañado'], correcta: 1, bien: 'Exacto: es real, cercana, afecta a personas concretas y cabe en el semestre.', mal: 'Busca una situación real, con usuarios concretos y que se pueda atender en el semestre.', objetivo: 'o2' },
-        { pregunta: 'Según Design Thinking, ¿en qué fase se busca comprender a fondo a los usuarios antes de proponer ideas?', opciones: ['Prototipar', 'Idear', 'Empatizar', 'Testear'], correcta: 2, bien: 'Correcto: observar y escuchar, sin asumir nada.', mal: 'Es la primera fase, la de observar y escuchar.', objetivo: 'o3' },
+        { pregunta: '¿Qué dato ayuda más a caracterizar al usuario de una app de reservas del gimnasio?', opciones: ['El color que tendrá el botón de reservar', 'Desde qué dispositivo reserva y qué dificultad tiene', 'El lenguaje con el que se programará la app', 'El número de máquinas que compró el gimnasio'], correcta: 1, bien: 'Correcto: describe a la persona, su dificultad y cómo usa la tecnología.', mal: 'Busca el dato que habla de la persona, no de la app ni del gimnasio.', objetivo: 'o3' },
         { pregunta: 'Usando la técnica del iceberg, «los clientes se quejan por demoras» sería…', opciones: ['Una causa raíz', 'Un síntoma visible', 'Una solución web', 'Un usuario objetivo'], correcta: 1, bien: 'Así es: la queja es la punta del iceberg.', mal: '¿La queja está sobre el agua o debajo?', objetivo: 'o4' },
         { pregunta: 'Un docente requiere organizar la información académica de sus estudiantes sin depender de hojas sueltas. Esto es principalmente…', opciones: ['Una solución web ya construida', 'Una necesidad', 'Un criterio de valoración', 'Un mapa de empatía'], correcta: 1, bien: 'Correcto: dice qué requiere el usuario para mejorar su situación.', mal: 'La frase dice lo que el docente requiere, no lo que se va a construir.', objetivo: 'o1' },
         { pregunta: '¿Por qué la técnica de los «5 porqués» es útil antes de diseñar una solución web?', opciones: ['Porque ayuda a llegar a la causa raíz en vez de quedarse en el síntoma superficial', 'Porque reemplaza el mapa de empatía', 'Porque define el diseño visual de la interfaz', 'Porque sirve solo para elegir colores del sitio'], correcta: 0, bien: 'Exacto: cada «¿por qué?» baja un nivel.', mal: 'Recuerda hasta dónde llegó la cadena de la tienda.', objetivo: 'o4' },
+        { pregunta: 'En un árbol de problemas, ¿dónde van las causas?', opciones: ['En las ramas', 'En el tronco', 'En las raíces', 'Fuera del árbol, junto a la solución'], correcta: 2, bien: 'Correcto: las causas sostienen el problema, como las raíces al árbol.', mal: 'El tronco es el problema central y las ramas, lo que pasa después.', objetivo: 'o4' },
         { pregunta: '¿Qué debe describir la ficha inicial de un proyecto web?', opciones: ['El problema, la necesidad, los usuarios objetivo, el contexto y una posible solución', 'El código fuente y la base de datos', 'Solo el nombre del proyecto y los colores', 'Las notas de cada integrante del equipo'], correcta: 0, bien: 'Así es: esa ficha es la base de todo lo que sigue.', mal: 'La ficha se hace antes de programar.', objetivo: 'o5' }
     ];
 

@@ -13,7 +13,7 @@
     });
 
     /* ==== KIT INICIO · piezas comunes de los OVAs de Proyecto Web ==== */
-    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir, completarMision, retro, registrar } = ova;
+    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir: otorgar, completarMision, retro, registrar } = ova;
     const esperar = ms => (MOVIMIENTO ? ms : 0);
     const pulso = (el, color) => { if (el) gsap.fromTo(el, { scale: 1.35, color: color || '#f59e0b' }, { scale: 1, color: '', duration: .5, ease: 'back.out(3)', clearProps: 'color,transform' }); };
     const sacudir = el => { if (el) gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); };
@@ -246,6 +246,17 @@
     }
     /* ==== KIT FIN ==== */
 
+    /* ---------- Comprobar lo explorado: explorar no da XP por sí solo. Si la lámina tiene <div data-practica="id" data-comprueba hidden>,
+       al terminar de explorar aparece esa pregunta y el descubrimiento se gana al responderla bien. ---------- */
+    function descubrir(id, origen) {
+        const p = $(`[data-practica="${id}"][data-comprueba]`);
+        if (p && !$$('.m3-caso', p).every(c => c.classList.contains('resuelto'))) {
+            if (p.hidden) { p.hidden = false; gsap.from(p, { y: 14, opacity: 0, duration: .4, clearProps: 'all' }); }
+            return;
+        }
+        otorgar(id, origen);
+    }
+
     /* ---------- Tablero Kanban con límite de 2 tarjetas en proceso ---------- */
     const COLUMNAS = ['Por hacer', 'En proceso', 'En revisión', 'Hecho'], WIP = 2;
     const tarjetas = [{ t: 'Crear wireframes', c: 0 }, { t: 'Preparar repositorio', c: 0 }, { t: 'Redactar README', c: 0 }, { t: 'Maquetar inicio', c: 1 }, { t: 'Validar cronograma', c: 2 }, { t: 'Roles asignados', c: 3 }];
@@ -273,18 +284,19 @@
     const PROGRAMAS = {
         git: {
             desc: 'git', vars: ['El cambio está en'],
-            lineas: ['<span class="cm"># 1. Editas index.html</span>', '<span class="kw">git</span> status', '<span class="cm"># 2. Preparas el cambio</span>', '<span class="kw">git</span> add index.html', '<span class="cm"># 3. Lo guardas con un mensaje</span>', '<span class="kw">git</span> commit -m <span class="str">"feat: agregar tarjeta"</span>', '<span class="cm"># 4. Lo envías a GitHub</span>', '<span class="kw">git</span> push origin tarjeta', '<span class="cm"># 5. El equipo lo revisa (Pull Request)</span>', '<span class="cm"># 6. Merge: se une a main</span>'],
+            lineas: ['<span class="cm"># 0. Creas tu rama</span>', '<span class="kw">git</span> switch -c tarjeta', '<span class="cm"># 1. Editas index.html</span>', '<span class="kw">git</span> status', '<span class="cm"># 2. Preparas el cambio</span>', '<span class="kw">git</span> add index.html', '<span class="cm"># 3. Lo guardas con un mensaje</span>', '<span class="kw">git</span> commit -m <span class="str">"feat: agregar tarjeta"</span>', '<span class="cm"># 4. Lo envías a GitHub</span>', '<span class="kw">git</span> push origin tarjeta', '<span class="cm"># 5. El equipo lo revisa (Pull Request)</span>', '<span class="cm"># 6. Merge: se une a main</span>'],
             notaInicial: 'Pulsa <b>Paso</b> para avanzar o <b>Reproducir</b> para ver todo el recorrido.',
             pasos: () => {
                 const v = x => ({ 'El cambio está en': x });
                 return [
-                    { linea: 0, vars: v('Tu carpeta'), nota: 'Cambias un archivo. Git lo nota, pero todavía no lo guarda en la historia.' },
-                    { linea: 1, salida: 'modificado: index.html', nota: '<code>git status</code> muestra qué archivos cambiaron.' },
-                    { linea: 3, vars: v('Preparado'), nota: '<code>git add</code> elige qué cambios entran en el próximo commit.' },
-                    { linea: 5, vars: v('Repositorio local'), salida: ['[tarjeta 3f2a9c1] feat: agregar tarjeta', '1 archivo cambiado'], nota: 'El <b>commit</b> es una foto del proyecto con un mensaje. Por ahora solo está en tu computador.' },
-                    { linea: 7, vars: v('GitHub'), salida: 'tarjeta -> tarjeta', nota: '<code>git push</code> lo sube al repositorio compartido, en tu rama.' },
-                    { linea: 8, vars: v('En revisión'), salida: 'Revisión: aprobada', nota: 'Otra persona del equipo lee el cambio antes de que entre al proyecto.' },
-                    { linea: 9, vars: v('main'), salida: 'Cambio unido a main', nota: '<b>Merge:</b> el cambio ya es parte del proyecto de todos y su historia quedó guardada.' }
+                    { linea: 1, salida: 'Rama nueva: tarjeta', nota: 'Una <b>rama</b> es una línea de trabajo separada de <code>main</code>, la rama principal. Aquí creas «tarjeta» y pasas a ella.' },
+                    { linea: 2, vars: v('Tu carpeta'), nota: 'Cambias un archivo. Git lo nota, pero todavía no lo guarda en la historia.' },
+                    { linea: 3, salida: 'modificado: index.html', nota: '<code>git status</code> muestra qué archivos cambiaron.' },
+                    { linea: 5, vars: v('Preparado'), nota: '<code>git add</code> elige qué cambios entran en el próximo commit.' },
+                    { linea: 7, vars: v('Repositorio local'), salida: ['[tarjeta 3f2a9c1] feat: agregar tarjeta', '1 archivo cambiado'], nota: 'El <b>commit</b> es una foto del proyecto con un mensaje. Por ahora solo está en tu computador.' },
+                    { linea: 9, vars: v('GitHub'), salida: 'tarjeta -> tarjeta', nota: '<code>git push</code> lo sube al repositorio compartido, en tu rama.' },
+                    { linea: 10, vars: v('En revisión'), salida: 'Revisión: aprobada', nota: 'Otra persona del equipo lee el cambio antes de que entre al proyecto.' },
+                    { linea: 11, vars: v('main'), salida: 'Cambio unido a main', nota: '<b>Merge:</b> el cambio ya es parte del proyecto de todos y su historia quedó guardada.' }
                 ];
             }
         }
@@ -292,12 +304,14 @@
 
     /* ---------- Misión 3: cronograma ---------- */
     const SEM = [1, 2, 3, 4, 5, 6];
+    // Gigante: «hacer todo», «construir el sistema completo», «hacer todo el proyecto». No lo es «construir la página de inicio».
+    const GIGANTE = /^(hacer|construir|desarrollar|terminar|crear|programar) (todo[.\s]*$|todo lo |todo el (sistema|proyecto|sitio)|toda la (app|aplicaci[oó]n|plataforma)|(toda )?(el sistema|el sitio|la p[aá]gina|el proyecto|la app|la aplicaci[oó]n|la plataforma)( web)?( complet[oa]| enter[oa])?[.\s]*$)/i;
     const TALLERES = {
         m3: {
             reglas: [
                 { texto: 'Las 6 semanas tienen tarea', ok: v => SEM.every(n => palabras(v['t' + n]) >= 2) },
                 { texto: 'Cada tarea empieza con un verbo (Diseñar, Maquetar…)', ok: v => SEM.every(n => /^[a-záéíóúñ]+(ar|er|ir)\b/i.test(v['t' + n].trim())) },
-                { texto: 'Ninguna tarea es gigante («hacer el sistema», «hacer todo»)', ok: v => SEM.some(n => v['t' + n].trim()) && SEM.every(n => !/(hacer|construir|desarrollar|terminar) (todo|el sistema|la p[aá]gina|el proyecto|la app)/i.test(v['t' + n])) },
+                { texto: 'Ninguna tarea es gigante («hacer el sistema», «hacer todo»)', ok: v => SEM.some(n => v['t' + n].trim()) && SEM.every(n => !GIGANTE.test(v['t' + n].trim())) },
                 { texto: 'Cada semana tiene responsable', ok: v => SEM.every(n => v['r' + n].trim().length >= 2) },
                 { texto: 'Trabajan al menos 2 personas distintas', ok: v => new Set(SEM.map(n => v['r' + n].trim().toLowerCase()).filter(Boolean)).size >= 2 },
                 { texto: 'Cada semana deja una evidencia', ok: v => SEM.every(n => v['e' + n].trim().length >= 3) }
@@ -310,7 +324,7 @@
         { pregunta: '¿Por qué es importante planificar un proyecto web antes de iniciar la construcción de la interfaz o del código?', opciones: ['Porque lo exige el docente y no tiene otro propósito', 'Porque evita duplicar esfuerzos, perder información, retrasos y conflictos en el equipo', 'Porque el código no se puede escribir sin un plan de trabajo firmado', 'Porque el plan reemplaza los requerimientos ya definidos'], correcta: 1, bien: 'Correcto: muchas dificultades no son técnicas, son de organización.', mal: 'Piensa en lo que pasa cuando nadie sabe quién hace qué.', objetivo: 'o1' },
         { pregunta: '¿Qué diferencia principal hay entre una tarea y un hito?', opciones: ['No hay diferencia, son lo mismo', 'La tarea es una actividad concreta; el hito es un punto de avance significativo del proyecto', 'El hito lo define el docente y la tarea el estudiante', 'La tarea siempre dura más tiempo que un hito'], correcta: 1, bien: 'Así es: «maquetar la tarjeta» es una tarea; «primera versión publicada», un hito.', mal: 'Una se hace; el otro se alcanza.', objetivo: 'o4' },
         { pregunta: 'Según la «regla de un día» para descomponer tareas (WBS), ¿qué se recomienda hacer con una tarea que tomaría dos semanas completarla?', opciones: ['Asignarla a un solo integrante para que la resuelva solo', 'Dividirla en tareas más pequeñas que se puedan completar en una sesión de trabajo', 'Eliminarla del plan de trabajo', 'Convertirla directamente en un hito'], correcta: 1, bien: 'Exacto: si no cabe en una sesión, se divide otra vez.', mal: 'Recuerda cómo se dividió «agendar una cita».', objetivo: 'o2' },
-        { pregunta: 'Según el modelo de Tuckman, ¿en qué etapa es normal que aparezcan los primeros desacuerdos sobre cómo organizar el trabajo del equipo?', opciones: ['Formación (Forming)', 'Conflicto (Storming)', 'Desempeño (Performing)', 'Disolución (Adjourning)'], correcta: 1, bien: 'Correcto, y no significa que el equipo esté fallando.', mal: 'Es la segunda etapa, justo después de conocerse.', objetivo: 'o3' },
+        { pregunta: '¿Quién responde por los wireframes y la guía de estilos del proyecto?', opciones: ['El rol de backend y datos', 'El rol de diseño UX/UI', 'El rol de pruebas y documentación', 'El rol de coordinación'], correcta: 1, bien: 'Correcto: dibuja las pantallas y define cómo se ven.', mal: 'Piensa en qué rol trabaja antes de que se programen las pantallas.', objetivo: 'o3' },
         { pregunta: 'En un tablero Kanban, ¿para qué sirve poner un límite de tareas «en proceso» (límite WIP)?', opciones: ['Para acelerar el trabajo haciendo más tareas a la vez', 'Para evitar que muchas tareas queden a medias al mismo tiempo y fomentar terminarlas antes de empezar otras', 'Para que el docente vea menos tarjetas en el tablero', 'Para eliminar la columna «por hacer»'], correcta: 1, bien: 'Así es: terminar antes de empezar algo nuevo.', mal: '¿Qué te pidió el tablero al llegar al límite?', objetivo: 'o5' },
         { pregunta: '¿Cuál de estos mensajes de commit sigue mejor la convención de Conventional Commits?', opciones: ['«cambios»', '«arreglos varios»', '«fix: corregir validación de fecha en el formulario de citas»', '«cosas del proyecto»'], correcta: 2, bien: 'Correcto: dice el tipo de cambio y qué se corrigió.', mal: 'Busca el que empieza con un prefijo y explica el cambio.', objetivo: 'o6' }
     ];

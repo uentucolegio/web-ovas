@@ -175,6 +175,15 @@
         retro(caja.dataset.ordenar, true, '');
     }
 
+    /** Al terminar de explorar aparece la pregunta de la lámina (data-practica="id"): el descubrimiento llega al acertarla. */
+    function alTerminar(id, b) {
+        const p = $(`[data-practica="${id}"]`);
+        if (!p) { descubrir(id, b); return; }
+        if (!p.hidden) return;
+        p.hidden = false; gsap.from(p, { y: 14, opacity: 0, duration: .35, clearProps: 'all' });
+        if (MOVIL) p.scrollIntoView({ block: 'nearest' });
+    }
+
     /* ---------- Explorar: <div data-explora="descubrimiento"> con botones data-ver="k", un <div data-panel> y
        <template data-para="k">…</template>. Al ver todos se gana el descubrimiento. ---------- */
     const alExplorar = {};
@@ -185,7 +194,7 @@
         const t = $(`template[data-para="${b.dataset.ver}"]`, g);
         if (t && panel) { panel.innerHTML = t.innerHTML; gsap.from(panel.children, { y: 12, opacity: 0, duration: .35, stagger: .06, clearProps: 'all' }); }
         if (alExplorar[id]) alExplorar[id](b.dataset.ver, g);
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(id, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) alTerminar(id, b);
     }
 
     /* ---------- Escalera: <div data-escalera="descubrimiento"> con <ol><li hidden>…</li></ol> y un botón data-escalon ---------- */
@@ -193,7 +202,7 @@
         const g = b.closest('[data-escalera]'), li = $$('ol > li', g).find(x => x.hidden);
         if (!li) return;
         li.hidden = false; gsap.from(li, { y: -14, opacity: 0, duration: .4, clearProps: 'all' });
-        if (!$$('ol > li', g).some(x => x.hidden)) { b.disabled = true; $$('[data-al-final]', g).forEach(x => { x.hidden = false; }); descubrir(g.dataset.escalera, b); }
+        if (!$$('ol > li', g).some(x => x.hidden)) { b.disabled = true; $$('[data-al-final]', g).forEach(x => { x.hidden = false; }); alTerminar(g.dataset.escalera, b); }
     }
 
     /* ---------- Taller: el estudiante escribe y el OVA revisa lo que se puede comprobar ----------
@@ -247,7 +256,7 @@
     /* ==== KIT FIN ==== */
 
     /* ---------- Integración: un servidor simulado con GET y POST ---------- */
-    const bd = [{ nombre: 'Gorra', precio: 30000 }, { nombre: 'Medias', precio: 12000 }];
+    const bd = [{ nombre: 'Sombrero vueltiao', precio: 120000 }, { nombre: 'Manilla de caña flecha', precio: 12000 }];
     let listado = false;
     const pesos = n => '$' + n.toLocaleString('es-CO');
     const red = t => escribir($('[data-consola-red]'), t);
@@ -309,7 +318,7 @@
                 const base = [
                     { linea: 1, vars: { 'respuesta.ok': ok }, nota: `Llegó una respuesta con código ${modo}. <code>fetch</code> no lanzó ningún error.` },
                     { linea: 2, nota: ok ? '<code>ok</code> es verdadero porque el código está entre 200 y 299: se sigue de largo.' : '<code>ok</code> es falso: el código no está entre 200 y 299.' }];
-                return base.concat(ok ? [{ linea: 5, nota: 'Se leen los datos en JSON.' }, { linea: 6, salida: ['Pantalla: Gorra', 'Pantalla: Medias'], nota: 'La lista aparece en la página.' }]
+                return base.concat(ok ? [{ linea: 5, nota: 'Se leen los datos en JSON.' }, { linea: 6, salida: ['Pantalla: Sombrero vueltiao', 'Pantalla: Manilla de caña flecha'], nota: 'La lista aparece en la página.' }]
                     : [{ linea: 3, nota: 'Por eso lanzamos el error nosotros: sin esta línea, la página intentaría mostrar datos que no llegaron.' }, ...aviso('Error: 404')]);
             },
             alPaso: (s, t) => {
