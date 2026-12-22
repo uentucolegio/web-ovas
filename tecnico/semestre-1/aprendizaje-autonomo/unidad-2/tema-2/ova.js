@@ -24,6 +24,13 @@
     /** Cierra una actividad: si trae data-puntos es una misión; si no, un descubrimiento. */
     function lograr(caja, origen) {
         const { id, puntos, fin } = caja.dataset;
+        /* Explorar no da XP: abre una pregunta corta, y el descubrimiento llega al responderla bien */
+        const pregunta = !puntos && caja.dataset.comprueba === undefined && $(`[data-comprueba="${id}"]`);
+        if (pregunta) {
+            if (!pregunta.hidden) return;
+            pregunta.hidden = false; aparecer(pregunta);
+            return retro(id, true, pista('Responde la pregunta para ganar el descubrimiento.'));
+        }
         if (!puntos) { descubrir(id, origen); return retro(id, true, bien(fin)); }
         const nueva = completarMision(id, id, +puntos, origen);
         retro(id, true, bien(nueva ? fin : fin + ' Ya habías sumado el XP de esta misión.'));
@@ -128,40 +135,40 @@
           opciones: ['Un ejercicio que se realiza una sola vez al final del curso.', 'Un hábito de analizar constantemente pensamientos, emociones y aprendizajes.', 'Un método exclusivo de los docentes.', 'Una técnica para memorizar información.'], correcta: 1,
           bien: 'La reflexión continua consiste en analizar pensamientos, emociones y aprendizajes para mejorar.',
           mal: 'La palabra «continua» te dice que no se hace una sola vez.', objetivo: 'o1' },
-        { pregunta: '¿Cuál estrategia ayuda a reflexionar sobre experiencias escolares?',
-          opciones: ['Memorizar listas de palabras.', 'Repetir ejercicios mecánicamente.', 'Copiar apuntes sin analizarlos.', 'Escribir en un diario reflexivo.'], correcta: 3,
+        { pregunta: 'Camilo quiere anotar cada día qué sintió y qué aprendió en clase, para descubrir qué se repite. ¿Qué estrategia le conviene?',
+          opciones: ['Semáforo.', 'Rúbrica de autoevaluación.', 'Mapa mental reflexivo.', 'Diario reflexivo.'], correcta: 3,
           bien: 'El diario reflexivo permite registrar sentimientos, pensamientos y aprendizajes para mejorar.',
-          mal: 'Busca la opción que te hace pensar en lo vivido.', objetivo: 'o1' },
+          mal: 'Necesita escribir un poco cada día.', objetivo: 'o1' },
         { pregunta: '¿Qué representa el color amarillo en la técnica del semáforo?',
-          opciones: ['Lo comprendido completamente.', 'Lo que no entendí en absoluto.', 'Lo que necesito reforzar.', 'Lo que ya dominé.'], correcta: 2,
+          opciones: ['Lo comprendido completamente.', 'Lo que no entendí en absoluto.', 'Lo que necesito reforzar.', 'Lo que no hace falta repasar.'], correcta: 2,
           bien: 'La técnica del semáforo organiza lo comprendido (verde), lo que requiere refuerzo (amarillo) y lo no entendido (rojo).',
           mal: 'Está en medio: ni dominado ni perdido.', objetivo: 'o1' },
         { pregunta: '¿Qué herramienta permite evaluar el propio desempeño con criterios específicos?',
-          opciones: ['Rúbricas de autoevaluación.', 'Juegos de memoria.', 'Lectura sin análisis.', 'Copiar al pie de la letra.'], correcta: 0,
+          opciones: ['Rúbricas de autoevaluación.', 'Mapas mentales reflexivos.', 'Diario reflexivo.', 'Espacios de diálogo.'], correcta: 0,
           bien: 'Las rúbricas de autoevaluación permiten medir fortalezas y debilidades con criterios claros.',
           mal: 'Los criterios específicos son propios de una herramienta.', objetivo: 'o1' },
         { pregunta: '¿Qué estrategia organiza visualmente aprendizajes y sus conexiones?',
-          opciones: ['Esquemas de repetición.', 'Mapas mentales reflexivos.', 'Tarjetas de vocabulario.', 'Resúmenes mecánicos.'], correcta: 1,
+          opciones: ['Rúbricas de autoevaluación.', 'Mapas mentales reflexivos.', 'Diarios reflexivos.', 'Espacios de diálogo.'], correcta: 1,
           bien: 'Los mapas mentales reflexivos ayudan a conectar aprendizajes y visualizar relaciones entre conceptos.',
           mal: 'Busca la opción que dibuja conexiones.', objetivo: 'o1' },
         { pregunta: '¿Qué fomenta la retroalimentación de compañeros o docentes?',
-          opciones: ['Memorizar más rápido.', 'Copiar sin reflexionar.', 'Descubrir errores y nuevas perspectivas.', 'Evitar analizar lo aprendido.'], correcta: 2,
+          opciones: ['Comparar quién va mejor en el grupo.', 'Recibir la respuesta para no tener que pensarla.', 'Descubrir errores y nuevas perspectivas.', 'Dejar la evaluación en manos de otros.'], correcta: 2,
           bien: 'El diálogo y la retroalimentación permiten obtener diferentes puntos de vista y mejorar el aprendizaje.',
           mal: 'Otra persona ve lo que tú no ves.', objetivo: 'o1' },
         { pregunta: '¿Qué significa metacognición en la reflexión continua?',
-          opciones: ['Pensar sobre cómo pensamos y aprendemos.', 'Memorizar sin reflexionar.', 'Resolver sin planificación.', 'Repetir mecánicamente.'], correcta: 0,
+          opciones: ['Pensar sobre cómo pensamos y aprendemos.', 'Recordar con exactitud lo que explicó el docente.', 'Estudiar más horas cada semana.', 'Medir un trabajo con una rúbrica.'], correcta: 0,
           bien: 'La metacognición es pensar sobre cómo pensamos y evaluamos nuestras estrategias de aprendizaje.',
           mal: 'Es pensar sobre el propio pensamiento.', objetivo: 'o1' },
         { pregunta: '¿Cómo influye la reflexión continua en la motivación?',
-          opciones: ['Desanima el aprendizaje.', 'Elimina la práctica constante.', 'Provoca olvidar lo aprendido.', 'Refuerza la motivación al mostrar avances.'], correcta: 3,
+          opciones: ['La reduce, porque obliga a mirar los errores.', 'No influye: solo sirve para sacar mejores notas.', 'La reemplaza: quien reflexiona no necesita motivarse.', 'Refuerza la motivación al mostrar avances.'], correcta: 3,
           bien: 'La reflexión continua aumenta la motivación al evidenciar el progreso y logros alcanzados.',
           mal: 'Ver que avanzas da ganas de seguir.', objetivo: 'o1' },
-        { pregunta: '¿Qué permite al estudiante desarrollar la reflexión continua?',
-          opciones: ['Evitar analizar errores.', 'Identificar fortalezas y debilidades.', 'Ignorar retroalimentación.', 'Copiar estrategias de otros sin crítica.'], correcta: 1,
-          bien: 'La reflexión continua ayuda a identificar fortalezas, reconocer debilidades y plantear mejoras.',
-          mal: 'Reflexionar te ayuda a conocerte.', objetivo: 'o1' },
+        { pregunta: 'Laura tiene cinco temas para el examen y no sabe por cuál empezar. ¿Qué estrategia le conviene?',
+          opciones: ['Diario reflexivo.', 'Semáforo.', 'Rúbrica de autoevaluación.', 'Espacios de diálogo.'], correcta: 1,
+          bien: 'Con el semáforo clasifica los temas según cuánto los comprende y empieza por los rojos.',
+          mal: 'Necesita ordenar los temas según cuánto los domina.', objetivo: 'o1' },
         { pregunta: '¿Cuál es una ventaja clave de la reflexión continua en la vida cotidiana?',
-          opciones: ['Aprender de memoria fechas.', 'Evitar aplicar lo aprendido.', 'Conectar aprendizajes con la vida diaria.', 'Copiar información sin comprenderla.'], correcta: 2,
+          opciones: ['Recordar más datos para el examen.', 'Mantener separados el estudio y la vida personal.', 'Conectar aprendizajes con la vida diaria.', 'Terminar las tareas en menos tiempo.'], correcta: 2,
           bien: 'La reflexión continua conecta lo aprendido en clase con situaciones de la vida diaria.',
           mal: 'Piensa en lo que usas fuera de clase.', objetivo: 'o1' }
     ];

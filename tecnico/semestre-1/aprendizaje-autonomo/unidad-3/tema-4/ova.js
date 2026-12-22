@@ -24,6 +24,13 @@
     /** Cierra una actividad: si trae data-puntos es una misión; si no, un descubrimiento. */
     function lograr(caja, origen) {
         const { id, puntos, fin } = caja.dataset;
+        /* Explorar no da XP: abre una pregunta corta, y el descubrimiento llega al responderla bien */
+        const pregunta = !puntos && caja.dataset.comprueba === undefined && $(`[data-comprueba="${id}"]`);
+        if (pregunta) {
+            if (!pregunta.hidden) return;
+            pregunta.hidden = false; aparecer(pregunta);
+            return retro(id, true, pista('Responde la pregunta para ganar el descubrimiento.'));
+        }
         if (!puntos) { descubrir(id, origen); return retro(id, true, bien(fin)); }
         const nueva = completarMision(id, id, +puntos, origen);
         retro(id, true, bien(nueva ? fin : fin + ' Ya habías sumado el XP de esta misión.'));
@@ -123,12 +130,12 @@
     const TALLERES = {
         m3: {
             reglas: [
-                ['Nombras una brecha', v => palabras(v.brecha) >= 3],
-                ['La meta es medible y tiene plazo', v => palabras(v.meta) >= 4 && /\d|semana|mes|día|año/i.test(v.meta)],
-                ['Hay un recurso', v => palabras(v.recurso) >= 2],
-                ['Hay una comunidad o persona', v => palabras(v.comunidad) >= 2],
-                ['Hay un indicador', v => palabras(v.indicador) >= 2],
-                ['Hay una fecha de revisión', v => /\d|semana|mes|lunes|martes|miércoles|jueves|viernes|sábado|domingo/i.test(v.revision)]
+                ['Nombras una brecha', v => palabras(v.brecha) >= 1],
+                ['La meta es medible y tiene plazo', v => palabras(v.meta) >= 4 && /\d|semana|mes|d[ií]a|año|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre/i.test(v.meta)],
+                ['Hay un recurso', v => palabras(v.recurso) >= 1],
+                ['Hay una comunidad o persona', v => palabras(v.comunidad) >= 1],
+                ['Hay un indicador', v => palabras(v.indicador) >= 1],
+                ['Hay una fecha de revisión', v => /\d|semana|quincena|mes|trimestre|semestre|año|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre/i.test(v.revision)]
             ],
             copia: v => `MI PLAN DE ACTUALIZACIÓN\nBrecha: ${v.brecha}\nMeta: ${v.meta}\nRecurso: ${v.recurso}\nComunidad: ${v.comunidad}\nIndicador: ${v.indicador}\nRevisión: ${v.revision}`
         }
@@ -158,7 +165,7 @@
           opciones: ['Combinar curso, documentación, comunidad y medio especializado para cubrir diferentes necesidades.', 'Usar solo la documentación oficial, porque las demás fuentes son complementarias.', 'Elegir únicamente podcasts, porque resumen más rápido la información.', 'Elegir solo comunidades técnicas, porque reemplazan a los cursos y a la documentación.'], correcta: 0,
           bien: '¡Correcto! Cada recurso cubre una necesidad distinta.',
           mal: 'Un ecosistema equilibrado combina.', objetivo: 'o1' },
-        { pregunta: 'Un estudiante dedica su tiempo así: lectura de documentación 85 %, participación en comunidades 20 %, proyectos prácticos 40 %, reflexión y revisión de metas 15 %. ¿Qué conclusión crítica se puede inferir?',
+        { pregunta: 'Un estudiante dedica su tiempo así: lectura de documentación 70 %, participación en comunidades 5 %, proyectos prácticos 20 %, reflexión y revisión de metas 5 %. ¿Qué conclusión crítica se puede inferir?',
           opciones: ['Tiene un ecosistema equilibrado y no requiere ajustes.', 'El porcentaje alto en documentación demuestra que ya domina todas las competencias.', 'La participación en comunidades no aporta al aprendizaje continuo.', 'Se enfoca mucho en leer, pero necesita fortalecer práctica, colaboración y metacognición.'], correcta: 3,
           bien: '¡Bien! Leer mucho no reemplaza practicar, colaborar y reflexionar.',
           mal: 'Mira cuáles valores son bajos.', objetivo: 'o1' },

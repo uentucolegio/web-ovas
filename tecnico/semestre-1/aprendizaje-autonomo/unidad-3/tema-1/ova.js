@@ -24,6 +24,13 @@
     /** Cierra una actividad: si trae data-puntos es una misión; si no, un descubrimiento. */
     function lograr(caja, origen) {
         const { id, puntos, fin } = caja.dataset;
+        /* Explorar no da XP: abre una pregunta corta, y el descubrimiento llega al responderla bien */
+        const pregunta = !puntos && caja.dataset.comprueba === undefined && $(`[data-comprueba="${id}"]`);
+        if (pregunta) {
+            if (!pregunta.hidden) return;
+            pregunta.hidden = false; aparecer(pregunta);
+            return retro(id, true, pista('Responde la pregunta para ganar el descubrimiento.'));
+        }
         if (!puntos) { descubrir(id, origen); return retro(id, true, bien(fin)); }
         const nueva = completarMision(id, id, +puntos, origen);
         retro(id, true, bien(nueva ? fin : fin + ' Ya habías sumado el XP de esta misión.'));
@@ -141,7 +148,7 @@
             reglas: [
                 ['Está la fuente', v => palabras(v.fuente) >= 1],
                 ['Está el autor o la institución', v => palabras(v.autor) >= 1],
-                ['La fecha tiene un año', v => /(19|20)\d\d/.test(v.fecha)],
+                ['Está el año, o dices que no tiene fecha', v => /(19|20)\d\d|\bs\. ?f\b|sin (fecha|año)|no (tiene|trae|dice|aparece|muestra|hay|est[aá])/i.test(v.fecha)],
                 ['Elegiste el tipo', v => !!v.tipo],
                 ['Dices para qué sirve', v => palabras(v.sirve) >= 3],
                 ['Hay una decisión con su razón', v => palabras(v.decision) >= 4]
