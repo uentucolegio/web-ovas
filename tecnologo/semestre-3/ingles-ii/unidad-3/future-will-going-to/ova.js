@@ -200,6 +200,22 @@
     }
     const contarOraciones = (t, min = 3) => (t.match(/[^.!?\n]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= min).length;
     const contarDistintos = (v, re) => new Set((v.match(re) || []).map(x => x.trim())).size;
+    /* La oración donde está la posición i: lo que va antes, y si es una pregunta. */
+    const frase = (v, i) => {
+        const antes = v.slice(0, i).split(/[.!?:;](?=\s|$)/).pop(), fin = v.slice(i).match(/[.!?](?=\s|$)/);
+        return { antes: antes.trim(), pregunta: !!fin && fin[0] === '?' };
+    };
+    const base = w => ({ has: 'have', does: 'do', goes: 'go' })[w] || w.replace(/(sh|ch|x|ss)es$/, '$1').replace(/ies$/, 'y').replace(/s$/, '');
+    /* Verbo con -s después de un modal. En «Can users share files?» el modal abre la pregunta y users es el sujeto. */
+    const verboConS = (v, re, permitidas) => [...v.matchAll(re)].find(x => {
+        const f = frase(v, x.index);
+        return !permitidas.has(x[3]) && !/ss$/.test(x[3]) && !f.pregunta && !/(^|\b(how|what|when|where|why|who|which|so|then|,))$/.test(f.antes) && !/^[\d\s)*-]*$/.test(f.antes);
+    });
+    /* «we going to» sin am / is / are; «How are we going to do it?» y «Are Ana and I going to…?» están bien. */
+    const sinBe = v => [...v.matchAll(/\b(i|we|you|they|he|she|it) going to\b/g)].find(x => {
+        const f = frase(v, x.index);
+        return !/(\b(am|is|are|was|were|be|isn't|aren't|wasn't|weren't)|'s|'re)( not)?$/.test(f.antes) && !(f.pregunta && /\b(am|is|are|was|were|isn't|aren't)\b|'s\b|'re\b/.test(f.antes));
+    });
     function revisarTexto(boton) {
         const r = medirTexto(), v = normalizar($('[data-rutina]').value);
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, ESCRITURA.antes); return; }
@@ -294,8 +310,8 @@
             tarjetas: [ ['sparkles', 'will', '', 'Predicción por opinión (I think…), decisión en el momento, ofrecimiento y promesa.', 'will'],
                 ['calendar-days', 'going to', '', 'Plan ya decidido o predicción con evidencia que estás viendo.', 'going to']],
             pista: 'Toca para ver cuándo se usa',
-            juego: { filas: [ ['We bought the tickets. We ___ attend the conference.', 'g'], ['I think computers ___ be faster in 2030.', 'w'], ['— The bug is back! — I ___ check it now.', 'w'], ['The meeting is planned: we ___ review the code at 3.', 'g'], ['Look at the error log! The app ___ crash.', 'g'], ['Don\'t worry, I ___ tell anybody your password.', 'w']],
-                cats: [ ['w', 'will / won\'t'], ['g', 'going to']], mal: 'Plan decidido o evidencia = going to; opinión, decisión en el momento o promesa = will.' },
+            juego: { filas: [ ['We bought the tickets. We ___ attend the technology fair in Montería.', 'g'], ['I think computers ___ be faster in 2030.', 'w'], ['— The bug is back! — I ___ check it now.', 'w'], ['The meeting is planned: we ___ review the code at 3.', 'g'], ['Look at the error log! The app ___ crash.', 'g'], ['Don\'t worry, I ___ tell anybody your password.', 'w']],
+                cats: [ ['w', 'will / won\'t'], ['g', 'am / is / are going to']], mal: 'Plan decidido o evidencia = going to; opinión, decisión en el momento o promesa = will.' },
             pregunta: ['«I\'ve already decided: I ___ study cybersecurity next year.»', ['am going to', 'will', 'going'], 0, 'Correct! Ya está decidido: going to.', 'Es un plan ya decidido: am going to.'],
             fin: '¡Muy bien! Eliges entre will y going to.'
         }
@@ -308,7 +324,7 @@
         sprint: { mision: 'm1', insignia: 'sprint', xp: 30, retro: 'm1',
             filas: [ ['This sprint, we ___ build the login page.', ['are going to', 'is going to', 'going to'], 0],
                 ['Carlos ___ design the database.', ['are going to', 'is going to', 'will to'], 1],
-                ['I ___ work on the tests. I already started.', ['will to', 'going to', 'am going to'], 2],
+                ['I ___ work on the tests. It\'s on my list for this week.', ['will to', 'going to', 'am going to'], 2],
                 ['We ___ add payments this time: it\'s for the next sprint.', ['aren\'t going to', 'won\'t to', 'isn\'t going'], 0],
                 ['___ you going to use React or Vue?', ['Will', 'Are', 'Do'], 1],
                 ['I think the client ___ like the new design.', ['is going', 'will', 'wills'], 1],
@@ -332,18 +348,19 @@
     };
     const ORDEN = {};
 
-    const NO_S = new Set(['access', 'process', 'focus', 'discuss', 'pass', 'express', 'miss', 'guess', 'cross', 'press', 'address', 'this', 'us', 'as', 'is', 'his', 'its', 'always', 'sometimes', 'perhaps', 'yes', 'less', 'class', 'also', 'users', 'apps', 'clients', 'people']);
+    const NO_S = new Set(['access', 'process', 'focus', 'discuss', 'pass', 'express', 'miss', 'guess', 'cross', 'press', 'address', 'this', 'us', 'as', 'is', 'his', 'its', 'always', 'sometimes', 'perhaps', 'yes', 'less', 'class', 'also', 'users', 'apps', 'clients', 'people', 'students', 'programs', 'besides', 'nowadays', 'afterwards', 'was']);
+    const LUGARES = new Set(['classes', 'schools', 'companies', 'offices', 'stores', 'las', 'los', 'paris', 'texas']);
     const ESCRITURA = {
-        requisitos: [ ['oraciones', 6, v => contarOraciones(v)],
-            ['going', 2, v => (v.match(/\b(am|is|are|'m|'s|'re|isn't|aren't|not) going to [a-z]+/g) || []).length],
-            ['will', 2, v => (v.match(/\b(will|won't|'ll)( not)? (probably |definitely |also |never |always )?[a-z]+/g) || []).length],
-            ['tiempo', 1, v => /\b(next (week|month|year|semester|sprint|monday|friday)|tomorrow|soon|in the future|in (20\d\d|\d+ (days|weeks|months|years))|this (week|month|year|semester|weekend))\b/.test(v) ? 1 : 0]],
+        requisitos: [ ['oraciones', 6, (v, t) => contarOraciones(t)],
+            ['going', 2, v => (v.match(/(\b(am|is|are|isn't|aren't)( [a-z'-]+){0,3}|('m|'s|'re|\bnot)( [a-z]+)?) going to [a-z]+/g) || []).length],
+            ['will', 2, v => (v.match(/\b(will|won't|'ll)( not)? [a-z]+/g) || []).length],
+            ['tiempo', 1, v => /\b(next [a-z]+|the (next|coming) [a-z0-9]+|tomorrow|tonight|soon|later|someday|one day|from now on|in the (near )?future|in (20\d\d|january|february|march|april|may|june|july|august|september|october|november|december|(week|month) \d+|(\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a few|a couple of|some|the next [a-z0-9]+) (hours?|days?|weeks?|months?|years?|sprints?|semesters?))|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday|(january|february|march|april|may|june|july|august|september|october|november|december) \d+|the \d+)|by (monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|20\d\d|\d+|tomorrow|next|the end)|at the end of|until (monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|next|tomorrow|the end|\d+)|(before|after) (the|our|my|we|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|week|\d+)|this (week|month|year|semester|weekend|afternoon|evening|sprint|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december))\b/.test(v) ? 1 : 0]],
         pistas: { oraciones: 'escribe al menos 6 oraciones', going: 'escribe 2 planes con am / is / are going to', will: 'escribe 2 predicciones con will o won\'t (I think… will)', tiempo: 'agrega una expresión de futuro (next month, in 2027, soon)' },
-        errores: [ [/\b(will|won't) to [a-z]+/, m => `Después de ${m[1]} no va «to»: «${m[1]} + verbo».`],
-            [v => { const m = [...v.matchAll(/\b(will|won't|'ll|going to)( not)? ([a-z]+s)\b/g)].find(x => !NO_S.has(x[3]) && !/ss$/.test(x[3])); return m ? `Después de ${m[1]} el verbo va sin -s: «${m[1]} ${m[3].replace(/(sh|ch|x)es$/, '$1').replace(/ies$/, 'y').replace(/s$/, '')}».` : null; }, m => m],
-            [v => { const m = [...v.matchAll(/\b(will|won't|going to) ([a-z]+ing)\b/g)].find(x => !['bring', 'thing'].includes(x[2])); return m ? `Después de ${m[1]} va el verbo base: no «${m[1]} ${m[2]}».` : null; }, m => m],
-            [/\b(i|we|you|they|he|she|it) going to\b/, m => `Falta el verbo be: «${m[1]} ${m[1] === 'i' ? 'am' : ['he', 'she', 'it'].includes(m[1]) ? 'is' : 'are'} going to…».`],
-            [/\b(am|is|are|i'm|we're|it's) will\b/, 'Will no lleva am / is / are antes: «I will…», «it will…».'],
+        errores: [ [/(?<!\b(the|his|her|their|our|my|your|a|strong) )\b(will|won't) to [a-z]+/, m => { const w = m[0].split(' ')[0]; return `Después de ${w} no va «to»: «${w} + verbo».`; }],
+            [v => verboConS(v, /\b(will|won't)( not)? ([a-z]+s)\b/g, NO_S) || [...v.matchAll(/('ll|\bgoing to)( not)? ([a-z]+s)\b/g)].find(x => !NO_S.has(x[3]) && !LUGARES.has(x[3]) && !/ss$/.test(x[3])), m => `Después de ${m[1]} el verbo va sin -s: «${m[1]} ${base(m[3])}».`],
+            [v => { const m = [...v.matchAll(/\b(will|won't|going to) ([a-z]+ing)\b/g)].find(x => !['bring', 'thing', 'sing', 'ring', 'string', 'ping', 'during', 'nothing', 'something', 'anything', 'everything', 'training', 'meeting', 'beijing'].includes(x[2]) && !(x[1] !== 'going to' && frase(v, x.index).pregunta)); return m ? `Después de ${m[1]} va el verbo base: no «${m[1]} ${m[2]}».` : null; }, m => m],
+            [sinBe, m => `Falta el verbo be: «${m[1]} ${m[1] === 'i' ? 'am' : ['he', 'she', 'it'].includes(m[1]) ? 'is' : 'are'} going to…».`],
+            [/\b(am|is|are|i'm|we're|it's) will (?!and\b|who\b|from\b|is\b|smith\b)[a-z]/, 'Will no lleva am / is / are antes: «I will…», «it will…».'],
             [/\bwills\b/, 'Will no lleva -s: «she will…».'],
             [/\bwill can\b/, 'No se juntan dos modales: «will be able to…».'],
             [/\bgonna\b/, '«Gonna» es muy informal: en un texto escribe «going to».']],
@@ -359,8 +376,8 @@
         { pregunta: 'Complete: «Don\'t worry, the new version ___ have that bug.»', opciones: ['won\'t', 'isn\'t', 'doesn\'t will', 'not will'], correcta: 0, bien: 'Correcto: won\'t = will not.', mal: 'La negativa de will es won\'t.', objetivo: 'o1' },
         { pregunta: 'Choose the correct plan.', opciones: ['We are going to launch the app in June.', 'We going to launch the app in June.', 'We are going launch the app in June.', 'We is going to launch the app in June.'], correcta: 0, bien: 'Correcto: are going to + verbo.', mal: 'Se necesita are + going to + verbo base.', objetivo: 'o2' },
         { pregunta: 'Complete the question: «___ she going to join the meeting?»', opciones: ['Is', 'Will', 'Does', 'Are'], correcta: 0, bien: 'Correcto: Is she going to…?', mal: 'Con she va is.', objetivo: 'o2' },
-        { pregunta: '«The laptop battery is at 1%.» Choose the best prediction.', opciones: ['It\'s going to turn off.', 'It turns off yesterday.', 'It will to turn off.', 'It going to turn off.'], correcta: 0, bien: 'Correcto: hay evidencia, going to.', mal: 'Lo estás viendo: going to.', objetivo: 'o3' },
-        { pregunta: '«— I can\'t open the file.» Choose the best answer.', opciones: ['Wait, I\'ll help you.', 'Wait, I\'m going to help you last week.', 'Wait, I help you yesterday.', 'Wait, I going to help you.'], correcta: 0, bien: 'Correcto: ofrecimiento en el momento, I\'ll.', mal: 'Decides ayudar en ese momento: I\'ll.', objetivo: 'o3' },
+        { pregunta: 'You see that the laptop battery is at 1%. Which prediction is based on what you see?', opciones: ['It\'s going to turn off.', 'I think laptops will be cheaper next year.', 'I\'ll buy a new laptop, I promise.', 'It going to turn off.'], correcta: 0, bien: 'Correcto: ves la evidencia (1%), por eso going to.', mal: 'Una predicción con evidencia lleva is going to; I think… will es una opinión y I\'ll… I promise, una promesa.', objetivo: 'o3' },
+        { pregunta: 'Your friend says: «I can\'t open the file.» You decide to help at that moment. What do you say?', opciones: ['Wait, I\'ll help you.', 'I\'m going to help you: I planned it last week.', 'Wait, I help you yesterday.', 'Wait, I going to help you.'], correcta: 0, bien: 'Correcto: ofrecimiento en el momento, I\'ll.', mal: 'Lo decides en ese momento, no es un plan de antes: I\'ll.', objetivo: 'o3' },
         { pregunta: 'Which sentence is a plan already decided?', opciones: ['We\'re going to use Python for the backend.', 'I think Python will be popular.', 'OK, I\'ll use Python.', 'Python will probably win.'], correcta: 0, bien: 'Correcto: going to para un plan.', mal: 'Los planes decididos van con going to.', objetivo: 'o4' },
         { pregunta: 'Which text is the best project plan?', opciones: ['Next month we are going to build the app. I think users will like it.', 'Next month we build the app yesterday.', 'We will to build. Users going to like.', 'Next month we going to built the app.'], correcta: 0, bien: 'Correcto: going to para el plan y will para la predicción.', mal: 'Busca el texto con going to y will bien formados.', objetivo: 'o4' }
     ];

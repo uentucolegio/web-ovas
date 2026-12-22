@@ -343,17 +343,18 @@
             pista: 'Feature = un dato; Pro = algo bueno; Con = algo malo (however, although); Recommendation = la conclusión.', fin: '¡Ocho de ocho! Ahora escribe tu reseña.', hecho: 'Paso 1 completo. Sigue con el paso 2: tu reseña técnica.' }
     };
 
-    const ADJ = /\b(reliable|unreliable|user-friendly|easy to use|affordable|cheap|expensive|overpriced|lightweight|light|heavy|powerful|fast|slow|outdated|modern|buggy|stable|noisy|quiet|fragile|durable|comfortable|useful|useless|excellent|great|good|bad|simple|complicated|intuitive|secure|safe|small|big|beautiful|ugly|practical|efficient|amazing|terrible|popular|portable|weak|strong)\b/g;
-    const PLURAL = { cheaps: 'cheap', expensives: 'expensive', fasts: 'fast', slows: 'slow', goods: 'good', bads: 'bad', reliables: 'reliable', powerfuls: 'powerful', usefuls: 'useful', excellents: 'excellent', lightweights: 'lightweight', smalls: 'small', bigs: 'big', modernes: 'modern' };
+    const ADJ = /\b(reliable|unreliable|user-friendly|easy to use|affordable|cheap|expensive|overpriced|lightweight|light|heavy|powerful|fast|slow|outdated|modern|buggy|stable|noisy|quiet|fragile|durable|comfortable|useful|useless|excellent|great|good|bad|simple|complicated|intuitive|secure|safe|small|big|beautiful|ugly|practical|efficient|amazing|terrible|popular|portable|weak|strong|new|old|clean|clear|elegant|attractive|innovative|responsive|smooth|accurate|high-quality|compact|thin|free|perfect|nice|interesting|boring|confusing|difficult|hard|easy|long-lasting|versatile|effective|smart|helpful|unstable|limited|awesome|fantastic|wonderful|poor|basic|advanced|unique|fun|annoying|better|worse|best|worst)\b/g;
+    const PLURAL = { cheaps: 'cheap', expensives: 'expensive', fasts: 'fast', slows: 'slow', moderns: 'modern', importants: 'important', beautifuls: 'beautiful', bads: 'bad', reliables: 'reliable', powerfuls: 'powerful', usefuls: 'useful', excellents: 'excellent', lightweights: 'lightweight', smalls: 'small', bigs: 'big', modernes: 'modern' };
     const ESCRITURA = {
-        requisitos: [ ['oraciones', 7, v => contarOraciones(v)],
+        requisitos: [ ['oraciones', 7, (v, t) => contarOraciones(t)],
             ['adjetivos', 4, v => contarDistintos(v, ADJ)],
-            ['contraste', 1, v => /\b(but|however|although|though|on the other hand)\b/.test(v) ? 1 : 0],
-            ['recomienda', 1, v => /\b(i recommend|i don't recommend|i do not recommend|i would recommend|out of (5|five|10|ten)|stars?\b|worth the money|overall)/.test(v) ? 1 : 0]],
+            ['contraste', 1, v => /\b(but|however|although|though|on the other hand|nevertheless|despite|in spite of|whereas)\b/.test(v) ? 1 : 0],
+            ['recomienda', 1, v => /\b(i('d| would)?( highly| really| definitely| strongly| totally| also| still| only)* recommend|(don't|do not|wouldn't|would not|can't|cannot) recommend|(highly|strongly) recommended|my recommendation|\d+ ?\/ ?(5|10)\b|out of (5|five|10|ten)|stars?\b|worth (it|buying|the money|the price)|overall|in conclusion|you should (buy|try|get|download|use))/.test(v) ? 1 : 0]],
         pistas: { oraciones: 'escribe al menos 7 oraciones', adjetivos: 'usa 4 adjetivos de valoración distintos (reliable, affordable, slow…)', contraste: 'contrasta una ventaja y una desventaja con but, however o although', recomienda: 'cierra con una recomendación o una nota (I recommend it for… / 4 out of 5)' },
         errores: [ [v => { const m = v.match(/\b([a-z]+s)\b/g) || []; const x = m.find(w => PLURAL[w]); return x ? `Los adjetivos no tienen plural en inglés: escribe «${PLURAL[x]}», no «${x}».` : null; }, m => m],
+            [/\b(?:is|are|very|really|so) (goods)\b/, 'Los adjetivos no tienen plural en inglés: escribe «good», no «goods».'],
             [/\bmore (better|faster|cheaper|easier|bigger|smaller|slower|lighter)\b/, m => `«${m[1]}» ya es comparativo: quita «more».`],
-            [/\b(it|this app|this laptop|this phone|the app) have\b/, m => `Con ${m[1] === 'it' ? 'it' : 'un sujeto singular'} se usa «has»: «${m[1]} has…».`],
+            [/(?<=^|[.,;:!?(] |- |\b(?:and|but|because|although|though|so|that|if|when|while|since|think|also|overall|then|now) )(it|this app|this laptop|this phone|the app) have\b/, m => `Con ${m[1] === 'it' ? 'it' : 'un sujeto singular'} se usa «has»: «${m[1]} has…».`],
             [/\ba (excellent|amazing|awesome|affordable|easy|expensive|interesting|intuitive|old|outdated|ugly|app|update|option|interface)\b/, m => `«${m[1]}» empieza con sonido de vocal: escribe «an ${m[1]}».`],
             [/\b(is|are) very recommended\b/, '«Very recommended» no suena natural: escribe «I highly recommend it» o «it\'s highly recommended».'],
             [/\bhowever (it|the|this|they|i)\b/, 'Después de «However» al inicio de la oración va coma: «However, it…».']],

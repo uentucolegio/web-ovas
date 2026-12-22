@@ -200,6 +200,22 @@
     }
     const contarOraciones = (t, min = 3) => (t.match(/[^.!?\n]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= min).length;
     const contarDistintos = (v, re) => new Set((v.match(re) || []).map(x => x.trim())).size;
+    /* La oración donde está la posición i: lo que va antes, y si es una pregunta. */
+    const frase = (v, i) => {
+        const antes = v.slice(0, i).split(/[.!?:;](?=\s|$)/).pop(), fin = v.slice(i).match(/[.!?](?=\s|$)/);
+        return { antes: antes.trim(), pregunta: !!fin && fin[0] === '?' };
+    };
+    const base = w => ({ has: 'have', does: 'do', goes: 'go' })[w] || w.replace(/(sh|ch|x|ss)es$/, '$1').replace(/ies$/, 'y').replace(/s$/, '');
+    /* Verbo con -s después de un modal. En «Can users share files?» el modal abre la pregunta y users es el sujeto. */
+    const verboConS = (v, re, permitidas) => [...v.matchAll(re)].find(x => {
+        const f = frase(v, x.index);
+        return !permitidas.has(x[3]) && !/ss$/.test(x[3]) && !f.pregunta && !/(^|\b(how|what|when|where|why|who|which|so|then|,))$/.test(f.antes) && !/^[\d\s)*-]*$/.test(f.antes);
+    });
+    /* «we going to» sin am / is / are; «How are we going to do it?» y «Are Ana and I going to…?» están bien. */
+    const sinBe = v => [...v.matchAll(/\b(i|we|you|they|he|she|it) going to\b/g)].find(x => {
+        const f = frase(v, x.index);
+        return !/(\b(am|is|are|was|were|be|isn't|aren't|wasn't|weren't)|'s|'re)( not)?$/.test(f.antes) && !(f.pregunta && /\b(am|is|are|was|were|isn't|aren't)\b|'s\b|'re\b/.test(f.antes));
+    });
     function revisarTexto(boton) {
         const r = medirTexto(), v = normalizar($('[data-rutina]').value);
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, ESCRITURA.antes); return; }
@@ -281,7 +297,7 @@
                 ['server', 'back-end developer', '', 'Programa el servidor y la base de datos.<br>«Mateo will be in charge of the database.»', 'Mateo will be in charge of the database.'],
                 ['test-tube', 'tester (QA)', '', 'Prueba la aplicación y reporta errores.', 'tester. Q A.']],
             minimo: 4, pista: 'Toca para ver qué hace',
-            juego: { filas: [ ['Design the buttons and menus of the home page.', 'f'], ['Create the database tables.', 'b'], ['Build the login API.', 'b'], ['Make the page responsive for phones.', 'f'], ['Write the server logic for payments.', 'b'], ['Add animations to the main screen.', 'f']],
+            juego: { filas: [ ['Program the buttons and menus of the home page.', 'f'], ['Create the database tables.', 'b'], ['Build the login API.', 'b'], ['Make the page responsive for phones.', 'f'], ['Write the server logic for payments.', 'b'], ['Add animations to the main screen.', 'f']],
                 cats: [ ['f', 'Front-end developer'], ['b', 'Back-end developer']], mal: 'Lo que el usuario ve es front-end; el servidor y los datos, back-end.' },
             fin: '¡Muy bien! Asignas cada tarea al rol correcto.'
         },
@@ -314,7 +330,7 @@
        ===================================================== */
     const ORDEN = {
         plan: { mision: 'm1', insignia: 'plan', xp: 30, retro: 'm1',
-            pasos: ['Goal: we are going to build ParkEasy, a web app that helps students find parking at the university.', 'Features: users will see a live map, get notifications and book a space.',
+            pasos: ['Goal: we are going to build ParkEasy, a web app that helps students find parking at the University of Córdoba, in Montería.', 'Features: users will see a live map, get notifications and book a space.',
                 'Team: Camilo is going to be the project manager and Valentina will be the developer.', 'Timeline: we will finish the prototype by April 30 and present it in week 8.',
                 'Tools: we are going to use Vue, Firebase and GitHub.', 'Risks: if the sensors fail, we will use reports from the users.'],
             pista: n => ['Empieza por el objetivo.', 'Después, las funciones.', 'Luego, el equipo.', 'Ahora, el cronograma.', 'Después, las herramientas.', 'Al final, los riesgos.'][n],
@@ -339,18 +355,19 @@
             pista: 'Goal = qué y para qué; Features = qué hará la app; Team = quién; Timeline = cuándo; Risks = problemas y soluciones.', fin: '¡Ocho de ocho! Ahora escribe tu plan.', hecho: 'Paso 1 completo. Sigue con el paso 2: tu plan de proyecto.' }
     };
 
-    const NO_S = new Set(['access', 'process', 'focus', 'discuss', 'pass', 'express', 'this', 'us', 'as', 'is', 'his', 'its', 'always', 'sometimes', 'also', 'users', 'apps', 'students', 'people', 'tests', 'notes']);
+    const NO_S = new Set(['access', 'process', 'focus', 'discuss', 'pass', 'express', 'this', 'us', 'as', 'is', 'his', 'its', 'always', 'sometimes', 'also', 'users', 'apps', 'students', 'people', 'clients', 'teachers', 'besides', 'afterwards', 'was']);
+    const LUGARES = new Set(['classes', 'schools', 'companies', 'offices', 'stores', 'las', 'los', 'paris', 'texas']);
     const ESCRITURA = {
-        requisitos: [ ['oraciones', 7, v => contarOraciones(v)],
-            ['futuro', 3, v => (v.match(/\b((am|is|are|'m|'s|'re) going to [a-z]+|(will|won't|'ll) (not )?[a-z]+)/g) || []).length],
-            ['tiempo', 2, v => contarDistintos(v, /\b(in week \d+|weeks? \d+|by [a-z]+ \d+|by (week|the end of) [a-z0-9 ]+|from week \d+|until [a-z0-9]+|at the end of [a-z ]+|next (week|month|semester)|in (january|february|march|april|may|june|july|august|september|october|november|december)|on (monday|tuesday|wednesday|thursday|friday))\b/g)],
-            ['roles', 1, v => /\b(responsible for|in charge of|project manager|developer|designer|tester|leader)\b/.test(v) ? 1 : 0],
+        requisitos: [ ['oraciones', 7, (v, t) => contarOraciones(t)],
+            ['futuro', 3, v => (v.match(/(\b(am|is|are|isn't|aren't)( [a-z'-]+){0,3}|('m|'s|'re|\bnot)( [a-z]+)?) going to [a-z]+|(\bwill|\bwon't|'ll) [a-z]+/g) || []).length],
+            ['tiempo', 2, v => contarDistintos(v, /\b(in (week|sprint|month) \d+|weeks? \d+|by (monday|tuesday|wednesday|thursday|friday|saturday|sunday|(january|february|march|april|may|june|july|august|september|october|november|december)( \d+)?|\d+|week( \d+)?|tomorrow|next [a-z]+|the end of [a-z0-9 ]+|the \d+[a-z]*)|(from|until) [a-z0-9]+( \d+)?|at the (end|beginning) of [a-z ]+|next [a-z]+|tomorrow|in (january|february|march|april|may|june|july|august|september|october|november|december|20\d\d|(\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a few|a couple of|some|the (first|second|third|fourth|last|next)) (days?|weeks?|months?|years?|sprints?))|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday|(january|february|march|april|may|june|july|august|september|october|november|december) \d+|the \d+[a-z]*)|(before|after) (the |our |my |that )?[a-z0-9]+( \d+)?|for (\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a few|a couple of|some) (days?|weeks?|months?)|this (week|month|semester|year)|during (the )?[a-z]+)\b/g)],
+            ['roles', 1, v => /\b(responsible for|in charge of|(project )?managers?|developers?|programmers?|designers?|testers?|leaders?|analysts?|scrum master|product owner|coordinator)\b/.test(v) ? 1 : 0],
             ['riesgo', 1, v => /\b(risk|problem|if [a-z]+)/.test(v) ? 1 : 0]],
         pistas: { oraciones: 'escribe al menos 7 oraciones', futuro: 'usa 3 frases con going to o will', tiempo: 'agrega 2 expresiones de tiempo (in week 3, by May 30, from week 2…)', roles: 'di quién hace qué (is responsible for…, will be the developer)', riesgo: 'agrega un riesgo y su solución (Risk: … / If…, we will…)' },
-        errores: [ [/\b(will|won't) to [a-z]+/, m => `Después de ${m[1]} no va «to»: «${m[1]} + verbo».`],
-            [v => { const m = [...v.matchAll(/\b(will|won't|'ll|going to)( not)? ([a-z]+s)\b/g)].find(x => !NO_S.has(x[3]) && !/ss$/.test(x[3])); return m ? `Después de ${m[1]} el verbo va sin -s: «${m[1]} ${m[3].replace(/(sh|ch|x)es$/, '$1').replace(/ies$/, 'y').replace(/s$/, '')}».` : null; }, m => m],
-            [/\b(i|we|you|they|he|she) going to\b/, m => `Falta el verbo be: «${m[1]} ${m[1] === 'i' ? 'am' : ['he', 'she'].includes(m[1]) ? 'is' : 'are'} going to…».`],
-            [/\bgoing to ([a-z]+ing)\b/, m => `Después de going to va el verbo base: no «going to ${m[1]}».`],
+        errores: [ [/(?<!\b(the|his|her|their|our|my|your|a|strong) )\b(will|won't) to [a-z]+/, m => { const w = m[0].split(' ')[0]; return `Después de ${w} no va «to»: «${w} + verbo».`; }],
+            [v => verboConS(v, /\b(will|won't)( not)? ([a-z]+s)\b/g, NO_S) || [...v.matchAll(/('ll|\bgoing to)( not)? ([a-z]+s)\b/g)].find(x => !NO_S.has(x[3]) && !LUGARES.has(x[3]) && !/ss$/.test(x[3])), m => `Después de ${m[1]} el verbo va sin -s: «${m[1]} ${base(m[3])}».`],
+            [sinBe, m => `Falta el verbo be: «${m[1]} ${m[1] === 'i' ? 'am' : ['he', 'she', 'it'].includes(m[1]) ? 'is' : 'are'} going to…».`],
+            [/\bgoing to (?!(?:bring|sing|ring|ping|training|meeting|something|anything|everything)\b)([a-z]+ing)\b/, m => `Después de going to va el verbo base: no «going to ${m[1]}».`],
             [/\bthe (goal|objective|aim) (of [a-z ]+ )?is (build|create|make|develop|design|help|reduce)\b/, m => `Falta «to»: «the ${m[1]} ${m[2] || ''}is to ${m[3]}…».`],
             [/\bresponsible of\b/, 'Se dice «responsible for»: «she is responsible for the design».'],
             [/\bin charge (on|for)\b/, 'Se dice «in charge of»: «he will be in charge of the tests».'],

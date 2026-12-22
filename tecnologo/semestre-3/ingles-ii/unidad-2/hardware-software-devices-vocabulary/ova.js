@@ -272,7 +272,7 @@
                 ['', 'GB / TB', 'gigabyte / terabyte', 'Memoria y almacenamiento: «8 GB of RAM», «1 TB».', 'eight gigabytes. one terabyte.'],
                 ['', 'mAh', 'milliampere-hour', 'Capacidad de la batería: «5,000 mAh».', 'five thousand milliamp hours'],
                 ['', 'inches', 'pulgadas', 'Tamaño de la pantalla: «a 6.5-inch display».', 'a six point five inch display'],
-                ['', 'MP', 'megapixels', 'Calidad de la cámara: «a 50 MP camera».', 'a fifty megapixel camera'],
+                ['', 'MP', 'megapixels', 'Resolución de la cámara: «a 50 MP camera».', 'a fifty megapixel camera'],
                 ['', 'Mbps', 'megabits per second', 'Velocidad de internet: «300 Mbps».', 'three hundred megabits per second']],
             pista: 'Toca para ver el uso',
             juego: { filas: [ ['2.4 GHz', 'p'], ['512 GB SSD', 's'], ['5,000 mAh', 'b'], ['3.6 GHz', 'p'], ['1 TB', 's'], ['4,500 mAh', 'b']],
@@ -296,7 +296,7 @@
         dispositivos: {
             tarjetas: [ ['monitor', 'laptop / desktop', '', 'Computador portátil / de escritorio.<br><b>Personal device</b>', 'laptop. desktop.'],
                 ['smartphone', 'tablet / smartphone', '', 'Dispositivos móviles con pantalla táctil.<br><b>Personal device</b>', 'tablet. smartphone.'],
-                ['router', 'router', '', 'Conecta tus dispositivos a internet.<br><b>Network device</b>', 'router'],
+                ['router', 'router', '', 'Conecta tus dispositivos a internet.<br>«The router connects our classroom in Montería to the internet.»<br><b>Network device</b>', 'The router connects our classroom in Montería to the internet.'],
                 ['server', 'server', '', 'Computador que ofrece servicios a otros: páginas web, datos.<br><b>Network device</b>', 'server']],
             juego: { filas: [ ['router', 'r'], ['smartwatch', 'p'], ['server', 'r'], ['tablet', 'p'], ['switch', 'r'], ['laptop', 'p']],
                 cats: [ ['p', 'Personal device'], ['r', 'Network device']], mal: 'Los dispositivos de red conectan o sirven a otros equipos.' },
@@ -347,16 +347,16 @@
     };
     const ORDEN = {};
 
-    const TERMINOS = /\b(processor|cpu|ram|memory|storage|ssd|hdd|hard disk|display|screen|battery|port|usb-c|usb|hdmi|camera|webcam|graphics card|gpu|keyboard|touchscreen|operating system|browser|ide|code editor|database|antivirus|cloud|spreadsheet|app|application|software|hardware|router|server|laptop|tablet|smartphone|smartwatch|wi-fi|bluetooth|charger|speaker|microphone|interface|update|install|backup|extension|plugin|network)\b/g;
+    const TERMINOS = /\b(processor|cpu|ram|memory|storage|ssd|hdd|hard disk|display|screen|battery|port|usb-c|usb|hdmi|camera|webcam|graphics card|gpu|keyboard|touchscreen|operating system|browser|ide|code editor|database|antivirus|cloud|spreadsheet|app|application|software|hardware|router|server|laptop|tablet|smartphone|smartwatch|wi-?fi|bluetooth|charger|speaker|microphone|interface|update|install|backup|extension|plugin|network|hard drive|motherboard|monitor|mouse|headphone|touch screen|printer|sensor|fingerprint reader|memory card|program|desktop|computer|file|website)s?\b/g;
     const ESCRITURA = {
-        requisitos: [ ['oraciones', 6, v => contarOraciones(v)],
-            ['terminos', 6, v => contarDistintos(v, TERMINOS)],
-            ['datos', 2, v => contarDistintos(v, /\b\d+([.,]\d+)?[ -]?(gb|tb|mb|ghz|mhz|mah|inches|inch|mp|mbps|hours|cores|w)\b/g)],
-            ['funcion', 1, v => /\b(you can use it to|it can [a-z]+|you can [a-z]+|it lets you|it allows you to)\b/.test(v) ? 1 : 0]],
+        requisitos: [ ['oraciones', 6, (v, t) => contarOraciones(t)],
+            ['terminos', 6, v => new Set((v.match(TERMINOS) || []).map(x => x.replace(/s$/, ''))).size],
+            ['datos', 2, v => contarDistintos(v, /\b\d+([.,]\d+)?(([ -]?(gb|tb|mb|kb|gigabytes?|terabytes?|megabytes?|ghz|mhz|hz|gigahertz|mah|inches|inch|cm|mm|mp|megapixels?|pixels|mbps|fps|hours?|minutes|days?|cores?|w|watts?|kg|g|grams|kilos|kilograms|pounds|p|k|bits?)\b)|[ -]?("|%))/g)],
+            ['funcion', 1, v => /\b((i|you|we|they|people|users|students) (can )?(also )?use (it|this [a-z]+|my [a-z]+) (to|for)|(it|i|you|we|they|users|students|this [a-z]+|the [a-z]+|my [a-z]+) can (also )?[a-z]+|(lets|allows|helps) (me|you|us|users|people|students)|(used|useful|good|great|perfect|ideal) (to|for))\b/.test(v) ? 1 : 0]],
         pistas: { oraciones: 'escribe al menos 6 oraciones', terminos: 'usa 6 términos técnicos distintos (processor, storage, battery, browser…)', datos: 'incluye 2 datos con unidad (8 GB, 2.4 GHz, 5,000 mAh)', funcion: 'di para qué sirve (you can use it to…)' },
         errores: [ [/\b(softwares|hardwares|informations|equipments|feedbacks)\b/, m => `«${m[1]}» no lleva -s en inglés: «${m[1].slice(0, -1)}».`],
-            [/\b(a|an) (software|hardware|ram|information)\b/, m => `«${m[2]}» no se cuenta: no uses ${m[1]} (escribe «some ${m[2]}» o «${m[2] === 'ram' ? '8 GB of RAM' : 'a ' + m[2] + ' program'}»).`],
-            [/\ban (usb|user|uni)/, m => `${m[1].toUpperCase()} empieza con sonido /ju/: escribe «a ${m[1] === 'usb' ? 'USB' : m[1]}…».`],
+            [/\b(a|an) (software|hardware|ram|information)(?= (that|which|for|to|with|is|in|of|on|from|because|but|very|called|like)\b| *[.,;:!?)]|$)/, m => `«${m[2] === 'ram' ? 'RAM' : m[2]}» no se cuenta: no uses ${m[1]} (escribe «${({ ram: '8 GB of RAM', software: 'a software program', hardware: 'a piece of hardware', information: 'some information' })[m[2]]}»).`],
+            [/\ban (usb|user|uni(?!n|m|dent))/, m => `${m[1].toUpperCase()} empieza con sonido /ju/: escribe «a ${m[1] === 'usb' ? 'USB' : m[1]}…».`],
             [/\ba (8|11|18|80)\b/, m => `El número ${m[1]} empieza con sonido de vocal (eight, eleven): escribe «an ${m[1]}…».`],
             [/\bmemory ram\b/, 'En inglés se dice «RAM» o «memory», no «memory RAM».'],
             [/\b(\d+) ?gigas?\b/, m => `Escribe la unidad completa: «${m[1]} GB».`],
