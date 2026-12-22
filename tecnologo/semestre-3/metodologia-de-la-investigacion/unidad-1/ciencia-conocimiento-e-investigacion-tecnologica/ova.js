@@ -35,6 +35,42 @@
     }
 
     /* =====================================================
+       COMPROBACIÓN BREVE: aparece al terminar de explorar una
+       lámina y da el descubrimiento cuando se responde bien.
+       p: pregunta · o: opciones · ok: posición de la correcta
+       ===================================================== */
+    const COMPRUEBA = {
+        ruta: { p: 'ya tienes tu problema y quieres saber qué han encontrado otros. ¿En qué unidad lo harás?',
+            o: ['Unidad 1', 'Unidad 2', 'Unidad 3'], ok: 1,
+            bien: '¡Exacto! En la Unidad 2 revisas lo que ya se sabe y escribes el marco teórico y el estado del arte.', mal: 'Pista: busca la unidad cuya pregunta es «¿qué se sabe sobre el problema?».' },
+        semmelweis: { p: '¿qué hizo Semmelweis para pasar de creer a comprobar?',
+            o: ['Comparó las muertes antes y después del lavado de manos', 'Repitió la explicación de siempre', 'Esperó a que sus colegas estuvieran de acuerdo'], ok: 0,
+            bien: '¡Exacto! Cambió una sola práctica, midió el resultado y mostró el dato: eso es evidencia.', mal: 'Pista: vuelve al paso 3. ¿Qué cifras se comparan?' },
+        formas: { p: 'una agrónoma mide la humedad del suelo cada semana y publica sus datos y su método para que otros los revisen. ¿Qué conocimiento produce?',
+            o: ['Cotidiano', 'Técnico', 'Científico'], ok: 2,
+            bien: '¡Exacto! Usa un método, se apoya en datos y otras personas pueden verificarlo.', mal: 'Pista: fíjate en «publica sus datos y su método para que otros los revisen».' },
+        ciclo: { p: 'ya entrevistaste a los usuarios y ahora interpretas sus respuestas para responder tu pregunta. ¿En qué etapa estás?',
+            o: ['Datos', 'Análisis', 'Comunicación'], ok: 1,
+            bien: '¡Exacto! Los datos ya están recogidos: ahora los ordenas y los interpretas.', mal: 'Pista: ya no estás recogiendo respuestas y todavía no las compartes.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (caja.childElementCount) return;               // ya está en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p>${I('circle-help')} <b>Compruébalo:</b> ${c.p}</p><div>${c.o.map((t, i) =>
+            `<button type="button" data-cp="${i}">${t}</button>`).join('')}</div><p class="retro" data-retro="cp-${id}" aria-live="polite"></p></div>`;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const id = b.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.cp === c.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal'); caso.classList.toggle('resuelto', ok);
+        retro(`cp-${id}`, ok, ok ? c.bien : c.mal);
+        if (ok) descubrir(id, b);
+    }
+
+    /* =====================================================
        CONTENIDO · 3.1 La ruta del curso
        ===================================================== */
     const UNIDADES = [
@@ -58,7 +94,7 @@
         $('[data-ruta-temas]').innerHTML = u.temas.map(t => `<li>${t}</li>`).join('');
         const p = $('[data-ruta-producto]'); p.hidden = false; p.innerHTML = `${I('flag')} ${u.producto}`;
         unidadesVistas.add(b.dataset.unidad);
-        if (unidadesVistas.size === UNIDADES.length) descubrir('ruta', b);
+        if (unidadesVistas.size === UNIDADES.length) preguntar('ruta');
     }
 
     /* =====================================================
@@ -74,7 +110,7 @@
             pasoHistoria++;
             const p = pasos[pasoHistoria]; p.hidden = false;
             registrar(gsap.fromTo(p, { y: -40, rotation: -6, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: .5, ease: 'back.out(1.6)', clearProps: 'transform' }));
-            if (pasoHistoria === pasos.length - 1) descubrir('semmelweis', b);
+            if (pasoHistoria === pasos.length - 1) preguntar('semmelweis');
         }
         const ultimo = pasoHistoria === pasos.length - 1;
         $('[data-historia-cuenta]').textContent = `Paso ${pasoHistoria + 1} de ${pasos.length}`;
@@ -104,7 +140,7 @@
         $('[data-forma-texto]').textContent = f.x;
         const e = $('[data-forma-ejemplo]'); e.hidden = false; e.innerHTML = `${I('cloud')} ${f.e}`;
         formasVistas.add(b.dataset.forma);
-        if (formasVistas.size === FORMAS.length) descubrir('formas', b);
+        if (formasVistas.size === FORMAS.length) preguntar('formas');
     }
 
     /* =====================================================
@@ -183,7 +219,7 @@
     function siguienteEtapa(b) {
         etapa = (etapa + 1) % ETAPAS.length;
         pintarEtapa();
-        if (etapa === ETAPAS.length - 1) descubrir('ciclo', b);
+        if (etapa === ETAPAS.length - 1) preguntar('ciclo');
     }
 
     /* =====================================================
@@ -298,6 +334,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.cp !== undefined) return responder(b);
         if (b.dataset.unidad !== undefined) return verUnidad(b);
         if (b.dataset.forma !== undefined) return verForma(b);
         if (b.dataset.tipo !== undefined) return clasificar(b);

@@ -24,9 +24,9 @@
     const palabras = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
     const valor = k => String(textos[k] || '').trim();
     // \b no sirve con letras con tilde (qué, cómo): el fin de palabra se marca con un espacio o el final.
-    const ABIERTA = /^¿?\s*(qu[eé]|c[oó]mo|cu[aá]nt[oa]s?|cu[aá]l(es)?|por\s+qu[eé]|en\s+qu[eé]|de\s+qu[eé]|para\s+qu[eé]|d[oó]nde)(?=[\s,]|$)/i;
-    const CERRADA = /^¿?\s*(es|son|hay|existe|existen|se\s+puede|puede|deber[ií]a|ser[aá]|tiene|tienen|vale)(?=[\s,]|$)/i;
-    const esAbierta = s => ABIERTA.test(s) && !CERRADA.test(s) && /\?\s*$/.test(s);
+    // Acepta una preposición antes del interrogativo («¿Con qué…?», «¿A quiénes…?») y un contexto antes de la pregunta («En Lorica, ¿qué…?»).
+    const ABIERTA = /^¿?\s*((a|ante|bajo|con|contra|de|desde|durante|en|entre|hacia|hasta|para|por|seg[uú]n|sin|sobre|tras)\s+)?(qu[eé]|c[oó]mo|cu[aá]nt[oa]s?|cu[aá]l(es)?|cu[aá]ndo|qui[eé]n(es)?|a?d[oó]nde)(?=[\s,]|$)/i;
+    const esAbierta = s => ABIERTA.test(s.slice(Math.max(0, s.indexOf('¿')))) && /\?\s*$/.test(s);
 
     async function copiar(texto, idRetro) {
         try { await navigator.clipboard.writeText(texto); }
@@ -40,6 +40,39 @@
     }
 
     /* =====================================================
+       COMPROBACIÓN BREVE: aparece al terminar de explorar una
+       lámina y da el descubrimiento cuando se responde bien.
+       p: pregunta · o: opciones · ok: posición de la correcta
+       ===================================================== */
+    const COMPRUEBA = {
+        xy: { p: '¿cuál de estas frases describe un problema y no una solución?',
+            o: ['«Nos hace falta una app de pedidos»', '«Se pierden pedidos porque se anotan en hojas sueltas»', '«Hay que comprar un computador»'], ok: 1,
+            bien: '¡Exacto! Dice qué pasa hoy y por qué. Las otras dos ya proponen qué hacer.', mal: 'Pista: descarta las frases que dicen qué comprar o qué crear.' },
+        porques: { p: '¿por qué la última respuesta es la causa raíz?',
+            o: ['Porque es la número cinco', 'Porque dice quién tiene la culpa', 'Porque se puede actuar sobre ella para que el problema no se repita'], ok: 2,
+            bien: '¡Exacto! No importa el número: importa llegar a una causa que se pueda corregir.', mal: 'Pista: cinco es solo una guía, y la técnica no busca culpables.' },
+        pregunta: { p: '«¿Qué factores causan demoras en los pedidos durante 2027?» ¿Qué le falta?',
+            o: ['El contexto: dónde ocurre', 'El fenómeno: qué se estudia', 'El tiempo: cuándo'], ok: 0,
+            bien: '¡Exacto! Dice qué se estudia y cuándo, pero no en qué negocio o lugar.', mal: 'Pista: busca en la pregunta el qué, el dónde y el cuándo.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (caja.childElementCount) return;               // ya está en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p>${I('circle-help')} <b>Compruébalo:</b> ${c.p}</p><div>${c.o.map((t, i) =>
+            `<button type="button" data-cp="${i}">${t}</button>`).join('')}</div><p class="retro" data-retro="cp-${id}" aria-live="polite"></p></div>`;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const id = b.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.cp === c.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal'); caso.classList.toggle('resuelto', ok);
+        retro(`cp-${id}`, ok, ok ? c.bien : c.mal);
+        if (ok) descubrir(id, b);
+    }
+
+    /* =====================================================
        CONTENIDO · 3.1 El problema XY (historia por pasos)
        ===================================================== */
     let pasoHistoria = 0;
@@ -50,7 +83,7 @@
             pasoHistoria++;
             const p = pasos[pasoHistoria]; p.hidden = false;
             registrar(gsap.fromTo(p, { y: -40, rotation: -6, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: .5, ease: 'back.out(1.6)', clearProps: 'transform' }));
-            if (pasoHistoria === pasos.length - 1) descubrir('xy', b);
+            if (pasoHistoria === pasos.length - 1) preguntar('xy');
         }
         $('[data-historia-cuenta]').textContent = `Paso ${pasoHistoria + 1} de ${pasos.length}`;
         b.innerHTML = pasoHistoria === pasos.length - 1 ? `${I('rotate-ccw')} Ver de nuevo` : `${I('play')} Siguiente paso`;
@@ -64,7 +97,7 @@
         'Se venden primero los nuevos y los viejos quedan atrás.',
         'Al surtir, los productos nuevos se ponen adelante.',
         'Nadie registra la fecha de entrada ni la de vencimiento.',
-        'No hay un control de inventario por fechas: todo se lleva de memoria.'
+        'Las fechas de los productos se llevan de memoria y nadie las revisa.'
     ];
     function siguientePorque(b) {
         const lista = $('[data-porques]');
@@ -81,7 +114,7 @@
         lista.appendChild(li);
         registrar(gsap.fromTo(li, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: .4 }));
         $('[data-porques-cuenta]').textContent = `${n + 1} de 5 porqués`;
-        if (n === PORQUES.length - 1) { descubrir('porques', b); b.innerHTML = `${I('rotate-ccw')} Empezar de nuevo`; }
+        if (n === PORQUES.length - 1) { preguntar('porques'); b.innerHTML = `${I('rotate-ccw')} Empezar de nuevo`; }
     }
 
     /* =====================================================
@@ -162,7 +195,7 @@
         const p = $('[data-preg-texto]'); p.textContent = m.t;
         registrar(gsap.fromTo(p, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4 }));
         $('[data-preg-cuenta]').textContent = `${mejora} de 3 mejoras`;
-        if (mejora === MEJORAS.length) { descubrir('pregunta', b); b.innerHTML = `${I('rotate-ccw')} Ver de nuevo`; }
+        if (mejora === MEJORAS.length) { preguntar('pregunta'); b.innerHTML = `${I('rotate-ccw')} Ver de nuevo`; }
     }
 
     /* =====================================================
@@ -187,7 +220,7 @@
         const q = valor('m2_pregunta');
         return [
             ['Identificaste los tres criterios que incumple', textos.m2_criterios === true],
-            ['Tu pregunta es abierta (empieza por qué, cómo, cuáles…)', esAbierta(q)],
+            ['Tu pregunta es abierta (empieza por qué, cómo, cuáles, con qué frecuencia…)', esAbierta(q)],
             ['Menciona el contexto: la cooperativa', /cooperativa/i.test(q)],
             ['Indica el tiempo (un año, un semestre…)', /(20\d\d|durante|semestre|año|mes)/i.test(q)],
             ['Es precisa (12 palabras o más) y no parte de la solución', palabras(q) >= 12 && !/buena idea|hacer una (app|aplicaci)/i.test(q)]
@@ -203,18 +236,23 @@
     /* =====================================================
        ACTIVIDADES · Misión 3: Avance 3 de la bitácora
        ===================================================== */
-    const FALTA_DE = /^\s*(la\s+)?(falta|ausencia|carencia)\s+de\b|^\s*no\s+(hay|tiene[n]?|existe[n]?)\s+(un|una)\s+(app|aplicaci|software|sistema|p[aá]gina|plataforma)/i;
+    // Detecta en toda la frase la falta de una solución: «No tenemos una app», «La cooperativa no cuenta con un sistema»…
+    const SOLUCION = '(ning[uú]n[a]?\\s+|un[a]?\\s+)?(apps?|aplicaci[oó]n(es)?|software|sistemas?|p[aá]ginas?|plataformas?|programas?|sitios?\\s+web)(?=[\\s,.;:]|$)';
+    const FALTA_DE = new RegExp('^\\s*(la\\s+)?(falta|ausencia|carencia)\\s+de(?=\\s)'
+        + '|(^|\\s)(falta|ausencia|carencia)\\s+de\\s+' + SOLUCION
+        + '|(^|\\s)no\\s+(hay|existen?|tienen?|tenemos|cuentan?\\s+con|contamos\\s+con|disponen?\\s+de|disponemos\\s+de)\\s+' + SOLUCION
+        + '|(^|\\s)(faltan?|necesitan?|necesitamos|requieren?|requerimos)\\s+' + SOLUCION, 'i');
     function revisarBitacora() {
         const desc = palabras(valor('descripcion'));
         const especificas = ['pe1', 'pe2', 'pe3', 'pe4'].filter(k => palabras(valor(k)) >= 4).length;
         return [
             ['Árbol: problema central, 3 causas y 3 efectos', ['problema', 'c1', 'c2', 'c3', 'e1', 'e2', 'e3'].every(k => palabras(valor(k)) >= 3)],
-            ['El problema no es «la falta de» una solución', !!valor('problema') && !FALTA_DE.test(valor('problema'))],
+            ['El problema no es la falta de una solución (una app, un sistema…)', !!valor('problema') && !FALTA_DE.test(valor('problema'))],
             ['Marcaste al menos una causa que atendería el software', ['sw1', 'sw2', 'sw3'].some(k => textos[k] === true)],
             ['Dos datos con cifra y su fuente', [1, 2].every(i => /\d/.test(valor('dato' + i)) && palabras(valor('fuente' + i)) >= 2)],
             [`Descripción entre 300 y 500 palabras (llevas ${desc})`, desc >= 300 && desc <= 500],
             ['Delimitación en las 4 dimensiones', ['d_esp', 'd_tem', 'd_pob', 'd_tema'].every(k => palabras(valor(k)) >= 2)],
-            ['Pregunta general abierta, con signos de interrogación', esAbierta(valor('pg'))],
+            ['Pregunta general abierta (¿Qué…?, ¿Cómo…?, ¿Con qué frecuencia…?, ¿A quiénes…?), con signos de interrogación', esAbierta(valor('pg'))],
             [`Entre 2 y 4 preguntas específicas (llevas ${especificas})`, especificas >= 2 && especificas <= 4]
         ];
     }
@@ -280,6 +318,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.cp !== undefined) return responder(b);
         if (b.dataset.arbol !== undefined) return ubicarTarjeta(b);
         if (b.dataset.tipo !== undefined) return clasificarFuente(b);
         if (b.dataset.orden !== undefined) return ponerBloque(b);

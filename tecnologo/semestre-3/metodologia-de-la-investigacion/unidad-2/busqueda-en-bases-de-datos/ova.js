@@ -36,7 +36,7 @@
         retro(idRetro, true, `${I('copy')} ${msg || 'Texto copiado. Pégalo en tu bitácora o en el aula virtual.'}`);
     }
 
-    /* Ficha que se llena al tocar botones de un grupo; da un descubrimiento al verlos todos */
+    /* Ficha que se llena al tocar botones de un grupo; al verlos todos aparece la comprobación */
     function grupoFichas(datos, idDesc, pintar) {
         const vistos = new Set();
         return b => {
@@ -45,15 +45,48 @@
             b.classList.add('vista');
             pintar(datos[k]);
             vistos.add(k);
-            if (vistos.size === datos.length) descubrir(idDesc, b);
+            if (vistos.size === datos.length) preguntar(idDesc);
         };
+    }
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: aparece al terminar de explorar una
+       lámina y da el descubrimiento cuando se responde bien.
+       p: pregunta · o: opciones · ok: posición de la correcta
+       ===================================================== */
+    const COMPRUEBA = {
+        ruta2: { p: 'ya elegiste tus artículos y ahora los resumes en una matriz. ¿En qué paso estás?',
+            o: ['Buscar', 'Revisar', 'Citar'], ok: 1,
+            bien: '¡Exacto! Al revisar seleccionas, resumes y comparas lo que encontraste.', mal: 'Pista: ya no buscas y todavía no escribes las referencias.' },
+        buscadores: { p: '¿qué te ayuda a reconocer una fuente académica entre los resultados?',
+            o: ['Los autores con su universidad y el DOI', 'Las estrellas y las descargas', 'Que salga de primera'], ok: 0,
+            bien: '¡Exacto! Esos datos permiten saber quién responde por el contenido y encontrarlo de nuevo.', mal: 'Pista: compara las dos pestañas. ¿Qué datos aparecen solo en la base académica?' },
+        unicordoba: { p: 'estás en tu casa y quieres entrar a Scopus. ¿Qué necesitas?',
+            o: ['Pagar una suscripción', 'Ir al campus', 'Tu usuario y contraseña institucionales'], ok: 2,
+            bien: '¡Exacto! Entras por la página de la Biblioteca y funciona también fuera del campus.', mal: 'Pista: Scopus es una base institucional. Mira el último paso de «¿Cómo entro desde casa?».' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (caja.childElementCount) return;               // ya está en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p>${I('circle-help')} <b>Compruébalo:</b> ${c.p}</p><div>${c.o.map((t, i) =>
+            `<button type="button" data-cp="${i}">${t}</button>`).join('')}</div><p class="retro" data-retro="cp-${id}" aria-live="polite"></p></div>`;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const id = b.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.cp === c.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal'); caso.classList.toggle('resuelto', ok);
+        retro(`cp-${id}`, ok, ok ? c.bien : c.mal);
+        if (ok) descubrir(id, b);
     }
 
     /* =====================================================
        CONTENIDO · 3.1 La ruta de la Unidad 2
        ===================================================== */
     const PASOS_U2 = [
-        { c: 'Tema 1 · Esta guía', t: 'Buscar en las fuentes correctas', x: 'Palabras clave, ecuaciones y bases de datos. Producto: el registro de búsqueda y tus fuentes.' },
+        { c: 'Tema 1 · Estás aquí', t: 'Buscar en las fuentes correctas', x: 'Palabras clave, ecuaciones y bases de datos. Producto: el registro de búsqueda y tus fuentes.' },
         { c: 'Tema 2', t: 'Revisar y sintetizar', x: 'Seleccionas los estudios, los resumes en una matriz y escribes el estado del arte.' },
         { c: 'Tema 3', t: 'Citar correctamente', x: 'Normas APA, gestores bibliográficos y cómo evitar el plagio.' },
         { c: 'Tema 4', t: 'Actuar con ética', x: 'Consentimiento, datos personales, licencias y uso responsable de la inteligencia artificial.' }
@@ -102,7 +135,7 @@
         pintarVista(k);
         gsap.from($$('[data-resultados] li'), { y: 14, opacity: 0, duration: .3, stagger: .06 });
         vistasVistas.add(k);
-        if (vistasVistas.size === 2) descubrir('buscadores', b);
+        if (vistasVistas.size === 2) preguntar('buscadores');
     }
 
     /* =====================================================
@@ -117,7 +150,7 @@
         ['eLibro', 'inst', 'Libros académicos en español.'],
         ['Google Académico', 'abierta', 'Búsqueda inicial amplia: verifica la calidad de cada resultado.'],
         ['Semantic Scholar', 'abierta', 'Buscador académico con inteligencia artificial.'],
-        ['arXiv', 'abierta', 'Preprints de computación, matemáticas y física.'],
+        ['arXiv', 'abierta', 'Preprints (aún sin revisión por pares) de computación, matemáticas y física: verifica su calidad.'],
         ['SciELO', 'abierta', 'Revistas iberoamericanas de acceso abierto.'],
         ['Redalyc', 'abierta', 'Revistas científicas de América Latina.'],
         ['Dialnet', 'abierta', 'Artículos y tesis en español.']
@@ -130,7 +163,7 @@
             .map(([n, t, d]) => `<div class="base ${t}"><b>${I(t === 'inst' ? 'lock' : 'globe')} ${n}</b><span>${d}</span></div>`).join('');
     }
     function revisarDescUnicordoba(b) {
-        if (filtrosUsados.has('inst') && filtrosUsados.has('abierta') && accesoVisto.v) descubrir('unicordoba', b);
+        if (filtrosUsados.has('inst') && filtrosUsados.has('abierta') && accesoVisto.v) preguntar('unicordoba');
     }
     function pasosAcceso(b) {
         const ol = $('[data-pasos-acceso]'); ol.hidden = !ol.hidden;
@@ -246,18 +279,18 @@
             <td><input type="number" min="0" data-b="r${n}r" aria-label="Búsqueda ${n}: resultados"></td>
             <td><input type="number" min="0" data-b="r${n}s" aria-label="Búsqueda ${n}: elegidos"></td></tr>`).join('');
     }
-    const usaOperadores = s => /\b(AND|OR)\b/.test(s);
+    const usaOperadores = s => /\bAND\b/.test(s) && /\bOR\b/.test(s);
     function revisarBitacora() {
         const conceptos = [1, 2, 3].filter(n => valor(`k${n}es`) && valor(`k${n}en`) && valor(`k${n}sin`).split(',').filter(x => x.trim()).length >= 1).length;
         const filas = FILAS_REG.filter(n => valor(`r${n}b`) && palabras(valor(`r${n}e`)) >= 2 && valor(`r${n}r`) !== '');
         const bases = new Set(filas.map(n => valor(`r${n}b`)));
-        const biblioteca = [...bases].filter(b => !['Google Académico', 'Otra'].includes(b)).length;
+        const otrasBases = [...bases].filter(b => !['Google Académico', 'Otra'].includes(b)).length;
         const fuentes = valor('fuentes').split('\n').filter(l => palabras(l) >= 3).length;
         return [
             [`Al menos 2 conceptos con su traducción y sinónimos (llevas ${conceptos})`, conceptos >= 2],
             ['Una ecuación en inglés y otra en español, con AND y OR', usaOperadores(valor('eq_en')) && usaOperadores(valor('eq_es')) && valor('eq_en') !== valor('eq_es')],
             [`Registro con al menos 3 búsquedas completas (llevas ${filas.length})`, filas.length >= 3],
-            ['Buscaste en Google Académico y en 2 bases de la Biblioteca', bases.has('Google Académico') && biblioteca >= 2],
+            ['Buscaste en Google Académico y en otras 2 bases académicas', bases.has('Google Académico') && otrasBases >= 2],
             [`Entre 10 y 15 fuentes seleccionadas (llevas ${fuentes})`, fuentes >= 10 && fuentes <= 15],
             ['Evaluaste cada fuente con los cinco criterios', textos.evaluadas === true]
         ];
@@ -319,6 +352,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.cp !== undefined) return responder(b);
         if (b.dataset.pasoU2 !== undefined) return verPasoU2(b);
         if (b.dataset.tipo !== undefined) return clasificar(b);
         if (b.dataset.vista !== undefined) return verVista(b);

@@ -37,15 +37,15 @@
         retro(idRetro, true, `${I('copy')} ${msg || 'Texto copiado. Pégalo en tu bitácora o en el aula virtual.'}`);
     }
 
-    /* Ficha que se llena al tocar botones de un grupo; da un descubrimiento al verlos todos */
-    function grupoFichas(datos, attr, campos, idDesc) {
+    /* Ficha que se llena al tocar botones de un grupo; muestra la comprobación al verlos todos */
+    function grupoFichas(datos, attr, campos, idGrupo) {
         const vistos = new Set();
         return b => {
             const k = +b.dataset[attr], d = datos[k];
             $$(`[data-${attr}]`).forEach(x => x.classList.toggle('activa', x === b)); b.classList.add('vista');
             $(`[data-${campos}-capa]`).textContent = d.c; $(`[data-${campos}-titulo]`).textContent = d.t; $(`[data-${campos}-texto]`).textContent = d.x;
             vistos.add(k);
-            if (vistos.size === datos.length) descubrir(idDesc, b);
+            if (vistos.size === datos.length) comprobar(idGrupo);
         };
     }
 
@@ -53,7 +53,7 @@
        CONTENIDO · 3.1 La ruta de la Unidad 3
        ===================================================== */
     const verTema = grupoFichas([
-        { c: 'Tema 1 · Esta guía', t: 'Tipo y diseño', x: 'Alcance del estudio; diseños cuantitativos, cualitativos y mixtos; variables y categorías. Producto: el apartado «Tipo y diseño de la investigación».' },
+        { c: 'Tema 1 · Este tema', t: 'Tipo y diseño', x: 'Alcance del estudio; diseños cuantitativos, cualitativos y mixtos; variables y categorías. Producto: el apartado «Tipo y diseño de la investigación».' },
         { c: 'Tema 2', t: 'Participantes', x: 'Población y muestra, tipos de muestreo y tamaño de la muestra.' },
         { c: 'Tema 3', t: 'Datos', x: 'Técnicas de recolección, diseño de instrumentos, validez y confiabilidad.' },
         { c: 'Tema 4', t: 'Propuesta', x: 'Estructura del documento, cronograma y presupuesto, y sustentación ante el grupo.' }
@@ -70,16 +70,28 @@
     ];
     function verAlcance(b) {
         $$('[data-alcance]').forEach(x => x.classList.toggle('activa', x === b)); b.classList.add('vista');
-        $('[data-alcance-texto]').innerHTML = ALCANCES[+b.dataset.alcance] + '<br><small>Un mismo estudio puede combinar alcances: en el caso, el diagnóstico es descriptivo, las causas son exploratorias y la validación del prototipo es explicativa.</small>';
+        $('[data-alcance-texto]').innerHTML = ALCANCES[+b.dataset.alcance] + '<br><small>Un mismo estudio puede combinar alcances: en el caso, el diagnóstico es descriptivo, las causas son exploratorias y la validación del prototipo tiene intención explicativa, aunque su preexperimento solo da indicios de la causa.</small>';
     }
 
     /* =====================================================
        CONTENIDO · grupos de casos (alcances, cuanti, variables)
        ===================================================== */
     const GRUPOS = {
+        ruta3: {
+            bien: ['¡Bien! En el Tema 2 defines la población, el muestreo y el tamaño de la muestra.', '¡Bien! En el Tema 3 diseñas el cuestionario y revisas su validez.'],
+            pista: 'Pista: ¿se trata de con quiénes o de con qué instrumentos? Vuelve a tocar los temas.'
+        },
+        cuali: {
+            bien: ['¡Bien! Etnográfico: describe un grupo desde adentro, con inmersión prolongada.', '¡Bien! Investigación-acción: transforma la realidad con los participantes, por ciclos.'],
+            pista: 'Pista: ¿se describe a un grupo conviviendo con él o se cambia algo junto con los participantes?'
+        },
+        dsr: {
+            bien: ['¡Bien! Lo que la app debe lograr son los objetivos de la solución: sus requisitos.', '¡Bien! Evaluar es medir si funciona; demostrar es usarla en un contexto real.'],
+            pista: 'Pista: ¿el equipo define, construye, usa o mide? Vuelve a tocar las actividades.'
+        },
         alcances: {
-            bien: ['¡Bien! Descriptivo: caracteriza un perfil.', '¡Bien! Correlacional: relaciona dos variables.', '¡Bien! Explicativo: busca un efecto causal.'],
-            pista: 'Pista: ¿caracteriza, relaciona dos variables o busca un efecto?'
+            bien: ['¡Bien! Descriptivo: caracteriza un perfil.', '¡Bien! Correlacional: relaciona dos variables.', '¡Bien! Explicativo: busca un efecto causal.', '¡Bien! Exploratorio: abre camino en un tema poco estudiado.'],
+            pista: 'Pista: ¿el tema es casi desconocido, se caracteriza, se relacionan dos variables o se busca un efecto?'
         },
         cuanti: {
             bien: ['¡Bien! Preexperimento: un solo grupo, antes y después.', '¡Bien! Cuasiexperimento: grupos ya formados, uno con la app y otro sin ella.', '¡Bien! Transversal: una sola medición, sin intervenir.', '¡Bien! Longitudinal: varias mediciones en el tiempo, sin intervenir.'],
@@ -90,6 +102,11 @@
             pista: 'Pista: ¿es la causa, el efecto o algo que podría influir en el resultado?'
         }
     };
+    /* Tras explorar aparece una pregunta breve: el descubrimiento se gana al responderla bien */
+    function comprobar(g) {
+        const c = $(`[data-grupo="${g}"]`);
+        if (c.hidden) { c.hidden = false; gsap.from(c, { y: 10, opacity: 0, duration: .35 }); }
+    }
     function elegir(b) {
         const caso = b.closest('.m3-caso'), grupo = b.closest('[data-grupo]'), g = grupo.dataset.grupo;
         if (caso.classList.contains('resuelto')) return;
@@ -105,7 +122,7 @@
        ===================================================== */
     function abrirDiseno(b) {
         if (b.classList.toggle('abierta')) b.classList.add('vista');   // «vista» queda aunque se vuelva a cerrar
-        if ($$('[data-diseno].vista').length === $$('[data-diseno]').length) descubrir('cuali', b);
+        if ($$('[data-diseno].vista').length === $$('[data-diseno]').length) comprobar('cuali');
     }
 
     /* =====================================================
@@ -124,7 +141,8 @@
        ACTIVIDADES · Misión 2: operacionalizar una variable
        ===================================================== */
     const MEDIBLE = /(%|porcentaje|n\.?\s?º|n[uú]mero|cantidad|tiempo|segundo|minuto|puntaje|promedio|frecuencia|escala|tasa|índice|indice|\d)/i;
-    const CITA = /\([^()]*[A-Za-zÁÉÍÓÚáéíóúÑñ][^()]*\b(19|20)\d{2}[a-z]?\)|[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúÑñ-]+(?: et al\.)? \((19|20)\d{2}\)/;
+    /* (Autor, 2018), (Autor, 2018, p. 125), Autor (2018) o Autor (2018, pp. 12–13) */
+    const CITA = /\([^()]*[A-Za-zÁÉÍÓÚáéíóúÑñ][^()]*\b(19|20)\d{2}[a-z]?(,\s*(pp?|párrs?)\.\s*\d[\d\s,–-]*)?\)|[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúÑñ-]+(?: et al\.)? \((19|20)\d{2}[a-z]?(,\s*(pp?|párrs?)\.\s*\d[\d\s,–-]*)?\)/;
     function pintarFila() {
         const v = valor('op_var') || 'Variable', d = valor('op_def') || 'Definición';
         const filas = [1, 2].map(n => [valor(`op_d${n}`) || `Dimensión ${n}`, valor(`op_i${n}`) || 'Indicador', valor(`op_n${n}`) || 'Instrumento']);
@@ -201,13 +219,13 @@
     const QUIZ = [
         { pregunta: '¿Qué diferencia hay entre un estudio descriptivo y uno correlacional?',
           opciones: ['El descriptivo mide y caracteriza; el correlacional relaciona dos o más variables', 'El descriptivo busca causas; el correlacional describe', 'Son lo mismo', 'El correlacional solo usa entrevistas'],
-          correcta: 0, bien: 'Exacto.', mal: 'Pista: uno caracteriza y el otro relaciona.', objetivo: 'o1' },
+          correcta: 0, bien: 'Exacto: caracterizar es describir; relacionar dos o más variables es correlacional.', mal: 'Pista: uno caracteriza y el otro relaciona.', objetivo: 'o1' },
         { pregunta: 'El objetivo «Evaluar el efecto de la app sobre los errores de registro» tiene un alcance…',
           opciones: ['Explicativo', 'Exploratorio', 'Descriptivo', 'Correlacional'],
           correcta: 0, bien: '¡Bien! Busca un efecto causal.', mal: 'Pista: «efecto» apunta a causas y efectos.', objetivo: 'o1' },
         { pregunta: '¿Qué distingue un preexperimento de un cuasiexperimento?',
           opciones: ['El preexperimento usa un solo grupo con medición antes y después; el cuasiexperimento compara grupos ya formados', 'El preexperimento asigna al azar', 'El cuasiexperimento no interviene', 'No hay diferencia'],
-          correcta: 0, bien: 'Exacto.', mal: 'Pista: piensa en cuántos grupos hay.', objetivo: 'o2' },
+          correcta: 0, bien: 'Exacto: sin un grupo de comparación, el preexperimento da indicios del efecto, pero no lo demuestra.', mal: 'Pista: piensa en cuántos grupos hay.', objetivo: 'o2' },
         { pregunta: '¿Qué produce una investigación en ciencia del diseño?',
           opciones: ['Un artefacto evaluado que resuelve un problema, por ejemplo un prototipo de software', 'Solo una encuesta', 'Una teoría sin aplicación', 'Una lista de referencias'],
           correcta: 0, bien: '¡Correcto! Crea y evalúa un artefacto.', mal: 'Pista: recuerda las actividades «diseñar y desarrollar» y «evaluar».', objetivo: 'o2' },

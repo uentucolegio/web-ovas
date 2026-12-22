@@ -52,6 +52,28 @@
             },
             pista: 'Pista: revisa los autores, el año, la página y dónde van los paréntesis.'
         },
+        autores: {
+            bien: {
+                0: '¡Correcto! Tres autores: el primero y et al. En la narrativa, solo el año va entre paréntesis.',
+                1: '¡Correcto! Autor institucional: el nombre completo de la entidad y el año, dentro del paréntesis.'
+            },
+            pista: 'Pista: mira cuántos autores hay y qué parte de la cita va entre paréntesis.'
+        },
+        modelos: {
+            bien: {
+                0: '¡Correcto! Página web: trae el nombre del sitio y la URL, sin editorial ni volumen.',
+                1: '¡Correcto! Libro: el título va en cursiva y la fuente es la editorial.',
+                2: '¡Correcto! Artículo: la fuente es la revista, con su volumen, número y páginas.'
+            },
+            pista: 'Pista: mira la fuente, al final: ¿editorial, revista con volumen o sitio con URL?'
+        },
+        zotero: {
+            bien: {
+                0: '¡Exacto! En «Anotar» también revisas los metadatos: si falta el año allí, falta en la referencia.',
+                1: '¡Exacto! En «Citar» insertas la cita desde la pestaña de Zotero en Word.'
+            },
+            pista: 'Pista: vuelve a tocar los pasos y busca dónde se revisan los metadatos y dónde se usa Word.'
+        },
         plagio: {
             bien: {
                 0: '¡Exacto! Copia directa: texto pegado sin comillas ni cita.',
@@ -63,6 +85,11 @@
             pista: 'Pista: ¿se copió el texto, se mezcló, faltó la cita, se reutilizó o lo escribió otra herramienta?'
         }
     };
+    /* Tras explorar aparece una pregunta breve: el descubrimiento se gana al responderla bien */
+    function comprobar(g) {
+        const c = $(`[data-grupo="${g}"]`);
+        if (c.hidden) { c.hidden = false; gsap.from(c, { y: 10, opacity: 0, duration: .35 }); }
+    }
     function elegir(b) {
         const caso = b.closest('.m3-caso'), grupo = b.closest('[data-grupo]'), g = grupo.dataset.grupo;
         if (caso.classList.contains('resuelto')) return;
@@ -72,7 +99,7 @@
             b.classList.add('ok'); caso.classList.add('resuelto');
             const m = GRUPOS[g].bien; retro(g, true, g === 'cuando' ? m[b.dataset.elige] : m[i]);   // «cuando» responde por opción; los demás, por caso
         } else { b.classList.add('mal'); retro(g, false, GRUPOS[g].pista); }
-        if ($$('.m3-caso.resuelto', grupo).length === $$('.m3-caso', grupo).length) descubrir(g, b);
+        if ($$('.m3-caso.resuelto', grupo).length === $$('.m3-caso', grupo).length && g !== 'modelos') descubrir(g, b);   // «modelos» es práctica sin XP
     }
 
     /* =====================================================
@@ -98,7 +125,7 @@
         pintarCita();
         gsap.from($('[data-cita-generada]'), { scale: .96, opacity: .3, duration: .25 });
         combos.add(`a${autores}`); combos.add(`e${estilo}`);
-        if (['a0', 'a1', 'a2', 'a3', 'ep', 'en'].every(k => combos.has(k))) descubrir('autores', b);
+        if (['a0', 'a1', 'a2', 'a3', 'ep', 'en'].every(k => combos.has(k))) comprobar('autores');
     }
 
     /* =====================================================
@@ -143,7 +170,7 @@
         b.classList.add('vista');
         $('[data-z-capa]').textContent = p.c; $('[data-z-titulo]').textContent = p.t; $('[data-z-texto]').textContent = p.x;
         zVistos.add(k);
-        if (zVistos.size === ZPASOS.length) descubrir('zotero', b);
+        if (zVistos.size === ZPASOS.length) comprobar('zotero');
     }
 
     /* =====================================================
@@ -181,7 +208,7 @@
         barra.style.width = `${nivel}%`;
         barra.className = nivel > 50 ? 'alto' : nivel > 30 ? 'medio' : 'bajo';
         $('[data-similitud]').textContent = !t ? 'Escribe tu parafraseo para medirlo.'
-            : `${s.pct} % de palabras compartidas · ${s.copiadas} ${s.copiadas === 1 ? 'frase copiada' : 'frases copiadas'} de 4 palabras. ${nivel > 50 ? 'Se parece demasiado: cierra la fuente y vuelve a escribir.' : 'Buen parafraseo: la idea es la misma, las palabras son tuyas.'}`;
+            : `${s.pct} % de palabras compartidas · ${s.copiadas} ${s.copiadas === 1 ? 'frase copiada' : 'frases copiadas'} de 4 palabras. ${nivel > 50 ? 'Se parece demasiado: cierra la fuente y vuelve a escribir.' : palabras(t) < 15 || s.copiadas ? 'Vas bien: revisa la lista.' : 'Buen parafraseo: la idea es la misma, las palabras son tuyas.'}`;
         $('[data-chequeo-m2]').innerHTML = lista.map(([x, ok]) => `<li class="${ok ? 'ok' : ''}">${I(ok ? 'circle-check' : 'minus')} ${x}</li>`).join('');
         if (lista.every(([, ok]) => ok) && completarMision('m2', 'parafraseador', 30, origen || $('[data-chequeo-m2]')))
             retro('m2', true, '¡Misión completada! Así se parafrasea: misma idea, palabras y estructura propias, y la cita del autor.');
@@ -190,14 +217,32 @@
     /* =====================================================
        ACTIVIDADES · Misión 3: Avance 7
        ===================================================== */
-    const AUTOR_REF = /^([A-ZÁÉÍÓÚÑ][^,()]*,\s*[A-ZÁÉÍÓÚÑ]\.|[A-ZÁÉÍÓÚÑ][^()]*\.\s*\()/;
-    const ANIO_REF = /\(((19|20)\d{2}[a-z]?|s\.\s?f\.)(,[^)]*)?\)\./;
+    /* «Apellido, A.» (con partícula en minúscula si la tiene: van Dijk, d'Angelo) o una entidad: «Universidad de Córdoba. (» */
+    const AUTOR_REF = /^((?:\p{Ll}{1,4}(?:\s+|['’-]))*\p{Lu}[^,()]*,\s*\p{Lu}\p{L}?\.|\p{Lu}[^()]*\.\s*\(|\d?\p{L}[^(),]*\.\s*\()/u;
+    const ANIO_REF = /\(((?:1[5-9]|20)\d{2}[a-z]?|(?:s\.\s?f\.|n\.\s?d\.)(?:-[a-z])?|en prensa|in press)(,[^)]*)?\)\./i;
+    /* Orden APA 7: autor por autor (el autor solo va antes que con coautores) y, si son los mismos, por año */
+    function claveRef(l) {
+        const f = l.match(ANIO_REF), dato = f ? f[1].toLowerCase() : '';
+        const autores = (f ? l.slice(0, f.index) : l).replace(/\([^)]*\)/g, ' ').split(/,|;|&|\s+y\s+/).map(x => x.replace(/[^\p{L}\d]/gu, '').toLowerCase()).filter(Boolean);
+        const anio = /^\d/.test(dato) ? parseInt(dato, 10) : /^[sn]/.test(dato) ? 0 : 9999;   // sin fecha, primero; en prensa, al final
+        return { autores, anio, letra: (dato.match(/^(?:\d{4}|[sn]\.\s?[fd]\.-)([a-z])$/) || [])[1] || '' };
+    }
+    function compararRefs(a, b, texto) {
+        for (let i = 0; i < Math.min(a.autores.length, b.autores.length); i++) {
+            const c = texto(a.autores[i], b.autores[i]);
+            if (c) return c;
+        }
+        return a.autores.length - b.autores.length || a.anio - b.anio || (a.letra && b.letra ? a.letra.localeCompare(b.letra) : 0);
+    }
+    /* La ñ se acepta después de la n (español) o junto a ella (como ordenan algunos gestores) */
+    const fueraDeOrden = (a, b) => compararRefs(a, b, (x, y) => x.localeCompare(y, 'es', { sensitivity: 'base' })) > 0
+        && compararRefs(a, b, (x, y) => sinTildes(x).localeCompare(sinTildes(y), 'en')) > 0;
     function lineasRefs() { return valor('refs').split('\n').map(l => l.trim()).filter(l => palabras(l) >= 3); }
     function revisarRefs() {
         const ls = lineasRefs();
         const malas = ls.map((l, i) => (AUTOR_REF.test(l) && ANIO_REF.test(l) ? 0 : i + 1)).filter(Boolean);
-        const claves = ls.map(l => sinTildes(l).replace(/[^a-z ]/g, ''));
-        const desorden = claves.findIndex((c, i) => i > 0 && claves[i - 1].localeCompare(c, 'es') > 0);
+        const claves = ls.map(claveRef);
+        const desorden = claves.findIndex((c, i) => i > 0 && fueraDeOrden(claves[i - 1], c));
         return { n: ls.length, buenas: ls.length - malas.length, malas, alfabetico: ls.length > 1 && desorden === -1, desorden: desorden + 1 };
     }
     function pintarRefs() {
@@ -206,7 +251,7 @@
         $('[data-refs-estado]').innerHTML = [
             [`${r.n} referencias pegadas, ${r.buenas} con el formato autor, (año).`, r.n > 0 && r.malas.length === 0],
             [r.malas.length ? `Revisa ${r.malas.length === 1 ? 'la línea' : 'las líneas'} ${r.malas.slice(0, 6).join(', ')}: falta «Apellido, A.» o «(año).»` : 'Todas las líneas empiezan con el autor y tienen (año).', r.n > 0 && r.malas.length === 0],
-            [r.alfabetico ? 'Están en orden alfabético.' : r.n > 1 ? `El orden alfabético se rompe en la línea ${r.desorden}.` : 'Orden alfabético: pega al menos dos referencias.', r.alfabetico]
+            [r.alfabetico ? 'Están en orden alfabético.' : r.n > 1 ? `El orden se rompe en la línea ${r.desorden}: va por autor y, si es el mismo, por año.` : 'Orden alfabético: pega al menos dos referencias.', r.alfabetico]
         ].map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${I(ok ? 'circle-check' : 'minus')} ${t}</li>`).join('');
     }
     /* Apellidos citados en el borrador: (Pérez, 2021; Gómez et al., 2020), Ruiz y Díaz (2019) */
@@ -216,7 +261,7 @@
             const autor = parte.replace(/como se cit[oó] en/i, '').split(',')[0].replace(/\bet al\.?/i, '').split(/\s+y\s+|\s*&\s*/)[0].trim();
             if (/[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}/.test(autor) && !/^p\.?\s*\d/.test(autor)) s.add(autor.split(/\s+/)[0]);
         }));
-        (t.match(/([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúÑñ-]{2,})(?: et al\.)? \((19|20)\d{2}[a-z]?\)/g) || []).forEach(m => s.add(m.split(/\s+/)[0]));
+        (t.match(/([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúÑñ-]{2,})(?: et al\.)? \((19|20)\d{2}[a-z]?(?:,[^()]*)?\)/g) || []).forEach(m => s.add(m.split(/\s+/)[0]));
         return [...s];
     }
     function revisarBitacora() {
@@ -263,7 +308,7 @@
     });
 
     /* =====================================================
-       EVALUACIÓN: 8 preguntas, dos por objetivo
+       EVALUACIÓN: 9 preguntas, al menos dos por objetivo
        ===================================================== */
     const QUIZ = [
         { pregunta: '¿Cuándo una cita textual se presenta en un bloque aparte?',
@@ -278,6 +323,9 @@
         { pregunta: 'En la referencia de un artículo de revista, ¿qué va en cursiva?',
           opciones: ['El nombre de la revista y el volumen', 'El título del artículo', 'Los apellidos de los autores', 'El DOI'],
           correcta: 0, bien: '¡Bien! El título del artículo va sin cursiva.', mal: 'Pista: recuerda la referencia de Davis (1989): MIS Quarterly, 13.', objetivo: 'o2' },
+        { pregunta: '¿Cuál es la referencia correcta de un libro?',
+          opciones: ['Ruiz, M. (2019). Costos de la finca lechera (2.ª ed.). Editorial del Sinú.', 'Ruiz, M. (2019). Costos de la finca lechera. Editorial del Sinú, 8(2), 15–29.', 'Costos de la finca lechera. Ruiz, M. (2019). Editorial del Sinú.', 'Ruiz, M. Costos de la finca lechera (2.ª ed.). Editorial del Sinú, 2019.'],
+          correcta: 0, bien: '¡Correcto! Autor, año, título con su edición y editorial. En tu documento, el título del libro va en cursiva.', mal: 'Pista: autor, fecha, título y fuente; el volumen y las páginas son de los artículos.', objetivo: 'o2' },
         { pregunta: '¿Cuáles son dos ventajas de usar un gestor bibliográfico?',
           opciones: ['Organiza tus fuentes y genera citas y referencias automáticamente', 'Escribe el marco teórico y evita leer los artículos', 'Traduce los artículos y los resume', 'Aumenta el número de páginas del documento'],
           correcta: 0, bien: 'Exacto: evita errores de formato y ahorra horas de trabajo.', mal: 'Pista: piensa en el ciclo capturar, organizar, anotar, citar y generar.', objetivo: 'o3' },
