@@ -109,7 +109,52 @@
         if (!tarjeta || tarjeta.classList.contains('abierta')) return;
         tarjeta.classList.add('abierta'); b.setAttribute('aria-expanded', 'true');
         $$('[data-oculto]', tarjeta).forEach(e => { e.hidden = false; gsap.from(e, { y: 10, opacity: 0, duration: .35 }); });
-        if (grupo && $$('.revela', grupo).every(t => t.classList.contains('abierta'))) descubrir(grupo.dataset.desc, tarjeta);
+        if (grupo && $$('.revela', grupo).every(t => t.classList.contains('abierta'))) comprobar(grupo.dataset.desc);
+    }
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: después de explorar una lámina aparece una pregunta
+       en ella. El descubrimiento se gana al responder bien, no por tocar.
+       COMPROBAR[id] = [{ p, ops: [[texto, pista]…], bien }]; la opción sin pista es la correcta.
+       ===================================================== */
+    const COMPROBAR = {
+        modulos: [
+            { p: 'El sistema necesita un subproceso nuevo: <code>AplicarDescuento()</code>. ¿En qué módulo lo pones?', ops: [['Estudiantes', 'Ese módulo guarda y consulta los datos de las personas.'], ['Cursos', 'Ese módulo asigna cursos y revisa cupos.'], ['Pagos']], bien: 'El descuento cambia el valor que se cobra: es tarea de Pagos.' },
+            { p: '¿Y <code>ActualizarTelefono()</code>, para cambiar el teléfono de un estudiante?', ops: [['Estudiantes'], ['Cursos', 'El teléfono no depende del curso que se matricula.'], ['Pagos', 'El teléfono no cambia lo que se cobra.']], bien: 'El teléfono es un dato del estudiante: cada módulo atiende una sola parte.' }
+        ]
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lista = COMPROBAR[id];
+        if (!caja || !caja.hidden) return;
+        const mostrar = (k, enfocar) => {
+            const q = lista[k];
+            let resuelta = false;
+            caja.innerHTML = `<p><b>${I('circle-help')} Comprueba${lista.length > 1 ? ` (${k + 1} de ${lista.length})` : ''}:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="comprueba-r"></p>`;
+            const ops = $('.comprueba-ops', caja), r = $('.comprueba-r', caja);
+            q.ops.forEach(([texto, pista]) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn btn-suave'; b.innerHTML = texto;
+                b.addEventListener('click', () => {
+                    if (resuelta) return;
+                    $$('.btn', ops).forEach(x => x.classList.remove('mal'));
+                    resuelta = !pista;
+                    b.classList.add(pista ? 'mal' : 'ok');
+                    r.className = 'comprueba-r ' + (pista ? 'mal' : 'ok');
+                    r.innerHTML = pista ? `${I('lightbulb')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${q.bien}`;
+                    if (pista) return;
+                    if (k === lista.length - 1) { descubrir(id, b); return; }
+                    const sig = document.createElement('button');
+                    sig.type = 'button'; sig.className = 'btn'; sig.textContent = 'Siguiente →';
+                    sig.addEventListener('click', () => mostrar(k + 1, true));
+                    ops.appendChild(sig);
+                });
+                ops.appendChild(b);
+            });
+            if (enfocar) $('.btn', ops).focus();
+        };
+        caja.hidden = false;
+        mostrar(0, false);
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
     }
 
     /* ---------- Práctica por casos que da un descubrimiento (no una misión) ----------
