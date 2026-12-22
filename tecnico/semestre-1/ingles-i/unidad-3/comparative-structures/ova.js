@@ -40,18 +40,48 @@
     const animar = (sel, desde, hasta) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el && el.offsetParent) registrar(gsap.fromTo(sel, desde, hasta)); };
     const resaltar = (f, m) => f.replace(m, `<b class="marca">${m}</b>`);
 
+    /* Comprobación breve: al terminar de explorar una lámina aparece una pregunta.
+       El descubrimiento (y su XP) se gana al responderla bien, no por tocar. */
+    const COMPRUEBA = {
+        reglas: { q: '¿Cuál es el comparativo de «happy»?', o: ['more happy', 'happyer', 'happier'], r: 2,
+            bien: 'Termina en -y: la y cambia por i y se agrega -er.', mal: 'Piensa en easy → easier: happy también termina en -y.' },
+        comparar: { q: '«VR is more expensive than a phone.» ¿Cuál dice lo mismo al revés?', o: ['A phone is less expensive than VR.', 'A phone is more expensive than VR.', 'A phone is less expensive that VR.'], r: 0,
+            bien: 'Al dar la vuelta, more pasa a less, y than se mantiene.', mal: 'Al cambiar el orden, more pasa a less. Y después del comparativo va than, no that.' },
+        expresiones: { q: '¿Cuál oración dice que VR y AR no son iguales?', o: ['Both VR and AR use images.', 'VR is similar to AR.', 'VR is different from AR.'], r: 2,
+            bien: 'Different from expresa diferencia.', mal: 'Both… and y similar to hablan de lo que tienen en común.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (estado.descubrimientos[id] || caja.firstElementChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.q}</span><div>${mezclar(c.o.map((o, k) => [o, k])).map(([o, k]) => `<button type="button" data-comp="${k}">${o}</button>`).join('')}</div></div>`;
+        animar(caja.firstElementChild, { y: 14 }, { y: 0, duration: .35, ease: 'power2.out' });
+        if (ova.MOVIL && caja.getBoundingClientRect().bottom > innerHeight) caja.scrollIntoView({ block: 'nearest' });
+    }
+    function responderPregunta(boton) {
+        const fila = boton.closest('.fila-ej'), id = boton.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id];
+        if (fila.classList.contains('bien')) return;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        const ok = +boton.dataset.comp === c.r;
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${c.bien}` : `${I('lightbulb')} ${c.mal}`;
+        if (ok) descubrir(id, boton);
+    }
+
     /* =====================================================
        3.1 ¿-ER O MORE? (los adjetivos y reglas del OVA anterior)
        ===================================================== */
     const REGLAS = {
         er: { t: 'Adjetivo corto: + -er', d: 'Los adjetivos cortos (una sílaba) solo agregan -er. Si terminan en -e, solo se agrega -r.' },
-        doble: { t: 'Vocal + consonante: se dobla', d: 'Si el adjetivo de una sílaba termina en vocal + consonante, la consonante se dobla antes de -er.' },
+        doble: { t: 'Consonante + vocal + consonante: se dobla', d: 'Si el adjetivo de una sílaba termina en consonante + una sola vocal + consonante (big), la última se dobla. No se dobla con dos vocales (cheap) ni con w (slow).' },
         ier: { t: 'Termina en -y: -ier', d: 'Los adjetivos de dos sílabas que terminan en -y cambian la y por i y agregan -er.' },
-        more: { t: 'Adjetivo largo: more + adjetivo', d: 'Los adjetivos largos (tres sílabas o más) no cambian: se escribe more antes de la palabra.' },
+        more: { t: 'Adjetivo largo: more + adjetivo', d: 'Los adjetivos de tres sílabas o más, y la mayoría de los de dos que no terminan en -y (modern, useful), no cambian: se escribe more antes.' },
         irr: { t: 'Irregular: cambia por completo', d: 'Unos pocos adjetivos tienen una forma propia que hay que aprender de memoria.' }
     };
     const ADJ = [
-        { a: 'fast', c: 'faster', r: 'er', e: 'AI is faster than human calculation.' },
+        { a: 'fast', c: 'faster', r: 'er', e: 'The internet in Montería is faster than in my town.' },
         { a: 'cheap', c: 'cheaper', r: 'er', e: 'Smart devices are cheaper than VR headsets.' },
         { a: 'safe', c: 'safer', r: 'er', e: 'Cloud computing is safer than a USB drive.' },
         { a: 'big', c: 'bigger', r: 'doble', e: 'A server is bigger than a laptop.' },
@@ -60,7 +90,7 @@
         { a: 'powerful', c: 'more powerful', r: 'more', e: 'AI is more powerful than traditional programs.' },
         { a: 'expensive', c: 'more expensive', r: 'more', e: 'VR headsets are more expensive than smart devices.' },
         { a: 'good', c: 'better', r: 'irr', e: 'Cloud storage is better than a USB drive for teamwork.' },
-        { a: 'bad', c: 'worse', r: 'irr', e: 'A slow connection is worse than no connection.' }
+        { a: 'bad', c: 'worse', r: 'irr', e: 'No connection is worse than a slow connection.' }
     ];
     const adj = { i: 0, reglas: new Set(['er']) };
     function pintarAdjetivos(animarlo) {
@@ -76,7 +106,7 @@
         adj.i = +boton.dataset.adj; adj.reglas.add(ADJ[adj.i].r);
         pintarAdjetivos(true);
         voz.hablar(`${ADJ[adj.i].a}, ${ADJ[adj.i].c}`, null);
-        if (adj.reglas.size === 5) descubrir('reglas', boton);
+        if (adj.reglas.size === 5) preguntar('reglas');
     }
 
     /* =====================================================
@@ -101,18 +131,18 @@
         $('[data-nota-comp]').textContent = `Comparativo: ${ins}`;
         if (animarlo) animar($$('[data-oracion-comp] .palabra'), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .3, stagger: .06, ease: 'power2.out' });
     }
-    function revisarComparador(boton) {
-        if (comp.vistas.size >= 3 && comp.voltea) descubrir('comparar', boton);
+    function revisarComparador() {
+        if (comp.vistas.size >= 3 && comp.voltea) preguntar('comparar');
     }
     function elegirPareja(boton) {
         comp.i = +boton.dataset.pareja; comp.alReves = false; comp.vistas.add(comp.i);
         pintarComparador(true); voz.hablar(textoComp(), null);
-        revisarComparador(boton);
+        revisarComparador();
     }
-    function voltear(boton) {
+    function voltear() {
         comp.alReves = !comp.alReves; comp.voltea = true;
         pintarComparador(true); voz.hablar(textoComp(), null);
-        revisarComparador(boton);
+        revisarComparador();
     }
 
     /* =====================================================
@@ -133,7 +163,7 @@
         const i = +boton.dataset.expresion;
         voz.hablar(EXPRESIONES[i].e, boton);
         boton.classList.add('oido'); oidas.add(i);
-        if (oidas.size === EXPRESIONES.length) descubrir('expresiones', boton);
+        if (oidas.size === EXPRESIONES.length) preguntar('expresiones');
     }
 
     /* =====================================================
@@ -141,7 +171,7 @@
        ===================================================== */
     const ERRORES = [
         { t: 'AI is more fast than manual work.', r: 1, exp: '«Fast» es corto: se dice faster, no more fast.' },
-        { t: 'Cloud computing is safer than a USB.', r: 0, exp: 'Correcta: safe → safer (adjetivo corto).' },
+        { t: 'Cloud computing is safer than a USB drive.', r: 0, exp: 'Correcta: safe → safer (adjetivo corto).' },
         { t: 'VR is immersiver than video games.', r: 1, exp: '«Immersive» es largo: se dice more immersive.' },
         { t: 'Smart devices are cheaper than VR headsets.', r: 0, exp: 'Correcta: cheap → cheaper (adjetivo corto).' },
         { t: 'Robotics is more precise than humans.', r: 0, exp: 'Correcta: «precise» es largo, usa more precise.' }
@@ -245,6 +275,8 @@
         ['Smart', 'devices', 'are', 'easier', 'to', 'use', 'than', 'VR', '.'],
         ['Cloud', 'computing', 'is', 'safer', 'than', 'a', 'USB', 'drive', '.']
     ];
+    // Otro orden correcto
+    const TAMBIEN = { 1: ['Smart devices are easier than VR to use .'] };
     const claveOrden = 'ova-comparative-structures-orden';
     const ordenHecho = () => { try { return localStorage.getItem(claveOrden) === '1'; } catch { return false; } };
     function pintarOrdenar() {
@@ -265,7 +297,7 @@
         let bien = 0;
         $$('[data-orden]').forEach(caso => {
             const armada = $$('[data-armado] button', caso).map(b => b.textContent).join(' ');
-            const ok = armada === ORDENAR[+caso.dataset.orden].join(' ');
+            const i = +caso.dataset.orden, ok = armada === ORDENAR[i].join(' ') || (TAMBIEN[i] || []).includes(armada);
             caso.classList.toggle('bien', ok); caso.classList.toggle('mal', !ok);
             if (ok) bien++;
         });
@@ -279,12 +311,13 @@
        MISIÓN 3 · PASO 2: el párrafo (reemplaza la grabación del OVA anterior)
        ===================================================== */
     const claveTexto = 'ova-comparative-structures-texto';
-    const CORTOS = 'fast|cheap|safe|easy|slow|big|small|smart|good|bad|new|old|light|heavy|quick|high|low|simple|busy|happy';
-    const LARGOS = 'modern|immersive|powerful|useful|expensive|precise|complex|efficient|practical|secure|reliable|accurate|intelligent|portable|popular|advanced';
+    const CORTOS = 'fast|cheap|safe|easy|slow|big|small|smart|good|bad|new|old|light|heavy|quick|high|low|busy|happy';
+    const LARGOS = 'modern|immersive|powerful|useful|expensive|precise|complex|efficient|practical|reliable|accurate|intelligent|portable|popular|advanced';
     function medirTexto() {
         const t = $('[data-rutina]').value, v = normalizar(t);
         const oraciones = (t.match(/[^.!?]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= 3).length;
-        const comparativos = (v.match(new RegExp(`\\b(\\w+er than|better than|worse than|more \\w+ than|less \\w+ than|both \\w+[\\w ]*? and|similar to|different from)\\b`, 'g')) || []).length;
+// Entre el comparativo y than puede haber hasta cuatro palabras: «easier to use than», «more modern and useful than»
+        const comparativos = (v.match(/\b((\w+er|worse|(more|less) [\w-]+)( (?!than\b)[\w-]+){0,4} than|both \w+[\w ]*? and|similar to|different (from|to|than))\b/g) || []).length;
         const contraste = (v.match(/\b(unlike|however)\b/g) || []).length;
         const r = { oraciones: [oraciones, 6], comparativos: [comparativos, 4], contraste: [contraste, 2] };
         Object.entries(r).forEach(([k, [n, meta]]) => {
@@ -296,15 +329,19 @@
     function errorTexto(v) {
         const m1 = v.match(/\bmore (faster|cheaper|safer|easier|slower|bigger|smaller|smarter|newer|older|lighter|heavier|quicker|higher|lower|simpler) than\b/);
         if (m1) return `No mezcles more y -er: «${m1[1]}» ya es comparativo.`;
-        const m2 = v.match(new RegExp(`\\bmore (${CORTOS}) than\\b`));
+        // «More light than» o «more good than harm» son correctas (light y good son sustantivos): se exige el verbo be, look o seem
+        const m2 = v.match(new RegExp(`(?<!\\bthere )\\b(?:am|is|are|was|were|be|looks?|seems?|isn't|aren't) (?:not |much |far |even |a lot )?more (${CORTOS}) than\\b`));
         if (m2) return ['good', 'bad'].includes(m2[1]) ? `«${m2[1]}» es irregular: ${m2[1] === 'good' ? 'better' : 'worse'} than, sin more.` : `«${m2[1]}» es un adjetivo corto: usa la forma con -er, no more ${m2[1]}.`;
         const m3 = v.match(new RegExp(`\\b(${LARGOS})(er|r)\\b`));
         if (m3) return `«${m3[1]}» es un adjetivo largo: escribe more ${m3[1]}.`;
         if (/\b(gooder|badder|more better|more worse)\b/.test(v)) return 'Good y bad son irregulares: better y worse, sin more.';
-        if (new RegExp(`\\b(\\w+er|more (${LARGOS})|less \\w+) (that|then)\\b`).test(v)) return 'Después del comparativo va «than»: faster than, more modern than.';
-        if (/\bdifferent (of|than|to)\b/.test(v)) return 'Se dice «different from»: Robotics is different from 3D printing.';
-        if (/\bsimilar (of|than|with|as)\b/.test(v)) return 'Se dice «similar to»: VR is similar to AR.';
-        if (/\bboth (\w+ ){1,3}or\b/.test(v)) return 'Con both va and: Both AI and machine learning use data.';
+        // Solo comparativos reales: «A 3D printer that uses plastic…» y «something better that works…» son correctas
+        const COMP = `(?:faster|cheaper|safer|easier|slower|bigger|smaller|smarter|newer|older|lighter|heavier|quicker|higher|lower|simpler|better|worse|(?:more|less) (?:${LARGOS}))`;
+        if (new RegExp(`\\b(?:is|are|was|were) (?:much |even |a lot )?${COMP} (?:then (?!(?:i|you|we|they|he|she|it)\\b)|that (?:an?|the|my|old|older|traditional|human|humans|manual|vr|ar|ai|usb|video|robots?|robotics|3d|cloud|smart|other)\\b)`).test(v)
+            && !/\bit (is|was) (better|worse|easier|safer) that\b/.test(v)) return 'Después del comparativo va «than»: faster than, more modern than.';
+        if (/\bdifferent of\b/.test(v)) return 'Se dice «different from»: Robotics is different from 3D printing.';
+        if (/\bsimilar (of|than|as (an?|the|vr|ar|ai|robotics|3d|cloud|smart|video|traditional))\b/.test(v)) return 'Se dice «similar to»: VR is similar to AR.';
+        if (/\bboth (?!(\w+ )?(is|are|was|were|can|could|will|have|need|use|help|make|work|run|do|cost|save|store|offer|create|learn) )(\w+ ){1,2}or\b/.test(v)) return 'Con both va and: Both AI and machine learning use data.';
         return '';
     }
     function revisarTexto(boton) {
@@ -350,7 +387,7 @@
             bien: 'Excelente: los adjetivos cortos usan -er.', mal: 'Smart es corto: smarter.', objetivo: 'o2' },
         { pregunta: 'Elige la oración correcta:', opciones: ['AI is faster than manual work.', 'AI is more fast than manual work.', 'AI more fast than manual work.', 'AI faster than manual work.'], correcta: 0,
             bien: 'Correcto: fast → faster, con el verbo «is».', mal: 'Fast es corto: faster. Y la oración necesita el verbo «is».', objetivo: 'o1' },
-        { pregunta: 'Traduce: «La nube es más segura que un USB.»', opciones: ['Cloud is safer than a USB.', 'Cloud is more safe than a USB.', 'Cloud safer than USB.', 'Cloud is safe than USB.'], correcta: 0,
+        { pregunta: 'Traduce: «La nube es más segura que una memoria USB.»', opciones: ['The cloud is safer than a USB drive.', 'The cloud is more safe than a USB drive.', 'The cloud safer than a USB drive.', 'The cloud is safe than a USB drive.'], correcta: 0,
             bien: '¡Bien! Safe → safer.', mal: 'Safe es corto: safer than.', objetivo: 'o5' },
         { pregunta: 'Smart devices are ______ to use than VR. (easy)', respuesta: 'easier',
             bien: 'Correcto: easy → easier.', mal: 'Easy termina en -y: easier.', objetivo: 'o2' },
@@ -371,9 +408,10 @@
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.comp !== undefined) return responderPregunta(b);
         if (b.dataset.adj !== undefined) return elegirAdjetivo(b);
         if (b.dataset.pareja !== undefined) return elegirPareja(b);
-        if (b.hasAttribute('data-voltear')) return voltear(b);
+        if (b.hasAttribute('data-voltear')) return voltear();
         if (b.hasAttribute('data-oir-comp')) return voz.hablar(textoComp(), b);
         if (b.dataset.expresion !== undefined) return oirExpresion(b);
         if (b.dataset.err !== undefined) return elegirError(b);

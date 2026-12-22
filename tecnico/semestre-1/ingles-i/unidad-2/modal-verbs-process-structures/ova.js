@@ -40,6 +40,36 @@
     const animar = (sel, desde, hasta) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el && el.offsetParent) registrar(gsap.fromTo(sel, desde, hasta)); };
     const resaltar = (f, m) => f.replace(new RegExp(`\\b(${m})\\b`, 'i'), '<b class="marca">$1</b>');
 
+    /* Comprobación breve: al terminar de explorar una lámina aparece una pregunta.
+       El descubrimiento (y su XP) se gana al responderla bien, no por tocar. */
+    const COMPRUEBA = {
+        modales: { q: 'Una app te recomienda guardar tu trabajo: «You ___ save your work.» ¿Qué modal va?', o: ['should', 'must', 'might'], r: 0,
+            bien: 'Es una recomendación: should.', mal: 'No es obligatorio ni dudoso: es un consejo. Busca el modal de recomendación.' },
+        fuerza: { q: '¿Cuál de estas instrucciones es la más fuerte?', o: ['You could restart it.', 'You should restart it.', 'You must restart it.'], r: 2,
+            bien: 'Must no deja otra opción: es una obligación.', mal: 'Mira la escala otra vez: ¿qué modal está al final, en «debes»?' },
+        proceso: { q: 'Según el proceso, ¿qué paso es obligatorio?', o: ['Close other applications', 'Run the setup file', 'Restart your computer'], r: 2,
+            bien: 'El paso dice «you must restart»: must marca lo obligatorio.', mal: 'Busca el paso que usa must. Should aconseja y can da una posibilidad.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (estado.descubrimientos[id] || caja.firstElementChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.q}</span><div>${mezclar(c.o.map((o, k) => [o, k])).map(([o, k]) => `<button type="button" data-comp="${k}">${o}</button>`).join('')}</div></div>`;
+        animar(caja.firstElementChild, { y: 14 }, { y: 0, duration: .35, ease: 'power2.out' });
+        if (ova.MOVIL && caja.getBoundingClientRect().bottom > innerHeight) caja.scrollIntoView({ block: 'nearest' });
+    }
+    function responderPregunta(boton) {
+        const fila = boton.closest('.fila-ej'), id = boton.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id];
+        if (fila.classList.contains('bien')) return;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        const ok = +boton.dataset.comp === c.r;
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${c.bien}` : `${I('lightbulb')} ${c.mal}`;
+        if (ok) descubrir(id, boton);
+    }
+
     /* =====================================================
        3.1 SEIS HERRAMIENTAS (el contenido del OVA anterior)
        ===================================================== */
@@ -47,9 +77,9 @@
         { m: 'can', t: 'Capacidad y posibilidad', d: 'Se usa para expresar habilidad, capacidad o posibilidad de hacer algo.', e: ['You can install the software easily.', 'This program can process large files.'] },
         { m: 'could', t: 'Posibilidad pasada y cortesía', d: 'Se usa para posibilidades en el pasado o para hacer sugerencias de manera cortés.', e: ['You could try restarting the application.', 'The system could handle more users before.'] },
         { m: 'should', t: 'Recomendación y consejo', d: 'Se usa para dar consejos, recomendaciones o sugerir lo que es mejor hacer.', e: ['You should save your work frequently.', 'Users should read the documentation first.'] },
-        { m: 'must', t: 'Obligación y necesidad', d: 'Se usa para expresar obligación fuerte, necesidad o requisitos obligatorios.', e: ['You must restart the server after the update.', 'The password must contain at least 8 characters.'] },
+        { m: 'must', t: 'Obligación y necesidad', d: 'Se usa para expresar obligación fuerte, necesidad o requisitos obligatorios.', e: ['Our team in Montería must create a backup every Friday.', 'The password must contain at least 8 characters.'] },
         { m: 'may', t: 'Posibilidad y permiso formal', d: 'Se usa para expresar posibilidad o permiso formal.', e: ['The update may take several minutes to complete.', 'You may close the window now.'] },
-        { m: 'might', t: 'Posibilidad incierta', d: 'Como may, pero con más incertidumbre: might es menos seguro que may.', e: ['You might encounter this error occasionally.', 'The system might need additional memory.'] }
+        { m: 'might', t: 'Posibilidad incierta', d: 'Expresa algo posible, pero no seguro. Suele sonar un poco menos seguro que may, aunque muchos hablantes los usan igual.', e: ['You might encounter this error occasionally.', 'The system might need additional memory.'] }
     ];
     const ficha = { i: 0, vistos: new Set([0]) };
     function pintarModales(animarlo) {
@@ -63,7 +93,7 @@
     function elegirModal(boton) {
         ficha.i = +boton.dataset.modal; ficha.vistos.add(ficha.i);
         pintarModales(true);
-        if (ficha.vistos.size >= 5) descubrir('modales', boton);
+        if (ficha.vistos.size >= 5) preguntar('modales');
     }
 
     /* =====================================================
@@ -89,7 +119,7 @@
     function moverFuerza(i) {
         pintarFuerza(i, true);
         fuerza.vistos.add(i);
-        if (fuerza.vistos.size >= 5) descubrir('fuerza', $('[data-frase-fuerza]'));
+        if (fuerza.vistos.size >= 5) preguntar('fuerza');
     }
 
     /* =====================================================
@@ -126,11 +156,11 @@
        3.4 UN PROCESO DE INSTALACIÓN (el ejemplo del OVA anterior)
        ===================================================== */
     const PASOS = [
-        { en: 'First, you must download the installer.', m: 'must', es: 'Primero, debes descargar el instalador.', ico: 'cloud' },
-        { en: 'Then, you can run the setup file.', m: 'can', es: 'Luego, puedes ejecutar el archivo de instalación.', ico: 'play' },
-        { en: 'You should close other applications first.', m: 'should', es: 'Deberías cerrar otras aplicaciones antes.', ico: 'layers' },
+        { en: 'First, you should close other applications.', m: 'should', es: 'Primero, deberías cerrar otras aplicaciones.', ico: 'layers' },
+        { en: 'Then, you must download the installer.', m: 'must', es: 'Después, debes descargar el instalador.', ico: 'cloud' },
+        { en: 'Next, you can run the setup file.', m: 'can', es: 'Luego, puedes ejecutar el archivo de instalación.', ico: 'play' },
         { en: 'The installation may require administrator privileges.', m: 'may', es: 'La instalación puede requerir permisos de administrador.', ico: 'lock' },
-        { en: 'You must restart your computer when finished.', m: 'must', es: 'Debes reiniciar el computador al terminar.', ico: 'refresh-cw' }
+        { en: 'Finally, you must restart your computer.', m: 'must', es: 'Por último, debes reiniciar el computador.', ico: 'refresh-cw' }
     ];
     const oidosPasos = new Set();
     function pintarPasos() {
@@ -140,7 +170,7 @@
         const i = +boton.dataset.paso;
         voz.hablar(PASOS[i].en, boton);
         boton.classList.add('oido'); oidosPasos.add(i);
-        if (oidosPasos.size === PASOS.length) descubrir('proceso', boton);
+        if (oidosPasos.size === PASOS.length) preguntar('proceso');
     }
 
     /* =====================================================
@@ -150,7 +180,7 @@
         { t: 'You ___ install the software easily.', p: 'capacidad', o: ['can', 'should', 'must', 'may'], r: 'can' },
         { t: 'Users ___ read the documentation first.', p: 'consejo', o: ['can', 'should', 'must', 'might'], r: 'should' },
         { t: 'You ___ restart the server after the update.', p: 'obligación', o: ['can', 'should', 'must', 'may'], r: 'must' },
-        { t: 'The system ___ require additional configuration.', p: 'posibilidad', o: ['can', 'should', 'must', 'may'], r: 'may' },
+        { t: 'The system ___ require additional configuration.', p: 'posibilidad', o: ['should', 'must', 'may'], r: 'may' },
         { t: 'You ___ try using a different browser.', p: 'sugerencia cortés', o: ['can', 'could', 'should', 'must'], r: 'could' }
     ];
     function pintarMicro() {
@@ -178,6 +208,8 @@
         ['You', 'should', 'save', 'your', 'work', 'frequently', '.'],
         ['You', 'must', 'restart', 'the', 'server', 'after', 'the', 'update', '.']
     ];
+    // Otros órdenes correctos: el adverbio también puede ir entre el modal y el verbo
+    const TAMBIEN = { 0: ['You can easily install the software .'], 1: ['You should frequently save your work .'] };
     const claveOrden = 'ova-modal-verbs-process-structures-orden';
     const ordenHecho = () => { try { return localStorage.getItem(claveOrden) === '1'; } catch { return false; } };
     function pintarOrdenar() {
@@ -198,7 +230,7 @@
         let bien = 0;
         $$('[data-orden]').forEach(caso => {
             const armada = $$('[data-armado] button', caso).map(b => b.textContent).join(' ');
-            const ok = armada === ORDENAR[+caso.dataset.orden].join(' ');
+            const i = +caso.dataset.orden, ok = armada === ORDENAR[i].join(' ') || (TAMBIEN[i] || []).includes(armada);
             caso.classList.toggle('bien', ok); caso.classList.toggle('mal', !ok);
             if (ok) bien++;
         });
@@ -226,10 +258,11 @@
         return r;
     }
     function errorTexto(v) {
-        if (new RegExp(`\\b${MOD} to [a-z]+`).test(v) && !new RegExp(`\\b${MOD} to (the|a|an|your|my)\\b`).test(v)) return 'Después del modal no va «to»: You must restart, no You must to restart.';
+        // «Do what you can to…» y «should anything fail…» son correctas: no se marcan
+        if (new RegExp(`(?<!\\b(what|all|everything|whatever|as \\w+ as) (you|we|they|i|he|she|users) )\\b${MOD} to [a-z]+`).test(v)) return 'Después del modal no va «to»: You must restart, no You must to restart.';
         if (/\b(cans|coulds|shoulds|musts|mays|mights)\b/.test(v)) return 'Los modales nunca llevan -s: The program can…';
-        if (new RegExp(`\\b${MOD} (not )?[a-z]{3,}ing\\b`).test(v) && !new RegExp(`\\b${MOD} (not )?(bring|sing|ring|bring)\\b`).test(v)) return 'Después del modal va el verbo base, sin -ing: You should save, no should saving.';
-        if (new RegExp(`\\b${MOD} (installs|saves|runs|opens|closes|restarts|downloads|requires|needs|takes|processes|checks|uses|creates|contains|follows|clicks)\\b`).test(v)) return 'Después del modal el verbo va sin -s: The system can process, no can processes.';
+        if (new RegExp(`\\b${MOD} (not )?(?!(string|spring|during|anything|everything|something|nothing)\\b)[a-z]{3,}ing\\b`).test(v)) return 'Después del modal va el verbo base, sin -ing: You should save, no should saving.';
+        if (new RegExp(`\\b${MOD} (not )?(installs|saves|runs|opens|closes|restarts|downloads|requires|needs|takes|processes|checks|uses|creates|contains|follows|clicks)\\b`).test(v)) return 'Después del modal el verbo va sin -s: The system can process, no can processes.';
         return '';
     }
     function revisarTexto(boton) {
@@ -275,8 +308,8 @@
             bien: 'Correcto: should para recomendaciones.', mal: 'Should se usa para recomendaciones.', objetivo: 'o1' },
         { pregunta: 'Traduce: «Debes reiniciar el servidor.»', opciones: ['You must restart the server.', 'You can restart the server.', 'You should restart the server.', 'You may restart the server.'], correcta: 0,
             bien: 'Correcto: must expresa obligación.', mal: '«Debes» es una obligación: must.', objetivo: 'o2' },
-        { pregunta: '¿Cuál es más incierto?', opciones: ['might', 'may', 'should', 'can'], correcta: 0,
-            bien: 'Correcto: might es más incierto que may.', mal: 'Might es más incierto que may.', objetivo: 'o5' },
+        { pregunta: '¿Qué modal expresa algo posible, pero no seguro?', opciones: ['might', 'must', 'should', 'can'], correcta: 0,
+            bien: 'Correcto: might dice que tal vez pase.', mal: 'Must obliga, should aconseja y can expresa capacidad. Para «tal vez» se usa might.', objetivo: 'o5' },
         { pregunta: '¿Qué verbo modal se usa para sugerencias corteses?', opciones: ['could', 'can', 'should', 'must'], correcta: 0,
             bien: 'Correcto: could para sugerencias corteses.', mal: 'Could se usa para sugerencias corteses.', objetivo: 'o1' },
         { pregunta: 'Traduce: «Podrías probar con otro navegador.»', opciones: ['You could try a different browser.', 'You can try a different browser.', 'You should try a different browser.', 'You must try a different browser.'], correcta: 0,
@@ -285,8 +318,8 @@
             bien: 'Correcto: might expresa una posibilidad incierta.', mal: 'Para una posibilidad incierta se usa might.', objetivo: 'o3' },
         { pregunta: 'You ___ restart the computer after installation. (es obligatorio)', respuesta: 'must',
             bien: 'Correcto: must para una obligación.', mal: 'Para algo obligatorio se usa must.', objetivo: 'o2' },
-        { pregunta: 'You ___ encounter this error occasionally. (tal vez, no es seguro)', respuesta: 'might',
-            bien: 'Correcto: might para una posibilidad incierta.', mal: 'Para algo poco seguro se usa might.', objetivo: 'o4' }
+        { pregunta: 'You ___ encounter this error occasionally. (tal vez, no es seguro)', respuesta: ['might', 'may', 'could'],
+            bien: 'Correcto: expresa una posibilidad no segura.', mal: 'Para algo que tal vez pase se usa might, may o could.', objetivo: 'o4' }
     ];
 
     /* =====================================================
@@ -294,6 +327,7 @@
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.comp !== undefined) return responderPregunta(b);
         if (b.dataset.modal !== undefined) return elegirModal(b);
         if (b.hasAttribute('data-oir-fuerza')) return voz.hablar(FUERZA[+$('[data-frecuencia]').value].f, b);
         if (b.dataset.err !== undefined) return elegirError(b);

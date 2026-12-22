@@ -40,6 +40,36 @@
     const animar = (sel, desde, hasta) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el && el.offsetParent) registrar(gsap.fromTo(sel, desde, hasta)); };
     const resaltar = (f, m) => f.replace(new RegExp(`\\b(${m})\\b`, 'i'), '<b class="marca">$1</b>');
 
+    /* Comprobación breve: al terminar de explorar una lámina aparece una pregunta.
+       El descubrimiento (y su XP) se gana al responderla bien, no por tocar. */
+    const COMPRUEBA = {
+        certeza: { q: 'Crees que puede pasar, pero no estás seguro. ¿Qué dices?', o: ['Robots will drive buses.', 'Robots might drive buses.', 'Robots drive buses.'], r: 1,
+            bien: 'Might: es posible, no seguro.', mal: 'Will suena casi seguro y el presente habla de hoy. Busca el verbo de posibilidad.' },
+        modales: { q: '¿Qué tienen en común may, might y could en estos ejemplos?', o: ['Algo es posible', 'Algo es seguro', 'Algo ya pasó'], r: 0,
+            bien: 'Los tres dicen que algo es posible en el futuro, no seguro.', mal: 'Lee las traducciones: «puede», «podrían», «podría». ¿Hay certeza?' },
+        escenarios: { q: '¿Cómo dices «Montería podría ser una ciudad inteligente»?', o: ['Montería could becomes a smart city.', 'Montería could become a smart city.', 'Montería could to become a smart city.'], r: 1,
+            bien: 'Could + verbo base: could become.', mal: 'Después de could el verbo va en forma base: sin -s y sin «to».' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (estado.descubrimientos[id] || caja.firstElementChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.q}</span><div>${mezclar(c.o.map((o, k) => [o, k])).map(([o, k]) => `<button type="button" data-comp="${k}">${o}</button>`).join('')}</div></div>`;
+        animar(caja.firstElementChild, { y: 14 }, { y: 0, duration: .35, ease: 'power2.out' });
+        if (ova.MOVIL && caja.getBoundingClientRect().bottom > innerHeight) caja.scrollIntoView({ block: 'nearest' });
+    }
+    function responderPregunta(boton) {
+        const fila = boton.closest('.fila-ej'), id = boton.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id];
+        if (fila.classList.contains('bien')) return;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        const ok = +boton.dataset.comp === c.r;
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${c.bien}` : `${I('lightbulb')} ${c.mal}`;
+        if (ok) descubrir(id, boton);
+    }
+
     /* =====================================================
        3.1 ¿SEGURO O POSIBLE? (From predictions to possibilities)
        ===================================================== */
@@ -66,7 +96,7 @@
         cert.i = +boton.dataset.certeza; cert.vistos.add(cert.i);
         pintarCerteza(true);
         voz.hablar(fraseCerteza(), null);
-        if (cert.vistos.size === CERTEZA.length) descubrir('certeza', boton);
+        if (cert.vistos.size === CERTEZA.length) preguntar('certeza');
     }
 
     /* =====================================================
@@ -113,7 +143,7 @@
         const i = +boton.dataset.modal;
         voz.hablar(MODALES[i].e, boton);
         boton.classList.add('oido'); modalesOidos.add(i);
-        if (modalesOidos.size === MODALES.length) descubrir('modales', boton);
+        if (modalesOidos.size === MODALES.length) preguntar('modales');
     }
 
     /* =====================================================
@@ -148,7 +178,7 @@
         { t: 'Robotics', ico: 'bot', f: ['Robots could perform more tasks in hospitals.', 'In the future, robots could help people with dangerous jobs.'] },
         { t: 'Virtual Reality', ico: 'gamepad-2', f: ['Virtual reality could change the way students learn.', 'Students might use VR to attend virtual classes.'] },
         { t: 'Programming', ico: 'code-xml', f: ['Programmers could work with people from different countries.', 'New careers in cybersecurity may appear in the next few years.'] },
-        { t: 'Smart Cities', ico: 'landmark', f: ['Smart cities may use technology to reduce energy consumption.', 'Smart traffic lights might reduce traffic jams.'] }
+        { t: 'Smart Cities', ico: 'landmark', f: ['Smart cities may use technology to reduce energy consumption.', 'Smart traffic lights might reduce traffic jams in Montería.'] }
     ];
     const tema = { i: 0, vistos: new Set([0]) };
     function pintarTemas(animarlo) {
@@ -163,7 +193,7 @@
         tema.i = +boton.dataset.tema; tema.vistos.add(tema.i);
         pintarTemas(true);
         voz.hablar(TEMAS[tema.i].f[0], null);
-        if (tema.vistos.size === TEMAS.length) descubrir('escenarios', boton);
+        if (tema.vistos.size === TEMAS.length) preguntar('escenarios');
     }
 
     /* =====================================================
@@ -222,8 +252,9 @@
     }
     function errorTexto(v) {
         let m;
-        if (new RegExp(`${MODAL} to \\w+`).test(v)) return 'Después de may, might o could no va «to»: AI could help, no could to help.';
-        if ((m = [...v.matchAll(new RegExp(`${MODAL} (not )?(\\w+ing)\\b`, 'g'))].find(x => !/^(bring|sing|ring|string)$/.test(x[3])))) return `Después del modal va el verbo base, sin -ing: «${m[1]} ${m[3]}» → ${m[1]} ${m[3].replace(/ing$/, '')}…`;
+        // «From May to June» y «do what you could to…» son correctas: no se marcan
+        if (new RegExp(`(?<!\\b(what|all|everything|whatever|as \\w+ as) (you|we|they|i|he|she|it) )${MODAL} to (?!(january|february|march|april|june|july|august|september|october|november|december)\\b)\\w+`).test(v)) return 'Después de may, might o could no va «to»: AI could help, no could to help.';
+        if ((m = v.match(new RegExp(`${MODAL} (not )?(?!(bring|sing|ring|string|spring|ping|during|anything|everything|something|nothing)\\b)(\\w+ing)\\b`)))) return `Después del modal va el verbo base, sin -ing: «${m[1]} ${m[4]}» está mal; escribe, por ejemplo, «${m[1]} help».`;
         if ((m = v.match(new RegExp(`${MODAL} (not )?(worked|created|changed|helped|used|appeared|reduced|replaced|learned|developed|improved|became|made|went|started|needed|performed)\\b`)))) return `Después del modal va el verbo base, sin -ed: no «${m[1]} ${m[3]}».`;
         if ((m = v.match(new RegExp(`${MODAL} (not )?(creates|changes|helps|works|uses|reduces|makes|becomes|appears|replaces|learns|needs|performs|gives|takes|offers|allows|improves|develops|goes|does|has)\\b`)))) return `Después del modal el verbo no lleva -s: «${m[1]} ${m[3]}» → ${m[1]} ${m[3] === 'has' ? 'have' : m[3] === 'does' ? 'do' : m[3] === 'goes' ? 'go' : m[3].replace(/(?<=[sxz]|ch|sh)es$|s$/, '')}.`;
         if (/\b(mays|mights|coulds)\b/.test(v)) return 'Los modales nunca llevan -s: may, might, could.';
@@ -263,17 +294,17 @@
        EVALUACIÓN: las 6 preguntas del OVA anterior (opciones mezcladas)
        ===================================================== */
     const QUIZ = [
-        { pregunta: 'Choose the sentence that expresses a future possibility:', opciones: ['Developers might use new AI tools to test their code.', 'Developers will always use the same language.', 'Developers used AI tools last year.', 'Developers are using AI tools right now.'], correcta: 0,
+        { pregunta: 'Elige la oración que expresa una posibilidad futura:', opciones: ['Developers might use new AI tools to test their code.', 'Developers will always use the same language.', 'Developers used AI tools last year.', 'Developers are using AI tools right now.'], correcta: 0,
             bien: 'Correcto: might expresa una posibilidad futura.', mal: 'Busca may, might o could: Developers might use…', objetivo: 'o1' },
-        { pregunta: 'Complete: «Self-driving cars ___ reduce traffic accidents in the future.»', opciones: ['may', 'mays', 'maying', 'mayed'], correcta: 0,
+        { pregunta: 'Completa: «Self-driving cars ___ reduce traffic accidents in the future.»', opciones: ['may', 'mays', 'maying', 'mayed'], correcta: 0,
             bien: 'Correcto: los modales no cambian.', mal: 'Los modales nunca llevan -s, -ing ni -ed: may.', objetivo: 'o3' },
-        { pregunta: 'Which sentence is grammatically correct?', opciones: ['Blockchain could change online payments.', 'Blockchain could changes online payments.', 'Blockchain could changing online payments.', 'Blockchain could changed online payments.'], correcta: 0,
+        { pregunta: '¿Qué oración está bien escrita?', opciones: ['Blockchain could change online payments.', 'Blockchain could changes online payments.', 'Blockchain could changing online payments.', 'Blockchain could changed online payments.'], correcta: 0,
             bien: 'Correcto: could + verbo base.', mal: 'Después de could va el verbo base: could change.', objetivo: 'o4' },
-        { pregunta: '«Tech companies ___ offer more remote jobs in the next decade.» Which options complete the sentence correctly?', opciones: ['may, might or could (any of the three)', 'Only may is possible.', 'Only might is possible.', 'None of them: possibility needs will.'], correcta: 0,
+        { pregunta: '«Tech companies ___ offer more remote jobs in the next decade.» ¿Qué opción la completa bien?', opciones: ['May, might o could: cualquiera de los tres.', 'Solo may.', 'Solo might.', 'Ninguno: la posibilidad se expresa con will.'], correcta: 0,
             bien: 'Correcto: los tres expresan posibilidad.', mal: 'May, might y could sirven: los tres expresan posibilidad.', objetivo: 'o2' },
-        { pregunta: 'What is the difference between «Robots will help doctors» and «Robots might help doctors»?', opciones: ['will = predicción con certeza; might = posibilidad no segura', 'will = posibilidad; might = predicción segura', 'Both sentences talk about the past.', 'might expresses more certainty than will.'], correcta: 0,
+        { pregunta: '¿Qué diferencia hay entre «Robots will help doctors» y «Robots might help doctors»?', opciones: ['Will es una predicción con certeza; might, una posibilidad no segura.', 'Will es una posibilidad; might, una predicción segura.', 'Will habla del futuro; might, del pasado.', 'Ninguna: las dos expresan la misma certeza.'], correcta: 0,
             bien: 'Correcto: will predice; might imagina.', mal: 'Will expresa certeza; might, una posibilidad no segura.', objetivo: 'o1' },
-        { pregunta: 'After may, might or could, the verb must be…', opciones: ['in its base form, without -s, -ed or -ing', 'in the -ing form', 'in the past form (-ed)', 'preceded by «to» (to work, to create)'], correcta: 0,
+        { pregunta: 'Después de may, might o could, el verbo va…', opciones: ['en forma base (work, create)', 'en forma -ing (working, creating)', 'en pasado (worked, created)', 'con «to» antes (to work, to create)'], correcta: 0,
             bien: 'Correcto: siempre el verbo base.', mal: 'Después del modal va el verbo base, sin -s, -ed ni -ing.', objetivo: 'o2' }
     ];
 
@@ -282,6 +313,7 @@
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.comp !== undefined) return responderPregunta(b);
         if (b.dataset.certeza !== undefined) return elegirCerteza(b);
         if (b.hasAttribute('data-oir-certeza')) return voz.hablar(fraseCerteza(), b);
         if (b.dataset.r1 !== undefined) return elegirReto1(b);

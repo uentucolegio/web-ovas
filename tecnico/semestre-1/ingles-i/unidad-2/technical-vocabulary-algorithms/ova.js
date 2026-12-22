@@ -39,6 +39,36 @@
     // GSAP saca de su lugar los nodos de una lámina oculta al medirlos: solo se anima lo que se ve
     const animar = (sel, desde, hasta) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el && el.offsetParent) registrar(gsap.fromTo(sel, desde, hasta)); };
 
+    /* Comprobación breve: al terminar de explorar una lámina aparece una pregunta.
+       El descubrimiento (y su XP) se gana al responderla bien, no por tocar. */
+    const COMPRUEBA = {
+        categorias: { q: 'Los datos que un algoritmo recibe para empezar son su…', o: ['output', 'input', 'loop'], r: 1,
+            bien: 'Input es la entrada; output, la salida.', mal: 'Vuelve a «Basic concepts» y busca la palabra que significa «entrada».' },
+        verbos: { q: '¿Qué verbo usa el algoritmo para entregar el resultado?', o: ['Repeat', 'Input', 'Return'], r: 2,
+            bien: 'Return the largest number: devuelve el resultado.', mal: 'Repeat repite pasos e input recibe datos. Mira el paso 7.' },
+        bigo: { q: 'Si la lista crece mucho, ¿qué algoritmo se vuelve más lento?', o: ['Binary search: O(log n)', 'Linear search: O(n)', 'Bubble sort: O(n²)'], r: 2,
+            bien: 'Con 8 elementos, O(n²) ya necesita 64 pasos; O(n), 8, y O(log n), 3.', mal: 'Compara los pasos con 8 elementos: ¿cuál llena toda la barra?' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (estado.descubrimientos[id] || caja.firstElementChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.q}</span><div>${mezclar(c.o.map((o, k) => [o, k])).map(([o, k]) => `<button type="button" data-comp="${k}">${o}</button>`).join('')}</div></div>`;
+        animar(caja.firstElementChild, { y: 14 }, { y: 0, duration: .35, ease: 'power2.out' });
+        if (ova.MOVIL && caja.getBoundingClientRect().bottom > innerHeight) caja.scrollIntoView({ block: 'nearest' });
+    }
+    function responderPregunta(boton) {
+        const fila = boton.closest('.fila-ej'), id = boton.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id];
+        if (fila.classList.contains('bien')) return;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        const ok = +boton.dataset.comp === c.r;
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${c.bien}` : `${I('lightbulb')} ${c.mal}`;
+        if (ok) descubrir(id, boton);
+    }
+
     /* =====================================================
        3.1 TU CAJA DE HERRAMIENTAS (los términos básicos de cada categoría del OVA anterior)
        ===================================================== */
@@ -59,7 +89,7 @@
     function elegirCategoria(boton) {
         cat.i = +boton.dataset.categoria; cat.vistas.add(cat.i);
         pintarCategorias(true);
-        if (cat.vistas.size >= 4) descubrir('categorias', boton);
+        if (cat.vistas.size >= 4) preguntar('categorias');
     }
 
     /* =====================================================
@@ -83,7 +113,7 @@
         const i = +boton.dataset.paso;
         voz.hablar(PASOS[i].en, boton);
         boton.classList.add('oido'); oidosPasos.add(i);
-        if (oidosPasos.size === PASOS.length) descubrir('verbos', boton);
+        if (oidosPasos.size === PASOS.length) preguntar('verbos');
     }
 
     /* =====================================================
@@ -181,7 +211,7 @@
         bigo.i = +boton.dataset.bigoI; bigo.vistas.add(bigo.i);
         pintarBigo();
         voz.hablar(BIGO[bigo.i].f, null);
-        if (bigo.vistas.size === BIGO.length) descubrir('bigo', boton);
+        if (bigo.vistas.size === BIGO.length) preguntar('bigo');
     }
 
     /* =====================================================
@@ -232,6 +262,8 @@
         ['Binary', 'search', 'is', 'faster', 'than', 'linear', 'search', '.'],
         ['Big', 'O', 'notation', 'describes', 'time', 'complexity', '.']
     ];
+    // Otro orden correcto: el adverbio también puede ir antes del verbo
+    const TAMBIEN = { 1: ['A data structure efficiently organizes information .'] };
     const claveOrden = 'ova-technical-vocabulary-algorithms-orden';
     const ordenHecho = () => { try { return localStorage.getItem(claveOrden) === '1'; } catch { return false; } };
     function pintarOrdenar() {
@@ -252,7 +284,7 @@
         let bien = 0;
         $$('[data-orden]').forEach(caso => {
             const armada = $$('[data-armado] button', caso).map(b => b.textContent).join(' ');
-            const ok = armada === ORDENAR[+caso.dataset.orden].join(' ');
+            const i = +caso.dataset.orden, ok = armada === ORDENAR[i].join(' ') || (TAMBIEN[i] || []).includes(armada);
             caso.classList.toggle('bien', ok); caso.classList.toggle('mal', !ok);
             if (ok) bien++;
         });
@@ -285,8 +317,11 @@
     }
     function errorTexto(v) {
         if (/\ba (algorithm|array|input|output|iteration|optimization|efficient)\b/.test(v)) return 'Antes de una vocal va «an»: an algorithm, an array, an input.';
-        if (/\b(algorithm|data structure|stack|queue|array|function|program|(binary|linear) search|(merge|bubble|quick|insertion|selection) sort) (solve|sort|search|compare|return|use|need|take|have|find|check|store|organize|describe|measure|follow|divide)\b/.test(v)) return 'Con un sujeto en singular el verbo lleva -s: An algorithm solves…, Binary search finds…';
-        if (/\b(algorithm|stack|queue|array) are\b/.test(v)) return 'Con un sujeto en singular se usa «is»: An algorithm is…';
+        // La concordancia solo se revisa cuando el término abre la oración: «The stack and the queue are…» y «The elements of an array are…» son correctas
+        const INICIO = '(?:^|[.!?:] ?)(?:(?:first|second|then|next|finally|also|for example),? )?(?:(?:an?|the) )?';
+        const UNO = '(?:algorithm|data structure|stack|queue|array|function|program|(?:binary|linear) search|(?:merge|bubble|quick|insertion|selection) sort)';
+        if (new RegExp(`${INICIO}${UNO} (?:solve|sort|search|compare|return|use|need|take|have|find|check|store|organize|describe|measure|follow|divide)\\b(?! (?:value|type|key|case|time|function|algorithm|method|operation|result|is|has|takes|of)s?\\b)`).test(v)) return 'Con un sujeto en singular el verbo lleva -s: An algorithm solves…, Binary search finds…';
+        if (new RegExp(`${INICIO}(?:algorithm|data structure|stack|queue|array) are\\b`).test(v)) return 'Con un sujeto en singular se usa «is»: An algorithm is…';
         return '';
     }
     function revisarTexto(boton) {
@@ -320,15 +355,18 @@
     }
 
     /* =====================================================
-       EVALUACIÓN: las 10 preguntas del OVA anterior (opciones mezcladas)
+       EVALUACIÓN: 9 preguntas del OVA anterior y una de escucha (opciones mezcladas)
        ===================================================== */
+    // La pregunta con «oir» lleva un botón de audio: se agrega cada vez que el motor la muestra
+    function ponerAudio() {
+        const h = $('[data-quiz-tarjeta] h3'), q = h && QUIZ.find(x => x.oir && h.textContent.includes(x.pregunta));
+        if (q && !$('.oir', h)) h.insertAdjacentHTML('beforeend', `<button type="button" class="oir" data-oir="${q.oir}" aria-label="Escuchar el término">${I('volume-2')}</button>`);
+    }
     const QUIZ = [
         { pregunta: 'An _____ is a step-by-step procedure to solve a problem.', opciones: ['algorithm', 'array', 'function', 'variable'], correcta: 0,
             bien: 'Correcto: algorithm.', mal: 'Un algoritmo es un procedimiento paso a paso para resolver un problema.', objetivo: 'o1' },
         { pregunta: '_____ complexity measures how much time an algorithm takes.', opciones: ['Time', 'Space', 'Memory', 'Data'], correcta: 0,
             bien: 'Correcto: time complexity.', mal: 'La complejidad temporal (time complexity) mide cuánto tiempo toma un algoritmo.', objetivo: 'o1' },
-        { pregunta: 'A _____ is a way to organize and store data efficiently.', opciones: ['data structure', 'algorithm', 'function', 'loop'], correcta: 0,
-            bien: 'Correcto: data structure.', mal: 'Una estructura de datos organiza y almacena datos.', objetivo: 'o1' },
         { pregunta: '_____ search is more efficient than linear search for sorted arrays.', opciones: ['Binary', 'Linear', 'Sequential', 'Random'], correcta: 0,
             bien: 'Correcto: binary search.', mal: 'La búsqueda binaria es más eficiente en listas ordenadas.', objetivo: 'o2' },
         { pregunta: '_____ sort has O(n log n) time complexity in the average case.', opciones: ['Merge', 'Bubble', 'Selection', 'Insertion'], correcta: 0,
@@ -340,7 +378,9 @@
         { pregunta: '_____ notation describes the upper bound of an algorithm\'s time complexity.', opciones: ['Big O', 'Small o', 'Theta', 'Omega'], correcta: 0,
             bien: 'Correcto: Big O notation.', mal: 'La notación Big O describe el límite superior de la complejidad temporal.', objetivo: 'o5' },
         { pregunta: 'A _____ is a data structure that follows the LIFO principle.', opciones: ['stack', 'queue', 'tree', 'graph'], correcta: 0,
-            bien: 'Correcto: stack (last in, first out).', mal: 'Recuerda la lámina «Stack vs. queue»: la pila es LIFO.', objetivo: 'o4' },
+            bien: 'Correcto: stack (last in, first out).', mal: 'Recuerda la lámina «Stack vs. queue»: la pila es LIFO.', objetivo: 'o1' },
+        { pregunta: 'Escucha el término (se pronuncia /kjuː/). ¿Cuál es?', oir: 'queue', opciones: ['queue', 'key', 'quick', 'quality'], correcta: 0,
+            bien: 'Correcto: queue (cola) se pronuncia /kjuː/, igual que la letra Q en inglés.', mal: 'Vuelve a escucharlo: suena como el nombre de la letra Q en inglés.', objetivo: 'o4' },
         { pregunta: '¿Qué algoritmo tiene la mejor complejidad temporal para buscar?', opciones: ['Binary search O(log n)', 'Linear search O(n)', 'Bubble sort O(n²)', 'Selection sort O(n²)'], correcta: 0,
             bien: 'Correcto: O(log n) crece muy despacio.', mal: 'Recuerda la lámina «¿Cuánto tarda?»: O(log n) es la más rápida para buscar.', objetivo: 'o5' }
     ];
@@ -350,6 +390,7 @@
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.comp !== undefined) return responderPregunta(b);
         if (b.dataset.categoria !== undefined) return elegirCategoria(b);
         if (b.dataset.paso !== undefined) return oirPaso(b);
         if (b.dataset.buscar) return buscar(b);
@@ -373,6 +414,7 @@
         alIniciar: () => {
             pintarCategorias(false); pintarPasos(); pintarArreglo(); est.stack = ['A', 'B']; est.queue = ['A', 'B']; est.sig = { stack: 2, queue: 2 }; pintarEstructuras();
             pintarBigo(); pintarUnir(); pintarOrdenar(); cargarTexto();
+            ponerAudio(); new MutationObserver(ponerAudio).observe($('[data-quiz-tarjeta]'), { childList: true });
         },
         quiz: {
             preguntas: QUIZ,
