@@ -16,6 +16,26 @@
     });
     const { $, $$, I, descubrir, registrar } = ova;
 
+    /* El descubrimiento se gana al responder bien la pregunta de comprobación, no por
+       tocar. La pregunta está en el HTML ([data-comprueba]): data-bien explica el acierto
+       y data-pista ayuda a corregir cada opción errada. */
+    function mostrarComprobacion(id) {
+        const caja = $(`[data-comprueba="${id}"] > div`);
+        if (!caja.hidden) return;
+        caja.hidden = false;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' });
+    }
+    function responderComprobacion(b) {
+        const zona = b.closest('[data-comprueba]'), caso = b.closest('.m3-caso'), r = $('.retro', zona);
+        if (caso.classList.contains('resuelto')) return;
+        const ok = b.dataset.opcion === caso.dataset.correcta;
+        $$('button', caso).forEach(o => o.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.innerHTML = I(ok ? 'circle-check' : 'lightbulb') + ' ' + (ok ? '¡Correcto! ' + caso.dataset.bien : 'Todavía no. ' + b.dataset.pista);
+        if (ok) { caso.classList.add('resuelto'); descubrir(zona.dataset.comprueba, b); }
+    }
+
     /* Bloques tocables: los 5 tipos de stakeholder */
     const vistos = { tipos: new Set() };
     function tocar(pieza) {
@@ -24,7 +44,7 @@
         if (!grupo) return;
         const id = grupo.dataset.tocar;
         vistos[id].add(pieza);
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, pieza);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) mostrarComprobacion(id);
     }
 
     /* Problema/necesidad/deseo: revelar la regla (descubrimiento) */
@@ -33,7 +53,7 @@
         nota.hidden = false;
         gsap.fromTo(nota, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' });
         b.disabled = true;
-        descubrir('necesidad', b);
+        mostrarComprobacion('necesidad');
     }
 
     /* EVALUACIÓN: las 5 preguntas del OVA original */
@@ -47,6 +67,7 @@
     ];
 
     function alClic(b) {
+        if (b.closest('[data-comprueba]')) return responderComprobacion(b);
         const pieza = b.closest('[data-pieza]');
         if (pieza) tocar(pieza);
     }

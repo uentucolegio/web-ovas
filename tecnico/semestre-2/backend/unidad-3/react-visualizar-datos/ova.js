@@ -25,7 +25,7 @@
         boton.classList.add('abierto');
         abiertosR.add(+boton.dataset.rr);
         if (MOVIMIENTO) registrar(gsap.from($('p', boton), { opacity: 0, y: 8, duration: .35 }));
-        if (abiertosR.size === 4) descubrir('ventajas', boton);
+        if (abiertosR.size === 4) preguntar('ventajas');
     }
 
     /* =====================================================
@@ -36,18 +36,7 @@
         boton.classList.add('abierto');
         abiertosJ.add(+boton.dataset.j);
         if (MOVIMIENTO) registrar(gsap.from($('p', boton), { opacity: 0, y: 8, duration: .35 }));
-        if (abiertosJ.size === 4) descubrir('jsx', boton);
-    }
-
-    /* =====================================================
-       3.5–3.6 Tarjetas vs tablas (carriles tocables)
-       ===================================================== */
-    const vistosCarriles = new Set();
-    function tocarCarril(carril) {
-        carril.classList.add('abierto');
-        vistosCarriles.add(carril);
-        if (MOVIMIENTO) registrar(gsap.from($('p', carril), { opacity: 0, y: 8, duration: .35 }));
-        if (vistosCarriles.size >= 3) descubrir('listas', carril);
+        if (abiertosJ.size === 4) preguntar('jsx');
     }
 
     /* =====================================================
@@ -132,10 +121,10 @@
             opciones: ['Un lenguaje de programación nuevo', 'Una forma de escribir HTML dentro de JavaScript', 'Una base de datos', 'Un framework'], correcta: 1,
             bien: 'JSX es la sintaxis que mezcla HTML dentro de JavaScript.',
             mal: 'JSX parece HTML, pero vive dentro de JavaScript: no es un lenguaje nuevo.', objetivo: 'o2' },
-        { pregunta: '¿Cuál es la herramienta moderna recomendada para crear proyectos React?',
-            opciones: ['Create React App', 'Vite', 'Webpack', 'Parcel'], correcta: 1,
-            bien: 'Vite es la herramienta moderna y rápida, recomendada por la documentación oficial.',
-            mal: 'La documentación oficial recomienda Vite: inicia en milisegundos.', objetivo: 'o5' },
+        { pregunta: '¿Con qué herramienta moderna y rápida creas un proyecto de React desde cero?',
+            opciones: ['MySQL', 'Vite', 'Postman', 'Express'], correcta: 1,
+            bien: 'Vite es una herramienta moderna y rápida; la documentación oficial la propone para crear un proyecto desde cero.',
+            mal: 'MySQL guarda datos, Postman prueba APIs y Express crea el backend. React se crea con npm create vite@latest.', objetivo: 'o5' },
         { pregunta: 'En JSX, ¿qué atributo se usa en lugar de "class"?',
             opciones: ['class', 'className', 'classname', 'css'], correcta: 1,
             bien: 'class es palabra reservada en JavaScript: en JSX se escribe className.',
@@ -162,12 +151,47 @@
             mal: 'React nació en Facebook en 2013; hoy lo usan Instagram y WhatsApp Web.', objetivo: 'o1' }
     ];
 
+    /* =====================================================
+       COMPROBACIÓN BREVE: el descubrimiento no llega por abrir,
+       sino por responder bien la pregunta que aparece al final.
+       ===================================================== */
+    const COMPRUEBA = {
+        ventajas: { p: 'en una tienda cambia el precio de un solo producto. ¿Qué hace React?',
+            o: ['Recarga toda la página', 'Actualiza solo ese precio', 'Vuelve a descargar el sitio'], c: 1,
+            bien: 'React compara y actualiza únicamente lo que cambió.',
+            mal: 'React evita ese trabajo de más. ¿Qué parte de la pantalla cambió de verdad?' },
+        jsx: { p: '¿cuál línea es JSX válido?',
+            o: ['<code>&lt;img class="foto" src={foto} /&gt;</code>', '<code>&lt;img className="foto" src={foto} /&gt;</code>', '<code>&lt;img className="foto" src={foto}&gt;</code>'], c: 1,
+            bien: 'Usa <code>className</code>, pone la variable entre llaves y cierra la etiqueta.',
+            mal: 'Revisa dos reglas: <code>className</code> en lugar de <code>class</code>, y la etiqueta cerrada con <code>/&gt;</code>.' },
+        listas: { p: 'repites <code>&lt;TarjetaProducto&gt;</code> por cada producto. ¿Qué <code>key</code> usas?',
+            o: ['<code>key={p.id}</code>', '<code>key="producto"</code>', '<code>key={Math.random()}</code>'], c: 0,
+            bien: 'El <code>id</code> es único y no cambia: React reconoce cada producto.',
+            mal: 'La <code>key</code> debe ser distinta en cada producto y no cambiar entre un render y otro.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if ($('.comprueba', caja)) return;
+        caja.innerHTML = `<div class="m3-caso comprueba"><p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div>${q.o.map((t, i) => `<button type="button" data-resp="${i}">${t}</button>`).join('')}</div><p class="explica"></p></div>`;
+        if (MOVIMIENTO) registrar(gsap.from(caja.firstChild, { opacity: 0, y: 10, duration: .35 }));
+    }
+    function responder(boton) {
+        const caso = boton.closest('.comprueba'), id = boton.closest('[data-comprueba]').dataset.comprueba, q = COMPRUEBA[id];
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +boton.dataset.resp === q.c;
+        $$('button', caso).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        $('.explica', caso).innerHTML = ok ? `${I('circle-check')} ${q.bien}` : `${I('circle-help')} ${q.mal} Inténtalo de nuevo.`;
+        if (ok) descubrir(id, boton);
+    }
+
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.resp !== undefined) return responder(b);
         if (b.dataset.rr !== undefined) return tocarVentaja(b);
         if (b.dataset.j !== undefined) return tocarRegla(b);
-        const carril = b.closest && b.closest('.carril.tocable');
-        if (carril) return tocarCarril(carril);
     }
 
     ova.arrancar({
@@ -179,7 +203,7 @@
             'copiar-m3': copiarM3
         },
         alClic,
-        alIniciar: () => { cargarTextos(); $$('.carril').forEach(c => c.classList.add('tocable')); },
+        alIniciar: () => { cargarTextos(); preguntar('listas'); },
         quiz: {
             mezclarOpciones: true,
             preguntas: QUIZ,

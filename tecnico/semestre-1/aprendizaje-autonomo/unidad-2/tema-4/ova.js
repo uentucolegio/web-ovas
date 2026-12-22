@@ -24,6 +24,13 @@
     /** Cierra una actividad: si trae data-puntos es una misión; si no, un descubrimiento. */
     function lograr(caja, origen) {
         const { id, puntos, fin } = caja.dataset;
+        /* Explorar no da XP: abre una pregunta corta, y el descubrimiento llega al responderla bien */
+        const pregunta = !puntos && caja.dataset.comprueba === undefined && $(`[data-comprueba="${id}"]`);
+        if (pregunta) {
+            if (!pregunta.hidden) return;
+            pregunta.hidden = false; aparecer(pregunta);
+            return retro(id, true, pista('Responde la pregunta para ganar el descubrimiento.'));
+        }
         if (!puntos) { descubrir(id, origen); return retro(id, true, bien(fin)); }
         const nueva = completarMision(id, id, +puntos, origen);
         retro(id, true, bien(nueva ? fin : fin + ' Ya habías sumado el XP de esta misión.'));
@@ -120,9 +127,9 @@
     const TALLERES = {
         m3: {
             reglas: [
-                ['Dices qué quieres mejorar', v => palabras(v.que) >= 3],
+                ['Dices qué quieres mejorar', v => palabras(v.que) >= 2],
                 ['Hay una acción concreta', v => palabras(v.como) >= 3],
-                ['Hay un plazo', v => /\d|semana|mes|día|clase|entrega|lunes|martes|miércoles|jueves|viernes|sábado|domingo|hoy|mañana/i.test(v.cuando)],
+                ['Hay un plazo', v => /\d|semana|quincena|mes|trimestre|semestre|año|d[ií]a|hora|tarde|noche|clase|entrega|vacaciones|fin de|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|hoy|mañana|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre/i.test(v.cuando)],
                 ['Dices cómo lo vas a comprobar', v => palabras(v.prueba) >= 3]
             ],
             copia: v => `MI PLAN DE ACCIÓN\nQué quiero mejorar: ${v.que}\nQué voy a hacer: ${v.como}\nCuándo: ${v.cuando}\nCómo lo compruebo: ${v.prueba}`

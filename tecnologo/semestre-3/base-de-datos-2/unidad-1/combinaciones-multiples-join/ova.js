@@ -57,12 +57,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -120,6 +142,13 @@
     const portada = slide => registrar(gsap.fromTo($$('.codigo', slide), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .2, clearProps: 'transform' }));
 
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        mapa: ['Quieres el nombre del empleado que atendió cada pedido (p es pedidos y e es empleados). ¿Qué va en el ON?', ['p.id_pedido = e.id_empleado', 'p.id_empleado = e.id_empleado', 'p.id_cliente = e.id_jefe'], 1, 'la columna id_empleado de pedidos apunta a la clave de empleados.', 'busca la columna de pedidos que guarda quién atendió.'],
+        tipos: ['Partes de productos y quieres ver los 10, incluida la Vela, pero no a Mascotas. ¿Qué JOIN usas con categorias?', ['INNER JOIN', 'FULL JOIN', 'LEFT JOIN'], 2, 'LEFT conserva toda la tabla de la izquierda, que aquí es productos.', 'la tabla que no quieres perder está a la izquierda.'],
+        filtro: ['Quieres todas las categorías y, al lado, solo sus productos de más de $20.000. ¿Dónde va la condición del precio?', ['En el ON del LEFT JOIN', 'En el WHERE', 'Da igual: el resultado no cambia'], 0, 'así decide con quién se empareja cada categoría, sin borrar las que quedan solas.', '¿qué le pasa a una categoría que queda con NULL si filtras después?'],
+        jefes: ['Contratan a alguien que todavía no tiene jefe asignado. ¿Con cuál consulta aparece en el listado?', ['Con las dos', 'Solo con LEFT JOIN', 'Solo con INNER JOIN'], 1, 'sin jefe no encuentra pareja: INNER lo saca y LEFT lo conserva con jefe NULL.', 'le pasa lo mismo que a Laura.']
+    };
     const MISIONES = {
         m1: { fin: 'Son 9, 10, 10 y 3 filas. La última deja a Laura, Andrés y Mario: ninguno atiende pedidos.' },
         m2: { partes: 2, fin: '¡Reporte listo! Devuelve 17 filas, una por cada línea de los pedidos entregados.' },
@@ -269,7 +298,7 @@
     ova.arrancar({
         animaciones: { portada },
         acciones: {
-            relacion, comprobar, emparejar, cadena,
+            relacion, comprobar, responder, emparejar, cadena,
             tipo: b => { presionar(b); pintarTipo(b.dataset.v); visitar('tipos', b.dataset.v, 4, b); },
             'emparejar-otra': () => { paso = 0; pintarPaso(); },
             filtro: b => { presionar(b); pintarFiltro(b.dataset.v); visitar('filtro', b.dataset.v, 2, b); },

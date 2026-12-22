@@ -61,12 +61,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -171,6 +193,14 @@
         return ver;
     };
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        roles: ['Un auditor pasa al área de ventas. ¿Qué haces?', ['Le quitas rol_auditor y le das rol_vendedor', 'Le copias los permisos de Camila, uno por uno', 'Le das rol_vendedor y le dejas el otro'], 0, 'sale de un grupo y entra al otro. No queda ningún permiso viejo.', '¿qué pasa si conserva permisos que ya no le tocan?'],
+        matriz: ['Mario, de bodega, intenta registrar un pedido nuevo. ¿Qué pasa?', ['Se registra, pero sin precio', 'Se registra: puede ver pedidos', 'Se rechaza: solo puede leer pedidos'], 2, 'leer y agregar son permisos distintos. Bodega no tiene INSERT en pedidos.', 'mira la columna Agregar en la fila de pedidos.'],
+        zapatos: ['Camila escribe SELECT * FROM empleados. ¿Qué recibe?', ['Todas las columnas menos el salario', 'Un error de permiso', 'Cero filas'], 1, 'el asterisco también pide el salario, y una sola columna sin permiso hace que se rechace todo.', 'el asterisco pide todas las columnas.'],
+        resumen: ['Andrés no puede leer las tablas de ventas. ¿Por qué la función sí le da los totales?', ['Porque la función usa los permisos de su dueño', 'Porque la función le da SELECT sobre las tablas', 'Porque Andrés es superusuario'], 0, 'eso es SECURITY DEFINER. Andrés recibe el resultado, pero sigue sin acceso a las tablas.', '¿con los permisos de quién se ejecuta?'],
+        filas: ['Sofía también es vendedora y atendió los pedidos 104, 106 y 108. Si ejecuta la misma consulta, ¿cuántos ve?', ['10', '0', '3'], 2, 'la política le muestra solo los pedidos con su número de empleada.', 'la política es la misma de Camila y Jorge.']
+    };
     const MISIONES = {
         m1: { fin: '¡Diana ya puede trabajar! Con cuatro permisos justos y ni uno de más.' },
         m2: { fin: '¡Auditoría terminada! Encontraste un hueco que a simple vista no se notaba.' },
@@ -181,7 +211,7 @@
     const iniciarQuien = decision('quien', [
         ['Camila escribe su usuario y su contraseña para conectarse.', 'auten', 'La base comprueba que sí es ella.', 'todavía no ha pedido ningún dato: apenas está entrando.'],
         ['Mario ya está conectado. Intenta cambiar un precio y aparece <code>permission denied</code>.', 'autor', 'La base sabe quién es, pero ese cambio no le corresponde.', 'ya entró. Lo que falló fue la acción.'],
-        ['La contraseña de Mario, que es contratista, vence el 30 de junio de 2027. Ese día ya no podrá entrar.', 'auten', 'Sin una contraseña válida no puede demostrar quién es.', 'el problema está en la puerta de entrada.'],
+        ['El último día de Mario, que es contratista, es el 30 de junio de 2027. El 1 de julio su contraseña ya venció y no puede entrar.', 'auten', 'Sin una contraseña válida no puede demostrar quién es.', 'el problema está en la puerta de entrada.'],
         ['Laura puede leer los salarios. Camila, no.', 'autor', 'Las dos entran, pero con permisos distintos.', 'las dos ya están adentro. ¿Qué las diferencia?']
     ]);
 
@@ -281,7 +311,7 @@ GRANT SELECT ON promociones TO sofia;`, 'GRANT SELECT ON promociones\n  TO rol_v
         ['Es el cierre del mes. Durante dos días ningún vendedor debe registrar pedidos.', 'rev', '<code>REVOKE INSERT ON pedidos FROM rol_vendedor;</code> Un solo cambio en el rol afecta a todos. Después se devuelve con GRANT.', 'hay que quitar un permiso, no sacar a las personas.'],
         ['Jorge se fue de la empresa. No debe volver a entrar, pero la auditoría tiene que conservar su nombre.', 'nol', '<code>ALTER ROLE jorge NOLOGIN;</code> Es mejor que borrarlo: los registros siguen apuntando a alguien que existe.', 'su rol debe existir, pero sin poder conectarse.'],
         ['Mañana crearán la tabla <code>metas_venta</code>. Laura debe poder leerla sin que nadie se acuerde de darle permiso.', 'def', 'Define los permisos de las tablas <b>que se creen después</b>. <code>ON ALL TABLES</code> solo cubre las que ya existen.', 'se trata de un permiso para algo que todavía no existe.'],
-        ['Llega un contratista que trabajará solo hasta el 30 de junio.', 'val', "<code>VALID UNTIL '2027-06-30'</code>. Ese día su contraseña deja de servir, sin que nadie tenga que acordarse.", 'ya sabes la fecha de salida desde el primer día.']
+        ['Llega un contratista que trabajará solo hasta el 30 de junio.', 'val', "<code>VALID UNTIL '2027-07-01'</code>. Desde el 1 de julio su contraseña deja de servir, sin que nadie tenga que acordarse.", 'ya sabes la fecha de salida desde el primer día.']
     ]);
 
     /* =====================================================
@@ -300,7 +330,7 @@ GRANT SELECT ON promociones TO sofia;`, 'GRANT SELECT ON promociones\n  TO rol_v
 
     ova.arrancar({
         animaciones: { portada },
-        acciones: { comprobar, ...ACC },
+        acciones: { comprobar, responder, ...ACC },
         alClic,
         alIniciar: () => [iniciarQuien, iniciarRoles, iniciarMatriz, iniciarZapatos, iniciarResumen, iniciarFilas, iniciarCierre].forEach(f => f()),
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Ya sabes repartir las llaves sin entregar la casa.' } }

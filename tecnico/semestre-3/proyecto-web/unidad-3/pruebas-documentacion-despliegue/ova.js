@@ -175,6 +175,15 @@
         retro(caja.dataset.ordenar, true, '');
     }
 
+    /** Al terminar de explorar aparece la pregunta de la lámina (data-practica="id"): el descubrimiento llega al acertarla. */
+    function alTerminar(id, b) {
+        const p = $(`[data-practica="${id}"]`);
+        if (!p) { descubrir(id, b); return; }
+        if (!p.hidden) return;
+        p.hidden = false; gsap.from(p, { y: 14, opacity: 0, duration: .35, clearProps: 'all' });
+        if (MOVIL) p.scrollIntoView({ block: 'nearest' });
+    }
+
     /* ---------- Explorar: <div data-explora="descubrimiento"> con botones data-ver="k", un <div data-panel> y
        <template data-para="k">…</template>. Al ver todos se gana el descubrimiento. ---------- */
     const alExplorar = {};
@@ -185,7 +194,7 @@
         const t = $(`template[data-para="${b.dataset.ver}"]`, g);
         if (t && panel) { panel.innerHTML = t.innerHTML; gsap.from(panel.children, { y: 12, opacity: 0, duration: .35, stagger: .06, clearProps: 'all' }); }
         if (alExplorar[id]) alExplorar[id](b.dataset.ver, g);
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(id, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) alTerminar(id, b);
     }
 
     /* ---------- Escalera: <div data-escalera="descubrimiento"> con <ol><li hidden>…</li></ol> y un botón data-escalon ---------- */
@@ -193,7 +202,7 @@
         const g = b.closest('[data-escalera]'), li = $$('ol > li', g).find(x => x.hidden);
         if (!li) return;
         li.hidden = false; gsap.from(li, { y: -14, opacity: 0, duration: .4, clearProps: 'all' });
-        if (!$$('ol > li', g).some(x => x.hidden)) { b.disabled = true; $$('[data-al-final]', g).forEach(x => { x.hidden = false; }); descubrir(g.dataset.escalera, b); }
+        if (!$$('ol > li', g).some(x => x.hidden)) { b.disabled = true; $$('[data-al-final]', g).forEach(x => { x.hidden = false; }); alTerminar(g.dataset.escalera, b); }
     }
 
     /* ---------- Taller: el estudiante escribe y el OVA revisa lo que se puede comprobar ----------
@@ -269,25 +278,25 @@
 
     /* ---------- Despliegue ---------- */
     const FALLAS = {
-        env: 'ERROR: hay contraseñas visibles en el repositorio',
-        vars: 'ERROR: falta la variable DB_CLAVE en el panel',
-        bd: 'ERROR: la tabla "reservas" no existe',
-        url: 'ERROR: el frontend busca http://localhost:3000'
+        env: ['ERROR: hay contraseñas visibles en el repositorio', 'cualquiera que vea el repositorio las puede leer. ¿Cómo las sacas de ahí?'],
+        vars: ['ERROR: falta la variable DB_CLAVE en el panel', 'el servidor la necesita, pero nadie más debe verla.'],
+        bd: ['ERROR: la tabla "reservas" no existe', 'la base de producción está vacía. ¿Qué archivo crea las tablas?'],
+        url: ['ERROR: el frontend busca http://localhost:3000', 'para quien visita la página, localhost es su propio equipo.']
     };
     let fallo = false;
-    function arreglar(b) {
-        const listo = b.getAttribute('aria-pressed') !== 'true';
-        b.setAttribute('aria-pressed', listo); $('.ico, svg', b).outerHTML = I(listo ? 'circle-check' : 'ban');
+    function marcarArreglo(caja, listo) {
+        caja.classList.toggle('listo', listo); $('.ico, svg', caja).outerHTML = I(listo ? 'circle-check' : 'ban');
     }
     function publicar(b) {
         const con = $('[data-consola-dep]'); escribir(con, null); escribir(con, 'Publicando AgendaYa…');
-        const faltan = $$('[data-arreglo]').filter(x => x.getAttribute('aria-pressed') !== 'true');
+        const faltan = $$('[data-arreglo]').filter(x => { const ok = $('select', x).value === 'ok'; marcarArreglo(x, ok); return !ok; });
         if (faltan.length) {
-            fallo = true; faltan.forEach(x => { escribir(con, FALLAS[x.dataset.arreglo], 'err'); sacudir(x); });
-            escribir(con, `Faltan ${faltan.length}. Márcalas cuando las corrijas.`); return;
+            fallo = true;
+            faltan.forEach(x => { const [error, pista] = FALLAS[x.dataset.arreglo]; escribir(con, error, 'err'); escribir(con, 'Pista: ' + pista); sacudir(x); });
+            escribir(con, `Por corregir: ${faltan.length}. Cambia tu elección y publica otra vez.`); return;
         }
-        ['Instalando dependencias de package.json… listo', 'Conectando con la base de datos… listo', 'Servicio en línea en su URL pública'].forEach(t => escribir(con, t));
-        if (!fallo) escribir(con, 'Revisaste la lista antes de publicar: así se hace.');
+        ['Contraseñas fuera del repositorio… listo', 'Variables de entorno en el panel… listo', 'Tablas creadas en la base de datos… listo', 'Servicio en línea en su URL pública'].forEach(t => escribir(con, t));
+        if (!fallo) escribir(con, 'Corregiste todo antes de publicar: así se hace.');
         descubrir('despliegue', b);
     }
 
@@ -303,7 +312,8 @@
 
     ova.arrancar({
         acciones: { publicar },
-        alClic: b => { if (b.dataset.cp) ejecutarPaso(b); else if (b.dataset.arreglo) arreglar(b); else clicKit(b); },
+        alClic: b => { if (b.dataset.cp) ejecutarPaso(b); else clicKit(b); },
+        alIniciar: () => $$('[data-arreglo] select').forEach(s => s.addEventListener('change', () => marcarArreglo(s.closest('[data-arreglo]'), false))),
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Tu proyecto está listo para la presentación final.' } }
     });
 })();

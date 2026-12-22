@@ -7,7 +7,7 @@
     'use strict';
 
     const ova = OVA.crear({
-        clave: 'ova-introduccion-a-flexbox-y-grid-layout-v1',
+        clave: 'ova-introduccion-a-flexbox-y-grid-layout-v2',
         xpMax: 180,
         descubrimientos: ['dimension', 'contenedor', 'items', 'cajas', 'grid', 'cuadricula', 'decision'],
         iconoDescubrimientos: 'search',
@@ -23,7 +23,7 @@
         const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const sacudir = el => gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
         const latir = el => gsap.fromTo(el, { scale: 1.04 }, { scale: 1, duration: .4 });
-        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '').toLowerCase();
+        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '');
 
         /* ---------- Colorear código (html, css, js) ---------- */
         const REGLAS = {
@@ -183,12 +183,13 @@
             completar[id] = {
                 listo: false,
                 revisar(b) {
-                    let bien = 0;
+                    let bien = 0, letras = false;
                     inputs.forEach((inp, i) => {
                         const ok = (cfg.respuestas[i] || []).some(r => norm(r) === norm(inp.value));
                         inp.classList.toggle('ok', ok); inp.classList.toggle('mal', !ok); if (ok) bien++;
+                        else if ((cfg.respuestas[i] || []).some(r => norm(r).toLowerCase() === norm(inp.value).toLowerCase())) letras = true;
                     });
-                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
+                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${letras ? 'Ojo con las mayúsculas y minúsculas: JavaScript las distingue. ' : ''}${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
                     this.listo = true;
                     retro(id, true, cfg.listo || '¡Código correcto! Ahora pruébalo.');
                     if (cfg.alAcertar) cfg.alAcertar(b);
@@ -296,7 +297,45 @@
     }
     /* ---- fin piezas comunes ---- */
 
-    const P = Piezas(ova);
+    /* ---------- Preguntas que abren los descubrimientos de exploración ---------- */
+    const PREGUNTAS = {
+        dimension: { p: 'Quieres seis fotos alineadas en filas y columnas a la vez. ¿Cuál eliges?',
+            ops: [ ['Grid'], ['Flexbox', 'Con Flexbox cada fila se reparte por su cuenta y las columnas no quedan alineadas.'], ['Cualquiera: hacen lo mismo', 'Vuelve a tocar los dos modelos y compara las columnas.']],
+            bien: 'Grid trabaja en dos dimensiones: filas y columnas.' }
+    };
+
+    /* ---------- Comprobación tras explorar ----------
+       Abrir o tocar no da XP: al explorarlo todo aparece una pregunta corta en la misma lámina
+       y el descubrimiento se gana al responder bien. En el HTML va un
+       <div class="comprueba" data-comprueba="id" aria-live="polite" hidden></div>.
+       PREGUNTAS[id] = { p, ops: [[correcta], [otra, pista], …], bien } */
+    const descubrir = (id, origen) => {
+        const q = PREGUNTAS[id], caja = $(`[data-comprueba="${id}"]`);
+        if (!q || !caja) return ova.descubrir(id, origen);
+        if (ova.estado.descubrimientos[id] || !caja.hidden) return;
+        caja.innerHTML = `<p><b>Compruébalo:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="retro"></p>`;
+        const r = $('.retro', caja);
+        let listo = false;
+        ova.mezclar(q.ops.map(([texto, pista]) => ({ texto, pista }))).forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'chip-btn'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                if (listo) return;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                listo = !o.pista;
+                b.classList.add(listo ? 'ok' : 'mal');
+                r.className = 'retro ' + (listo ? 'ok' : 'mal');
+                r.innerHTML = listo ? `¡Correcto! ${q.bien}` : `Todavía no. ${o.pista} Intenta otra vez.`;
+                if (listo) { $$('button', caja).forEach(x => x.setAttribute('aria-disabled', 'true')); ova.descubrir(id, b); }
+            });
+            $('.comprueba-ops', caja).appendChild(b);
+        });
+        caja.hidden = false;
+        gsap.fromTo(caja, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .35 });
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+    };
+
+    const P = Piezas(Object.assign({}, ova, { descubrir }));
     /** Página de vista previa: solo se quita el margen del navegador para que 100vh no deje barra de desplazamiento. */
     const DOC = (cuerpo, css = '') => `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><base target="_blank"><style>body{margin:0}${css}</style></head><body>${cuerpo}</body></html>`;
 
@@ -495,16 +534,18 @@
         video: doc => [...doc.querySelectorAll('a')].some(a => enlace(a) && !a.closest('ol')),
         img: doc => { const im = [...doc.querySelectorAll('img')]; return im.length > 0 && im.every(i => (i.getAttribute('src') || '').trim() && (i.getAttribute('alt') || '').trim()); }
     };
-    const HTML_M2 = '<h1>Menú del día</h1><ol><li>Sancocho</li><li>Mote de queso</li><li>Arroz con coco</li><li>Bocachico frito</li><li>Limonada de panela</li></ol>';
+    const HTML_M2 = '<nav><a>Inicio</a><a>Carta</a><a>Contacto</a></nav><h1>Menú del día</h1><ol><li>Sancocho</li><li>Mote de queso</li><li>Arroz con coco</li><li>Bocachico frito</li><li>Limonada de panela</li></ol>';
     const fondo = doc => {
         const b = getComputedStyle(doc.body).backgroundColor, h = getComputedStyle(doc.documentElement).backgroundColor;
         return P.hsl(b) ? b : h;
     };
     const REQ_M2 = {
+        flex: doc => { const s = getComputedStyle(doc.querySelector('nav')); return /flex$/.test(s.display) && parseFloat(s.flexDirection.startsWith('column') ? s.rowGap : s.columnGap) > 0; },
+        grid: doc => { const s = getComputedStyle(doc.querySelector('ol')); return /grid$/.test(s.display) && s.gridTemplateColumns.split(' ').filter(c => parseFloat(c) > 0).length >= 2; },
         pizarra: doc => { const c = P.hsl(fondo(doc)); return !!c && c.l < .35; },
         crema: doc => lis(doc).every(li => { const c = P.hsl(getComputedStyle(li).color); return !!c && c.l > .75; }),
         margen: doc => lis(doc).every(li => { const s = getComputedStyle(li); return ['marginTop', 'marginBottom', 'marginLeft'].some(k => parseFloat(s[k]) > 0); }),
-        borde: doc => lis(doc).every(li => { const s = getComputedStyle(li); return parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none'; })
+        borde: doc => lis(doc).every(li => { const s = getComputedStyle(li); return ['Top', 'Right', 'Bottom', 'Left'].some(l => parseFloat(s[`border${l}Width`]) > 0 && s[`border${l}Style`] !== 'none'); })
     };
     const SIN_MARGEN = (cuerpo, css) => `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>${css}</style></head><body>${cuerpo}</body></html>`;
 
@@ -550,7 +591,7 @@
                 vistaInicial: DOC(''), pasos: PASOS_G, desc: 'cuadricula'
             });
             P.editor('m1', { armar: html => P.PAGINA(html), requisitos: REQ_M1, xp: 40, insignia: 'm1', fin: '¡Menú listo! Copia el código y guárdalo como <code>menu.html</code>.' });
-            P.editor('m2', { armar: css => SIN_MARGEN(HTML_M2, css), requisitos: REQ_M2, xp: 40, insignia: 'm2', fin: '¡Qué menú tan provocativo! Copia el CSS para entregarlo.' });
+            P.editor('m2', { armar: css => SIN_MARGEN(HTML_M2, css), requisitos: REQ_M2, xp: 40, insignia: 'm2', fin: '¡Qué menú tan provocativo! Flexbox ordena los enlaces y Grid, los platos. Copia el CSS para entregarlo.' });
         },
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Ya sabes organizar una página con Flexbox y Grid.' } }
     });

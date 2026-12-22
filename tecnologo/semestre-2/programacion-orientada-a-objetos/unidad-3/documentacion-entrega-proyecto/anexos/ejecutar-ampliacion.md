@@ -10,4 +10,4 @@ javac -encoding UTF-8 -d out anexos/CuposCancelables.java
 java -cp out CuposCancelables
 ```
 
-El editor web permite escribir y descargar código. No compila ni ejecuta Java. Las soluciones son de referencia: intenta resolver la misión antes de consultarlas.
+Este OVA no compila ni ejecuta Java: hazlo en tu equipo con el JDK. Las soluciones son de referencia: intenta resolver la misión antes de consultarlas.

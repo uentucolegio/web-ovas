@@ -310,12 +310,19 @@
         const w = v.match(/[a-z']+/g) || [];
         return w.filter((x, k) => DE_TERCERA[x] && x !== 'does' && k > 0 && !NO_SUJ.test(w[k - 1] === undefined ? '' : (/^(always|usually|often|sometimes|never|rarely|also|generally)$/.test(w[k - 1]) ? (w[k - 2] || 'to') : w[k - 1]))).length;
     }
+    /* Cada renglón cuenta como una oración aunque no termine en punto; se quitan
+       la numeración («1)», «-») y los puntos de a.m. / p.m. */
+    const porRenglones = t => t.split(/\n+/)
+        .map(s => s.replace(/^\s*(?:step\s+\d+\s*[.):-]*|\d+\s*[.):-]+(?!\d)|[-*•])\s*/i, '').trim()).filter(Boolean)
+        .map(s => /[.!?:;,]$/.test(s) ? s : s + '.').join(' ')
+        .replace(/\b([ap])\.\s?m\.(?=\s+[A-Z]|\s*$)/gi, (m, l, i, todo) => /^\s+[a-z]/.test(todo.slice(i + m.length)) ? l + 'm' : l + 'm.')
+        .replace(/\b([ap])\.\s?m\./gi, '$1m');
     function medirTexto() {
-        const t = $('[data-rutina]').value, v = normalizar(t);
+        const t = porRenglones($('[data-rutina]').value), v = normalizar(t);
         const frases = (t.match(/[^.!?]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= 3);
         const ter = contarTercera(v);
         const neg = /\b(don't|doesn't|do not|does not) [a-z]+/.test(v) ? 1 : 0;
-        const preg = /(^|[.!?\n]\s*)(do|does) [a-z]+[^.!?]*\?/.test(v) ? 1 : 0;
+        const preg = /(^|[.!?]\s*)(?:(?:and|but|so|what|when|where|why|who|how|which)\b[^.!?]*? )?(do|does) [a-z]+[^.!?]*\?/.test(v) ? 1 : 0;
         const r = { oraciones: [frases.length, 6], tercera: [ter, 2], negativa: [neg, 1], pregunta: [preg, 1] };
         Object.entries(r).forEach(([k, [n, meta]]) => {
             $(`[data-req="${k}"]`).classList.toggle('cumple', n >= meta);
@@ -323,18 +330,25 @@
         });
         return r;
     }
+    /* «Ana and she», «my brother and my sister»: sujeto plural, el verbo va sin -s */
+    const compuesto = antes => /(?:^|[.!?,;:]\s*|\b(?:because|when|but|so|if|that|do|does|and) )(?:(?:my|the|our|his|her|your) [^\s.!?,;]+(?: [^\s.!?,;]+)?|[^\s.!?,;]+) (?:and|or) $/.test(antes);
+    /* «Does she study…?», «I help my mother cook»: ahí el verbo sí va sin -s */
+    const SIN_S_ANTES = /\b(?:does|doesn't|do|don't|did|didn't|can|can't|could|will|would|should|must|may|might|let|lets|make|makes|help|helps|see|sees|watch|with|to|for|of)\s$/;
+    const singular = (x, v) => { const antes = v.slice(0, x.index); return !SIN_S_ANTES.test(antes) && !compuesto(antes); };
+    /* «She helps you…», «with you…»: you no es el sujeto */
+    const esObjeto = (x, v) => { const w = (v.slice(0, x.index).match(/([a-z']+) $/) || [])[1]; return x[1] === 'you' && !!w && (!!DE_TERCERA[w] || /^(gives?|sends?|tells?|shows?|with|for|to|of|help|like)$/.test(w)); };
     function errorTexto(v) {
         let m;
-        if ((m = v.match(new RegExp(`\\b(${SUJ3}) (don't|do not)\\b`)))) return `Con ${m[1]} se usa doesn't: «${m[1]} doesn't…», no «${m[1]} ${m[2]}…».`;
+        if ((m = [...v.matchAll(new RegExp(`\\b(${SUJ3}) (don't|do not)\\b`, 'g'))].find(x => singular(x, v)))) return `Con ${m[1]} se usa doesn't: «${m[1]} doesn't…», no «${m[1]} ${m[2]}…».`;
         if ((m = v.match(/\b(i|you|we|they) (doesn't|does not)\b/))) return `Con ${m[1] === 'i' ? 'I' : m[1]} se usa don't: «${m[1] === 'i' ? 'I' : m[1]} don't…».`;
         if ((m = [...v.matchAll(/\b(doesn't|don't|does not|do not) ([a-z]+)\b/g)].find(x => DE_TERCERA[x[2]]))) return `Después de ${m[1]} el verbo va en forma base: «${m[1]} ${DE_TERCERA[m[2]]}», no «${m[1]} ${m[2]}».`;
-        if ((m = [...v.matchAll(/\bdoes ([a-z]+) ([a-z]+)\b/g)].find(x => DE_TERCERA[x[2]]))) return `Con does el verbo va en forma base: «does ${m[1]} ${DE_TERCERA[m[2]]}…?», no «${m[2]}».`;
-        if ((m = [...v.matchAll(new RegExp(`\\b(${SUJ3}) ${ADV}([a-z]+)\\b`, 'g'))].find(x => ES_BASE.test(x[2]) && conj(x[2]) !== x[2]))) return `Con ${m[1]} el verbo lleva -s: «${m[1]} ${conj(m[2])}», no «${m[1]} ${m[2]}».`;
-        if ((m = [...v.matchAll(new RegExp(`\\b(i|you|we|they) ${ADV}([a-z]+)\\b`, 'g'))].find(x => DE_TERCERA[x[2]] && !/^(does|is|has)$/.test(x[2])))) return `Con ${m[1] === 'i' ? 'I' : m[1]} el verbo va sin -s: «${m[1] === 'i' ? 'I' : m[1]} ${DE_TERCERA[m[2]]}», no «${m[2]}».`;
+        if ((m = [...v.matchAll(/\bdoes ((?:(?:my|your) )?[a-z]+) ([a-z]+)\b/g)].find(x => DE_TERCERA[x[2]]))) return `Con does el verbo va en forma base: «does ${m[1]} ${DE_TERCERA[m[2]]}…?», no «${m[2]}».`;
+        if ((m = [...v.matchAll(new RegExp(`\\b(${SUJ3}) ${ADV}([a-z]+)\\b`, 'g'))].find(x => ES_BASE.test(x[2]) && singular(x, v)))) return `Con ${m[1]} el verbo lleva -s: «${m[1]} ${conj(m[2])}», no «${m[1]} ${m[2]}».`;
+        if ((m = [...v.matchAll(new RegExp(`\\b(i|you|we|they) ${ADV}([a-z]+)\\b`, 'g'))].find(x => DE_TERCERA[x[2]] && !esObjeto(x, v)))) return `Con ${m[1] === 'i' ? 'I' : m[1]} el verbo va sin -s: «${m[1] === 'i' ? 'I' : m[1]} ${DE_TERCERA[m[2]]}», no «${m[2]}».`;
         return '';
     }
     function revisarTexto(boton) {
-        const r = medirTexto(), v = normalizar($('[data-rutina]').value);
+        const r = medirTexto(), v = normalizar(porRenglones($('[data-rutina]').value));
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, 'Primero completa el paso 1: la lectura de la estación espacial (lámina anterior).'); return; }
         const falta = Object.entries(r).filter(([, [n, meta]]) => n < meta).map(([k]) => k);
         if (falta.length) {

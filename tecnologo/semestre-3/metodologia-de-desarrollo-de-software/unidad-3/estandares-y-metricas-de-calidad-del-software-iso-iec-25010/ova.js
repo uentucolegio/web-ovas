@@ -12,7 +12,7 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, registrar, estado } = ova;
 
     /* ---------- 3.1 Las 9 características ISO/IEC 25010:2023 ---------- */
     const ISO = {
@@ -40,7 +40,7 @@
         $('[data-is-capa]').textContent = `Característica ${isoVistas.size} de 9 · ISO/IEC 25010:2023`;
         $('[data-is-nombre]').textContent = d.nombre;
         $('[data-is-texto]').textContent = d.texto;
-        if (isoVistas.size >= 5) descubrir('iso', boton);
+        if (isoVistas.size >= 5) abrirComprueba('iso');
     }
 
     /* ---------- 3.2 Tres perspectivas ---------- */
@@ -63,12 +63,12 @@
         $('[data-pe-capa]').textContent = `Perspectiva ${peVistas.size} de 3 · ${d.etq}`;
         $('[data-pe-nombre]').textContent = d.nombre;
         $('[data-pe-texto]').innerHTML = d.texto;
-        if (peVistas.size === 3) descubrir('perspectivas', boton);
+        if (peVistas.size === 3) abrirComprueba('perspectivas');
     }
 
     /* ---------- 3.3 Riesgos y controles ---------- */
     const RIES = {
-        int: { ico: 'user-check', crit: 'Al menos 9 de 10 participantes completan una tarea', nombre: 'Capacidad de interacción', texto: 'Se evalúa mediante tareas guiadas, observación, tasa de errores de interacción y accesibilidad en el contexto real de estudiantes y personal de laboratorio.' },
+        int: { ico: 'user-check', crit: 'Al menos 9 de 10 participantes completan una tarea', nombre: 'Capacidad de interacción', texto: 'Se evalúa mediante tareas guiadas, observación, tasa de errores de interacción y accesibilidad en el contexto real de estudiantes y personal de laboratorio de una institución de Montería, incluidas sus sedes con conexión limitada.' },
         fiab: { ico: 'refresh-cw', crit: 'Disponibilidad medida en periodo acordado', nombre: 'Fiabilidad', texto: 'Evalúa continuidad del servicio, tolerancia a fallos y recuperación comprobada para minimizar interrupciones.' },
         sec: { ico: 'lock', crit: 'Todas las rutas restringidas rechazan accesos no autorizados', nombre: 'Seguridad de la información (security)', texto: 'Protege los datos y operaciones contra accesos indebidos. Se verifica con cuentas ficticias de distintos roles.' },
         saf: { ico: 'triangle-alert', crit: 'Bloqueo de préstamos de equipos marcados como peligrosos', nombre: 'Seguridad frente a daños (safety)', texto: 'Reduce riesgos para personas, bienes o entorno. No es equivalente a security: previene daño físico cuando aplica al dominio.' }
@@ -87,7 +87,7 @@
         $('[data-ri-capa]').textContent = `Riesgo ${riVistos.size} de 4 · Criterio: ${d.crit}`;
         $('[data-ri-nombre]').textContent = d.nombre;
         $('[data-ri-texto]').textContent = d.texto;
-        if (riVistos.size === 4) descubrir('riesgos', boton);
+        if (riVistos.size === 4) abrirComprueba('riesgos');
     }
 
     /* ---------- 3.4 Mantenibilidad y flexibilidad ---------- */
@@ -111,7 +111,7 @@
         $('[data-mf-capa]').textContent = `Propiedad ${mfVistas.size} de 4 · Componente modular → Cambio localizado → Regresión`;
         $('[data-mf-nombre]').textContent = d.nombre;
         $('[data-mf-texto]').innerHTML = d.texto;
-        if (mfVistas.size === 4) descubrir('mantflex', boton);
+        if (mfVistas.size === 4) abrirComprueba('mantflex');
     }
 
     /* ---------- 3.5 Métricas de calidad ---------- */
@@ -135,7 +135,7 @@
         $('[data-mt-icono]').innerHTML = I(d.ico);
         $('[data-mt-titulo]').textContent = d.titulo;
         $('[data-mt-texto]').textContent = d.texto;
-        if (mtVistas.size === 5) descubrir('metricas', boton);
+        if (mtVistas.size === 5) abrirComprueba('metricas');
     }
 
     /* ---------- 3.6 Caso integrador: auditoría ---------- */
@@ -151,19 +151,101 @@
         if (ok) descubrir('auditoria', boton);
     }
 
+    /* ---------- Comprobación breve: los XP llegan al responder bien, no al abrir tarjetas ---------- */
+    const COMPRUEBA = {
+        iso: {
+            p: '¿Cuál característica se añadió en la edición 2023, en lugar de reemplazar el nombre de otra?',
+            ops: [
+                { t: 'Flexibilidad', r: 'Flexibilidad reemplaza a portabilidad, que ya estaba en 2011.' },
+                { t: 'Capacidad de interacción', r: 'Capacidad de interacción reemplaza a usabilidad, que ya estaba en 2011.' },
+                { t: 'Safety', r: 'Safety es la característica añadida; por eso el modelo pasó de 8 a 9.', ok: true }
+            ]
+        },
+        perspectivas: {
+            p: 'La plataforma hace lo pedido y responde en 300 ms, pero la API de inventario no entiende la fecha que recibe. ¿Qué característica falla?',
+            ops: [
+                { t: 'Compatibilidad', r: 'Falla el intercambio de datos con otro componente: la interoperabilidad.', ok: true },
+                { t: 'Eficiencia de desempeño', r: 'Responder en 300 ms cumple la meta de p95 ≤ 500 ms.' },
+                { t: 'Adecuación funcional', r: 'Las funciones hacen lo pedido; el problema aparece al comunicarse con otro sistema.' }
+            ]
+        },
+        riesgos: {
+            p: 'Un estudiante ve sin permiso los préstamos de otras personas. ¿Qué característica falla?',
+            ops: [
+                { t: 'Safety', r: 'Nadie corre peligro físico; lo expuesto es información.' },
+                { t: 'Security', r: 'Se accedió a información sin autorización.', ok: true },
+                { t: 'Fiabilidad', r: 'El servicio no se interrumpió; el problema es quién puede entrar.' }
+            ]
+        },
+        mantflex: {
+            p: 'Cambias el máximo de días en un solo componente y nada más se afecta. ¿Qué propiedad lo permite?',
+            ops: [
+                { t: 'Analizabilidad', r: 'Analizar ayuda a encontrar dónde cambiar; aquí el cambio ya se hizo.' },
+                { t: 'Flexibilidad', r: 'La flexibilidad trata de adaptarse a otros entornos o cargas, no de cambiar una regla.' },
+                { t: 'Modificabilidad', r: 'El cambio queda localizado y no rompe otros módulos.', ok: true }
+            ]
+        },
+        metricas: {
+            p: 'La cobertura de líneas es 80 %. ¿Qué puedes afirmar?',
+            ops: [
+                { t: 'Se ejecutó el 80 % de las líneas', r: 'La cobertura solo dice qué líneas medidas se recorrieron durante las pruebas.', ok: true },
+                { t: 'El 80 % de las pruebas pasó', r: 'Eso lo dice la tasa de aprobación, que compara casos exitosos y ejecutados.' },
+                { t: 'El 80 % no tiene defectos', r: 'Una línea ejecutada puede tener defectos si la prueba no los comprueba.' }
+            ]
+        }
+    };
+
+    function abrirComprueba(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (caja.classList.contains('abierta')) return;
+        caja.classList.add('abierta');
+        caja.innerHTML = `<p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div class="comprueba-ops">${q.ops.map((o, i) => `<button type="button" data-cq="${i}">${o.t}</button>`).join('')}</div>
+            <p class="comprueba-retro"></p>`;
+    }
+
+    function responderComprueba(boton) {
+        const caja = boton.closest('[data-comprueba]'), id = caja.dataset.comprueba;
+        if (caja.classList.contains('resuelta')) return;
+        const o = COMPRUEBA[id].ops[boton.dataset.cq];
+        $$('button', caja).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(o.ok ? 'ok' : 'mal');
+        $('.comprueba-retro', caja).innerHTML = o.ok
+            ? `${I('circle-check')} <b>¡Correcto!</b> ${o.r}`
+            : `${I('triangle-alert')} <b>Inténtalo otra vez.</b> ${o.r}`;
+        if (o.ok) { caja.classList.add('resuelta'); descubrir(id, boton); }
+    }
+
+    function pintarLogradas() {
+        $$('[data-comprueba]').forEach(c => {
+            if (estado.descubrimientos[c.dataset.comprueba]) c.innerHTML = `<p>${I('circle-check')} Ya ganaste los 10 XP de esta lámina. Explora de nuevo para repasar la pregunta.</p>`;
+        });
+    }
+
+    /* ---------- Misiones: el motor marca la opción; aquí se explica cada situación ---------- */
+    function explicarCaso(e) {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]');
+        if (!b || !(b.classList.contains('ok') || b.classList.contains('mal'))) return;
+        const c = b.closest('.m3-caso'), ok = b.classList.contains('ok');
+        if (c.dataset.explicado) return;
+        if (ok) c.dataset.explicado = '1';
+        const r = $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`);
+        r.innerHTML = `${ok ? c.dataset.porque : 'Pista: ' + c.dataset.pista} <b>${r.innerHTML}</b>`;
+    }
+
     /* ---------- 5. Evaluación (6 preguntas · 2 por cada objetivo o1, o2, o3) ---------- */
     const QUIZ = [
         {
             pregunta: '¿Qué diferencia a ISO/IEC 25010:2023 de la edición 2011 y de ISO/IEC 25019:2023?',
             opciones: [
-                'ISO/IEC 25010:2023 evalúa calidad del producto con 9 características (incorpora flexibilidad, capacidad de interacción y safety), mientras ISO/IEC 25019:2023 aborda la calidad en uso',
+                'ISO/IEC 25010:2023 evalúa calidad del producto con 9 características (añade safety y renombra usabilidad y portabilidad), mientras ISO/IEC 25019:2023 aborda la calidad en uso',
                 'ISO/IEC 25010:2023 mantiene exactamente las 8 características de 2011 y otorga una certificación automática',
                 'ISO/IEC 25010:2023 impone umbrales universales obligatorios de 95 % para todos los proyectos de software',
                 'ISO/IEC 25019:2023 reemplaza por completo a ISO/IEC 25010:2023'
             ],
             correcta: 0,
             bien: 'Correcto: la edición 2023 amplió el modelo a 9 características y separó la calidad en uso en ISO/IEC 25019:2023.',
-            mal: 'Revisa las láminas de introducción y 3.1 sobre SQuaRE y las actualizaciones de 2023.',
+            mal: 'Revisa las láminas «Familia SQuaRE: producto, proceso y calidad en uso» y «Las nueve características de ISO/IEC 25010:2023».',
             objetivo: 'o1'
         },
         {
@@ -176,7 +258,7 @@
             ],
             correcta: 0,
             bien: 'Exacto: un control de acceso reduce exposición de información (security), mientras bloquear el préstamo de equipos peligrosos previene daños (safety).',
-            mal: 'Repasa la lámina 3.3 sobre los 4 riesgos y la diferencia entre security y safety.',
+            mal: 'Repasa la lámina «Interacción, fiabilidad, security y safety» sobre los 4 riesgos y la diferencia entre security y safety.',
             objetivo: 'o1'
         },
         {
@@ -202,7 +284,7 @@
             ],
             correcta: 0,
             bien: 'Correcto: 46/50 = 92 %, 12/3 = 4/KLOC y (1440−30)/1440 ≈ 97,92 %.',
-            mal: 'Revisa los cálculos del ejercicio resuelto en la lámina 3.5.',
+            mal: 'Revisa los cálculos de la lámina «Métricas de calidad: ejercicio resuelto».',
             objetivo: 'o2'
         },
         {
@@ -215,7 +297,7 @@
             ],
             correcta: 0,
             bien: 'Excelente criterio de auditoría: CI es necesaria pero no suficiente, y un requisito crítico fallido detiene la liberación.',
-            mal: 'Recuerda el caso integrador y los criterios de liberación en la lámina 3.6.',
+            mal: 'Recuerda el caso integrador y los criterios de liberación en la lámina «Plan de evaluación y decisión de liberación».',
             objetivo: 'o3'
         },
         {
@@ -228,13 +310,14 @@
             ],
             correcta: 0,
             bien: 'Sobresaliente: la mejora basada en evidencia documenta el incumplimiento, corrige la causa y verifica nuevamente de forma reproducible.',
-            mal: 'Revisa el bucle de evaluación y mejora en las láminas 3.5 y 3.6.',
+            mal: 'Revisa el bucle de evaluación y mejora en las láminas «Métricas de calidad: ejercicio resuelto» y «Plan de evaluación y decisión de liberación».',
             objetivo: 'o3'
         }
     ];
 
     function alClic(b) {
-        if (b.dataset.is) seleccionarISO(b.dataset.is, b);
+        if (b.dataset.cq) responderComprueba(b);
+        else if (b.dataset.is) seleccionarISO(b.dataset.is, b);
         else if (b.dataset.pe) seleccionarPersp(b.dataset.pe, b);
         else if (b.dataset.ri) seleccionarRiesgo(b.dataset.ri, b);
         else if (b.dataset.mf) seleccionarMF(b.dataset.mf, b);
@@ -247,6 +330,7 @@
             portada: slide => registrar(gsap.fromTo($$('.eslabon', slide), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .14, ease: 'back.out(1.5)', delay: .25, clearProps: 'transform' }))
         },
         alClic,
+        alIniciar: pintarLogradas,
         quiz: {
             preguntas: QUIZ,
             mezclarOpciones: true,
@@ -257,4 +341,7 @@
             }
         }
     });
+
+    // Se registra después del motor: cuando corre, la opción ya está marcada como ok o mal
+    document.addEventListener('click', explicarCaso);
 })();

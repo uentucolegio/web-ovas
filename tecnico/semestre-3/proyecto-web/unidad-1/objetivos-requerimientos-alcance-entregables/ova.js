@@ -13,7 +13,7 @@
     });
 
     /* ==== KIT INICIO · piezas comunes de los OVAs de Proyecto Web ==== */
-    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir, completarMision, retro, registrar } = ova;
+    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir: otorgar, completarMision, retro, registrar } = ova;
     const esperar = ms => (MOVIMIENTO ? ms : 0);
     const pulso = (el, color) => { if (el) gsap.fromTo(el, { scale: 1.35, color: color || '#f59e0b' }, { scale: 1, color: '', duration: .5, ease: 'back.out(3)', clearProps: 'color,transform' }); };
     const sacudir = el => { if (el) gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); };
@@ -246,6 +246,17 @@
     }
     /* ==== KIT FIN ==== */
 
+    /* ---------- Comprobar lo explorado: explorar no da XP por sí solo. Si la lámina tiene <div data-practica="id" data-comprueba hidden>,
+       al terminar de explorar aparece esa pregunta y el descubrimiento se gana al responderla bien. ---------- */
+    function descubrir(id, origen) {
+        const p = $(`[data-practica="${id}"][data-comprueba]`);
+        if (p && !$$('.m3-caso', p).every(c => c.classList.contains('resuelto'))) {
+            if (p.hidden) { p.hidden = false; gsap.from(p, { y: 14, opacity: 0, duration: .4, clearProps: 'all' }); }
+            return;
+        }
+        otorgar(id, origen);
+    }
+
     /* ---------- SMART: cada letra enciende su parte del objetivo ---------- */
     alExplorar.smart = k => $$('.objetivo-vivo [data-s]').forEach(x => {
         if (x.dataset.s === k) x.classList.add('lista');
@@ -293,7 +304,7 @@
         { pregunta: 'Según el criterio SMART, ¿qué le falta principalmente al objetivo «Mejorar la experiencia de los usuarios»?', opciones: ['Nada, está perfecto así', 'Ser medible y tener un tiempo definido', 'Un verbo en infinitivo', 'Relacionarse con un problema'], correcta: 1, bien: 'Exacto: no se sabe cuánto ni para cuándo.', mal: '¿Cómo comprobarías que se cumplió, y cuándo?', objetivo: 'o2' },
         { pregunta: 'En la metodología MoSCoW, ¿qué representa la categoría «Won\'t have» (no lo tendrá)?', opciones: ['Lo más importante y urgente del proyecto', 'Lo que definitivamente no se incluirá en esta versión', 'Los requerimientos no funcionales', 'Los entregables finales del proyecto'], correcta: 1, bien: 'Correcto: decir qué no se hará también es planear.', mal: 'Recuerda el ejemplo de los pagos en línea.', objetivo: 'o4' },
         { pregunta: 'Un equipo delimitó el alcance de su proyecto, pero a mitad de semestre empezó a agregar módulos de pagos y chat en vivo que no estaban planeados. Esto es un ejemplo de…', opciones: ['Un requerimiento no funcional', 'Scope creep (alcance descontrolado)', 'Un objetivo específico', 'Una historia de usuario'], correcta: 1, bien: 'Así es: «solo un módulo más» hasta que ya no cabe.', mal: 'El alcance definido se está expandiendo sin control.', objetivo: 'o4' },
-        { pregunta: '¿Cuál de las siguientes opciones describe mejor un buen entregable?', opciones: ['«Avanzar bastante en el proyecto»', '«Mejorar la aplicación en general»', '«Documento de requerimientos firmado por el equipo, con fecha definida y verificable»', '«Tener una idea más clara del proyecto»'], correcta: 2, bien: 'Correcto: es concreto, tiene fecha y responsables.', mal: 'Busca un producto que se pueda abrir y comprobar.', objetivo: 'o5' }
+        { pregunta: '¿Cuál de las siguientes opciones describe mejor un buen entregable?', opciones: ['«Avanzar bastante en el proyecto»', '«Mejorar la aplicación en general»', '«Documento de requerimientos firmado por el equipo, a cargo de Luis, para la semana 4»', '«Tener una idea más clara del proyecto»'], correcta: 2, bien: 'Correcto: es concreto, tiene fecha y responsable.', mal: 'Busca un producto que se pueda abrir y comprobar.', objetivo: 'o5' }
     ];
 
     ova.arrancar({

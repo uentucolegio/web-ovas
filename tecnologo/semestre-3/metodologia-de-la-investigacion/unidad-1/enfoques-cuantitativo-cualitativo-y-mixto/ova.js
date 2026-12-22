@@ -44,21 +44,57 @@
             pasoHistoria++;
             const p = pasos[pasoHistoria]; p.hidden = false;
             registrar(gsap.fromTo(p, { y: -40, rotation: -6, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: .5, ease: 'back.out(1.6)', clearProps: 'transform' }));
-            if (pasoHistoria === pasos.length - 1) descubrir('aristoteles', b);
+            if (pasoHistoria === pasos.length - 1) preguntar('aristoteles');
         }
         $('[data-historia-cuenta]').textContent = `Paso ${pasoHistoria + 1} de ${pasos.length}`;
         b.innerHTML = pasoHistoria === pasos.length - 1 ? `${I('rotate-ccw')} Ver de nuevo` : `${I('play')} Siguiente paso`;
     }
 
     /* =====================================================
+       COMPROBACIÓN BREVE: aparece al terminar de explorar una
+       lámina y da el descubrimiento cuando se responde bien.
+       p: pregunta · o: opciones · ok: posición de la correcta
+       ===================================================== */
+    const COMPRUEBA = {
+        lentes: { p: '¿cuál de estas preguntas necesita la lente cualitativa?',
+            o: ['¿Cuántos hogares de Lorica tienen internet?', '¿Por qué algunas familias de Lorica no usan internet?', '¿Qué porcentaje de Lorica tiene celular?'], ok: 1,
+            bien: '¡Exacto! Busca razones, y esas se descubren conversando y observando.', mal: 'Pista: dos de las preguntas se responden con una cifra. Busca la otra.' },
+        cuanti: { p: 'ya tienes la pregunta y la hipótesis. ¿Qué sigue antes de recoger los datos?',
+            o: ['Escribir las conclusiones', 'Comparar los promedios', 'Definir el diseño y la muestra'], ok: 2,
+            bien: '¡Exacto! Antes de medir decides cómo y a quiénes vas a medir.', mal: 'Pista: el proceso es secuencial. Mira qué paso está justo antes de «Recolección».' },
+        aristoteles: { p: '¿por qué este estudio es mixto?',
+            o: ['Porque combinó datos de encuestas con entrevistas', 'Porque estudió 180 equipos', 'Porque midió líneas de código'], ok: 0,
+            bien: '¡Exacto! Unió números y voces para responder la misma pregunta.', mal: 'Pista: mixto no depende del tamaño. Vuelve al paso 3: ¿qué dos tipos de datos unieron?' },
+        decidir: { p: '«¿Cuánto tarda un pago y qué opinan los socios de la demora?» ¿Qué enfoque conviene?',
+            o: ['Cuantitativo', 'Mixto', 'Cualitativo'], ok: 1,
+            bien: '¡Exacto! Pide una cifra (cuánto tarda) y también opiniones: necesita los dos enfoques.', mal: 'Pista: son dos preguntas en una. ¿Las dos se responden con números?' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (caja.childElementCount) return;               // ya está en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p>${I('circle-help')} <b>Compruébalo:</b> ${c.p}</p><div>${c.o.map((t, i) =>
+            `<button type="button" data-cp="${i}">${t}</button>`).join('')}</div><p class="retro" data-retro="cp-${id}" aria-live="polite"></p></div>`;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const id = b.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.cp === c.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal'); caso.classList.toggle('resuelto', ok);
+        retro(`cp-${id}`, ok, ok ? c.bien : c.mal);
+        if (ok) descubrir(id, b);
+    }
+
+    /* =====================================================
        CONTENIDO · 3.1 Dos lentes
        ===================================================== */
     const LENTES = [
-        { capa: 'Lente cuantitativa · ¿cuánto?', titulo: '44,7 % de los hogares de Córdoba tiene internet',
-          texto: 'En todo el país la cifra es 63,9 % (DANE, 2023). Con números mides la brecha, la comparas entre departamentos y la sigues año tras año.',
+        { capa: 'Lente cuantitativa · ¿cuánto?', titulo: '44,7 % de los hogares de Córdoba tenía internet',
+          texto: 'Es la cifra de 2023; en todo el país fue 63,9 % (DANE, 2024). Con números mides la brecha, la comparas entre departamentos y la sigues año tras año.',
           pregunta: 'Pregunta típica: ¿qué porcentaje de los hogares rurales de Córdoba se conecta a internet?', barras: true },
         { capa: 'Lente cualitativa · ¿por qué?', titulo: '¿Qué hay detrás de ese número?',
-          texto: 'En 2021, el 31,8 % de quienes no usaron internet dijo no saber usarlo (DANE). Pero ¿qué significa eso para una familia rural? Solo conversando y observando lo descubres.',
+          texto: 'En 2021, el 31,8 % de quienes no usaron internet dijo que la razón principal era no saber usarlo (DANE, 2022). Pero ¿qué significa eso para una familia rural? Solo conversando y observando lo descubres.',
           pregunta: 'Pregunta típica: ¿cómo viven las familias rurales de Córdoba la falta de conexión?', barras: false }
     ];
     const lentesVistas = new Set();
@@ -73,7 +109,7 @@
         if (l.barras) registrar(gsap.fromTo($$('i', barras), { scaleX: 0 }, { scaleX: 1, transformOrigin: 'left', duration: .8, stagger: .15, ease: 'power2.out' }));
         const p = $('[data-lente-pregunta]'); p.hidden = false; p.innerHTML = `${I('circle-help')} ${l.pregunta}`;
         lentesVistas.add(b.dataset.lente);
-        if (lentesVistas.size === LENTES.length) descubrir('lentes', b);
+        if (lentesVistas.size === LENTES.length) preguntar('lentes');
     }
 
     /* =====================================================
@@ -101,7 +137,7 @@
         if (pasoCuanti === PASOS_CUANTI.length - 1) {
             const n = $('[data-stack]'); n.hidden = false;
             registrar(gsap.fromTo(n, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }));
-            descubrir('cuanti', b);
+            preguntar('cuanti');
         }
     }
 
@@ -159,7 +195,7 @@
         $$('[data-rama]').forEach(r => r.classList.toggle('activa', +r.dataset.rama === k));
         const t = $('[data-arbol-texto]'); t.hidden = false; t.innerHTML = `${I('route')} ${ARBOL[k]}`;
         preguntasVistas.add(k);
-        if (preguntasVistas.size === ARBOL.length) descubrir('decidir', b);
+        if (preguntasVistas.size === ARBOL.length) preguntar('decidir');
     }
 
     /* =====================================================
@@ -267,6 +303,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.cp !== undefined) return responder(b);
         if (b.dataset.lente !== undefined) return verLente(b);
         if (b.dataset.tipo !== undefined) return clasificar(b);
         if (b.dataset.pregunta !== undefined) return verPregunta(b);

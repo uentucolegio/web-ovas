@@ -20,6 +20,46 @@
     const { MOVIMIENTO, $, $$, I, descubrir, registrar } = ova;
 
     /* =====================================================
+       DESCUBRIMIENTOS: al terminar de explorar aparece una pregunta
+       breve en la misma lámina; el XP llega al responderla bien.
+       La primera opción es la correcta (se mezclan al mostrarlas).
+       ===================================================== */
+    const COMPRUEBA = {
+        claves: { p: 'Una app cambia la forma y el lugar del botón «Guardar» en cada pantalla. ¿Qué clave está descuidando?', ops: [
+            ['Diseño UI/UX', 'Los componentes deben repetirse iguales para que navegar sea intuitivo.'],
+            ['Herramientas clave', 'Las herramientas ayudan a cumplir las reglas, pero aquí falla cómo se repiten los botones en la interfaz.'],
+            ['Beneficios', 'Los beneficios son el resultado de ser consistente. Busca la clave que habla de botones.']] },
+        pelicula: { p: '«¿Por qué me piden la cédula otra vez?». ¿Qué pista registra esa frase?', ops: [
+            ['Lo que piensa', 'Es una duda que pasa por su cabeza durante el recorrido.'],
+            ['Lo que hace', 'Una acción sería «escribe la cédula». Esta frase es una pregunta que se hace.'],
+            ['Lo que siente', 'Una emoción sería «se molesta». Esta frase es una pregunta que se hace.']] },
+        componentes: { p: '«El equipo de pagos corregirá el formulario». ¿A qué componente del mapa pertenece?', ops: [
+            ['Propiedad interna y oportunidades', 'Dice quién es responsable y qué se va a mejorar.'],
+            ['Fases del viaje', 'Las fases son las etapas que vive el usuario, no las tareas del equipo.'],
+            ['Escenario + expectativas', 'Ese componente cuenta qué espera lograr el usuario, no quién arregla el problema.']] },
+        dolores: { p: '«Tardé media hora en pedir una cita que debía tomar dos minutos». ¿Qué tipo de dolor es?', ops: [
+            ['Productividad', 'Pierde tiempo en algo que debía ser simple.'],
+            ['Financiero', 'No habla de dinero, sino de tiempo perdido.'],
+            ['Emocional', 'No dice que se sienta ignorado: se queja del tiempo que perdió.']] }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`);
+        if (caja.dataset.lista) return;
+        caja.dataset.lista = 'si';
+        const ops = ova.mezclar(COMPRUEBA[id].ops.map((o, n) => `<button type="button" class="btn btn-suave" data-resp="${n}">${o[0]}</button>`));
+        caja.innerHTML = `<p class="comprueba-p">${COMPRUEBA[id].p}</p><div class="comprueba-ops">${ops.join('')}</div><p class="comprueba-r"></p>`;
+    }
+    function responder(boton) {
+        const caja = boton.closest('[data-comprueba]'), id = caja.dataset.comprueba;
+        if (caja.dataset.lista === 'resuelta') return;
+        const n = +boton.dataset.resp, bien = n === 0;
+        $$('[data-resp]', caja).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(bien ? 'ok' : 'mal');
+        $('.comprueba-r', caja).innerHTML = `${I(bien ? 'circle-check' : 'circle-help')} <b>${bien ? 'Correcto.' : 'Todavía no.'}</b> ${COMPRUEBA[id].ops[n][1]}`;
+        if (bien) { caja.dataset.lista = 'resuelta'; descubrir(id, boton); }
+    }
+
+    /* =====================================================
        Grupo tocable genérico: abre todas las fichas y descubre
        ===================================================== */
     function tocables(atributo, total, clave) {
@@ -28,7 +68,7 @@
             boton.classList.add('abierto');
             abiertos.add(+boton.dataset[atributo]);
             if (MOVIMIENTO && $('p', boton)) registrar(gsap.from($('p', boton), { opacity: 0, y: 8, duration: .35 }));
-            if (abiertos.size === total) descubrir(clave, boton);
+            if (abiertos.size === total) preguntar(clave);
         };
     }
     const tocarClave = tocables('p', 4, 'claves');
@@ -76,6 +116,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.resp !== undefined) return responder(b);
         if (b.closest('[data-claves]')) return tocarClave(b);
         if (b.closest('[data-pelicula]')) return tocarPelicula(b);
         if (b.closest('[data-componentes]')) return tocarComponente(b);

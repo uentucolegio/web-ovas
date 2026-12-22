@@ -23,7 +23,43 @@
     const latido = el => el && gsap.fromTo(el, { scale: 1.12 }, { scale: 1, duration: .35, ease: 'back.out(2)' });
     const sacudir = el => el && gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
 
-    // Tarjetas que se voltean: ver todas las de un grupo es un descubrimiento
+    // Comprobación breve: explorar no da XP. Al terminar de explorar aparece en la misma lámina
+    // la pregunta PREGUNTAS[id]; responderla bien da el descubrimiento (se puede reintentar).
+    function comprobar(id, origen) {
+        const q = PREGUNTAS[id], lamina = origen && origen.closest('section');
+        if (!q || !lamina || ova.estado.descubrimientos[id] || $(`[data-comprueba="${id}"]`)) return;
+        const caja = document.createElement('div');
+        caja.className = 'comprueba'; caja.dataset.comprueba = id;
+        caja.innerHTML = `<button type="button" class="btn btn-alerta comprueba-abrir" aria-expanded="${MOVIL}" aria-controls="comprueba-${id}">${I('search')} Responde y gana 10 XP</button>
+            <div class="comprueba-panel" id="comprueba-${id}" role="group" aria-label="Pregunta de comprobación"${MOVIL ? '' : ' hidden'}>
+                <p class="comprueba-pregunta">${q.pregunta}</p>
+                <div class="comprueba-opciones"></div>
+                <p class="retro" aria-live="polite"></p>
+            </div>
+            <span class="comprueba-aviso" role="status"></span>`;
+        const abrir = $('.comprueba-abrir', caja), panel = $('.comprueba-panel', caja), r = $('.retro', caja), ops = $('.comprueba-opciones', caja);
+        abrir.addEventListener('click', () => { panel.hidden = !panel.hidden; abrir.setAttribute('aria-expanded', String(!panel.hidden)); });
+        ova.mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 }))).forEach(o => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                $$('button', ops).forEach(x => x.classList.remove('mal'));
+                b.classList.add(o.ok ? 'ok' : 'mal');
+                r.className = 'retro ' + (o.ok ? 'ok' : 'mal'); r.innerHTML = o.ok ? q.bien : q.mal + ' Inténtalo de nuevo.';
+                if (!o.ok) return;
+                descubrir(id, b);
+                const listo = document.createElement('button'); listo.type = 'button'; listo.className = 'btn'; listo.textContent = 'Listo';
+                listo.addEventListener('click', () => caja.remove());
+                $$('button', ops).forEach(x => { x.disabled = true; }); abrir.hidden = true;
+                panel.appendChild(listo); listo.focus({ preventScroll: true });
+            });
+            ops.appendChild(b);
+        });
+        lamina.appendChild(caja);
+        gsap.from(abrir, { scale: .7, duration: .5, ease: 'back.out(2.5)', clearProps: 'transform' });
+        setTimeout(() => { $('.comprueba-aviso', caja).textContent = 'Ya puedes responder la pregunta de esta lámina para ganar 10 XP.'; }, 100);
+    }
+
+    // Tarjetas que se voltean: al ver todas las de un grupo aparece su pregunta
     function voltear(b) {
         gsap.to(b, { scaleX: 0, duration: .16, ease: 'power2.in', onComplete: () => {
             b.classList.toggle('volteada');
@@ -31,7 +67,7 @@
         } });
         b.dataset.vista = '1';
         const g = b.dataset.grupo;
-        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) descubrir(g, b);
+        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) comprobar(g, b);
     }
 
     // Clasificar: cada fila trae data-correcta; terminar todas es un descubrimiento
@@ -59,7 +95,7 @@
     }
     function viajeFin(caja) {
         $$('[data-paso]', caja).forEach(li => { li.classList.remove('actual'); li.classList.add('hecho'); });
-        descubrir(caja.dataset.viaje, $('[data-viaje-valor]', caja) || caja);
+        comprobar(caja.dataset.viaje, caja);
     }
     function viajePaso(b) {
         const caja = b.closest('[data-viaje]'), id = caja.dataset.viaje, n = $$('[data-paso]', caja).length;
@@ -103,10 +139,10 @@
         const fin = document.createElement('div'); fin.className = 'prompt'; fin.textContent = ses.fin; t.appendChild(fin);
         t.scrollTop = t.scrollHeight;
         delete caja.dataset.corriendo; b.disabled = false; b.innerHTML = `${I('rotate-ccw')} Ejecutar de nuevo`;
-        descubrir(caja.dataset.terminal, b);
+        comprobar(caja.dataset.terminal, b);
     }
 
-    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; ver todas es un descubrimiento
+    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; al ver todas aparece su pregunta
     function elegir(b) {
         const [g, k] = b.dataset.elige.split(':'), d = FICHAS[g][k], caja = $(`[data-ficha="${g}"]`), grupo = $$(`[data-elige^="${g}:"]`);
         grupo.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -118,7 +154,7 @@
         caja.classList.add('activa');
         gsap.fromTo(caja, { x: 18, opacity: .4 }, { x: 0, opacity: 1, duration: .4, ease: 'power2.out' });
         if (ELEGIR_EXTRA[g]) ELEGIR_EXTRA[g](k, b);
-        if (grupo.every(x => x.dataset.vista)) descubrir(g, b);
+        if (grupo.every(x => x.dataset.vista)) comprobar(g, b);
     }
 
     // Misión de ordenar (ORDENAR[id] = [ [icono, texto], ... ] en el orden correcto)
@@ -164,6 +200,14 @@
     /* =====================================================
        LO PROPIO DE ESTE OVA
        ===================================================== */
+    // Preguntas de comprobación de los descubrimientos: la primera opción es la correcta (se mezclan al mostrarlas)
+    const PREGUNTAS = {
+        modelos: { pregunta: 'En las tablas, ¿cómo se sabe que el pedido 10 es de Ana?', opciones: ['Por la columna <code>usuario_id</code>, que apunta al id de Ana', 'Porque el pedido está dentro del documento de Ana', 'Porque los dos registros tienen el mismo total'], bien: 'En el modelo relacional los datos se unen por identificadores. Guardar el pedido dentro del documento es la forma NoSQL.', mal: 'Mira la tabla <code>pedidos</code>: ¿qué columna coincide con el id de Ana?' },
+        terminal: { pregunta: '¿Qué hizo la condición <code>WHERE nombre LIKE \'S%\'</code>?', opciones: ['Dejó solo los nombres que empiezan por S', 'Dejó solo los nombres que terminan en S', 'Cambió a Sara por la letra S'], bien: 'El <code>%</code> representa cualquier texto después de la S. SELECT solo consulta, no cambia datos.', mal: 'Mira el resultado: apareció Sara, pero no Luis, que termina en s.' },
+        puertos: { pregunta: '¿Cuál de estas reglas es normal en un sitio web público?', opciones: ['Puerto 443 abierto para todo internet', 'Puerto 22 abierto para todo internet', 'Puerto 5432 abierto para todo internet'], bien: 'Por el 443 llegan los visitantes con HTTPS. El 22 se limita a tu IP y el 5432, al backend.', mal: 'Dos de esos puertos dan acceso a la administración o a los datos. ¿Cuál es el de la web?' },
+        vpc: { pregunta: '¿Qué pieza recibe directamente el tráfico de internet en este diagrama?', opciones: ['El balanceador, en la subred pública', 'El backend, en la subred privada', 'La base de datos, en la subred privada'], bien: 'Solo el balanceador queda expuesto; el backend y la base de datos quedan protegidos en la subred privada.', mal: 'Busca la única pieza que está en la subred pública.' },
+        filtracion: { pregunta: '¿Qué error permitió la filtración?', opciones: ['Dejar la base de datos abierta a internet y sin contraseña', 'Guardar los datos en la nube y no en un disco propio', 'Usar una base de datos relacional'], bien: 'El problema fue la configuración, no la nube ni el tipo de base de datos.', mal: 'Vuelve al paso 2: ¿cómo estaba la base que encontraron los bots?' }
+    };
     const TERMINALES = {
         terminal: {
             prompt: 'neondb=> ',

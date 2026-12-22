@@ -109,7 +109,57 @@
         if (!tarjeta || tarjeta.classList.contains('abierta')) return;
         tarjeta.classList.add('abierta'); b.setAttribute('aria-expanded', 'true');
         $$('[data-oculto]', tarjeta).forEach(e => { e.hidden = false; gsap.from(e, { y: 10, opacity: 0, duration: .35 }); });
-        if (grupo && $$('.revela', grupo).every(t => t.classList.contains('abierta'))) descubrir(grupo.dataset.desc, tarjeta);
+        if (grupo && $$('.revela', grupo).every(t => t.classList.contains('abierta'))) comprobar(grupo.dataset.desc);
+    }
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: después de explorar una lámina aparece una pregunta
+       en ella. El descubrimiento se gana al responder bien, no por tocar.
+       COMPROBAR[id] = [{ p, ops: [[texto, pista]…], bien }]; la opción sin pista es la correcta.
+       ===================================================== */
+    const COMPROBAR = {
+        simbolos: [
+            { p: '¿Con qué símbolo dibujas la instrucción «Leer edad»?', ops: [['Proceso', 'El rectángulo es para cálculos y asignaciones; aquí llega un dato del usuario.'], ['Entrada/Salida'], ['Decisión', 'El rombo plantea una pregunta con respuesta Sí o No.'], ['Terminal', 'El óvalo solo marca el inicio y el fin.']], bien: 'Leer recibe un dato: va en el paralelogramo, igual que Escribir.' }
+        ],
+        equivalencia: [
+            { p: 'Agregas al diagrama «Escribir "Puedes recuperar"» en la salida No del rombo. ¿Dónde va esa línea en el pseudocódigo?', ops: [['En la rama Entonces', 'La rama Entonces corresponde a la salida Sí.'], ['En la rama SiNo'], ['Después de FinSi', 'Después de FinSi se ejecuta siempre, por Sí y por No.']], bien: 'La salida No del rombo es la rama SiNo.' }
+        ],
+        indentacion: [
+            { p: 'Dentro del Para escribes un ciclo Mientras. ¿Qué nivel llevan las instrucciones que van dentro de ese Mientras?', ops: [['Nivel 1', 'En el nivel 1 está el Para.'], ['Nivel 2', 'En el nivel 2 va el propio Mientras.'], ['Nivel 3']], bien: 'El Para está en el nivel 1, el Mientras en el 2 y lo que contiene en el 3.' }
+        ]
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lista = COMPROBAR[id];
+        if (!caja || !caja.hidden) return;
+        const mostrar = (k, enfocar) => {
+            const q = lista[k];
+            let resuelta = false;
+            caja.innerHTML = `<p><b>${I('circle-help')} Comprueba${lista.length > 1 ? ` (${k + 1} de ${lista.length})` : ''}:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="comprueba-r"></p>`;
+            const ops = $('.comprueba-ops', caja), r = $('.comprueba-r', caja);
+            q.ops.forEach(([texto, pista]) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn btn-suave'; b.innerHTML = texto;
+                b.addEventListener('click', () => {
+                    if (resuelta) return;
+                    $$('.btn', ops).forEach(x => x.classList.remove('mal'));
+                    resuelta = !pista;
+                    b.classList.add(pista ? 'mal' : 'ok');
+                    r.className = 'comprueba-r ' + (pista ? 'mal' : 'ok');
+                    r.innerHTML = pista ? `${I('lightbulb')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${q.bien}`;
+                    if (pista) return;
+                    if (k === lista.length - 1) { descubrir(id, b); return; }
+                    const sig = document.createElement('button');
+                    sig.type = 'button'; sig.className = 'btn'; sig.textContent = 'Siguiente →';
+                    sig.addEventListener('click', () => mostrar(k + 1, true));
+                    ops.appendChild(sig);
+                });
+                ops.appendChild(b);
+            });
+            if (enfocar) $('.btn', ops).focus();
+        };
+        caja.hidden = false;
+        mostrar(0, false);
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
     }
 
     /* ---------- Práctica por casos que da un descubrimiento (no una misión) ----------
@@ -315,7 +365,7 @@
         $$('[data-equivalente] .linea').forEach(l => l.classList.toggle('activa', e.lineas.includes(+l.dataset.n)));
         vistos.add(id); g.classList.add('hecho');
         $('[data-equivalente-nota]').innerHTML = `${e.nota} <br><small>Símbolos revisados: ${vistos.size} de 6.</small>`;
-        if (vistos.size === 6) descubrir('equivalencia', $('[data-equivalente-nota]'));
+        if (vistos.size === 6) comprobar('equivalencia');
     }
     function prepararEquivalencia() {
         $$('[data-diagrama="evaluar"] .nodo').forEach(g => {
@@ -340,7 +390,7 @@
         $$('[data-nivel-ver]').forEach(x => x.classList.toggle('activo', x === b));
         $('[data-nivel-nota]').innerHTML = NIVELES[k];
         nivelesVistos.add(k);
-        if (nivelesVistos.size === 4) descubrir('indentacion', b);
+        if (nivelesVistos.size === 4) comprobar('indentacion');
     }
 
     /* =====================================================
@@ -348,11 +398,11 @@
        ===================================================== */
     const QUIZ = [
         { pregunta: '¿Qué símbolo del estándar ANSI/ISO 5807 se utiliza para representar la lectura de datos o la impresión de resultados?', opciones: ['El rectángulo (Proceso)', 'El paralelogramo (Entrada/Salida)', 'El rombo (Decisión)', 'El óvalo (Terminal)'], correcta: 1, bien: 'Correcto: Leer y Escribir se dibujan con el paralelogramo.', mal: 'Piensa en el símbolo de Leer y Escribir.', objetivo: 'o1' },
-        { pregunta: 'Según las reglas de construcción de un diagrama de flujo, ¿cuántas salidas debe tener siempre un símbolo de decisión?', opciones: ['Una sola salida', 'Exactamente dos salidas: Sí y No', 'Tres salidas como máximo', 'Depende del número de condiciones'], correcta: 1, bien: 'Exacto: una salida Sí y una salida No.', mal: 'Repasa la regla 3 de construcción.', objetivo: 'o2' },
+        { pregunta: 'Según las reglas de construcción de un diagrama de flujo, ¿cuántas salidas tiene el rombo de una decisión Si-SiNo?', opciones: ['Una sola salida', 'Exactamente dos salidas: Sí y No', 'Tres salidas como máximo', 'Depende del número de condiciones'], correcta: 1, bien: 'Exacto: una salida Sí y una salida No.', mal: 'Repasa la regla 3 de construcción.', objetivo: 'o2' },
         { pregunta: "En el diagrama de EvaluarNota, el rombo 'nota >= 3 ?' es equivalente, en pseudocódigo, a la línea:", opciones: ["Escribir 'nota >= 3'", 'Leer nota', 'Si nota >= 3 Entonces', 'FinSi'], correcta: 2, bien: 'Así es: el rombo se traduce en un Si con la misma condición.', mal: 'El rombo es una decisión: ¿qué instrucción decide?', objetivo: 'o3' },
         { pregunta: 'En un pseudocódigo con un ciclo Para que contiene un Si anidado, ¿qué nivel de indentación deben tener las instrucciones dentro del Si?', opciones: ['El mismo nivel que Proceso', 'Un nivel más de sangría que las instrucciones del ciclo Para', 'Ninguna sangría', 'Un nivel menos que el ciclo Para'], correcta: 1, bien: 'Correcto: cada estructura abierta suma un nivel.', mal: 'Cada vez que se abre una estructura se aumenta un nivel.', objetivo: 'o4' },
         { pregunta: '¿Cuál de las siguientes preguntas pertenece a una lista de verificación de equivalencia entre diagrama de flujo y pseudocódigo?', opciones: ['¿El diagrama usa colores llamativos?', '¿El pseudocódigo tiene menos de veinte líneas?', '¿El orden de ejecución coincide en ambas representaciones?', '¿El diagrama fue dibujado a mano o en computador?'], correcta: 2, bien: 'Exacto: la lista revisa la lógica, no la apariencia.', mal: 'La lista compara la lógica de las dos representaciones.', objetivo: 'o3' },
-        { pregunta: 'Un diagrama de flujo tiene dos símbolos de Inicio. ¿Qué regla de construcción incumple?', opciones: ['Un único inicio y un único fin', 'Toda decisión tiene dos salidas', 'Flujo en una sola dirección', 'Ninguna: se permiten varios inicios'], correcta: 0, bien: 'Así es: todo diagrama empieza en un solo Terminal.', mal: 'Repasa la primera regla de construcción.', objetivo: 'o2' },
+        { pregunta: 'Un diagrama de flujo tiene dos símbolos de Inicio. ¿Qué regla de construcción incumple?', opciones: ['Un único inicio y un único fin', 'Una decisión Si-SiNo tiene dos salidas', 'Flujo en una sola dirección', 'Ninguna: se permiten varios inicios'], correcta: 0, bien: 'Así es: todo diagrama empieza en un solo Terminal.', mal: 'Repasa la primera regla de construcción.', objetivo: 'o2' },
         { pregunta: 'Dentro de un Proceso, un ciclo Para contiene un Si. Justo después del FinSi, y todavía dentro del ciclo, va la línea Escribir total. ¿Qué sangría lleva esa línea?', opciones: ['La misma del Si (nivel 2)', 'Una más que el Si (nivel 3)', 'Ninguna (nivel 0)', 'La misma del Para (nivel 1)'], correcta: 0, bien: 'Correcto: al cerrar el Si se regresa al nivel de las instrucciones del ciclo.', mal: 'Al cerrar una estructura se regresa al nivel anterior.', objetivo: 'o4' }
     ];
 

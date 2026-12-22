@@ -31,11 +31,41 @@
     /* =====================================================
        COMPONENTES
        ===================================================== */
-    /** Explorar: botones [data-ver] que cambian un panel. El descubrimiento llega al ver todas las opciones. */
-    function explorar(id, opciones, descubre) {
+    /** Pregunta de comprobación de un descubrimiento. Al terminar de explorar aparece un botón en «fila» y,
+        con él, una pregunta en el lugar de «zona». Los XP llegan al acertar; si falla, hay pista y otro intento.
+        ops: [texto] es la correcta; [texto, pista] son las demás. */
+    function comprobacion(id, zona, fila, { p, ops, bien }) {
+        const abrir = document.createElement('button'), caja = document.createElement('div');
+        let resuelta = false;
+        abrir.type = 'button'; abrir.className = 'abre-pregunta'; abrir.hidden = true;
+        abrir.innerHTML = `${I('circle-help')} Responde y gana 10 XP`;
+        caja.className = 'panel pregunta'; caja.hidden = true; caja.setAttribute('aria-live', 'polite');
+        caja.innerHTML = `<p>${p}</p><div class="opciones">${mezclar(ops).map(o => `<button type="button" data-op="${ops.indexOf(o)}">${o[0]}</button>`).join('')}</div><p class="retro"></p>`;
+        fila.append(abrir); zona.after(caja);
+        const ver = si => { caja.hidden = !si; zona.hidden = si; abrir.setAttribute('aria-pressed', String(si)); };
+        alPulsar.push(b => {
+            if (b === abrir) { ver(true); return true; }
+            if (!caja.contains(b)) return false;
+            if (resuelta) return true;
+            const pista = ops[+b.dataset.op][1], r = $('.retro', caja);
+            resuelta = !pista;
+            $$('.opciones button', caja).forEach(x => x.classList.remove('mal'));
+            b.classList.add(pista ? 'mal' : 'ok');
+            r.className = `retro ${pista ? 'mal' : 'ok'}`;
+            r.innerHTML = pista ? `${I('circle-help')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${bien}`;
+            if (resuelta) descubrir(id, b);
+            return true;
+        });
+        return { mostrar: () => { abrir.hidden = false; }, cerrar: () => ver(false) };
+    }
+
+    /** Explorar: botones [data-ver] que cambian un panel. Al ver todas las opciones aparece la pregunta del descubrimiento. */
+    function explorar(id, opciones, descubre, pregunta) {
         const caja = $(`[data-explorar="${id}"]`), panel = $('[data-panel]', caja), botones = $$('[data-ver]', caja);
         const vistas = new Set();
+        const prueba = pregunta && comprobacion(descubre, panel, $('.opciones', caja), pregunta);
         const pintar = b => {
+            if (prueba) prueba.cerrar();
             vistas.add(b.dataset.ver);
             botones.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
             panel.innerHTML = opciones[b.dataset.ver];
@@ -44,29 +74,31 @@
             if (!botones.includes(b)) return false;
             pintar(b);
             gsap.fromTo(panel, { opacity: .2, y: 8 }, { opacity: 1, y: 0, duration: .35, clearProps: 'transform,opacity' });
-            if (descubre && vistas.size === botones.length) descubrir(descubre, b);
+            if (prueba && vistas.size === botones.length) prueba.mostrar();
             return true;
         });
         alInicio.push(() => pintar(botones[0]));
     }
 
     /** Pasos: avanza una explicación con «Paso». Cada paso tiene una nota y, si hace falta, una acción.
-        El descubrimiento llega en el último. */
-    function pasos(id, lista, { inicio, limpiar, descubre }) {
+        En el último aparece la pregunta del descubrimiento. */
+    function pasos(id, lista, { inicio, limpiar, descubre, pregunta }) {
         const caja = $(`[data-pasos="${id}"]`), nota = $('[data-pasos-nota]', caja), cuenta = $('[data-pasos-cuenta]', caja);
         const bPaso = $('[data-paso]', caja), bReinicio = $('[data-reinicio]', caja);
+        const prueba = pregunta && comprobacion(descubre, nota, $('.botones', caja), pregunta);
         let k = 0;
         const contar = () => { cuenta.textContent = `Paso ${k} de ${lista.length}`; bPaso.disabled = k === lista.length; };
-        const reiniciar = () => { k = 0; nota.innerHTML = inicio; limpiar(caja); contar(); };
+        const reiniciar = () => { k = 0; if (prueba) prueba.cerrar(); nota.innerHTML = inicio; limpiar(caja); contar(); };
         alPulsar.push(b => {
             if (b === bReinicio) { reiniciar(); return true; }
             if (b !== bPaso) return false;
             const p = lista[k++];
+            if (prueba) prueba.cerrar();
             nota.innerHTML = p.nota;
             if (p.hacer) p.hacer(caja);
             gsap.fromTo(nota, { opacity: .2 }, { opacity: 1, duration: .35 });
             contar();
-            if (k === lista.length && descubre) descubrir(descubre, b);
+            if (k === lista.length && prueba) prueba.mostrar();
             return true;
         });
         alInicio.push(reiniciar);
@@ -190,10 +222,14 @@
 
     /* Qué responde cada endpoint */
     explorar('endpoint', {
-        lista: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="cm">// Petición</span></span><span class="linea"><span class="kw">GET</span> /productos</span></code></pre><pre class="codigo"><code><span class="linea"><span class="cm">// Respuesta: 200 OK</span></span><span class="linea">[</span><span class="linea">  { <span class="str">"id"</span>: <span class="num">1</span>, <span class="str">"nombre"</span>: <span class="str">"Cuaderno"</span> },</span><span class="linea">  { <span class="str">"id"</span>: <span class="num">2</span>, <span class="str">"nombre"</span>: <span class="str">"Mochila"</span> }</span><span class="linea">]</span></code></pre></div><p>Pides <b>todos</b> los productos. La API responde con una lista en formato <b>JSON</b>.</p>`,
-        uno: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="cm">// Petición</span></span><span class="linea"><span class="kw">GET</span> /productos/<span class="num">2</span></span></code></pre><pre class="codigo"><code><span class="linea"><span class="cm">// Respuesta: 200 OK</span></span><span class="linea">{</span><span class="linea">  <span class="str">"id"</span>: <span class="num">2</span>,</span><span class="linea">  <span class="str">"nombre"</span>: <span class="str">"Mochila"</span></span><span class="linea">}</span></code></pre></div><p>Agregas el <b>id</b> al final y recibes un solo producto.</p>`,
+        lista: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="cm">// Petición</span></span><span class="linea"><span class="kw">GET</span> /productos</span></code></pre><pre class="codigo"><code><span class="linea"><span class="cm">// Respuesta: 200 OK</span></span><span class="linea">[</span><span class="linea">  { <span class="str">"id"</span>: <span class="num">1</span>, <span class="str">"nombre"</span>: <span class="str">"Pulsera"</span> },</span><span class="linea">  { <span class="str">"id"</span>: <span class="num">2</span>, <span class="str">"nombre"</span>: <span class="str">"Sombrero vueltiao"</span> }</span><span class="linea">]</span></code></pre></div><p>Pides <b>todos</b> los productos. La API responde con una lista en formato <b>JSON</b>.</p>`,
+        uno: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="cm">// Petición</span></span><span class="linea"><span class="kw">GET</span> /productos/<span class="num">2</span></span></code></pre><pre class="codigo"><code><span class="linea"><span class="cm">// Respuesta: 200 OK</span></span><span class="linea">{</span><span class="linea">  <span class="str">"id"</span>: <span class="num">2</span>,</span><span class="linea">  <span class="str">"nombre"</span>: <span class="str">"Sombrero vueltiao"</span></span><span class="linea">}</span></code></pre></div><p>Agregas el <b>id</b> al final y recibes un solo producto.</p>`,
         nada: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="cm">// Petición</span></span><span class="linea"><span class="kw">GET</span> /productos/<span class="num">99</span></span></code></pre><pre class="codigo"><code><span class="linea"><span class="cm">// Respuesta: 404 Not Found</span></span><span class="linea">{</span><span class="linea">  <span class="str">"error"</span>: <span class="str">"Producto no encontrado"</span></span><span class="linea">}</span></code></pre></div><p>Ese producto no existe. La API lo dice con claridad: <b>404</b>.</p>`
-    }, 'endpoint');
+    }, 'endpoint', {
+        p: 'Envías GET /productos/1. ¿Qué responde la API?',
+        ops: [['El producto con id 1'], ['La lista de todos los productos', 'Para la lista se pide /productos, sin id.'], ['Un error 404', 'El 404 sale si el producto no existe, y el 1 sí está en la lista.']],
+        bien: 'Correcto: el id al final pide un solo producto.'
+    });
 
     /* URLs bien escritas: hay tres */
     const RUTAS = [
@@ -222,15 +258,19 @@
     /* Cada método con su operación */
     explorar('metodos', {
         get: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">GET</span> /productos</span></code></pre><pre class="codigo"><code><span class="linea"><span class="kw">SELECT</span> * <span class="kw">FROM</span> productos;</span></code></pre></div><h3>GET: leer</h3><p>Solo consulta. Puedes repetirlo las veces que quieras y nada cambia.</p>`,
-        post: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">POST</span> /productos</span><span class="linea">{ <span class="str">"nombre"</span>: <span class="str">"Lápiz"</span>, <span class="str">"precio"</span>: <span class="num">1500</span> }</span></code></pre><pre class="codigo"><code><span class="linea"><span class="kw">INSERT</span> <span class="kw">INTO</span> productos (nombre, precio)</span><span class="linea"><span class="kw">VALUES</span> (<span class="str">'Lápiz'</span>, <span class="num">1500</span>);</span></code></pre></div><h3>POST: crear</h3><p>Los datos nuevos viajan en el <b>cuerpo</b> de la petición, en JSON.</p>`,
-        put: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">PUT</span> /productos/<span class="num">3</span></span><span class="linea">{ <span class="str">"nombre"</span>: <span class="str">"Lápiz"</span>, <span class="str">"precio"</span>: <span class="num">1800</span> }</span></code></pre><pre class="codigo"><code><span class="linea"><span class="kw">UPDATE</span> productos</span><span class="linea"><span class="kw">SET</span> nombre = <span class="str">'Lápiz'</span>, precio = <span class="num">1800</span></span><span class="linea"><span class="kw">WHERE</span> id = <span class="num">3</span>;</span></code></pre></div><h3>PUT: actualizar</h3><p>La URL dice <b>cuál</b> producto y el cuerpo trae los datos con los que queda.</p>`,
+        post: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">POST</span> /productos</span><span class="linea">{ <span class="str">"nombre"</span>: <span class="str">"Monedero"</span>, <span class="str">"precio"</span>: <span class="num">15000</span> }</span></code></pre><pre class="codigo"><code><span class="linea"><span class="kw">INSERT</span> <span class="kw">INTO</span> productos (nombre, precio)</span><span class="linea"><span class="kw">VALUES</span> (<span class="str">'Monedero'</span>, <span class="num">15000</span>);</span></code></pre></div><h3>POST: crear</h3><p>Los datos nuevos viajan en el <b>cuerpo</b> de la petición, en JSON.</p>`,
+        put: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">PUT</span> /productos/<span class="num">3</span></span><span class="linea">{ <span class="str">"nombre"</span>: <span class="str">"Monedero"</span>, <span class="str">"precio"</span>: <span class="num">18000</span> }</span></code></pre><pre class="codigo"><code><span class="linea"><span class="kw">UPDATE</span> productos</span><span class="linea"><span class="kw">SET</span> nombre = <span class="str">'Monedero'</span>, precio = <span class="num">18000</span></span><span class="linea"><span class="kw">WHERE</span> id = <span class="num">3</span>;</span></code></pre></div><h3>PUT: actualizar</h3><p>La URL dice <b>cuál</b> producto y el cuerpo trae los datos con los que queda.</p>`,
         del: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">DELETE</span> /productos/<span class="num">3</span></span></code></pre><pre class="codigo"><code><span class="linea"><span class="kw">DELETE</span> <span class="kw">FROM</span> productos</span><span class="linea"><span class="kw">WHERE</span> id = <span class="num">3</span>;</span></code></pre></div><h3>DELETE: eliminar</h3><p>Basta con la URL y el id. No lleva cuerpo.</p>`
-    }, 'metodos');
+    }, 'metodos', {
+        p: '¿Qué petición ejecuta un UPDATE por detrás?',
+        ops: [['PUT /productos/3'], ['POST /productos', 'POST crea: ejecuta un INSERT.'], ['GET /productos/3', 'GET solo lee: ejecuta un SELECT.']],
+        bien: 'Correcto: PUT actualiza el producto que indica la URL.'
+    });
 
     /* PUT o PATCH */
     explorar('parcial', {
-        antes: `<pre class="codigo"><code><span class="linea">{ <span class="str">"id"</span>: <span class="num">2</span>, <span class="str">"nombre"</span>: <span class="str">"Mochila"</span>, <span class="str">"precio"</span>: <span class="num">85000</span>, <span class="str">"existencias"</span>: <span class="num">12</span> }</span></code></pre><h3>Así está el producto 2</h3><p>Solo quieres cambiar el <b>precio</b>. ¿Qué método usas?</p>`,
-        patch: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">PATCH</span> /productos/<span class="num">2</span></span><span class="linea">{ <span class="str">"precio"</span>: <span class="num">90000</span> }</span></code></pre><pre class="codigo"><code><span class="linea"><span class="cm">// Así queda</span></span><span class="linea">{</span><span class="linea">  <span class="str">"id"</span>: <span class="num">2</span>,</span><span class="linea">  <span class="str">"nombre"</span>: <span class="str">"Mochila"</span>,</span><span class="linea activa">  <span class="str">"precio"</span>: <span class="num">90000</span>,</span><span class="linea">  <span class="str">"existencias"</span>: <span class="num">12</span></span><span class="linea">}</span></code></pre></div><h3>PATCH cambia solo lo que envías</h3><p>Cambió el precio. El nombre y las existencias siguen iguales.</p>`,
+        antes: `<pre class="codigo"><code><span class="linea">{ <span class="str">"id"</span>: <span class="num">2</span>, <span class="str">"nombre"</span>: <span class="str">"Sombrero vueltiao"</span>, <span class="str">"precio"</span>: <span class="num">85000</span>, <span class="str">"existencias"</span>: <span class="num">12</span> }</span></code></pre><h3>Así está el producto 2</h3><p>Solo quieres cambiar el <b>precio</b>. ¿Qué método usas?</p>`,
+        patch: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">PATCH</span> /productos/<span class="num">2</span></span><span class="linea">{ <span class="str">"precio"</span>: <span class="num">90000</span> }</span></code></pre><pre class="codigo"><code><span class="linea"><span class="cm">// Así queda</span></span><span class="linea">{</span><span class="linea">  <span class="str">"id"</span>: <span class="num">2</span>,</span><span class="linea">  <span class="str">"nombre"</span>: <span class="str">"Sombrero vueltiao"</span>,</span><span class="linea activa">  <span class="str">"precio"</span>: <span class="num">90000</span>,</span><span class="linea">  <span class="str">"existencias"</span>: <span class="num">12</span></span><span class="linea">}</span></code></pre></div><h3>PATCH cambia solo lo que envías</h3><p>Cambió el precio. El nombre y las existencias siguen iguales.</p>`,
         put: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">PUT</span> /productos/<span class="num">2</span></span><span class="linea">{ <span class="str">"precio"</span>: <span class="num">90000</span> }</span></code></pre><pre class="codigo"><code><span class="linea"><span class="cm">// Así queda</span></span><span class="linea">{</span><span class="linea">  <span class="str">"id"</span>: <span class="num">2</span>,</span><span class="linea activa">  <span class="str">"nombre"</span>: <span class="kw">null</span>,</span><span class="linea">  <span class="str">"precio"</span>: <span class="num">90000</span>,</span><span class="linea activa">  <span class="str">"existencias"</span>: <span class="kw">null</span></span><span class="linea">}</span></code></pre></div><h3>PUT reemplaza el producto completo</h3><p>Como solo enviaste el precio, <b>se perdieron</b> los demás datos. Con PUT debes enviarlos todos.</p>`
     });
 
@@ -243,7 +283,11 @@
         c400: codigo(400, 'Bad Request', 'cliente', 'Los datos enviados están incompletos o no son válidos. Si chocan con algo que ya existe, como un correo repetido, es más preciso el <b>409 Conflict</b>.'),
         c404: codigo(404, 'Not Found', 'cliente', 'El recurso pedido no existe en la base de datos. Si el problema es que falta iniciar sesión, se usa el <b>401</b>.'),
         c500: codigo(500, 'Internal Server Error', 'servidor', 'Algo falló dentro del servidor. La culpa no es de quien hizo la petición.')
-    }, 'codigos');
+    }, 'codigos', {
+        p: 'Una app pide el producto 50, que no existe. ¿Qué código debe responder la API?',
+        ops: [['404'], ['500', 'El servidor no falló: buscó y no encontró nada.'], ['200', 'La API mentiría: no salió bien.']],
+        bien: 'Correcto: el recurso pedido no existe.'
+    });
 
     /* Dentro del servidor */
     const pintarServidor = (codigoHtml, lado) => caja => {
@@ -251,11 +295,15 @@
         $('[data-lado]', caja).innerHTML = lado;
     };
     pasos('servidor', [
-        { nota: '<b>1. Recibe.</b> Llega una petición POST a <b>/productos</b>. Los datos vienen en el cuerpo.', hacer: pintarServidor(`<pre class="codigo"><code><span class="linea activa">app.post(<span class="str">'/productos'</span>, <span class="kw">async</span> (req, res) =&gt; {</span><span class="linea activa">  <span class="kw">const</span> { nombre, precio } = req.body;</span><span class="linea"> </span><span class="linea">  <span class="kw">if</span> (!nombre) {</span><span class="linea">    <span class="kw">return</span> res.status(<span class="num">400</span>)</span><span class="linea">      .json({ error: <span class="str">'Falta el nombre'</span> });</span><span class="linea">  }</span><span class="linea"> </span><span class="linea">  <span class="kw">const</span> [fila] = <span class="kw">await</span> pool.execute(</span><span class="linea">    <span class="str">'INSERT INTO productos (nombre, precio) VALUES (?, ?)'</span>,</span><span class="linea">    [nombre, precio]</span><span class="linea">  );</span><span class="linea"> </span><span class="linea">  res.status(<span class="num">201</span>)</span><span class="linea">    .json({ id: fila.insertId, nombre, precio });</span><span class="linea">});</span></code></pre>`, `<pre class="codigo"><code><span class="linea"><span class="cm">// Llega la petición</span></span><span class="linea"><span class="kw">POST</span> /productos</span><span class="linea">{</span><span class="linea">  <span class="str">"nombre"</span>: <span class="str">"Lápiz"</span>,</span><span class="linea">  <span class="str">"precio"</span>: <span class="num">1500</span></span><span class="linea">}</span></code></pre>`) },
+        { nota: '<b>1. Recibe.</b> Llega una petición POST a <b>/productos</b>. Los datos vienen en el cuerpo.', hacer: pintarServidor(`<pre class="codigo"><code><span class="linea activa">app.post(<span class="str">'/productos'</span>, <span class="kw">async</span> (req, res) =&gt; {</span><span class="linea activa">  <span class="kw">const</span> { nombre, precio } = req.body;</span><span class="linea"> </span><span class="linea">  <span class="kw">if</span> (!nombre) {</span><span class="linea">    <span class="kw">return</span> res.status(<span class="num">400</span>)</span><span class="linea">      .json({ error: <span class="str">'Falta el nombre'</span> });</span><span class="linea">  }</span><span class="linea"> </span><span class="linea">  <span class="kw">const</span> [fila] = <span class="kw">await</span> pool.execute(</span><span class="linea">    <span class="str">'INSERT INTO productos (nombre, precio) VALUES (?, ?)'</span>,</span><span class="linea">    [nombre, precio]</span><span class="linea">  );</span><span class="linea"> </span><span class="linea">  res.status(<span class="num">201</span>)</span><span class="linea">    .json({ id: fila.insertId, nombre, precio });</span><span class="linea">});</span></code></pre>`, `<pre class="codigo"><code><span class="linea"><span class="cm">// Llega la petición</span></span><span class="linea"><span class="kw">POST</span> /productos</span><span class="linea">{</span><span class="linea">  <span class="str">"nombre"</span>: <span class="str">"Monedero"</span>,</span><span class="linea">  <span class="str">"precio"</span>: <span class="num">15000</span></span><span class="linea">}</span></code></pre>`) },
         { nota: '<b>2. Revisa.</b> ¿Falta el nombre? Entonces responde <b>400</b> y no toca la base de datos.', hacer: pintarServidor(`<pre class="codigo"><code><span class="linea">app.post(<span class="str">'/productos'</span>, <span class="kw">async</span> (req, res) =&gt; {</span><span class="linea">  <span class="kw">const</span> { nombre, precio } = req.body;</span><span class="linea"> </span><span class="linea activa">  <span class="kw">if</span> (!nombre) {</span><span class="linea activa">    <span class="kw">return</span> res.status(<span class="num">400</span>)</span><span class="linea activa">      .json({ error: <span class="str">'Falta el nombre'</span> });</span><span class="linea activa">  }</span><span class="linea"> </span><span class="linea">  <span class="kw">const</span> [fila] = <span class="kw">await</span> pool.execute(</span><span class="linea">    <span class="str">'INSERT INTO productos (nombre, precio) VALUES (?, ?)'</span>,</span><span class="linea">    [nombre, precio]</span><span class="linea">  );</span><span class="linea"> </span><span class="linea">  res.status(<span class="num">201</span>)</span><span class="linea">    .json({ id: fila.insertId, nombre, precio });</span><span class="linea">});</span></code></pre>`, `<pre class="codigo"><code><span class="linea"><span class="cm">// Si faltara el nombre</span></span><span class="linea"><span class="cm">// Respuesta: 400</span></span><span class="linea">{</span><span class="linea">  <span class="str">"error"</span>: <span class="str">"Falta el nombre"</span></span><span class="linea">}</span></code></pre>`) },
         { nota: '<b>3. Guarda.</b> Si todo está bien, ejecuta el INSERT. Los signos <b>?</b> mantienen los datos aparte del SQL.', hacer: pintarServidor(`<pre class="codigo"><code><span class="linea">app.post(<span class="str">'/productos'</span>, <span class="kw">async</span> (req, res) =&gt; {</span><span class="linea">  <span class="kw">const</span> { nombre, precio } = req.body;</span><span class="linea"> </span><span class="linea">  <span class="kw">if</span> (!nombre) {</span><span class="linea">    <span class="kw">return</span> res.status(<span class="num">400</span>)</span><span class="linea">      .json({ error: <span class="str">'Falta el nombre'</span> });</span><span class="linea">  }</span><span class="linea"> </span><span class="linea activa">  <span class="kw">const</span> [fila] = <span class="kw">await</span> pool.execute(</span><span class="linea activa">    <span class="str">'INSERT INTO productos (nombre, precio) VALUES (?, ?)'</span>,</span><span class="linea activa">    [nombre, precio]</span><span class="linea activa">  );</span><span class="linea"> </span><span class="linea">  res.status(<span class="num">201</span>)</span><span class="linea">    .json({ id: fila.insertId, nombre, precio });</span><span class="linea">});</span></code></pre>`, `<div class="vacio listo"><i class="ico" data-icono="database"></i><br>Producto guardado con el id 3</div>`) },
-        { nota: '<b>4. Responde.</b> Envía un <b>201</b> y el producto creado en JSON. La petición terminó.', hacer: pintarServidor(`<pre class="codigo"><code><span class="linea">app.post(<span class="str">'/productos'</span>, <span class="kw">async</span> (req, res) =&gt; {</span><span class="linea">  <span class="kw">const</span> { nombre, precio } = req.body;</span><span class="linea"> </span><span class="linea">  <span class="kw">if</span> (!nombre) {</span><span class="linea">    <span class="kw">return</span> res.status(<span class="num">400</span>)</span><span class="linea">      .json({ error: <span class="str">'Falta el nombre'</span> });</span><span class="linea">  }</span><span class="linea"> </span><span class="linea">  <span class="kw">const</span> [fila] = <span class="kw">await</span> pool.execute(</span><span class="linea">    <span class="str">'INSERT INTO productos (nombre, precio) VALUES (?, ?)'</span>,</span><span class="linea">    [nombre, precio]</span><span class="linea">  );</span><span class="linea"> </span><span class="linea activa">  res.status(<span class="num">201</span>)</span><span class="linea activa">    .json({ id: fila.insertId, nombre, precio });</span><span class="linea">});</span></code></pre>`, `<pre class="codigo"><code><span class="linea"><span class="cm">// Respuesta: 201 Created</span></span><span class="linea">{</span><span class="linea">  <span class="str">"id"</span>: <span class="num">3</span>,</span><span class="linea">  <span class="str">"nombre"</span>: <span class="str">"Lápiz"</span>,</span><span class="linea">  <span class="str">"precio"</span>: <span class="num">1500</span></span><span class="linea">}</span></code></pre>`) }
-    ], { inicio: 'Este código atiende las peticiones para crear productos. Pulsa <b>Paso</b>.', limpiar: pintarServidor(`<pre class="codigo"><code><span class="linea">app.post(<span class="str">'/productos'</span>, <span class="kw">async</span> (req, res) =&gt; {</span><span class="linea">  <span class="kw">const</span> { nombre, precio } = req.body;</span><span class="linea"> </span><span class="linea">  <span class="kw">if</span> (!nombre) {</span><span class="linea">    <span class="kw">return</span> res.status(<span class="num">400</span>)</span><span class="linea">      .json({ error: <span class="str">'Falta el nombre'</span> });</span><span class="linea">  }</span><span class="linea"> </span><span class="linea">  <span class="kw">const</span> [fila] = <span class="kw">await</span> pool.execute(</span><span class="linea">    <span class="str">'INSERT INTO productos (nombre, precio) VALUES (?, ?)'</span>,</span><span class="linea">    [nombre, precio]</span><span class="linea">  );</span><span class="linea"> </span><span class="linea">  res.status(<span class="num">201</span>)</span><span class="linea">    .json({ id: fila.insertId, nombre, precio });</span><span class="linea">});</span></code></pre>`, '<div class="vacio">Esperando una petición</div>'), descubre: 'servidor' });
+        { nota: '<b>4. Responde.</b> Envía un <b>201</b> y el producto creado en JSON. La petición terminó.', hacer: pintarServidor(`<pre class="codigo"><code><span class="linea">app.post(<span class="str">'/productos'</span>, <span class="kw">async</span> (req, res) =&gt; {</span><span class="linea">  <span class="kw">const</span> { nombre, precio } = req.body;</span><span class="linea"> </span><span class="linea">  <span class="kw">if</span> (!nombre) {</span><span class="linea">    <span class="kw">return</span> res.status(<span class="num">400</span>)</span><span class="linea">      .json({ error: <span class="str">'Falta el nombre'</span> });</span><span class="linea">  }</span><span class="linea"> </span><span class="linea">  <span class="kw">const</span> [fila] = <span class="kw">await</span> pool.execute(</span><span class="linea">    <span class="str">'INSERT INTO productos (nombre, precio) VALUES (?, ?)'</span>,</span><span class="linea">    [nombre, precio]</span><span class="linea">  );</span><span class="linea"> </span><span class="linea activa">  res.status(<span class="num">201</span>)</span><span class="linea activa">    .json({ id: fila.insertId, nombre, precio });</span><span class="linea">});</span></code></pre>`, `<pre class="codigo"><code><span class="linea"><span class="cm">// Respuesta: 201 Created</span></span><span class="linea">{</span><span class="linea">  <span class="str">"id"</span>: <span class="num">3</span>,</span><span class="linea">  <span class="str">"nombre"</span>: <span class="str">"Monedero"</span>,</span><span class="linea">  <span class="str">"precio"</span>: <span class="num">15000</span></span><span class="linea">}</span></code></pre>`) }
+    ], { inicio: 'Este código atiende las peticiones para crear productos. Pulsa <b>Paso</b>.', limpiar: pintarServidor(`<pre class="codigo"><code><span class="linea">app.post(<span class="str">'/productos'</span>, <span class="kw">async</span> (req, res) =&gt; {</span><span class="linea">  <span class="kw">const</span> { nombre, precio } = req.body;</span><span class="linea"> </span><span class="linea">  <span class="kw">if</span> (!nombre) {</span><span class="linea">    <span class="kw">return</span> res.status(<span class="num">400</span>)</span><span class="linea">      .json({ error: <span class="str">'Falta el nombre'</span> });</span><span class="linea">  }</span><span class="linea"> </span><span class="linea">  <span class="kw">const</span> [fila] = <span class="kw">await</span> pool.execute(</span><span class="linea">    <span class="str">'INSERT INTO productos (nombre, precio) VALUES (?, ?)'</span>,</span><span class="linea">    [nombre, precio]</span><span class="linea">  );</span><span class="linea"> </span><span class="linea">  res.status(<span class="num">201</span>)</span><span class="linea">    .json({ id: fila.insertId, nombre, precio });</span><span class="linea">});</span></code></pre>`, '<div class="vacio">Esperando una petición</div>'), descubre: 'servidor', pregunta: {
+        p: '¿En qué momento se ejecuta el INSERT?',
+        ops: [['Después de revisar los datos'], ['Apenas llega la petición', 'Antes hay un if que puede detener todo.'], ['Después de enviar el 201', 'El 201 avisa que el producto ya se guardó.']],
+        bien: 'Correcto: primero revisa y solo después guarda.'
+    } });
 
     /* =====================================================
        MISIONES
@@ -341,7 +389,7 @@
         { pregunta: 'Alguien intenta registrar un correo que ya existe. ¿Qué código es el más preciso?',
             opciones: ['200 OK', '409 Conflict', '204 No Content', '500 Internal Server Error'], correcta: 1,
             bien: 'Correcto: los datos chocan con algo que ya existe.',
-            mal: 'Los datos chocan con otros. Busca la palabra inglesa para «conflicto».', objetivo: 'o3' },
+            mal: 'Los datos chocan con otros. Busca la palabra inglesa para «conflicto».', objetivo: 'o1' },
         { pregunta: '¿Qué método y URL usarías para obtener la lista de todos los usuarios?',
             opciones: ['POST /usuarios', 'GET /usuario', 'GET /usuarios', 'PUT /usuarios'], correcta: 2,
             bien: 'Correcto: GET lee y /usuarios va en plural.',
@@ -350,10 +398,10 @@
             opciones: ['200 OK', '204 No Content', '404 Not Found', '201 Created'], correcta: 1,
             bien: 'Correcto: es común después de un DELETE.',
             mal: 'Es común en DELETE. «No Content» es «sin contenido».', objetivo: 'o1' },
-        { pregunta: '¿Qué significa que una API responda con el código 500?',
-            opciones: ['Que faltó iniciar sesión', 'Que todo salió bien', 'Que la URL no existe', 'Que hubo un error inesperado en el servidor'], correcta: 3,
-            bien: 'Correcto: los códigos 5xx son fallas del servidor.',
-            mal: 'Los 4xx son errores de la petición. ¿Y los 5xx?', objetivo: 'o3' },
+        { pregunta: 'Llega un POST a /productos con { "precio": 15000 }, sin el nombre. ¿Qué debe hacer el servidor?',
+            opciones: ['Guardar el producto con el nombre vacío', 'Responder 201 y pedir el nombre después', 'Responder 500, porque falló el servidor', 'Responder 400 con un mensaje en JSON, sin ejecutar el INSERT'], correcta: 3,
+            bien: 'Correcto: primero revisa los datos y no toca la base si están incompletos.',
+            mal: 'Recuerda el paso «Revisa» dentro del servidor: el error está en la petición.', objetivo: 'o3' },
         { pregunta: 'Tu endpoint creó un producto. ¿Cuál es la mejor respuesta para la app?',
             opciones: ['Código 200 y el texto «listo»', 'Código 201 y el producto creado, en JSON', 'Código 201 y el código SQL que se ejecutó', 'Código 404 y el id del producto'], correcta: 1,
             bien: 'Correcto: el código dice qué pasó y el JSON entrega los datos.',

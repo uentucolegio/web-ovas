@@ -76,11 +76,11 @@
     };
     // Ejemplos en pseudocódigo de cada tipo (de las tarjetas del formato anterior)
     const EJEMPLOS = {
-        conteo: '<span class="kw">Para</span> i ← 1 <span class="kw">hasta</span> 10 <span class="kw">hacer</span>\n    <span class="kw">Escribir</span> i\n<span class="kw">FinPara</span>',
+        conteo: 'contador ← 0\n<span class="kw">Para</span> i ← 1 <span class="kw">hasta</span> 5 <span class="kw">hacer</span>\n    <span class="kw">Leer</span> nota\n    <span class="kw">Si</span> nota ≥ 3 <span class="kw">Entonces</span> contador ← contador + 1 <span class="kw">FinSi</span>\n<span class="kw">FinPara</span>\n<span class="kw">Escribir</span> contador',
         acumulacion: 'suma ← 0\n<span class="kw">Para</span> i ← 1 <span class="kw">hasta</span> 5 <span class="kw">hacer</span>\n    suma ← suma + i\n<span class="kw">FinPara</span>\n<span class="kw">Escribir</span> suma',
         promedio: 'suma ← 0\n<span class="kw">Para</span> i ← 1 <span class="kw">hasta</span> 5 <span class="kw">hacer</span>\n    <span class="kw">Leer</span> num\n    suma ← suma + num\n<span class="kw">FinPara</span>\npromedio ← suma / 5\n<span class="kw">Escribir</span> promedio',
-        validacion: '<span class="kw">Mientras</span> edad &lt; 0 <span class="kw">hacer</span>\n    <span class="kw">Escribir</span> "Ingrese edad válida:"\n    <span class="kw">Leer</span> edad\n<span class="kw">FinMientras</span>',
-        indefinida: '<span class="kw">Mientras</span> opcion ≠ 0 <span class="kw">hacer</span>\n    <span class="kw">Mostrar</span> menu\n    <span class="kw">Leer</span> opcion\n<span class="kw">FinMientras</span>'
+        validacion: '<span class="kw">Leer</span> edad\n<span class="kw">Mientras</span> edad &lt; 0 <span class="kw">hacer</span>\n    <span class="kw">Escribir</span> "Ingrese edad válida:"\n    <span class="kw">Leer</span> edad\n<span class="kw">FinMientras</span>',
+        indefinida: 'opcion ← 1\n<span class="kw">Mientras</span> opcion ≠ 0 <span class="kw">hacer</span>\n    <span class="kw">Mostrar</span> menu\n    <span class="kw">Leer</span> opcion\n<span class="kw">FinMientras</span>'
     };
     function tocar(boton) {
         const grupo = boton.closest('[data-tocar]');
@@ -101,24 +101,118 @@
                 if (MOVIMIENTO) gsap.fromTo(nota, { y: 8, opacity: .4 }, { y: 0, opacity: 1, duration: .35 });
             }
         }
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, boton);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) comprobar(id);
+    }
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: después de explorar una lámina aparece una pregunta
+       en ella. El descubrimiento se gana al responder bien, no por tocar.
+       COMPROBAR[id] = [{ p, ops: [[texto, pista]…], bien }]; la opción sin pista es la correcta.
+       ===================================================== */
+    const COMPROBAR = {
+        caracteristicas: [
+            { p: 'Un ciclo que suma las ventas del día nunca se detiene. ¿Qué característica le falta?', ops: [['Automatizar un proceso', 'Sí automatiza: repite solo. El problema es que no para.'], ['Una condición o límite claro'], ['Una acción que se repita', 'La acción se repite, y de más.']], bien: 'Sin una condición de salida, el ciclo es infinito.' }
+        ],
+        tipos: [
+            { p: 'Saber cuántos días de un mes llovió en Montería. ¿Qué tipo es?', ops: [['Conteo'], ['Acumulación', 'Acumular sería sumar los milímetros de lluvia de cada día.'], ['Validación', 'No se está corrigiendo un dato mal ingresado.']], bien: 'Suma 1 cada vez que un día fue lluvioso.' },
+            { p: 'Un juego pregunta «¿otra partida?» y sigue hasta que el jugador responde que no. ¿Qué tipo es?', ops: [['Conteo', 'No interesa cuántas partidas van.'], ['Validación', 'Las dos respuestas son válidas: nadie está corrigiendo un dato.'], ['Indefinida']], bien: 'Termina cuando ocurre un evento: la persona decide parar.' }
+        ],
+        estrategia: [
+            { p: 'Al probar el algoritmo en papel, el ciclo nunca termina. ¿Qué paso debes revisar?', ops: [['Paso 1 · Comprender', 'Ya sabes qué se desea lograr; lo que falla es el final del ciclo.'], ['Paso 2 · Qué se repite', 'La instrucción se repite; lo que falla es cuándo parar.'], ['Paso 6 · Salida']], bien: 'Verifica que la condición de fin se pueda cumplir y que la variable cambie en cada vuelta.' }
+        ]
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lista = COMPROBAR[id];
+        if (!caja || !caja.hidden) return;
+        const mostrar = (k, enfocar) => {
+            const q = lista[k];
+            let resuelta = false;
+            caja.innerHTML = `<p><b>${I('circle-help')} Comprueba${lista.length > 1 ? ` (${k + 1} de ${lista.length})` : ''}:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="comprueba-r"></p>`;
+            const ops = $('.comprueba-ops', caja), r = $('.comprueba-r', caja);
+            q.ops.forEach(([texto, pista]) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn btn-suave'; b.innerHTML = texto;
+                b.addEventListener('click', () => {
+                    if (resuelta) return;
+                    $$('.btn', ops).forEach(x => x.classList.remove('mal'));
+                    resuelta = !pista;
+                    b.classList.add(pista ? 'mal' : 'ok');
+                    r.className = 'comprueba-r ' + (pista ? 'mal' : 'ok');
+                    r.innerHTML = pista ? `${I('lightbulb')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${q.bien}`;
+                    if (pista) return;
+                    if (k === lista.length - 1) { descubrir(id, b); return; }
+                    const sig = document.createElement('button');
+                    sig.type = 'button'; sig.className = 'btn'; sig.textContent = 'Siguiente →';
+                    sig.addEventListener('click', () => mostrar(k + 1, true));
+                    ops.appendChild(sig);
+                });
+                ops.appendChild(b);
+            });
+            if (enfocar) $('.btn', ops).focus();
+        };
+        caja.hidden = false;
+        mostrar(0, false);
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
     }
 
     /* =====================================================
        MISIÓN 3: notas hasta −1 con promedio (Actividad 3 del original)
        ===================================================== */
-    const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    /* Lee el pseudocódigo línea por línea: sin comentarios, tildes ni mayúsculas, y con un solo
+       signo para cada operación (← asigna, # es «distinto de», - es el menos, * multiplica). */
+    const lineasDe = t => t.replace(/≠|!==?|<>/g, ' # ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/[−–]/g, '-').replace(/×/g, '*').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/<-|:=/g, '←').replace(/==/g, '=').replace(/[“”«»]/g, '"')
+        .replace(/\b(?:distint[oa]|diferente)\s+(?:de|a|que)\b/g, ' # ').replace(/\bfin[ _-]+(?=(?:si|para|mientras|proceso|algoritmo)\b)/g, 'fin')
+        .replace(/\b(hacer|entonces)\b/g, '$1\n').replace(/^([ \t]*sino)\b/gm, '$1\n')
+        .split(/[\n;]/).map(l => l.replace(/\/\/.*/, '').replace(/^\s*\d+[.)]\s+/, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const LEER = /^(?:leer|pedir|solicitar|ingresar|recibir|digitar|input)\b|[←=] ?(?:leer|input)\b/;
+    const ESCRIBIR = /^(?:escribir|mostrar|imprimir|presentar|informar|print)\b/;
+    const sinTextos = l => l.replace(/"[^"]*"|'[^']*'/g, ' ');
+    /** Primer ciclo Mientras o Repetir: lo de antes, lo de adentro, lo de después y su condición. */
+    function cicloCondicional(L) {
+        const i = L.findIndex(l => /^(?:mientras|while|repetir)\b/.test(l));
+        if (i < 0) return null;
+        const repite = /^repetir/.test(L[i]);
+        const f = L.findIndex((l, k) => k > i && (repite ? /^(?:hasta|mientras) que\b/ : /^(?:finmientras|end ?while)\b/).test(l));
+        return { repite, antes: L.slice(0, i), dentro: f < 0 ? [] : L.slice(i + 1, f), despues: f < 0 ? [] : L.slice(f + 1), cond: repite ? (L[f] || '') : L[i], cerrado: f > 0 };
+    }
+    const tiene = (l, v) => !!v && new RegExp(`\\b${v}\\b`).test(sinTextos(l));
+    const iniciaEn0 = (lineas, v) => !!v && lineas.some(l => new RegExp(`\\b${v} ?[←=] ?(?:\\w+ ?[←=] ?)*0(?![\\d.])`).test(l));
+    /** Línea que acumula un dato: suma ← suma + num. */
+    function acumulado(lineas) {
+        for (let k = 0; k < lineas.length; k++) {
+            const m = lineas[k].match(/\b(\w+) ?[←=] ?(?:\1 ?\+ ?([a-z_]\w*)|([a-z_]\w*) ?\+ ?\1\b)/) || lineas[k].match(/\b(\w+) ?\+= ?([a-z_]\w*)/);
+            if (m) return { v: m[1], dato: m[2] || m[3], k };
+        }
+        return { k: -1 };
+    }
+    /** El dato se lee antes de la condición y otra vez en cada vuelta, sin perder ni repetir valores. */
+    function lecturaCorrecta(c, a) {
+        const leeAdentro = c.dentro.map((l, k) => (LEER.test(l) && tiene(l, a.dato) ? k : -1)).filter(k => k >= 0);
+        if (!leeAdentro.length) return false;
+        const leeAntes = c.antes.some(l => LEER.test(l) && tiene(l, a.dato));
+        if (c.repite) return !leeAntes && leeAdentro[0] < a.k;
+        if (leeAntes) return leeAdentro.length === 1 && leeAdentro[0] > a.k;
+        return c.antes.some(l => new RegExp(`\\b${a.dato} ?[←=] ?-?\\d`).test(l)) && leeAdentro[0] < a.k;
+    }
     function medirM3() {
-        const n = norm($('[data-algo]').value);
-        const acumulador = /(suma|acumul)/.test(n) && /(contador|cantidad|cuenta)/.test(n);
-        const ciclo = /(mientras|while|repetir|hasta)/.test(n);
-        const condicion = /-1/.test(n) && /(≠|!=|<>|distint|diferent|mientras|hasta)/.test(n);
-        const salida = /(promedio)/.test(n) && /(escribir|mostrar|imprimir|presentar|calcular|←|\/)/.test(n);
+        const L = lineasDe($('[data-algo]').value), c = cicloCondicional(L);
+        const a = c ? acumulado(c.dentro) : { k: -1 };
+        const m = c && c.dentro.map(l => l.match(/\b(\w+) ?[←=] ?(?:\1 ?\+ ?1|1 ?\+ ?\1)\b/) || l.match(/\b(\w+) ?(?:\+= ?1\b|\+\+)/)).find(Boolean);
+        const cont = m ? m[1] : null;
+        const acumulador = !!c && iniciaEn0(c.antes, a.v) && iniciaEn0(c.antes, cont);
+        // En Repetir, el −1 también se lee adentro: hay que dejarlo fuera de la suma con un Si
+        const ciclo = !!c && c.cerrado && a.k >= 0 && !!cont && lecturaCorrecta(c, a) && (!c.repite || c.dentro.slice(0, a.k).some(l => /^si\b/.test(l)));
+        const condicion = !!c && (c.repite && /^hasta/.test(c.cond) ? /\w ?= ?-1\b/ : /# ?-1\b|> ?-1\b|>= ?0(?![\d.])/).test(c.cond) && (!a.dato || tiene(c.cond, a.dato));
+        const div = a.v && cont ? new RegExp(`\\b${a.v} ?/ ?${cont}\\b`) : null;
+        const kDiv = div ? c.despues.findIndex(l => div.test(sinTextos(l))) : -1;
+        const guarda = kDiv >= 0 ? (c.despues[kDiv].match(/\b(\w+) ?[←=]/) || [])[1] : null;
+        const salida = kDiv >= 0 && (ESCRIBIR.test(c.despues[kDiv]) || c.despues.slice(kDiv + 1).some(l => ESCRIBIR.test(l) && tiene(l, guarda)));
         return [
-            { req: 'acumulador', ok: acumulador, em: acumulador ? 'sí' : '—', falta: 'iniciar suma y contador («suma ← 0», «contador ← 0»)' },
-            { req: 'ciclo', ok: ciclo, em: ciclo ? 'sí' : '—', falta: 'usar un ciclo («mientras» o «while»)' },
-            { req: 'condicion', ok: condicion, em: condicion ? 'sí' : '—', falta: 'la condición de parada con −1 («mientras nota ≠ −1»)' },
-            { req: 'salida', ok: salida, em: salida ? 'sí' : '—', falta: 'calcular y mostrar el promedio («promedio ← suma / contador»)' }
+            { req: 'acumulador', ok: acumulador, em: acumulador ? 'sí' : '—', falta: 'iniciar en 0, antes del ciclo, el acumulador y el contador («suma ← 0», «contador ← 0»)' },
+            { req: 'ciclo', ok: ciclo, em: ciclo ? 'sí' : '—', falta: 'un ciclo cerrado con «FinMientras» que sume la nota, aumente el contador y lea la siguiente; la primera se lee antes del ciclo' },
+            { req: 'condicion', ok: condicion, em: condicion ? 'sí' : '—', falta: 'la condición de parada con −1 en la línea del ciclo («Mientras nota ≠ −1»)' },
+            { req: 'salida', ok: salida, em: salida ? 'sí' : '—', falta: 'después del ciclo, calcular y escribir el promedio («promedio ← suma / contador»)' }
         ];
     }
     function pintarControl() {
@@ -134,7 +228,7 @@
         const faltan = res.filter(c => !c.ok);
         if (!faltan.length) {
             const nueva = completarMision('m3', 'redactor', 30, boton);
-            retro('m3', true, nueva ? '¡Excelente! Acumulador, contador, ciclo con parada en −1 y promedio final: problema de repetición resuelto.' : '¡Todo en orden! Ya habías completado esta misión.');
+            retro('m3', true, nueva ? '¡Excelente! Acumulador, contador, ciclo con parada en −1 y promedio final. Mejora: divide solo Si contador > 0, por si la primera nota es −1.' : '¡Todo en orden! Ya habías completado esta misión.');
         } else {
             retro('m3', false, 'Te falta: ' + faltan.map(c => c.falta).join(' · ') + '.');
         }
@@ -200,7 +294,7 @@
             bien: 'Correcto. Se resuelven utilizando estructuras repetitivas (ciclos).',
             mal: 'Su característica es repetir instrucciones varias veces; por eso se resuelven con ciclos.', objetivo: 'o1' },
         { pregunta: 'Un problema de conteo se utiliza para:', opciones: ['Sumar valores', 'Contar cuántas veces ocurre algo', 'Validar una contraseña', 'Mostrar un menú'], correcta: 1,
-            bien: 'Correcto. Conteo = contar cuántas veces ocurre algo (ej.: contar del 1 al 10).',
+            bien: 'Correcto. Conteo = contar cuántas veces ocurre algo (ej.: cuántas notas son mayores o iguales a 3).',
             mal: 'Sumar valores es acumulación; validar una contraseña es validación.', objetivo: 'o1' },
         { pregunta: 'Un problema de acumulación se utiliza para:', opciones: ['Contar elementos', 'Validar entradas', 'Sumar valores', 'Repetir un menú'], correcta: 2,
             bien: 'Correcto. Acumulación = sumar valores en un acumulador (ej.: suma ← suma + i).',
@@ -220,7 +314,7 @@
         { pregunta: '¿Para qué sirve la prueba de escritorio en la estrategia?', opciones: ['Para escribir el código más bonito', 'Para simular el algoritmo paso a paso y detectar errores', 'Para evitar usar ciclos', 'Para saltarse el diseño'], correcta: 1,
             bien: 'Correcto. Simular la ejecución paso a paso ayuda a detectar errores antes de programar.',
             mal: 'La prueba de escritorio verifica el algoritmo simulándolo; no reemplaza el diseño.', objetivo: 'o1' },
-        { pregunta: '«Mientras opcion ≠ 0 hacer: Mostrar menú · Leer opcion» es un ejemplo de:', opciones: ['Conteo', 'Acumulación', 'Repetición indefinida', 'Promedio'], correcta: 2,
+        { pregunta: '«opcion ← 1 · Mientras opcion ≠ 0 hacer: Mostrar menú · Leer opcion» es un ejemplo de:', opciones: ['Conteo', 'Acumulación', 'Repetición indefinida', 'Promedio'], correcta: 2,
             bien: 'Correcto. El menú se repite hasta que ocurre el evento «opcion = 0».',
             mal: 'No cuenta ni acumula: repite hasta que ocurre un evento — indefinida.', objetivo: 'o1' },
         { pregunta: 'Un error común al resolver problemas de repetición es:', opciones: ['Inicializar el acumulador en 0', 'Olvidar actualizar la variable de control y caer en un bucle infinito', 'Usar la condición de salida correcta', 'Definir las variables antes del ciclo'], correcta: 1,

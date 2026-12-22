@@ -36,7 +36,7 @@
     <section class="portada" data-anim="portada">
         <div class="portada-grid">
             <div>
-                <p class="etiqueta entra">Tecnólogo · Semestre 2 · Electiva Libre I — Shell</p>
+                <p class="etiqueta entra">Tecnólogo · Semestre 2 · Electiva Libre I · Shell</p>
                 <h1 class="titulo-xl entra">Scripts de respaldo y diagnóstico</h1>
                 <p class="lead entra">Automatizar es la razón de ser de la terminal: un buen script respalda tus datos y vigila la salud del sistema mientras duermes.</p>
                 <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
@@ -66,10 +66,10 @@
     <ul class="objetivos">
         <li class="entra"><i class="ico" data-icono="book-open"></i><div><b>Construir</b> scripts de Bash ejecutables que usen variables, argumentos, condicionales y códigos de salida para controlar su comportamiento ante errores.</div></li>
         <li class="entra"><i class="ico" data-icono="search"></i><div><b>Implementar</b> un script de respaldo.</div></li>
-        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Automatizar</b> la clasificación de archivos por tipo o fecha mediante find , bucles for y la estructura case .</div></li>
-        <li class="entra"><i class="ico" data-icono="list-checks"></i><div><b>Programar</b> la ejecución periódica de un script con cron , interpretando correctamente la sintaxis de la tabla de tareas.</div></li>
+        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Automatizar</b> la clasificación de archivos por tipo o fecha mediante find, bucles for y la estructura case.</div></li>
+        <li class="entra"><i class="ico" data-icono="list-checks"></i><div><b>Programar</b> la ejecución periódica de un script con cron, interpretando correctamente la sintaxis de la tabla de tareas.</div></li>
     </ul>
-    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>2 descubrimientos</b> que suman XP.</p>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>2 descubrimientos</b> que suman XP: abre todas las fichas de la lámina y responde la pregunta que aparece.</p>
 </section>
 
 <section id="contenido">
@@ -83,9 +83,14 @@ tar -xzf backup-2024-05-12.tar.gz               # extraer
 tar -tzf backup.tar.gz                          # listar sin extraer
 cp -r datos/ /media/usb/datos-backup/           # copia directa</code></pre>
         <div class="fichas" data-tocar="tar" style="grid-template-columns:repeat(3,1fr)">
-            <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="package"></i> -c -z -f</b><p>c=crear, z=gzip, f=archivo. Los tres mosqueteros de tar.</p></button>
+            <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="package"></i> -c -z -f</b><p>c=crear, z=gzip, f=archivo. La f va de última: lo que sigue es el nombre (-czf copia.tar.gz).</p></button>
             <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="package"></i> -x</b><p>Extraer. -t solo lista el contenido sin tocar nada.</p></button>
             <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="calendar-days"></i> $(date +%F)</b><p>backup-2024-05-12.tar.gz: cada respaldo con su fecha.</p></button>
+        </div>
+        <div class="m3-caso comprueba" data-comprueba="tar" data-correcta="b" data-bien="-t lista el contenido y no toca nada." data-pista="-x extrae y -c crea. Busca la letra que solo lista." hidden>
+            <p><b>Comprueba:</b> quieres ver qué hay dentro de <code>copia.tar.gz</code> sin extraerlo. ¿Qué usas?</p>
+            <div><button type="button" data-opcion="a">tar -xzf copia.tar.gz</button><button type="button" data-opcion="b">tar -tzf copia.tar.gz</button><button type="button" data-opcion="c">tar -czf copia.tar.gz</button></div>
+            <p class="retro" aria-live="polite"></p>
         </div>
     </section>
 
@@ -104,7 +109,59 @@ fi
 mkdir -p "$DESTINO"
 tar -czf "$DESTINO/respaldo-$FECHA.tar.gz" "$ORIGEN" \
     &amp;&amp; echo "$FECHA OK" &gt;&gt; "$DESTINO/registro.log"</code></pre>
-        <p class="nota fragment fade-up"><i class="ico" data-icono="lightbulb"></i> mkdir -p "$DESTINO" crea la carpeta si no existe; el log registra cada respaldo exitoso.</p>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="lightbulb"></i> mkdir -p "$DESTINO" crea la carpeta si no existe; el log registra cada respaldo exitoso. El inicio <code>#!/usr/bin/env bash</code> es más portátil: busca bash en el PATH.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="refresh-cw"></i> Copias exactas: tar -C y rsync</h2>
+        <p class="lead entra">Dos herramientas más para respaldar: guardar rutas cortas y sincronizar solo lo que cambió.</p>
+        <pre class="codigo compacto entra"><code># -C entra a /etc antes de empaquetar: guarda nginx/... y no etc/nginx/...
+tar -czf nginx.tar.gz -C /etc nginx
+
+rsync -a origen/ destino/                      # copia lo nuevo y lo cambiado
+rsync -av --delete --dry-run origen/ destino/  # simula: solo muestra
+rsync -a --delete origen/ destino/             # ahora sí, borra lo que sobra</code></pre>
+        <div class="matriz tres entra">
+            <div class="matriz-celda"><b><i class="ico" data-icono="copy"></i> -a</b><p>Copia carpetas completas y conserva permisos y fechas.</p></div>
+            <div class="matriz-celda"><b><i class="ico" data-icono="triangle-alert"></i> --delete</b><p>Elimina del destino lo que ya no está en el origen.</p></div>
+            <div class="matriz-celda"><b><i class="ico" data-icono="shield-check"></i> --dry-run</b><p>Muestra qué haría sin tocar nada. Úsalo antes de --delete.</p></div>
+        </div>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="folder-tree"></i> Clasificar por tipo: for y case</h2>
+        <p class="lead entra">La carpeta de descargas mezcla fotos, documentos y más. organizar.sh mira la extensión y mueve cada archivo a su lugar.</p>
+        <pre class="codigo compacto entra"><code>#!/usr/bin/env bash
+# organizar.sh CARPETA   (requiere Bash 4 o superior)
+cd "$1" || exit 1
+for f in *; do
+    [ -f "$f" ] || continue          # solo archivos
+    ext="${f##*.}"                   # lo que va tras el último punto
+    case "${ext,,}" in               # ,, pasa todo a minúsculas
+        jpg|png|webp) d=img ;;
+        pdf|docx)     d=docs ;;
+        *)            d=otros ;;     # cualquier otra: revisión manual
+    esac
+    mkdir -p "$d"
+    mv -n -- "$f" "$d/"              # -n: no reemplaza si ya existe
+done</code></pre>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="lightbulb"></i> Con <code>f="Foto.PNG"</code>, <code>${f##*.}</code> da PNG y <code>${f,,}</code> da foto.png. Por eso Foto.PNG llega a img/ y notas.txt a otros/.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="calendar-days"></i> Clasificar por fecha: find</h2>
+        <p class="lead entra">find busca por nombre, tipo y antigüedad. Sirve para retirar los respaldos viejos.</p>
+        <pre class="codigo compacto entra"><code># Primero mira qué encuentra
+find ~/backups -maxdepth 1 -type f -name '*.tar.gz' -mtime +7 -print
+
+# Si la lista es correcta, cambia -print por -delete, siempre al final
+find ~/backups -maxdepth 1 -type f -name '*.tar.gz' -mtime +7 -delete</code></pre>
+        <div class="matriz tres entra">
+            <div class="matriz-celda"><b><i class="ico" data-icono="folder"></i> -maxdepth 1</b><p>No entra en las subcarpetas.</p></div>
+            <div class="matriz-celda"><b><i class="ico" data-icono="file-text"></i> -type f · -name</b><p>Solo archivos, y solo los que cumplen el patrón.</p></div>
+            <div class="matriz-celda"><b><i class="ico" data-icono="clock"></i> -mtime +7</b><p>Modificados hace más de 7 días.</p></div>
+        </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="lightbulb"></i> find lee las condiciones de izquierda a derecha: si <code>-delete</code> va antes de <code>-name</code>, borra todo sin filtrar.</p>
     </section>
 
     <section data-anim="entrada">
@@ -114,8 +171,13 @@ tar -czf "$DESTINO/respaldo-$FECHA.tar.gz" "$ORIGEN" \
         <div class="fichas" data-tocar="diag" style="grid-template-columns:repeat(3,1fr)">
             <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="hard-drive"></i> df -h</b><p>Espacio en disco por partición, legible en GB/MB.</p></button>
             <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="scan-search"></i> du -sh carpeta</b><p>Cuánto ocupa una carpeta específica.</p></button>
-            <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="memory-stick"></i> free -h</b><p>RAM usada y disponible.</p></button>
+            <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="memory-stick"></i> free -h</b><p>Mira la columna available: Linux usa la RAM libre como caché y la devuelve cuando un programa la pide.</p></button>
             <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="timer"></i> uptime</b><p>Tiempo encendido y carga promedio del sistema.</p></button>
+        </div>
+        <div class="m3-caso comprueba" data-comprueba="diag" data-correcta="a" data-bien="du suma lo que ocupa una carpeta; df muestra la partición completa." data-pista="free mide memoria y uptime, tiempo y carga. Busca el que mide una carpeta." hidden>
+            <p><b>Comprueba:</b> el disco está casi lleno y quieres saber cuánto ocupa <code>/var/log</code>. ¿Qué usas?</p>
+            <div><button type="button" data-opcion="a">du -sh /var/log</button><button type="button" data-opcion="b">free -h</button><button type="button" data-opcion="c">uptime</button></div>
+            <p class="retro" aria-live="polite"></p>
         </div>
     </section>
 
@@ -124,13 +186,14 @@ tar -czf "$DESTINO/respaldo-$FECHA.tar.gz" "$ORIGEN" \
         <p class="lead entra">cron ejecuta comandos en horarios definidos. crontab -e edita tu tabla de tareas.</p>
         <pre class="codigo entra"><code># min hora dia mes diaSem  comando
   0    3    *   *    *    /home/dev/respaldo.sh /home/dev/docs
-  */15 *    *   *    *    /home/dev/chequeo.sh &gt;&gt; /var/log/chequeo.log</code></pre>
+  */15 *    *   *    *    /home/dev/chequeo.sh &gt;&gt; /home/dev/chequeo.log 2&gt;&amp;1</code></pre>
         <div class="matriz entra">
             <div class="matriz-celda"><b><i class="ico" data-icono="clock"></i> 0 3 * * *</b><p>Todos los días a las 3:00 AM.</p></div>
             <div class="matriz-celda"><b><i class="ico" data-icono="calendar-days"></i> 0 0 * * 0</b><p>Domingos a medianoche (0 = domingo).</p></div>
             <div class="matriz-celda"><b><i class="ico" data-icono="sparkles"></i> *</b><p>Cada valor posible: * en min = cada minuto.</p></div>
             <div class="matriz-celda"><b><i class="ico" data-icono="list-ordered"></i> crontab -l</b><p>Lista tus tareas programadas actuales.</p></div>
         </div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="lightbulb"></i> cron no abre tu terminal ni conoce todas tus rutas: usa rutas absolutas (<code>which node</code> te dice la de node) y guarda la salida y los errores con <code>&gt;&gt; archivo.log 2&gt;&amp;1</code>.</p>
     </section>
 
     <section data-anim="entrada">
@@ -139,7 +202,7 @@ tar -czf "$DESTINO/respaldo-$FECHA.tar.gz" "$ORIGEN" \
         <pre class="codigo entra"><code>#!/bin/bash
 USO=$(df / | tail -1 | awk '{print $5}' | tr -d '%')
 if [ "$USO" -gt 90 ]; then
-    echo "ALERTA: disco al $USO%" | tee -a alertas.log
+    echo "ALERTA: disco al $USO%" | tee -a "$HOME/alertas.log"
 fi
 free -h | head -2
 uptime</code></pre>
@@ -164,8 +227,8 @@ uptime</code></pre>
                 </ul>
             </div>
             <div class="insignias">
-                <div class="insignia" data-insignia="undefined"><i class="ico" data-icono="award"></i><b>Backup master</b><small>Respaldo que se ejecuta solo</small></div>
-                <div class="insignia" data-insignia="undefined"><i class="ico" data-icono="badge-check"></i><b>Doctor del sistema</b><small>El disco al límite</small></div>
+                <div class="insignia" data-insignia="mision1"><i class="ico" data-icono="award"></i><b>Backup master</b><small>Respaldo que se ejecuta solo</small></div>
+                <div class="insignia" data-insignia="mision2"><i class="ico" data-icono="badge-check"></i><b>Doctor del sistema</b><small>El disco al límite</small></div>
                 <div class="insignia" data-insignia="explorador"><i class="ico" data-icono="compass"></i><b>Explorador</b><small>Descubrimientos</small></div>
             </div>
         </div>
@@ -174,11 +237,11 @@ uptime</code></pre>
 
     <section data-anim="entrada">
         <div class="mision-cabecera entra"><h2><i class="ico" data-icono="archive"></i> Misión 1 · Respaldo que se ejecuta solo</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
-        <p class="lead entra">La empresa perdió datos por respaldos manuales olvidados.</p>
-        <div class="casos" data-mision-casos="m1" data-puntos="50" data-insignia="undefined" data-fin="Los datos quedaron a salvo, con fecha y registro.">
-            <div class="m3-caso entra" data-correcta="b"><p>Para empaquetar y comprimir la carpeta docs en un .tar.gz:</p><div><button type="button" data-opcion="a">tar -xzf docs.tar.gz docs/</button><button type="button" data-opcion="b">tar -czf docs.tar.gz docs/</button><button type="button" data-opcion="c">zip -r docs.tar.gz docs/</button></div></div>
-            <div class="m3-caso entra" data-correcta="b"><p>¿Por qué <code>backup-$(date +%F).tar.gz</code> en el nombre?</p><div><button type="button" data-opcion="a">Porque tar lo exige</button><button type="button" data-opcion="b">Para que cada respaldo tenga fecha y no se sobrescriba</button><button type="button" data-opcion="c">Para que ocupe menos espacio</button></div></div>
-            <div class="m3-caso entra" data-correcta="b"><p>La línea cron <code>0 2 * * * /home/dev/respaldo.sh</code> se ejecuta:</p><div><button type="button" data-opcion="a">Cada 2 minutos</button><button type="button" data-opcion="b">Cada día a las 2:00 AM</button><button type="button" data-opcion="c">Cada 2 días</button></div></div>
+        <p class="lead entra">Una clínica de Montería perdió citas de sus pacientes: el respaldo se hacía a mano y alguien lo olvidó.</p>
+        <div class="casos" data-mision-casos="m1" data-puntos="50" data-insignia="mision1" data-fin="Los datos quedaron a salvo, con fecha y registro.">
+            <div class="m3-caso entra" data-correcta="b" data-bien="c crea, z comprime con gzip y f indica el nombre." data-pista="-x extrae y zip crea otro formato. Necesitas la letra de crear."><p>Para empaquetar y comprimir la carpeta docs en un .tar.gz:</p><div><button type="button" data-opcion="a">tar -xzf docs.tar.gz docs/</button><button type="button" data-opcion="b">tar -czf docs.tar.gz docs/</button><button type="button" data-opcion="c">zip -r docs.tar.gz docs/</button></div></div>
+            <div class="m3-caso entra" data-correcta="b" data-bien="Cada día el nombre cambia y el respaldo anterior se conserva." data-pista="Piensa qué pasaría mañana si el archivo se llamara siempre backup.tar.gz."><p>¿Por qué <code>backup-$(date +%F).tar.gz</code> en el nombre?</p><div><button type="button" data-opcion="a">Porque tar lo exige</button><button type="button" data-opcion="b">Para que cada respaldo tenga fecha y no se sobrescriba</button><button type="button" data-opcion="c">Para que ocupe menos espacio</button></div></div>
+            <div class="m3-caso entra" data-correcta="b" data-bien="El orden es minuto, hora, día, mes y día de la semana: minuto 0 de la hora 2." data-pista="El primer campo es el minuto y el segundo, la hora."><p>La línea cron <code>0 2 * * * /home/dev/respaldo.sh</code> se ejecuta:</p><div><button type="button" data-opcion="a">Cada 2 minutos</button><button type="button" data-opcion="b">Cada día a las 2:00 AM</button><button type="button" data-opcion="c">Cada 2 días</button></div></div>
         </div>
         <p class="retro" data-retro="m1" aria-live="polite"></p>
     </section>
@@ -186,10 +249,10 @@ uptime</code></pre>
     <section data-anim="entrada">
         <div class="mision-cabecera entra"><h2><i class="ico" data-icono="hard-drive"></i> Misión 2 · El disco al límite</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
         <p class="lead entra">El servidor está lento y sospechas del disco.</p>
-        <div class="casos" data-mision-casos="m2" data-puntos="50" data-insignia="undefined" data-fin="Diagnóstico completo antes de que explote.">
-            <div class="m3-caso entra" data-correcta="b"><p>¿Qué comando muestra el espacio libre de todas las particiones?</p><div><button type="button" data-opcion="a">du -sh /</button><button type="button" data-opcion="b">df -h</button><button type="button" data-opcion="c">free -h</button></div></div>
-            <div class="m3-caso entra" data-correcta="a"><p>df dice /var está al 95%. ¿Cómo hallas la carpeta culpable?</p><div><button type="button" data-opcion="a">du -sh /var/* | sort -hr | head</button><button type="button" data-opcion="b">ls -la /var</button><button type="button" data-opcion="c">rm /var/*</button></div></div>
-            <div class="m3-caso entra" data-correcta="b"><p>Para ver memoria RAM disponible:</p><div><button type="button" data-opcion="a">df -h</button><button type="button" data-opcion="b">free -h</button><button type="button" data-opcion="c">ps aux</button></div></div>
+        <div class="casos" data-mision-casos="m2" data-puntos="50" data-insignia="mision2" data-fin="Diagnóstico completo antes de que explote.">
+            <div class="m3-caso entra" data-correcta="b" data-bien="df muestra el espacio usado y libre de cada partición." data-pista="du mide carpetas y free mide la memoria RAM."><p>¿Qué comando muestra el espacio libre de todas las particiones?</p><div><button type="button" data-opcion="a">du -sh /</button><button type="button" data-opcion="b">df -h</button><button type="button" data-opcion="c">free -h</button></div></div>
+            <div class="m3-caso entra" data-correcta="a" data-bien="du mide cada carpeta, sort -hr las ordena de mayor a menor y head deja las primeras." data-pista="Primero hay que medir cada carpeta, no borrarla; ls -la no suma lo que hay dentro."><p>df dice /var está al 95%. ¿Cómo hallas la carpeta culpable?</p><div><button type="button" data-opcion="a">du -sh /var/* | sort -hr | head</button><button type="button" data-opcion="b">ls -la /var</button><button type="button" data-opcion="c">rm /var/*</button></div></div>
+            <div class="m3-caso entra" data-correcta="b" data-bien="free -h muestra la RAM total, usada y disponible." data-pista="df es para discos y ps para procesos."><p>Para ver memoria RAM disponible:</p><div><button type="button" data-opcion="a">df -h</button><button type="button" data-opcion="b">free -h</button><button type="button" data-opcion="c">ps aux</button></div></div>
         </div>
         <p class="retro" data-retro="m2" aria-live="polite"></p>
     </section>
@@ -221,7 +284,7 @@ uptime</code></pre>
         <li class="entra">
             <img src="img/Anexo1.png" alt="Código QR de Guía básica para navegar y gestionar archivos" loading="lazy">
             <div><h3><i class="ico" data-icono="book-open"></i> Guía básica para navegar y gestionar archivos</h3><p>Guía de consulta sobre cómo navegar por el sistema de archivos de Linux y gestionar archivos y carpetas desde la terminal, base para organizar recursos con tus scripts.</p>
-            <a href="https://contabo.com/blog/es/guia-basica-para-navegar-y-gestionar-archivos-en-linux/?utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=&amp;utm_term=&amp;utm_content=&amp;gad_source=1&amp;gad_campaignid=24250917296&amp;gbraid=0AAAAAD_Qy-c2obrGjGaeYkLFkdI-h0saN&amp;gclid=CjwKCAjwxeHWBhBPEiwAiqtQ-YuXgcgL1uWHbea9MLIgL8TeKc7QqEym4-ULGYkmTvdsGy2KTYusuBoCMH4QAvD_BwE" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
+            <a href="https://contabo.com/blog/es/guia-basica-para-navegar-y-gestionar-archivos-en-linux/" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
         </li>
         <li class="entra">
             <img src="img/Anexo2.png" alt="Código QR de BackUps desde la terminal con un script en Bash Shell" loading="lazy">

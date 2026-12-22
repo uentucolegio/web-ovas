@@ -24,6 +24,13 @@
     /** Cierra una actividad: si trae data-puntos es una misión; si no, un descubrimiento. */
     function lograr(caja, origen) {
         const { id, puntos, fin } = caja.dataset;
+        /* Explorar no da XP: abre una pregunta corta, y el descubrimiento llega al responderla bien */
+        const pregunta = !puntos && caja.dataset.comprueba === undefined && $(`[data-comprueba="${id}"]`);
+        if (pregunta) {
+            if (!pregunta.hidden) return;
+            pregunta.hidden = false; aparecer(pregunta);
+            return retro(id, true, pista('Responde la pregunta para ganar el descubrimiento.'));
+        }
         if (!puntos) { descubrir(id, origen); return retro(id, true, bien(fin)); }
         const nueva = completarMision(id, id, +puntos, origen);
         retro(id, true, bien(nueva ? fin : fin + ' Ya habías sumado el XP de esta misión.'));
@@ -79,6 +86,19 @@
         }
         $('[data-cuenta]', caja).innerHTML = bien('Todas en su lugar'); caja.classList.add('completo');
         lograr(caja, b);
+    }
+
+    /* Casos: cada respuesta trae su explicación o una pista */
+    function decidir(b) {
+        const caso = b.closest('[data-caso]'), caja = b.closest('[data-casos]'), nota = $('.caso-nota', caso);
+        if (caso.classList.contains('resuelto')) return;
+        const ok = b.dataset.op === caso.dataset.caso;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        nota.hidden = false; nota.classList.toggle('mal', !ok); nota.innerHTML = ok ? bien(caso.dataset.bien) : pista(caso.dataset.mal);
+        if (!ok) return sacudir(caso);
+        caso.classList.add('resuelto'); $$('button', caso).forEach(x => { x.disabled = true; });
+        if ($$('[data-caso]', caja).every(x => x.classList.contains('resuelto'))) lograr(caja, b);
     }
 
     /* Taller: lo que se escribe se guarda solo en este navegador; se revisa lo que se puede comprobar */
@@ -174,6 +194,7 @@
         if (d.elige !== undefined) return elegir(b);
         if (d.mover !== undefined) return mover(b);
         if (d.zona !== undefined) return colocar(b);
+        if (d.op !== undefined) return decidir(b);
         if (d.comprobar !== undefined) return comprobarTaller(b);
         if (d.copiar !== undefined) return copiarTaller(b);
         if (d.llave !== undefined) return conmutar(b);

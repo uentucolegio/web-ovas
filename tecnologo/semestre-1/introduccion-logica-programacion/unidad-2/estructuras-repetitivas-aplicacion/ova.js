@@ -28,7 +28,7 @@
     }
 
     /* =====================================================
-       3.3 TRAZA DEL WHILE: i de 1 a 10
+       3.3 TRAZA DEL WHILE: pedir la clave hasta que sea correcta (entrada simulada)
        ===================================================== */
     let corriendo = false;
     function ejecutar(boton) {
@@ -37,12 +37,15 @@
         consola.innerHTML = '';
         corriendo = true;
         const lineas = [];
-        for (let i = 1; i <= 10; i++) lineas.push(`Vuelta ${i}: i = ${i} → Escribir ${i} · i ← ${i + 1}`);
-        lineas.push('<span class="cm">-- i = 11 ya no cumple i ≤ 10: FinMientras</span>');
+        const entradas = ['0000', '4321', '1234'];
+        lineas.push(`<span class="kw">Leer</span> clave = ${entradas[0]}`);
+        for (let i = 1; i < entradas.length; i++) lineas.push(`Vuelta ${i}: ${entradas[i - 1]} ≠ 1234 → «Intente de nuevo» · <span class="kw">Leer</span> clave = ${entradas[i]}`);
+        lineas.push('<span class="cm">-- 1234 ≠ 1234 es falso: FinMientras</span>');
+        lineas.push('&gt; Bienvenido');
         lineas.forEach((l, k) => setTimeout(() => {
             escribir(consola, l);
             if (k === lineas.length - 1) { corriendo = false; descubrir('traza', boton); }
-        }, MOVIMIENTO ? k * 300 : 0));
+        }, MOVIMIENTO ? k * 600 : 0));
     }
     function ejecutarReiniciar() { $('[data-traza-consola]').innerHTML = ''; corriendo = false; }
 
@@ -78,7 +81,56 @@
             nota.innerHTML = NOTAS[id][boton.dataset.pieza];
             if (MOVIMIENTO) gsap.fromTo(nota, { y: 8, opacity: .4 }, { y: 0, opacity: 1, duration: .35 });
         }
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, boton);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) comprobar(id);
+    }
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: después de explorar una lámina aparece una pregunta
+       en ella. El descubrimiento se gana al responder bien, no por tocar.
+       COMPROBAR[id] = [{ p, ops: [[texto, pista]…], bien }]; la opción sin pista es la correcta.
+       ===================================================== */
+    const COMPROBAR = {
+        importancia: [
+            { p: 'Un programa saluda a 500 usuarios con un ciclo Para y un solo Escribir. ¿Qué se logró?', ops: [['Que el computador escriba un solo saludo', 'El ciclo repite el Escribir: salen 500 saludos.'], ['Un código más corto y fácil de leer'], ['Que el ciclo no necesite un límite', 'El Para necesita el límite: hasta 500.']], bien: 'Una sola instrucción dentro del ciclo reemplaza 500 líneas: eso es optimizar el código.' }
+        ],
+        aplicaciones: [
+            { p: 'Una finca de Planeta Rica registra la temperatura del galpón cada hora sin que nadie lo ordene.', ops: [['Validación de datos', '¿El sistema rechaza un dato mal escrito?'], ['Automatización'], ['Interacción', '¿Hay alguien eligiendo opciones en un menú?']], bien: 'La tarea se repite sola cada cierto tiempo.' },
+            { p: 'Un formulario vuelve a pedir el celular hasta que tenga 10 dígitos.', ops: [['Validación de datos'], ['Procesamiento de datos', '¿Está recorriendo una lista para calcular algo?'], ['Automatización', 'Aquí la repetición depende de lo que escribe la persona.']], bien: 'Repite la solicitud hasta que el dato cumple la condición.' },
+            { p: 'Una cooperativa recorre la lista de bultos recibidos para sacar el peso total.', ops: [['Interacción', '¿Hay un menú que espera a la persona?'], ['Validación de datos', '¿Se está rechazando un dato incorrecto?'], ['Procesamiento de datos']], bien: 'Recorre una lista para calcular un resultado.' }
+        ]
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lista = COMPROBAR[id];
+        if (!caja || !caja.hidden) return;
+        const mostrar = (k, enfocar) => {
+            const q = lista[k];
+            let resuelta = false;
+            caja.innerHTML = `<p><b>${I('circle-help')} Comprueba${lista.length > 1 ? ` (${k + 1} de ${lista.length})` : ''}:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="comprueba-r"></p>`;
+            const ops = $('.comprueba-ops', caja), r = $('.comprueba-r', caja);
+            q.ops.forEach(([texto, pista]) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn btn-suave'; b.innerHTML = texto;
+                b.addEventListener('click', () => {
+                    if (resuelta) return;
+                    $$('.btn', ops).forEach(x => x.classList.remove('mal'));
+                    resuelta = !pista;
+                    b.classList.add(pista ? 'mal' : 'ok');
+                    r.className = 'comprueba-r ' + (pista ? 'mal' : 'ok');
+                    r.innerHTML = pista ? `${I('lightbulb')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${q.bien}`;
+                    if (pista) return;
+                    if (k === lista.length - 1) { descubrir(id, b); return; }
+                    const sig = document.createElement('button');
+                    sig.type = 'button'; sig.className = 'btn'; sig.textContent = 'Siguiente →';
+                    sig.addEventListener('click', () => mostrar(k + 1, true));
+                    ops.appendChild(sig);
+                });
+                ops.appendChild(b);
+            });
+            if (enfocar) $('.btn', ops).focus();
+        };
+        caja.hidden = false;
+        mostrar(0, false);
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
     }
 
     /* =====================================================
@@ -106,18 +158,36 @@
        MISIÓN 3: pseudocódigo de la tabla de multiplicar
        (de la Actividad 2 del formato anterior)
        ===================================================== */
-    const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    /* Lee el pseudocódigo línea por línea: sin comentarios, tildes ni mayúsculas, y con un solo
+       signo para cada operación (← asigna, # es «distinto de», - es el menos, * multiplica). */
+    const lineasDe = t => t.replace(/≠|!==?|<>/g, ' # ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/[−–]/g, '-').replace(/×/g, '*').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/<-|:=/g, '←').replace(/==/g, '=').replace(/[“”«»]/g, '"')
+        .replace(/\b(?:distint[oa]|diferente)\s+(?:de|a|que)\b/g, ' # ').replace(/\bfin[ _-]+(?=(?:si|para|mientras|proceso|algoritmo)\b)/g, 'fin')
+        .replace(/\b(hacer|entonces)\b/g, '$1\n').replace(/^([ \t]*sino)\b/gm, '$1\n')
+        .split(/[\n;]/).map(l => l.replace(/\/\/.*/, '').replace(/^\s*\d+[.)]\s+/, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const LEER = /^(?:leer|pedir|solicitar|ingresar|recibir|digitar|input)\b|[←=] ?(?:leer|input)\b/;
+    const ESCRIBIR = /^(?:escribir|mostrar|imprimir|presentar|informar|print)\b/;
+    const sinTextos = l => l.replace(/"[^"]*"|'[^']*'/g, ' ');
     function medirM3() {
-        const n = norm($('[data-algo]').value);
-        const entrada = /(leer|pedir|solicitar|ingresar|recibir|digitar|teclear)/.test(n) && /(n|numero|num)/.test(n);
-        const ciclo = /(para|for |repetir|mientras|while)/.test(n);
-        const limite = /10/.test(n) && /(1|hasta)/.test(n);
-        const salida = /(escribir|mostrar|imprimir|presentar)/.test(n) && /(x|\*|×|multiplic|producto|tabla)/.test(n);
+        const L = lineasDe($('[data-algo]').value);
+        const i = L.findIndex(l => /^(?:para|for)\b/.test(l));
+        const f = L.findIndex((l, k) => k > i && /^(?:finpara|end ?for|siguiente|next)\b/.test(l));
+        const kLeer = L.findIndex(l => LEER.test(l));
+        const nombres = kLeer < 0 ? [] : (sinTextos(L[kLeer]).match(/[a-z_]\w*/g) || []).filter(p => !/^(leer|pedir|solicitar|ingresar|recibir|digitar|input|el|la|un|una|al|del|de|usuario)$/.test(p));
+        const entrada = nombres.length > 0 && (i < 0 || kLeer < i);
+        const ciclo = i >= 0 && f > i;
+        const v = i >= 0 ? (L[i].match(/^(?:para|for) ?\(?(?:cada )?(\w+)/) || [])[1] : null;
+        const limite = i >= 0 && /(?:[←=]|\bdesde|\bde) ?1\b(?!\.).*\b10\b(?!\.)/.test(L[i]) && !/\bpaso ?(?!1\b)\S/.test(L[i]);
+        const cuerpo = ciclo ? L.slice(i + 1, f) : [];
+        const porI = l => nombres.some(n => new RegExp(`\\b${n} ?(?:\\*| x | por ) ?${v}\\b|\\b${v} ?(?:\\*| x | por ) ?${n}\\b`).test(sinTextos(l)));
+        const kProd = v ? cuerpo.findIndex(porI) : -1;
+        const guarda = kProd >= 0 ? (cuerpo[kProd].match(/^(\w+) ?[←=]/) || [])[1] : null;
+        const salida = kProd >= 0 && (ESCRIBIR.test(cuerpo[kProd]) || (!!guarda && cuerpo.slice(kProd + 1).some(l => ESCRIBIR.test(l) && new RegExp(`\\b${guarda}\\b`).test(sinTextos(l)))));
         return [
-            { req: 'entrada', ok: entrada, em: entrada ? 'sí' : '—', falta: 'leer el número («leer n»)' },
-            { req: 'ciclo', ok: ciclo, em: ciclo ? 'sí' : '—', falta: 'usar un ciclo controlado («para i ← 1 hasta 10»)' },
-            { req: 'limite', ok: limite, em: limite ? 'sí' : '—', falta: 'recorrer del 1 al 10' },
-            { req: 'salida', ok: salida, em: salida ? 'sí' : '—', falta: 'escribir cada producto («escribir n × i»)' }
+            { req: 'entrada', ok: entrada, em: entrada ? 'sí' : '—', falta: 'leer el número antes del ciclo («Leer n»)' },
+            { req: 'ciclo', ok: ciclo, em: ciclo ? 'sí' : '—', falta: 'usar un ciclo Para y cerrarlo con «FinPara»' },
+            { req: 'limite', ok: limite, em: limite ? 'sí' : '—', falta: 'recorrer del 1 al 10 en la línea del ciclo («Para i ← 1 hasta 10 hacer»)' },
+            { req: 'salida', ok: salida, em: salida ? 'sí' : '—', falta: 'escribir cada producto dentro del ciclo («Escribir n × i»)' }
         ];
     }
     function pintarControl() {

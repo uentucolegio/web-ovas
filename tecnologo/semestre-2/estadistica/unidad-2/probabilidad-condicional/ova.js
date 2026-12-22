@@ -13,9 +13,36 @@
         descubrimientos: ['laplace', 'condicion', 'contingencia', 'independencia', 'multiplicacion', 'servidores', 'aplicaciones'],
         colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
     });
-    const { $, $$, descubrir, completarMision, retro } = ova;
+    const { $, $$, descubrir, completarMision, retro, estado, mezclar } = ova;
     const fmt = (n, d = 2) => n.toFixed(d).replace('.', ',');
     const NS = 'http://www.w3.org/2000/svg';
+
+    /* ---------- Comprobación breve ----------
+       Al terminar de explorar una lámina aparece una pregunta en su [data-comprueba];
+       el descubrimiento se gana al responderla bien. La primera opción es la correcta. */
+    const PREGUNTAS = {
+        laplace: { pregunta: 'Con un dado, ¿cuál es P(sale menos de 3)?', opciones: ['2/6 ≈ 0,33', '3/6 = 0,5', '1/6 ≈ 0,17'], bien: 'Las caras favorables son 1 y 2: dos de seis.', mal: 'Menos de 3 no incluye el 3. Marca las caras y cuéntalas.' },
+        condicion: { pregunta: 'Se tira el dado y te dicen que salió más de 3. ¿Cuál es P(sale 6)?', opciones: ['1/3', '1/6', '1/2'], bien: 'El espacio se redujo a {4, 5, 6} y solo una cara sirve.', mal: 'Escribe primero qué caras son mayores que 3: ese es el nuevo espacio.' },
+        independencia: { pregunta: 'P(compra) = 0,10 y P(compra | vio el anuncio) = 0,10. ¿Cómo son los eventos?', opciones: ['Independientes', 'Dependientes', 'Excluyentes'], bien: 'Ver el anuncio no cambió la probabilidad de comprar.', mal: 'Compara las dos probabilidades: ¿cambió algo al saber que vio el anuncio?' },
+        multiplicacion: { pregunta: 'Sin reemplazo, ¿cuál es P(las dos son azules)?', opciones: ['2/5 · 1/4 = 10 %', '2/5 · 2/5 = 16 %', '2/5 + 1/4 = 65 %'], bien: 'Al sacar una azul queda 1 azul entre 4 bolas.', mal: 'Las dos deben ocurrir, así que se multiplica, y la primera bola no vuelve a la bolsa.' },
+        aplicaciones: { pregunta: 'De los 120 correos spam, 80 contienen «gratis». ¿Cuál es P(«gratis» | spam)?', opciones: ['80/120 ≈ 67 %', '80/100 = 80 %', '80/500 = 16 %'], bien: 'La condición es «spam», así que se divide entre los 120. No es lo mismo que P(spam | «gratis»).', mal: 'Se divide entre el total de la condición, lo que va después de la barra.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = PREGUNTAS[id];
+        if (estado.descubrimientos[id] || caja.children.length) return;
+        const opciones = mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 })));
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.pregunta}</p><div>${opciones.map(op => `<button type="button" data-responde="${op.ok ? 'si' : 'no'}">${op.texto}</button>`).join('')}</div><p class="retro"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const caja = b.closest('[data-comprueba]'), id = caja.dataset.comprueba, q = PREGUNTAS[id], r = $('.retro', caja), ok = b.dataset.responde === 'si';
+        if ($('.resuelto', caja)) return;
+        $$('button', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.textContent = ok ? `¡Correcto! ${q.bien}` : `Todavía no. ${q.mal} Inténtalo otra vez.`;
+        if (ok) { $('.m3-caso', caja).classList.add('resuelto'); descubrir(id, b); }
+    }
 
     /* ---------- Ayudas comunes de los OVAs de Estadística ---------- */
     function ver(b) {
@@ -25,7 +52,7 @@
         const f = $(`[data-ficha="${b.dataset.ver}"]`, g);
         if (f) gsap.fromTo(f, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35 });
         b.classList.add('visto');
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(g.dataset.explora, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) preguntar(g.dataset.explora);
         return true;
     }
     const leerNumero = s => { const t = String(s).trim().replace('%', '').replace(',', '.'); return t === '' || isNaN(+t) ? null : +t; };
@@ -60,7 +87,7 @@
         gsap.to('[data-marcador]', { attr: { cx: 40 + p * 520 }, duration: .5, ease: 'back.out(1.4)' });
         $('[data-laplace-texto]').textContent = k === 0 ? 'Ninguna cara: evento imposible.' : k === 6 ? 'Todas las caras: evento seguro.' : k === 3 ? 'Tres de seis: tan probable como improbable.' : k < 3 ? 'Poco probable: menos de la mitad.' : 'Más probable que improbable.';
         valoresVistos.add(k);
-        if (valoresVistos.size >= 4) descubrir('laplace', b);
+        if (valoresVistos.size >= 4) preguntar('laplace');
     }
 
     /* ---------- Saber algo cambia todo ---------- */
@@ -72,7 +99,7 @@
         $('[data-condicion-boton]').textContent = condicionada ? 'Olvidar la información' : 'Sabemos que salió par';
         if (condicionada) {
             $('[data-condicion-texto]').innerHTML = 'El espacio se redujo a {2, 4, 6}. La información <b>duplicó</b> la probabilidad: de 1/6 a 1/3.';
-            descubrir('condicion', b);
+            preguntar('condicion');
         }
     }
 
@@ -121,7 +148,7 @@
     function cambiarBolsa(b) {
         $$('[data-bolsa]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         dibujarBolsa(b.dataset.bolsa); modosBolsa.add(b.dataset.bolsa);
-        if (modosBolsa.size === 2) descubrir('multiplicacion', b);
+        if (modosBolsa.size === 2) preguntar('multiplicacion');
     }
 
     /* ---------- Dos servidores ---------- */
@@ -153,13 +180,14 @@
         { pregunta: 'En la tabla de fallos de una app, P(falló) = 0,20 pero P(falló | Android) = 0,25. Los eventos «usar Android» y «la app falla» son:', opciones: ['Dependientes', 'Independientes', 'Mutuamente excluyentes', 'Iguales'], correcta: 0, bien: 'Sí: saber que es Android cambia la probabilidad.', mal: 'Compara 0,25 con 0,20: ¿son iguales?', objetivo: 'o3' },
         { pregunta: 'Dos eventos A y B son independientes cuando se cumple que:', opciones: ['P(A|B) = P(A)', 'P(A ∩ B) = 0', 'P(A) = P(B)', 'P(A|B) = 1'], correcta: 0, bien: 'Correcto: saber B no cambia nada sobre A.', mal: 'P(A ∩ B) = 0 describe eventos excluyentes, que es otra cosa.', objetivo: 'o3' },
         { pregunta: 'Al lanzar una moneda dos veces, el resultado del primer lanzamiento y el del segundo son eventos:', opciones: ['Independientes', 'Dependientes', 'Mutuamente excluyentes', 'Imposibles'], correcta: 0, bien: 'Sí: la moneda no tiene memoria.', mal: '¿El primer lanzamiento cambia la moneda?', objetivo: 'o3' },
-        { pregunta: 'Si A y B son independientes, la regla de la multiplicación establece que:', opciones: ['P(A ∩ B) = P(A) · P(B)', 'P(A ∩ B) = P(A) + P(B)', 'P(A ∩ B) = P(A) · P(B|A)', 'P(A ∩ B) = P(A|B)'], correcta: 0, bien: 'Correcto. P(A) · P(B|A) es la versión general, para dependientes.', mal: 'Con independencia, P(B|A) = P(B).', objetivo: 'o4' },
+        { pregunta: 'Si A y B son independientes, la regla de la multiplicación establece que:', opciones: ['P(A ∩ B) = P(A) · P(B)', 'P(A ∩ B) = P(A) + P(B)', 'P(A ∩ B) = P(A) − P(B)', 'P(A ∩ B) = P(A|B)'], correcta: 0, bien: 'Correcto. La regla general P(A) · P(B|A) vale siempre; con independencia, P(B|A) = P(B).', mal: 'Parte de la regla general, P(A) · P(B|A): con independencia, P(B|A) = P(B).', objetivo: 'o4' },
         { pregunta: 'Al sacar dos cartas de una baraja sin devolver la primera, la probabilidad de la segunda depende de la primera. Esto es un ejemplo de eventos:', opciones: ['Dependientes', 'Independientes', 'Mutuamente excluyentes', 'Con la misma probabilidad siempre'], correcta: 0, bien: 'Sí: la baraja cambió.', mal: 'Recuerda la bolsa: sin reemplazo, 2/4 en vez de 3/5.', objetivo: 'o3' },
         { pregunta: 'Un sistema tiene dos servidores independientes que fallan con probabilidad 0,1 cada uno. La probabilidad de que fallen los dos a la vez es:', opciones: ['0,01', '0,2', '0,1', '1,0'], correcta: 0, bien: 'Correcto: 0,1 × 0,1 = 0,01.', mal: 'Para «los dos a la vez» se multiplica, no se suma.', objetivo: 'o4' },
         { pregunta: 'Un filtro de spam que calcula P(spam | contiene ciertas palabras) está aplicando:', opciones: ['Probabilidad condicional', 'Solo la regla de Laplace', 'La regla de la multiplicación para eventos independientes', 'El complemento de un evento'], correcta: 0, bien: 'Sí: la barra «|» significa «dado que».', mal: 'Fíjate en la barra vertical de la expresión.', objetivo: 'o5' }
     ];
 
     function alClic(b) {
+        if (b.dataset.responde) return responder(b);
         if (b.dataset.cara) return marcarCara(b);
         if (b.dataset.bolsa) return cambiarBolsa(b);
         if (b.dataset.ver) ver(b);

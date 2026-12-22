@@ -14,7 +14,60 @@
         descubrimientos: ['rasgos', 'estructura', 'principios', 'fallas', 'escenarios'],
         colores: ['#fef08a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe', '#7c3aed']
     });
-    const { $, $$, I, descubrir, completarMision, retro, registrar, estado } = ova;
+    const { $, $$, descubrir, completarMision, retro, registrar, estado, MOVIL } = ova;
+
+    /* =====================================================
+       PREGUNTA BREVE: aparece al terminar de explorar una lámina;
+       el XP llega al acertar, con pista y reintento si se falla
+       ===================================================== */
+    function pregunta(ancla, q, alAcertar) {
+        const caja = document.createElement('div');
+        caja.className = 'm3-caso comprueba';
+        caja.setAttribute('role', 'group');
+        caja.setAttribute('aria-label', 'Pregunta breve');
+        caja.setAttribute('aria-live', 'polite');
+        ancla.after(caja);
+        caja.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div>${q.o.map(t => `<button type="button">${t}</button>`).join('')}</div><p class="retro"></p>`;
+        const botones = $$('button', caja), r = $('.retro', caja);
+        botones.forEach((b, i) => b.addEventListener('click', () => {
+            if (caja.classList.contains('resuelto')) return;
+            const ok = i === q.c;
+            botones.forEach(x => x.classList.remove('mal'));
+            b.classList.add(ok ? 'ok' : 'mal');
+            r.className = 'retro ' + (ok ? 'ok' : 'mal');
+            r.textContent = ok ? q.bien : q.mal;
+            if (ok) { caja.classList.add('resuelto'); alAcertar(b); }
+        }));
+        if (MOVIL) caja.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    }
+    const COMPROBAR = {
+        'rasgos': { p: 'Al terminar, la audiencia sabe qué hacer: probar la app esta semana. ¿Qué rasgo lograste?',
+          o: ['Secuencia lógica', 'Conexión con el público', 'Impacto final'], c: 2,
+          bien: 'Correcto: la audiencia sale con una acción clara.',
+          mal: 'Pista: fíjate en lo que la audiencia se lleva al final.' },
+        'estructura': { p: '«¿Cuántas veces has esperado el bus sin saber si ya pasó?» ¿En qué fase usarías esta frase?',
+          o: ['Introducción', 'Desarrollo', 'Cierre'], c: 0,
+          bien: 'Correcto: es un gancho que despierta interés por el tema.',
+          mal: 'Pista: la pregunta no explica la solución ni resume nada. Despierta interés.' },
+        'principios': { p: 'Quitas tres datos curiosos que el cliente no necesita para decidir. ¿Qué principio aplicas?',
+          o: ['Organización', 'Relevancia', 'Conexión'], c: 1,
+          bien: 'Correcto: dejas solo lo que ayuda a entender el valor de la idea.',
+          mal: 'Pista: no cambiaste el orden ni agregaste un ejemplo. Seleccionaste lo que hace falta.' },
+        'fallas': { p: 'Una expositora se quedó sin tiempo y no alcanzó a cerrar. ¿Qué lo corrige?',
+          o: ['Poner más texto en las diapositivas', 'Hablar más rápido', 'Ensayar la ruta y controlar el tiempo'], c: 2,
+          bien: 'Correcto: fue falta de preparación, y ensayar con reloj la resuelve.',
+          mal: 'Pista: más texto o más velocidad confunden al público. Piensa en qué hacer antes de presentar.' },
+        'escenarios': { p: 'Cuentas qué quedó listo, qué falta y qué tiene bloqueado al equipo. ¿Qué escenario es?',
+          o: ['Demo de proyecto', 'Resultados de desarrollo', 'Propuesta técnica'], c: 1,
+          bien: 'Correcto: es una presentación de avances, con logros, pendientes y bloqueos.',
+          mal: 'Pista: no muestras el producto ni recomiendas una opción. Informas en qué va el trabajo.' }
+    };
+    function comprobar(id, pieza) {
+        const lamina = pieza.closest('section');
+        if (estado.descubrimientos[id] || $('.comprueba', lamina)) return;
+        pregunta($('.usos-grid', lamina), COMPROBAR[id], b => descubrir(id, b));
+    }
+
 
     /* =====================================================
        CONTENIDO · 3.1 Rasgos de una presentación efectiva
@@ -34,7 +87,7 @@
         $('[data-rasgo-titulo]').textContent = r.t;
         $('[data-rasgo-texto]').textContent = r.x;
         rasgosVistos.add(b.dataset.rasgo);
-        if (rasgosVistos.size === RASGOS.length) descubrir('rasgos', b);
+        if (rasgosVistos.size === RASGOS.length) comprobar('rasgos', b);
     }
 
     /* =====================================================
@@ -61,7 +114,7 @@
         $('[data-fase-texto]').textContent = f.x;
         $('[data-fase-items]').innerHTML = f.items.map(i => `<li>${i}</li>`).join('');
         fasesVistas.add(b.dataset.fase);
-        if (fasesVistas.size === FASES.length) descubrir('estructura', b);
+        if (fasesVistas.size === FASES.length) comprobar('estructura', b);
     }
 
     /* =====================================================
@@ -82,7 +135,7 @@
         $('[data-p-titulo]').textContent = p.t;
         $('[data-p-texto]').textContent = p.x;
         prinVistos.add(b.dataset.p);
-        if (prinVistos.size === PRINCIPIOS.length) descubrir('principios', b);
+        if (prinVistos.size === PRINCIPIOS.length) comprobar('principios', b);
     }
 
     /* =====================================================
@@ -104,7 +157,7 @@
         $('[data-falla-titulo]').textContent = f.t;
         $('[data-falla-texto]').textContent = f.x;
         fallasVistas.add(b.dataset.falla);
-        if (fallasVistas.size === FALLAS.length) descubrir('fallas', b);
+        if (fallasVistas.size === FALLAS.length) comprobar('fallas', b);
     }
 
     /* =====================================================
@@ -134,17 +187,17 @@
         $('[data-esc-texto]').textContent = e.x;
         $('[data-esc-items]').innerHTML = e.items.map(i => `<li>${i}</li>`).join('');
         escVistos.add(b.dataset.esc);
-        if (escVistos.size === ESCENARIOS.length) descubrir('escenarios', b);
+        if (escVistos.size === ESCENARIOS.length) comprobar('escenarios', b);
     }
 
     /* =====================================================
        ACTIVIDADES · Misión 1: estudio de pitch
        ===================================================== */
     const EJEMPLOS = {
-        app: { problema: 'muchos estudiantes olvidan tareas y fechas de entrega porque administran su tiempo en varios canales separados',
-               solucion: 'una app que centraliza pendientes, recordatorios y prioridades en un solo panel visual',
-               funcionamiento: 'el usuario registra tareas, define fechas y recibe alertas según la urgencia o el tipo de actividad',
-               beneficio: 'reduce olvidos, mejora la organización y permite planificar el estudio con menos estrés' },
+        app: { problema: 'un grupo de pescadores del bajo Sinú vende su producto sin conocer el precio del día en los mercados cercanos',
+               solucion: 'una app que reúne en una sola pantalla el precio que ofrece cada comprador',
+               funcionamiento: 'cada comprador publica su precio en la mañana y el pescador los compara desde el celular',
+               beneficio: 'el pescador decide a quién venderle con información clara y puede negociar mejor' },
         proyecto: { problema: 'el equipo necesita monitorear incidencias y tiempos de respuesta sin depender de hojas de cálculo',
                     solucion: 'un tablero web para registrar tickets, estados y responsables en tiempo real',
                     funcionamiento: 'cada incidencia entra con prioridad, se asigna a un responsable y queda visible en un flujo de seguimiento',
@@ -160,12 +213,30 @@
                      funcionamiento: 'Funciona así: X.',
                      beneficio: 'El beneficio principal es que X.' };
 
+    /* Cada bloque cuenta si tiene 8 palabras o más y es del estudiante: ni repetido ni copiado del ejemplo */
+    const MINIMO = 8;
+    const palabrasDe = t => t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+    function revisarBloque(campo, texto) {
+        const p = palabrasDe(texto);
+        if (p.length < MINIMO) return { ok: false, aviso: `${p.length} de ${MINIMO} palabras` };
+        if (new Set(p).size < 6) return { ok: false, aviso: 'repite palabras: desarrolla la idea' };
+        const copia = Object.values(EJEMPLOS).some(e => {
+            const suyas = new Set(palabrasDe(e[campo]));
+            return p.filter(w => suyas.has(w)).length / p.length >= .7;
+        });
+        return copia ? { ok: false, aviso: 'es el ejemplo: escríbelo sobre tu proyecto' } : { ok: true, aviso: 'listo' };
+    }
+
     function actualizarPitch() {
         const partes = [];
         let llenos = 0;
         for (const c of CAMPOS) {
             const v = $(`[data-pitch="${c}"]`).value.trim();
-            if (v) { llenos++; partes.push(FRASES[c].replace('X', v)); }
+            if (v) partes.push(FRASES[c].replace('X', () => v));
+            const r = revisarBloque(c, v), aviso = $(`[data-pitch-estado="${c}"]`);
+            if (r.ok) llenos++;
+            aviso.textContent = r.aviso;
+            aviso.classList.toggle('ok', r.ok);
         }
         $('[data-pitch-vista]').textContent = partes.length
             ? partes.join(' ')
@@ -178,7 +249,7 @@
             if (llenos === CAMPOS.length) {
                 completarMision('m1', 'pitcher', 40, $('[data-pitch="beneficio"]'));
                 retro('m1', true, `¡Misión completada! Tu pitch tiene los cuatro bloques (${palabras} palabras). Practícalo en voz alta apuntando a un minuto.`);
-            } else retro('m1', true, `${llenos} de 4 bloques escritos. Completa problema, solución, funcionamiento y beneficio.`);
+            } else retro('m1', true, `${llenos} de 4 bloques listos. Escribe cada uno con tus palabras: ${MINIMO} o más.`);
         }
     }
     function cargarEjemplo() {

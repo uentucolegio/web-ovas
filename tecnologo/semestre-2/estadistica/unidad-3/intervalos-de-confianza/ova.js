@@ -13,11 +13,37 @@
         descubrimientos: ['rango', 'anatomia', 'caza', 'media', 'proporcion', 'precision'],
         colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
     });
-    const { $, $$, descubrir, completarMision, retro } = ova;
+    const { $, $$, descubrir, completarMision, retro, estado, mezclar } = ova;
     const fmt = (n, d = 2) => n.toFixed(d).replace('.', ',');
     const NS = 'http://www.w3.org/2000/svg';
     const Z = { 90: 1.645, 95: 1.96, 99: 2.576 };
     const Z_TXT = { 90: '1,645', 95: '1,96', 99: '2,576' };
+
+    /* ---------- Comprobación breve ----------
+       Al terminar de explorar una lámina aparece una pregunta en su [data-comprueba];
+       el descubrimiento se gana al responderla bien. La primera opción es la correcta. */
+    const PREGUNTAS = {
+        anatomia: { pregunta: 'Un intervalo va de 40 a 50 s. ¿Cuál es su margen de error E?', opciones: ['5 s', '10 s', '45 s'], bien: 'El centro es 45 y de ahí a cada límite hay 5.', mal: 'E es la distancia del centro a un límite, no el ancho completo.' },
+        media: { pregunta: 'Si n sube de 100 a 400 y lo demás no cambia, ¿qué pasa con E?', opciones: ['Se reduce a la mitad', 'Se reduce a la cuarta parte', 'Se duplica'], bien: 'Se divide entre √n: √400 = 20 es el doble de √100 = 10.', mal: 'En la fórmula se divide entre √n, no entre n.' },
+        proporcion: { pregunta: 'El intervalo de satisfechos es (48 % ; 56 %). ¿Hay evidencia de que son más de la mitad?', opciones: ['No: incluye valores menores que 50 %', 'Sí: el centro es 52 %', 'Sí: el límite superior es 56 %'], bien: 'La proporción real podría ser 49 %, por ejemplo.', mal: 'Mira todo el rango, no solo un punto.' },
+        precision: { pregunta: '¿Qué combinación estrecha siempre el intervalo?', opciones: ['Más datos y menos confianza', 'Más datos y más confianza', 'Menos datos y más confianza'], bien: 'Las dos cosas reducen E. Eso sí, con menos confianza el método falla más veces.', mal: 'Prueba cada cambio por separado y mira si la barra se acorta.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = PREGUNTAS[id];
+        if (estado.descubrimientos[id] || caja.children.length) return;
+        const opciones = mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 })));
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.pregunta}</p><div>${opciones.map(op => `<button type="button" data-responde="${op.ok ? 'si' : 'no'}">${op.texto}</button>`).join('')}</div><p class="retro"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const caja = b.closest('[data-comprueba]'), id = caja.dataset.comprueba, q = PREGUNTAS[id], r = $('.retro', caja), ok = b.dataset.responde === 'si';
+        if ($('.resuelto', caja)) return;
+        $$('button', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.textContent = ok ? `¡Correcto! ${q.bien}` : `Todavía no. ${q.mal} Inténtalo otra vez.`;
+        if (ok) { $('.m3-caso', caja).classList.add('resuelto'); descubrir(id, b); }
+    }
 
     /* ---------- Ayudas comunes de los OVAs de Estadística ---------- */
     const leerNumero = s => { const t = String(s).trim().replace('%', '').replace(',', '.'); return t === '' || isNaN(+t) ? null : +t; };
@@ -77,7 +103,7 @@
     function moverE(inp) {
         const E = +inp.value; dibujarAnatomia(E);
         valoresE.add(E);
-        if (valoresE.size >= 3) descubrir('anatomia', inp);
+        if (valoresE.size >= 3) preguntar('anatomia');
     }
 
     /* ---------- Cazador de intervalos ---------- */
@@ -121,7 +147,7 @@
         pon('media-txt', `Con ${nv} % de confianza, la media real está en ese rango.${n < 30 ? ' Ojo: con n < 30 esta fórmula es solo una aproximación.' : ''}`);
         $('[data-o="media-ic"]').closest('.pizarra').querySelector('.tiza-titulo').textContent = `Tu muestra: n = ${n}, x̄ = ${fmt(x, 2).replace(',00', '')}, s = ${fmt(s, 2).replace(',00', '')}`;
         nivelesMedia.add(nv);
-        if (nivelesMedia.size >= 2) descubrir('media', b);
+        if (nivelesMedia.size >= 2) preguntar('media');
     }
     function calcularProporcion(b) {
         const k = leerNumero($('[data-p-x]').value), n = leerNumero($('[data-p-n]').value), nv = nivel('nivel-prop');
@@ -132,11 +158,11 @@
         pon('prop-txt', `Con ${nv} % de confianza, la proporción real está en ese rango.`);
         $('[data-o="prop-ic"]').closest('.pizarra').querySelector('.tiza-titulo').textContent = `Tu muestra: ${k} de ${n}`;
         nivelesProp.add(nv);
-        if (nivelesProp.size >= 2) descubrir('proporcion', b);
+        if (nivelesProp.size >= 2) preguntar('proporcion');
     }
 
     /* ---------- ¿Qué lo hace preciso? ---------- */
-    const TAMANOS = [20, 50, 100, 200, 500];
+    const TAMANOS = [30, 50, 100, 200, 500];
     const combos = new Set();
     function dibujarPrecision(origen) {
         const n = TAMANOS[+$('[data-prec-n]').value], nv = nivel('nivel-prec'), E = Z[nv] * 40 / Math.sqrt(n);
@@ -151,7 +177,7 @@
         pon('prec-ic', `E = ±${fmt(E)} ms → (${fmt(185 - E)} ; ${fmt(185 + E)})`);
         combos.add(`${n}-${nv}`);
         const ns = new Set([...combos].map(c => c.split('-')[0])), nvs = new Set([...combos].map(c => c.split('-')[1]));
-        if (ns.size >= 3 && nvs.size >= 2 && origen) descubrir('precision', origen);
+        if (ns.size >= 3 && nvs.size >= 2 && origen) preguntar('precision');
     }
 
     /* =====================================================
@@ -165,11 +191,12 @@
         { pregunta: 'Un intervalo del 95 % de confianza significa que…', opciones: ['Si repitiéramos el muestreo muchas veces, cerca del 95 % de los intervalos construidos así contendrían el verdadero parámetro', 'Hay 95 % de probabilidad de que el parámetro esté en ese intervalo específico', 'El 95 % de los datos de la muestra son correctos', 'El parámetro cambia el 95 % de las veces'], correcta: 0, bien: 'Sí: el 95 % es el acierto del método.', mal: 'Esa es la trampa: el parámetro es fijo; lo que acierta el 95 % es el método.', objetivo: 'o2' },
         { pregunta: 'Si aumentas el tamaño de la muestra (n), sin cambiar nada más, el intervalo se vuelve…', opciones: ['Más estrecho', 'Más ancho', 'Igual', 'Depende del color de la muestra'], correcta: 0, bien: 'Correcto: se divide entre √n.', mal: 'n está en el denominador del margen de error.', objetivo: 'o5' },
         { pregunta: 'Si pasas de un nivel de confianza del 95 % a uno del 99 %, el intervalo se vuelve…', opciones: ['Más ancho', 'Más estrecho', 'Exactamente igual', 'Desaparece'], correcta: 0, bien: 'Sí: z sube de 1,96 a 2,576.', mal: 'Para estar más seguros hay que abrir más el rango.', objetivo: 'o5' },
-        { pregunta: 'Una muestra da x̄ = 100, s = 20, n = 25. Con z = 1,96 (95 %), ¿cuál es el intervalo aproximado?', opciones: ['(92,16 ; 107,84)', '(96 ; 104)', '(80 ; 120)', '(99 ; 101)'], correcta: 0, bien: 'Correcto: E = 1,96 · 20 / 5 = 7,84.', mal: 'Calcula E = 1,96 · 20 / √25 y súmalo y réstalo a 100.', objetivo: 'o4' },
+        { pregunta: 'Una muestra da x̄ = 100, s = 20, n = 100. Con z = 1,96 (95 %), ¿cuál es el intervalo aproximado?', opciones: ['(96,08 ; 103,92)', '(60,8 ; 139,2)', '(80 ; 120)', '(99 ; 101)'], correcta: 0, bien: 'Correcto: E = 1,96 · 20 / 10 = 3,92.', mal: 'Calcula E = 1,96 · 20 / √100 y súmalo y réstalo a 100.', objetivo: 'o4' },
         { pregunta: 'En una prueba A/B de dos versiones de una app, si los intervalos de confianza NO se solapan, esto sugiere que…', opciones: ['Hay evidencia de una diferencia real entre las versiones', 'Las dos versiones son idénticas', 'El experimento está mal hecho', 'Hay que subir la confianza al 100 %'], correcta: 0, bien: 'Sí: no comparten ningún valor posible.', mal: 'Si no comparten valores, es difícil que la diferencia sea solo azar.', objetivo: 'o5' }
     ];
 
     function alClic(b) {
+        if (b.dataset.responde) return responder(b);
         if (b.dataset.mini) return miniReto(b);
         if (b.dataset.nivel) {
             const g = b.closest('[data-conmutador]');

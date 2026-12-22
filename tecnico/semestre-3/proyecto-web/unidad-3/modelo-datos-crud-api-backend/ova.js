@@ -175,6 +175,15 @@
         retro(caja.dataset.ordenar, true, '');
     }
 
+    /** Al terminar de explorar aparece la pregunta de la lámina (data-practica="id"): el descubrimiento llega al acertarla. */
+    function alTerminar(id, b) {
+        const p = $(`[data-practica="${id}"]`);
+        if (!p) { descubrir(id, b); return; }
+        if (!p.hidden) return;
+        p.hidden = false; gsap.from(p, { y: 14, opacity: 0, duration: .35, clearProps: 'all' });
+        if (MOVIL) p.scrollIntoView({ block: 'nearest' });
+    }
+
     /* ---------- Explorar: <div data-explora="descubrimiento"> con botones data-ver="k", un <div data-panel> y
        <template data-para="k">…</template>. Al ver todos se gana el descubrimiento. ---------- */
     const alExplorar = {};
@@ -185,7 +194,7 @@
         const t = $(`template[data-para="${b.dataset.ver}"]`, g);
         if (t && panel) { panel.innerHTML = t.innerHTML; gsap.from(panel.children, { y: 12, opacity: 0, duration: .35, stagger: .06, clearProps: 'all' }); }
         if (alExplorar[id]) alExplorar[id](b.dataset.ver, g);
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(id, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) alTerminar(id, b);
     }
 
     /* ---------- Escalera: <div data-escalera="descubrimiento"> con <ol><li hidden>…</li></ol> y un botón data-escalon ---------- */
@@ -193,7 +202,7 @@
         const g = b.closest('[data-escalera]'), li = $$('ol > li', g).find(x => x.hidden);
         if (!li) return;
         li.hidden = false; gsap.from(li, { y: -14, opacity: 0, duration: .4, clearProps: 'all' });
-        if (!$$('ol > li', g).some(x => x.hidden)) { b.disabled = true; $$('[data-al-final]', g).forEach(x => { x.hidden = false; }); descubrir(g.dataset.escalera, b); }
+        if (!$$('ol > li', g).some(x => x.hidden)) { b.disabled = true; $$('[data-al-final]', g).forEach(x => { x.hidden = false; }); alTerminar(g.dataset.escalera, b); }
     }
 
     /* ---------- Taller: el estudiante escribe y el OVA revisa lo que se puede comprobar ----------
@@ -247,7 +256,7 @@
     /* ==== KIT FIN ==== */
 
     /* ---------- CRUD sobre una tabla simulada ---------- */
-    const INICIAL = [{ id: 1, nombre: 'Pan integral', precio: 3500, stock: 40 }, { id: 2, nombre: 'Leche 1 L', precio: 4200, stock: 0 }];
+    const INICIAL = [{ id: 1, nombre: 'Queso costeño 500 g', precio: 9500, stock: 40 }, { id: 2, nombre: 'Suero costeño 250 g', precio: 5000, stock: 0 }];
     let filas = INICIAL.map(f => ({ ...f })), siguiente = 3;
     const hechas = new Set();
     const pesos = n => n.toLocaleString('es-CO');
@@ -290,15 +299,16 @@
     const PROGRAMAS = {
         peticion: {
             desc: 'api', vars: ['Va por'],
-            lineas: ['<span class="cm">// Frontend</span>', 'fetch(<span class="str">\'/api/productos\'</span>, { method: <span class="str">\'POST\'</span>, … });', '<span class="cm">// rutas.js</span>', 'app.<span class="kw">post</span>(<span class="str">\'/api/productos\'</span>, crearProducto);', '<span class="cm">// controladores.js</span>', '<span class="kw">async function</span> crearProducto(req, res) {', '  <span class="kw">const</span> { nombre, precio, stock } = req.body;', '  <span class="kw">await</span> bd.consultar(<span class="str">\'INSERT … VALUES (?, ?, ?)\'</span>,', '    [nombre, precio, stock]);', '  res.status(201).json({ mensaje: <span class="str">\'Producto creado\'</span> });', '}'],
+            lineas: ['<span class="cm">// Frontend</span>', 'fetch(<span class="str">\'/api/productos\'</span>, { method: <span class="str">\'POST\'</span>, … });', '<span class="cm">// rutas.js</span>', 'app.<span class="kw">post</span>(<span class="str">\'/api/productos\'</span>, crearProducto);', '<span class="cm">// controladores.js</span>', '<span class="kw">async function</span> crearProducto(req, res) {', '  <span class="kw">const</span> { nombre, precio, stock } = req.body;', '  <span class="kw">if</span> (!nombre || !(precio > 0))', '    <span class="kw">return</span> res.status(400).json({ mensaje: <span class="str">\'Datos incompletos\'</span> });', '  <span class="kw">await</span> bd.consultar(<span class="str">\'INSERT … VALUES (?, ?, ?)\'</span>,', '    [nombre, precio, stock]);', '  res.status(201).json({ mensaje: <span class="str">\'Producto creado\'</span> });', '}'],
             pasos: () => {
                 const v = x => ({ 'Va por': x });
                 return [
                     { linea: 1, vars: v('Cliente'), salida: 'POST /api/productos', nota: '<b>Cliente:</b> la página envía la petición con los datos en JSON.' },
                     { linea: 3, vars: v('Ruta'), nota: '<b>Ruta:</b> método + URL deciden qué controlador atiende.' },
-                    { linea: 6, vars: v('Controlador'), nota: '<b>Controlador:</b> recibe la petición, toma los datos y los valida.' },
-                    { linea: 7, vars: v('Base de datos'), salida: 'INSERT → 1 fila', nota: 'Los signos <code>?</code> son una <b>consulta parametrizada</b>: evita que alguien inyecte SQL desde el formulario.' },
-                    { linea: 9, vars: v('Respuesta'), salida: ['201 Created', '{ "mensaje": "Producto creado" }'], nota: '<b>Respuesta:</b> un código de estado y un JSON vuelven al frontend.' }
+                    { linea: 6, vars: v('Controlador'), nota: '<b>Controlador:</b> recibe la petición y toma los datos del cuerpo.' },
+                    { linea: 7, vars: v('Controlador'), nota: '<b>Valida:</b> si falta el nombre o el precio, responde <code>400 Bad Request</code> y no guarda. Aquí todo está bien.' },
+                    { linea: 9, vars: v('Base de datos'), salida: 'INSERT → 1 fila', nota: 'Los signos <code>?</code> son una <b>consulta parametrizada</b>: evita que alguien inyecte SQL desde el formulario.' },
+                    { linea: 11, vars: v('Respuesta'), salida: ['201 Created', '{ "mensaje": "Producto creado" }'], nota: '<b>Respuesta:</b> un código de estado y un JSON vuelven al frontend.' }
                 ];
             }
         }

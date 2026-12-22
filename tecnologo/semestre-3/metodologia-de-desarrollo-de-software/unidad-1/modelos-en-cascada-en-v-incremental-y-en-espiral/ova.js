@@ -12,7 +12,53 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, estado, mezclar, registrar } = ova;
+
+    /* ---------- Comprobación breve: el descubrimiento se gana al responder bien ---------- */
+    const COMPRUEBA = {
+        conceptos: {
+            pregunta: 'El equipo ajusta por tercera vez la misma pantalla de búsqueda con la opinión de los pasajeros. ¿Qué concepto describe ese trabajo?',
+            correcta: 'Iteración', otras: ['Incremento', 'Hito'],
+            bien: 'Correcto: repite trabajo sobre el mismo alcance para mejorarlo. No agregó una capacidad nueva.',
+            mal: 'Fíjate en si el equipo sumó una función nueva, tomó una decisión de avance o mejoró algo que ya existía.'
+        },
+        'modelo-v': {
+            pregunta: 'Acabas de definir cómo se comunican el módulo de reservas y la base de datos. ¿Qué pruebas planeas en ese nivel?',
+            correcta: 'De integración', otras: ['Unitarias', 'De aceptación'],
+            bien: 'Correcto: la arquitectura y sus interfaces se comprueban con pruebas de integración entre módulos.',
+            mal: 'Busca en la V qué nivel de la izquierda define interfaces y sigue la línea hacia la derecha.'
+        },
+        comparador: {
+            pregunta: 'Una cooperativa de Sahagún quiere vender pronto en línea y puede priorizar funciones. ¿Qué modelo encaja mejor?',
+            correcta: 'Incremental', otras: ['Cascada', 'Modelo en V'],
+            bien: 'Correcto: el modelo incremental entrega primero las capacidades más útiles y luego suma las demás.',
+            mal: 'Revisa en qué escenario la entrega temprana de valor es progresiva y no tardía.'
+        }
+    };
+
+    /** Muestra la pregunta en [data-comprueba="id"] después de explorar la lámina. */
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (!caja || caja.childElementCount || estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>${I('circle-help')} Comprueba:</b> ${q.pregunta}</p><div></div><p class="retro"></p>`;
+        const aviso = $('.retro', caja);
+        mezclar([q.correcta, ...q.otras]).forEach(texto => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = texto;
+            b.addEventListener('click', () => {
+                if (caja.classList.contains('resuelto')) return;
+                const ok = texto === q.correcta;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                b.classList.add(ok ? 'ok' : 'mal');
+                caja.classList.toggle('resuelto', ok);
+                aviso.className = 'retro ' + (ok ? 'ok' : 'mal');
+                aviso.innerHTML = `${I(ok ? 'circle-check' : 'triangle-alert')} ${ok ? q.bien : q.mal}`;
+                if (ok) descubrir(id, b);
+            });
+            $('div', caja).append(b);
+        });
+        caja.closest('section').classList.add('con-comprueba');
+    }
 
     /* ---------- 3.1 Seis conceptos clave ---------- */
     const CONCEPTOS = {
@@ -55,7 +101,7 @@
         $('[data-con-capa]').textContent = `${d.capa} · ${conVistos.size} de 6 inspeccionados`;
         $('[data-con-nombre]').textContent = d.nombre;
         $('[data-con-texto]').textContent = d.texto;
-        if (conVistos.size === 6) descubrir('conceptos', boton);
+        if (conVistos.size === 6) comprobar('conceptos');
     }
 
     /* ---------- 3.2 Modelo en cascada ---------- */
@@ -164,7 +210,7 @@
         $('[data-v-titulo]').textContent = d.titulo;
         $('[data-v-texto]').textContent = d.texto;
         $('[data-v-clave]').innerHTML = `${I('triangle-alert')} <b>Clave:</b> ${d.clave}`;
-        if (vVistos.size === 4) descubrir('modelo-v', origen);
+        if (vVistos.size === 4) comprobar('modelo-v');
     }
 
     /* ---------- 3.4 Modelo incremental ---------- */
@@ -194,6 +240,14 @@
     let incIdx = 0;
     let incRegresionOk = false;
 
+    /** Explica por qué el incremento 1 todavía no tiene regresión que ejecutar. */
+    function avisarSinRegresion() {
+        pintarIncremental(false);
+        $('[data-inc-icono]').innerHTML = I('triangle-alert');
+        $('[data-inc-titulo]').textContent = 'Aún no hay capacidades previas';
+        $('[data-inc-texto]').textContent = 'La regresión comprueba que lo ya entregado sigue funcionando. Construye el incremento 2 y vuelve a ejecutarla.';
+    }
+
     function pintarIncremental(regresion = false) {
         const d = INCREMENTOS[incIdx];
         $$('[data-inc-stack] .inc-bloque').forEach((el, idx) => {
@@ -206,12 +260,12 @@
             else tag.textContent = 'Pendiente';
         });
         $('[data-inc-etq]').textContent = regresion
-            ? `Regresión completada · ${incIdx + 1} incremento(s) integrados sin fallos`
+            ? `Regresión completada · ${incIdx + 1} incrementos integrados sin fallos`
             : d.etq;
         $('[data-inc-icono]').innerHTML = I(regresion ? 'circle-check' : d.ico);
         $('[data-inc-titulo]').textContent = regresion ? 'Prueba de regresión superada' : d.titulo;
         $('[data-inc-texto]').textContent = regresion
-            ? 'Se reejecutaron las pruebas de registro, catálogo y pedidos tras integrar la nueva capacidad: las funciones previas siguen intactas.'
+            ? `Se repitieron las pruebas de ${incIdx === 1 ? 'registro y catálogo tras integrar los pedidos' : 'registro, catálogo y pedidos tras integrar los reportes'}: las funciones previas siguen intactas.`
             : d.texto;
         $('[data-inc-nota]').innerHTML = `${I('shield-check')} ${d.nota}`;
     }
@@ -266,7 +320,7 @@
                 '<b>Validación:</b> Por hitos formales y pruebas al cierre de construcción.',
                 '<b>Riesgo dominante:</b> Reproceso costoso si aparece un cambio tardío.'
             ],
-            m1: 'Alta (90%)', b1: '90%', m2: 'Tardía (25%)', b2: '25%', m3: 'Baja (30%)', b3: '30%',
+            m1: 'Alta', b1: '90%', m2: 'Tardía', b2: '25%', m3: 'Baja', b3: '30%',
             adapt: 'incorporar revisiones cortas de riesgo antes de congelar el diseño, sin confundir modelo de ciclo de vida con metodología completa.'
         },
         v: {
@@ -276,7 +330,7 @@
                 '<b>Validación:</b> Plan temprano de pruebas unitarias, integración, sistema y aceptación.',
                 '<b>Riesgo dominante:</b> Incumplimiento verificable o reproceso documental ante cambios.'
             ],
-            m1: 'Alta (85%)', b1: '85%', m2: 'Tardía (30%)', b2: '30%', m3: 'Media (55%)', b3: '55%',
+            m1: 'Alta', b1: '85%', m2: 'Tardía', b2: '30%', m3: 'Media', b3: '55%',
             adapt: 'combinar trazabilidad en V con entregas incrementales cuando el cliente necesita ver avances antes del cierre total.'
         },
         incremental: {
@@ -286,7 +340,7 @@
                 '<b>Validación:</b> Por cada incremento más pruebas de regresión continuas.',
                 '<b>Riesgo dominante:</b> Dependencias mal gestionadas y pérdida de coherencia arquitectónica.'
             ],
-            m1: 'Media (55%)', b1: '55%', m2: 'Progresiva (90%)', b2: '90%', m3: 'Media (50%)', b3: '50%',
+            m1: 'Media', b1: '55%', m2: 'Progresiva', b2: '90%', m3: 'Media', b3: '50%',
             adapt: 'acordar una arquitectura base sólida y criterios de aceptación verificables por cada entrega.'
         },
         espiral: {
@@ -296,7 +350,7 @@
                 '<b>Validación:</b> Según el riesgo dominante de cada vuelta (pruebas de concepto y mediciones).',
                 '<b>Riesgo dominante:</b> Incertidumbre técnica o sobrecosto si se usa en proyectos simples.'
             ],
-            m1: 'Baja (25%)', b1: '25%', m2: 'Variable (65%)', b2: '65%', m3: 'Alta (92%)', b3: '92%',
+            m1: 'Baja', b1: '25%', m2: 'Variable', b2: '65%', m3: 'Alta', b3: '92%',
             adapt: 'usar ciclos cortos de espiral al inicio para despejar riesgos críticos y luego continuar con entregas incrementales.'
         }
     };
@@ -312,7 +366,7 @@
         $('[data-cmp-m2]').textContent = d.m2; $('[data-cmp-b2]').style.width = d.b2;
         $('[data-cmp-m3]').textContent = d.m3; $('[data-cmp-b3]').style.width = d.b3;
         $('[data-cmp-adapt]').innerHTML = `${I('sparkles')} <b>Adaptación posible:</b> ${d.adapt}`;
-        if (cmpVistos.size === 4) descubrir('comparador', boton);
+        if (cmpVistos.size === 4) comprobar('comparador');
     }
 
     /* ---------- 5. Evaluación (6 preguntas · 2 por cada objetivo o1, o2, o3) ---------- */
@@ -320,23 +374,23 @@
         {
             pregunta: '¿Qué diferencia una iteración de un incremento dentro de un ciclo de vida de software?',
             opciones: [
-                'La iteración repite trabajo para refinarlo; el incremento agrega una capacidad integrada y verificable al producto',
-                'La iteración solo ocurre en cascada y el incremento solo existe en el modelo en V',
-                'Un incremento consiste en dividir el código fuente en carpetas sin probar si funciona junto',
-                'Son sinónimos exactos que se refieren únicamente a la entrega final al cliente'
+                'La iteración refina un trabajo; el incremento agrega una capacidad integrada',
+                'La iteración agrega una capacidad integrada; el incremento refina un trabajo',
+                'La iteración es propia de la cascada; el incremento, del modelo en V',
+                'La iteración ocurre antes de diseñar; el incremento, solo al entregar el producto'
             ],
             correcta: 0,
-            bien: 'Correcto: iterar refina y mejorar un resultado; incrementar suma nueva capacidad funcional integrada, y ambos pueden convivir.',
+            bien: 'Correcto: iterar refina y mejora un resultado; incrementar suma nueva capacidad funcional integrada, y ambos pueden convivir.',
             mal: 'Recuerda los seis conceptos base: uno apunta a refinar en ciclos y el otro a sumar capacidad integrada.',
             objetivo: 'o1'
         },
         {
             pregunta: 'En el modelo en V, ¿qué significa planificar las pruebas desde las etapas iniciales de requisitos y diseño?',
             opciones: [
-                'Definir desde temprano criterios verificables y casos de prueba asociados a cada nivel de especificación, para ejecutarlos al integrar y construir',
-                'Ejecutar todas las pruebas de sistema y aceptación antes de escribir la primera línea de código',
-                'Garantizar automáticamente que el software saldrá sin defectos ni vulnerabilidades de seguridad',
-                'Eliminar la necesidad de documentación porque las pruebas reemplazan los requisitos'
+                'Definir casos de prueba por nivel y ejecutarlos al construir e integrar',
+                'Diseñar los casos de prueba de todos los niveles al terminar la construcción',
+                'Ejecutar las pruebas de sistema antes de escribir la primera línea de código',
+                'Reemplazar la especificación de requisitos por una lista de pruebas'
             ],
             correcta: 0,
             bien: 'Exacto: el valor del modelo en V está en la trazabilidad y preparación temprana de evidencias de verificación y validación.',
@@ -346,10 +400,10 @@
         {
             pregunta: 'Un equipo construye un sistema en tres incrementos. Al integrar el segundo incremento, una función del primero deja de funcionar. ¿Qué concluyes?',
             opciones: [
-                'El incremento no está listo para aceptación porque falló la prueba de regresión y debe corregirse antes de aprobarse',
-                'El incremento se acepta igual porque el modelo incremental solo prueba las funciones nuevas',
-                'Debe abandonarse el enfoque incremental y reescribirse todo desde cero en cascada',
-                'No hay problema si las dos funciones están en archivos separados'
+                'No se acepta: falló la regresión y hay que corregir antes de aprobarlo',
+                'Se acepta: en cada incremento solo se prueban las funciones nuevas',
+                'Se acepta: el fallo se corrige en el tercer incremento, junto con lo demás',
+                'No se acepta: hay que volver a la cascada y rehacer todo el sistema'
             ],
             correcta: 0,
             bien: 'Muy bien: en el modelo incremental cada entrega acumula capacidades integradas; las pruebas de regresión protegen lo ya verificado.',
@@ -359,10 +413,10 @@
         {
             pregunta: '¿Cuál es el principio que distingue realmente al modelo en espiral frente a otros modelos?',
             opciones: [
-                'Organizar cada ciclo a partir del análisis y reducción de los riesgos dominantes, tomando decisiones según evidencia antes de ampliar compromisos',
-                'Construir obligatoriamente un prototipo visual de interfaz en cada vuelta sin analizar restricciones',
-                'Repetir exactamente las mismas fases de cascada varias veces por costumbre',
-                'Evitar cualquier revisión formal para acelerar la entrega en proyectos sencillos'
+                'Cada ciclo se planea según los riesgos dominantes y la evidencia obtenida',
+                'Cada ciclo entrega un prototipo visual de la interfaz para el cliente',
+                'Cada ciclo repite las fases de la cascada en el mismo orden y con el mismo plan',
+                'Cada ciclo agrega una función nueva, sin volver a las decisiones anteriores'
             ],
             correcta: 0,
             bien: 'Correcto: la espiral es dirigida por riesgos; la actividad de ingeniería de cada ciclo depende del riesgo que se necesita despejar.',
@@ -372,10 +426,10 @@
         {
             pregunta: 'Una universidad necesita integrar tres plataformas heredadas cuyas APIs, calidad de datos y tiempos de sincronización son desconocidos. ¿Qué modelo resulta más justificable al inicio?',
             opciones: [
-                'Modelo en espiral, para ejecutar ciclos de reducción de incertidumbre técnica antes de comprometer el desarrollo completo',
-                'Modelo en cascada clásico, congelando el diseño completo antes de probar las APIs',
-                'Un enfoque sin planificación de pruebas porque los datos aún son inconsistentes',
-                'El modelo que tenga el nombre más popular, ya que el contexto no cambia el riesgo'
+                'Espiral, para reducir la incertidumbre técnica antes de comprometer todo',
+                'Cascada, para congelar el diseño completo antes de probar las tres APIs',
+                'Modelo en V, para trazar cada requisito aunque las APIs sigan sin conocerse',
+                'Incremental, para entregar pantallas desde ya y conectar las APIs al final'
             ],
             correcta: 0,
             bien: 'Excelente criterio: cuando la incertidumbre técnica domina el proyecto, la espiral permite medir y reducir riesgos antes de invertir a gran escala.',
@@ -385,10 +439,10 @@
         {
             pregunta: 'Un proyecto arrancó en cascada con alcance estable, pero una norma nueva obliga a entregar un módulo prioritario en 4 semanas con trazabilidad verificable. ¿Cuál es la mejor decisión de ingeniería?',
             opciones: [
-                'Adaptar el proceso combinando entregas incrementales con trazabilidad de pruebas tipo V y control formal del cambio',
-                'Rechazar cualquier adaptación porque un modelo de ciclo de vida jamás puede mezclarse con otro',
-                'Omitir la trazabilidad y las pruebas para cumplir las 4 semanas sin actualizar requisitos',
-                'Cambiar de lenguaje de programación porque el problema es únicamente de herramientas'
+                'Combinar entregas incrementales, trazabilidad tipo V y control del cambio',
+                'Seguir en cascada, porque un modelo no puede mezclarse con otro a mitad de camino',
+                'Entregar en 4 semanas sin trazas y completar la documentación después',
+                'Reiniciar todo el proyecto en espiral, desde el primer análisis de riesgos'
             ],
             correcta: 0,
             bien: 'Sobresaliente: los modelos son marcos adaptables; combinar entregas incrementales con trazabilidad en V responde con evidencia al cambio de condiciones.',
@@ -424,6 +478,7 @@
                 if (incIdx === INCREMENTOS.length - 1 && incRegresionOk) descubrir('incremental', b);
             },
             'inc-reg': b => {
+                if (incIdx === 0) return avisarSinRegresion();
                 incRegresionOk = true;
                 pintarIncremental(true);
                 if (incIdx === INCREMENTOS.length - 1) descubrir('incremental', b);

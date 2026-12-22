@@ -13,8 +13,35 @@
         descubrimientos: ['condiciones', 'moneda', 'espacio', 'arbol', 'dado', 'eventos', 'venn'],
         colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
     });
-    const { $, $$, descubrir } = ova;
+    const { $, $$, descubrir, estado, mezclar } = ova;
     const NS = 'http://www.w3.org/2000/svg';
+
+    /* ---------- Comprobación breve ----------
+       Al terminar de explorar una lámina aparece una pregunta en su [data-comprueba];
+       el descubrimiento se gana al responderla bien. La primera opción es la correcta. */
+    const PREGUNTAS = {
+        condiciones: { pregunta: '¿Cuál es un experimento aleatorio?', opciones: ['Ver si el próximo mensaje llega con error', 'Convertir 10 km a metros', 'Calcular el 19 % de un precio'], bien: 'Se puede repetir, conoces los resultados posibles y no sabes cuál saldrá.', mal: 'Descarta los que dan siempre el mismo resultado.' },
+        espacio: { pregunta: '¿Cuál tiene un espacio muestral infinito?', opciones: ['Contar los intentos hasta conectarse al wifi', 'Elegir una carta de una baraja', 'Ver si un mensaje fue leído'], bien: 'S = {1, 2, 3, …}: la lista no termina.', mal: 'Intenta escribir la lista completa de resultados: ¿en cuál no terminas?' },
+        arbol: { pregunta: 'Lanzas una moneda y luego un dado. ¿Cuántos resultados tiene el espacio muestral?', opciones: ['12', '8', '6'], bien: '2 ramas de la moneda, y cada una se abre en 6: 2 × 6 = 12.', mal: 'Dibuja el árbol: 2 ramas y de cada una salen 6.' },
+        eventos: { pregunta: 'Con los mismos códigos, ¿qué tipo de evento es «el código es mayor que 300»?', opciones: ['Compuesto', 'Simple', 'Seguro'], bien: 'Es {301, 404, 500}: tiene varios resultados, pero no todo S.', mal: 'Escribe qué códigos de S lo cumplen y cuéntalos.' },
+        venn: { pregunta: '¿Qué resultados del dado no están ni en A ni en B?', opciones: ['{1, 3}', '{1, 3, 5}', '{6}'], bien: 'Es lo que queda fuera de A ∪ B = {2, 4, 5, 6}.', mal: 'Colorea A ∪ B y mira qué números quedan fuera.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = PREGUNTAS[id];
+        if (estado.descubrimientos[id] || caja.children.length) return;
+        const opciones = mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 })));
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.pregunta}</p><div>${opciones.map(op => `<button type="button" data-responde="${op.ok ? 'si' : 'no'}">${op.texto}</button>`).join('')}</div><p class="retro"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const caja = b.closest('[data-comprueba]'), id = caja.dataset.comprueba, q = PREGUNTAS[id], r = $('.retro', caja), ok = b.dataset.responde === 'si';
+        if ($('.resuelto', caja)) return;
+        $$('button', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.textContent = ok ? `¡Correcto! ${q.bien}` : `Todavía no. ${q.mal} Inténtalo otra vez.`;
+        if (ok) { $('.m3-caso', caja).classList.add('resuelto'); descubrir(id, b); }
+    }
 
     /* ---------- Ayudas comunes de los OVAs de Estadística ---------- */
     function ver(b) {
@@ -24,7 +51,7 @@
         const f = $(`[data-ficha="${b.dataset.ver}"]`, g);
         if (f) gsap.fromTo(f, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35 });
         b.classList.add('visto');
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(g.dataset.explora, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) preguntar(g.dataset.explora);
         return true;
     }
     function svgEl(tag, attrs, texto) {
@@ -79,7 +106,7 @@
         if (etapaArbol === ARBOL.length) {
             b.disabled = true;
             const t = $('[data-tabla-doble]'); t.hidden = false; gsap.from(t, { y: 12, opacity: 0, duration: .4 });
-            descubrir('arbol', b);
+            preguntar('arbol');
         }
     }
 
@@ -113,7 +140,7 @@
         gsap.from(g.children, { opacity: 0, duration: .4 });
         $('[data-venn-texto]').textContent = op.texto;
         opVistas.add(b.dataset.venn);
-        if (['union', 'inter', 'comp'].every(o => opVistas.has(o))) descubrir('venn', b);
+        if (['union', 'inter', 'comp'].every(o => opVistas.has(o))) preguntar('venn');
     }
 
     /* =====================================================
@@ -128,11 +155,12 @@
         { pregunta: 'Si A = {2, 4, 6} y B = {5, 6} al tirar un dado, A ∩ B es:', opciones: ['{6}', '{2, 4, 5, 6}', '{2, 4}', '∅'], correcta: 0, bien: 'Sí: el único elemento que comparten.', mal: '{2, 4, 5, 6} es la unión, no la intersección.', objetivo: 'o4' },
         { pregunta: 'El complemento de un evento A contiene:', opciones: ['Todos los elementos del espacio muestral que no están en A', 'Los mismos elementos que A', 'Solo el primer elemento de A', 'El conjunto vacío'], correcta: 0, bien: 'Correcto: Aᶜ es «todo lo demás».', mal: 'Recuerda Aᶜ = {1, 3, 5} cuando A = {2, 4, 6}.', objetivo: 'o4' },
         { pregunta: 'Dos eventos son mutuamente excluyentes cuando:', opciones: ['Su intersección es el conjunto vacío', 'Su unión es el espacio muestral completo', 'Tienen el mismo número de elementos', 'Uno es obligatoriamente el complemento del otro'], correcta: 0, bien: 'Sí: no pueden ocurrir a la vez.', mal: 'Par y {5} son excluyentes y su unión no es todo S.', objetivo: 'o4' },
-        { pregunta: 'En el monitoreo de una API, el espacio muestral de los códigos de respuesta S = {200, 301, 404, 500} es un ejemplo de espacio muestral:', opciones: ['Finito', 'Infinito', 'Vacío', 'Determinista'], correcta: 0, bien: 'Correcto: tiene 4 elementos.', mal: '¿Se pueden contar sus elementos?', objetivo: 'o2' },
+        { pregunta: 'En el monitoreo de una API, el espacio muestral de los códigos de respuesta S = {200, 301, 404, 500} es un ejemplo de espacio muestral:', opciones: ['Finito', 'Infinito', 'Vacío', 'Determinista'], correcta: 0, bien: 'Correcto: tiene 4 elementos.', mal: '¿La lista de resultados termina? Si termina, es finito.', objetivo: 'o2' },
         { pregunta: 'En una prueba de software, los eventos «la prueba pasa» y «la prueba falla» son:', opciones: ['Complementarios y mutuamente excluyentes', 'Independientes pero no excluyentes', 'El mismo evento', 'Eventos compuestos'], correcta: 0, bien: 'Exacto: no pueden ocurrir juntos y entre los dos cubren S.', mal: 'Si la prueba pasa, ¿puede fallar a la vez?', objetivo: 'o4' }
     ];
 
     function alClic(b) {
+        if (b.dataset.responde) return responder(b);
         if (b.dataset.venn) return operar(b);
         if (b.dataset.ver) ver(b);
     }

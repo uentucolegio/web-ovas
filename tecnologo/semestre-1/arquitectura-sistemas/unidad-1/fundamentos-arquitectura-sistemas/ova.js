@@ -14,12 +14,55 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { MOVIL, $, $$, I, descubrir, registrar } = ova;
+
+    // Preguntas de comprobación de los descubrimientos: la primera opción es la correcta (se mezclan al mostrarlas)
+    const PREGUNTAS = {
+        conceptos: { pregunta: 'Cambias el módulo de pagos y tienes que corregir también inventario, ventas y reportes. ¿Qué problema tiene el sistema?', opciones: ['Alto acoplamiento', 'Alta cohesión', 'Bajo acoplamiento'], bien: 'Los módulos dependen demasiado unos de otros. Con bajo acoplamiento, el cambio se queda en pagos.', mal: '¿Qué concepto mide cuánto depende un componente de otro?' },
+        estilos: { pregunta: 'En un diagrama ves tres bloques apilados: pantallas, reglas y acceso a la base de datos. Cada uno habla solo con su vecino. ¿Qué arquitectura es?', opciones: ['Multicapa', 'Monolítica', 'SOA'], bien: 'Las capas apiladas de presentación, negocio y datos son la pista de la multicapa.', mal: 'Cuenta las cajas y mira cómo están colocadas: ¿una sola, apiladas o independientes?' },
+        soa: { pregunta: 'Un cliente cambia su teléfono. Con el servicio de clientes compartido, ¿dónde se actualiza?', opciones: ['Una sola vez, en el servicio de clientes', 'En inventario, facturación y atención, por separado', 'Solo en el sistema de facturación'], bien: 'Todos los sistemas consultan el mismo servicio, así que el dato no se duplica.', mal: 'Mira el diagrama: ¿cuántos lugares guardan los datos del cliente?' }
+    };
+
+    // Comprobación breve: explorar no da XP. Al terminar de explorar aparece en la misma lámina
+    // la pregunta PREGUNTAS[id]; responderla bien da el descubrimiento (se puede reintentar).
+    function comprobar(id, origen) {
+        const q = PREGUNTAS[id], lamina = origen && origen.closest('section');
+        if (!q || !lamina || ova.estado.descubrimientos[id] || $(`[data-comprueba="${id}"]`)) return;
+        const caja = document.createElement('div');
+        caja.className = 'comprueba'; caja.dataset.comprueba = id;
+        caja.innerHTML = `<button type="button" class="btn btn-alerta comprueba-abrir" aria-expanded="${MOVIL}" aria-controls="comprueba-${id}">${I('search')} Responde y gana 10 XP</button>
+            <div class="comprueba-panel" id="comprueba-${id}" role="group" aria-label="Pregunta de comprobación"${MOVIL ? '' : ' hidden'}>
+                <p class="comprueba-pregunta">${q.pregunta}</p>
+                <div class="comprueba-opciones"></div>
+                <p class="retro" aria-live="polite"></p>
+            </div>
+            <span class="comprueba-aviso" role="status"></span>`;
+        const abrir = $('.comprueba-abrir', caja), panel = $('.comprueba-panel', caja), r = $('.retro', caja), ops = $('.comprueba-opciones', caja);
+        abrir.addEventListener('click', () => { panel.hidden = !panel.hidden; abrir.setAttribute('aria-expanded', String(!panel.hidden)); });
+        ova.mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 }))).forEach(o => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                $$('button', ops).forEach(x => x.classList.remove('mal'));
+                b.classList.add(o.ok ? 'ok' : 'mal');
+                r.className = 'retro ' + (o.ok ? 'ok' : 'mal'); r.innerHTML = o.ok ? q.bien : q.mal + ' Inténtalo de nuevo.';
+                if (!o.ok) return;
+                descubrir(id, b);
+                const listo = document.createElement('button'); listo.type = 'button'; listo.className = 'btn'; listo.textContent = 'Listo';
+                listo.addEventListener('click', () => caja.remove());
+                $$('button', ops).forEach(x => { x.disabled = true; }); abrir.hidden = true;
+                panel.appendChild(listo); listo.focus({ preventScroll: true });
+            });
+            ops.appendChild(b);
+        });
+        lamina.appendChild(caja);
+        gsap.from(abrir, { scale: .7, duration: .5, ease: 'back.out(2.5)', clearProps: 'transform' });
+        setTimeout(() => { $('.comprueba-aviso', caja).textContent = 'Ya puedes responder la pregunta de esta lámina para ganar 10 XP.'; }, 100);
+    }
 
     /* =====================================================
        TARJETAS VOLTEABLES (atajos)
-       Cuando se voltean todas las de un grupo, es un
-       descubrimiento: conceptos (5) o estilos (4).
+       Cuando se voltean todas las de un grupo aparece su
+       pregunta: conceptos (5) o estilos (4).
        ===================================================== */
     const vistos = { conceptos: new Set(), estilos: new Set() };
     function voltear(b) {
@@ -31,18 +74,18 @@
         if (!grupo) return;
         const id = grupo.dataset.atajos;
         vistos[id].add(b);
-        if (vistos[id].size === $$('[data-atajo]', grupo).length) descubrir(id, b);
+        if (vistos[id].size === $$('[data-atajo]', grupo).length) comprobar(id, b);
     }
 
     /* =====================================================
-       SOA: revelar por qué conviene (descubrimiento)
+       SOA: revelar por qué conviene (y luego su pregunta)
        ===================================================== */
     function verSoa(b) {
         const nota = $('[data-soa-nota]');
         nota.hidden = false;
         gsap.fromTo(nota, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' });
         b.disabled = true;
-        descubrir('soa', b);
+        comprobar('soa', b);
     }
 
     /* =====================================================

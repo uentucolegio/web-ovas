@@ -57,12 +57,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -120,6 +142,14 @@
     const portada = slide => registrar(gsap.fromTo($$('.codigo', slide), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .2, clearProps: 'transform' }));
 
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        agregados: ['La Vela aromática sube de $6.500 a $7.500. ¿Qué resultados cambian?', ['MIN y MAX', 'SUM y AVG', 'COUNT(*)'], 1, 'la suma sube $1.000 y el promedio $100. La Vela no es la más barata ni la más cara, y siguen siendo 10 filas.', '¿la Vela es el producto más barato o el más caro? ¿Hay más filas que antes?'],
+        nulos: ['Llega otra vendedora y su comisión está sin registrar (NULL). ¿Qué pasa con AVG(comision)?', ['Baja: se divide entre una más', 'Queda en NULL', 'No cambia'], 2, 'AVG deja por fuera los NULL: ni suman ni dividen. COUNT(*) sí aumentaría.', 'mira qué hizo AVG cuando Sofía estaba sin dato.'],
+        grupos: ['Camila, Jorge y Sofía atendieron los 10 pedidos. ¿Cuántas filas salen al agrupar pedidos por id_empleado?', ['3', '6', '10'], 0, 'sale una fila por cada vendedor que aparece en pedidos.', 'cada valor distinto de id_empleado es una caja.'],
+        inflados: ['Unes pedidos con su detalle y quieres saber cuántos pedidos hay. ¿Qué escribes?', ['COUNT(p.id_pedido)', 'COUNT(DISTINCT p.id_pedido)', 'COUNT(*)'], 1, 'DISTINCT cuenta cada número de pedido una sola vez, aunque se repita en varias líneas.', 'el número del pedido se repite en cada línea y nunca es NULL.'],
+        reportes: ['En el resultado de ROLLUP hay una fila con Montería, NULL y 1.684.700. ¿Qué es?', ['Un cliente sin nombre', 'El total de todas las ciudades', 'El subtotal de Montería'], 2, 'el NULL en cliente quiere decir «todos los clientes» de esa ciudad.', 'la ciudad sí tiene nombre. ¿Qué columna está resumida?']
+    };
     const MISIONES = {
         m1: { fin: '¡Indicadores listos! Ticket promedio: $339.243. La Gaseosa gana en unidades y el Arroz en dinero. El único cargo repetido es Vendedora, con promedio de $2.550.000.' },
         m2: { fin: '¡Cuatro de cuatro! Antes de agrupar, di en voz alta qué representa cada fila.' },
@@ -275,7 +305,7 @@
     ova.arrancar({
         animaciones: { portada },
         acciones: {
-            comprobar, motor,
+            comprobar, responder, motor,
             agregado: b => { presionar(b); pintarAgregado(b.dataset.v); visitar('agregados', b.dataset.v, 5, b); },
             comision: b => { presionar(b); pintarComision(b.dataset.v); visitar('nulos', b.dataset.v, 3, b); },
             fabrica: b => { presionar(b); pintarFabrica(b.dataset.v); visitar('grupos', b.dataset.v, 3, b); },

@@ -12,7 +12,7 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, registrar, estado } = ova;
 
     /* ---------- 3.1 Verificación, validación y fallos ---------- */
     const VV = {
@@ -35,7 +35,7 @@
         $('[data-vv-capa]').textContent = `Concepto ${vvVistos.size} de 4 · ${d.etq}`;
         $('[data-vv-nombre]').textContent = d.nombre;
         $('[data-vv-texto]').innerHTML = d.texto;
-        if (vvVistos.size === 4) descubrir('vv', boton);
+        if (vvVistos.size === 4) abrirComprueba('vv');
     }
 
     /* ---------- 3.2 Pirámide de pruebas ---------- */
@@ -59,7 +59,7 @@
         $('[data-nv-icono]').innerHTML = I(d.ico);
         $('[data-nv-titulo]').textContent = d.titulo;
         $('[data-nv-texto]').innerHTML = d.texto;
-        if (nvVistos.size === 4) descubrir('piramide', boton);
+        if (nvVistos.size === 4) abrirComprueba('piramide');
     }
 
     /* ---------- 3.3 Probador de valores límite ---------- */
@@ -69,7 +69,7 @@
         '4': { ico: 'circle-check', capa: 'Caso CP-05 · Partición válida interior (4 días)', nombre: 'Resultado esperado: Aceptar (True)', texto: 'Representa la partición de equivalencia válida interior: cualquier entero entre 2 y 6 tiene comportamiento equivalente.' },
         '7': { ico: 'circle-check', capa: 'Caso CP-03 · Límite superior válido (7 días)', nombre: 'Resultado esperado: Aceptar (True)', texto: 'Es el mayor valor aceptado por la regla didáctica. Garantiza que 7 días se incluye y no queda excluido por error.' },
         '8': { ico: 'ban', capa: 'Caso CP-04 · Límite superior inválido (8 días)', nombre: 'Resultado esperado: Rechazar (False)', texto: 'Justo por encima del máximo permitido. Si alguien cambia el límite a 8 por error, CP-04 lo detecta de inmediato en CI.' },
-        'bool': { ico: 'triangle-alert', capa: 'Caso de tipo inválido · Booleano (True)', nombre: 'Resultado esperado: Rechazar (False)', texto: 'En Python, <code>True</code> es subclase de <code>int</code> y vale 1. Por eso <code>type(dias) is int</code> lo rechaza explícitamente en <code>test_tipo</code>.' }
+        'bool': { ico: 'triangle-alert', capa: 'Caso de tipo inválido · Booleano (True)', nombre: 'Resultado esperado: Rechazar (False)', texto: 'En Python, <code>bool</code> es subclase de <code>int</code> y <code>True</code> equivale a 1. Por eso <code>type(dias) is int</code> lo rechaza explícitamente en <code>test_tipo</code>.' }
     };
     const limVistos = new Set(['0']);
 
@@ -85,7 +85,7 @@
         $('[data-lm-capa]').textContent = d.capa;
         $('[data-lm-nombre]').textContent = d.nombre;
         $('[data-lm-texto]').innerHTML = d.texto;
-        if (limVistos.size === 6) descubrir('limites', boton);
+        if (limVistos.size === 6) abrirComprueba('limites');
     }
 
     /* ---------- 3.4 Fases de unittest ---------- */
@@ -108,16 +108,16 @@
         $('[data-ut-icono]').innerHTML = I(d.ico);
         $('[data-ut-titulo]').textContent = d.titulo;
         $('[data-ut-texto]').innerHTML = d.texto;
-        if (utVistos.size === 4) descubrir('unittest', boton);
+        if (utVistos.size === 4) abrirComprueba('unittest');
     }
 
     /* ---------- 3.5 Pasos de GitHub Actions ---------- */
     const CI = {
         1: { ico: 'rocket', titulo: '1. Evento de GitHub (push / PR)', texto: 'El flujo se dispara automáticamente al publicar en <code>main</code> o abrir una <code>pull_request</code> hacia <code>main</code>, con el permiso mínimo <code>contents: read</code>.' },
-        2: { ico: 'server', titulo: '2. Runner temporal (ubuntu-latest)', texto: 'GitHub crea una máquina virtual limpia y descarga el código con <code>actions/checkout@v4</code> para evitar dependencias ocultas de tu PC.' },
-        3: { ico: 'cog', titulo: '3. Instalación de Python 3.12', texto: '<code>actions/setup-python@v5</code> configura la versión exacta de Python acordada por el equipo para garantizar reproducibilidad.' },
+        2: { ico: 'server', titulo: '2. Runner temporal (ubuntu-latest)', texto: 'GitHub crea una máquina virtual limpia y descarga el código con <code>actions/checkout@v7</code> para evitar dependencias ocultas de tu PC.' },
+        3: { ico: 'cog', titulo: '3. Instalación de Python 3.12', texto: '<code>actions/setup-python@v7</code> configura la versión exacta de Python acordada por el equipo para garantizar reproducibilidad.' },
         4: { ico: 'flask-conical', titulo: '4. Ejecución de unittest', texto: 'El paso <code>run: python -m unittest -v</code> corre toda la suite de pruebas y devuelve código de salida 0 (verde) o distinto de 0 (rojo).' },
-        5: { ico: 'file-text', titulo: '5. Registro y estado en la PR', texto: 'En la pestaña Actions se consulta el log y el paso exacto que falló; los controles requeridos impiden fusionar PRs con pruebas rotas.' }
+        5: { ico: 'file-text', titulo: '5. Registro y estado en la PR', texto: 'En la pestaña Actions se consulta el log y el paso exacto que falló; si una regla de protección de <code>main</code> exige el control <code>test</code>, no se puede fusionar una PR con pruebas rotas.' }
     };
     const ciVistos = new Set(['1']);
 
@@ -132,7 +132,7 @@
         $('[data-ci-icono]').innerHTML = I(d.ico);
         $('[data-ci-titulo]').textContent = d.titulo;
         $('[data-ci-texto]').innerHTML = d.texto;
-        if (ciVistos.size === 5) descubrir('actions', boton);
+        if (ciVistos.size === 5) abrirComprueba('actions');
     }
 
     /* ---------- 3.6 Caso integrador: fallo CP-04 ---------- */
@@ -148,6 +148,88 @@
         if (ok) descubrir('regresion', boton);
     }
 
+    /* ---------- Comprobación breve: los XP llegan al responder bien, no al abrir tarjetas ---------- */
+    const COMPRUEBA = {
+        vv: {
+            p: 'El sistema cumple cada requisito escrito, pero los usuarios dicen que no les sirve. ¿Qué no se logró?',
+            ops: [
+                { t: 'La verificación', r: 'El sistema sí cumple los requisitos escritos, y eso es lo que se verifica.' },
+                { t: 'La validación', r: 'Validar es confirmar que el producto resuelve la necesidad real.', ok: true },
+                { t: 'El caso de prueba', r: 'Los casos comprobaron lo escrito; la necesidad real es otra cosa.' }
+            ]
+        },
+        piramide: {
+            p: 'Haces una solicitud completa desde la interfaz, con toda la aplicación integrada. ¿Qué nivel es?',
+            ops: [
+                { t: 'Unidad', r: 'Una prueba de unidad revisa una pieza pequeña y aislada.' },
+                { t: 'Integración', r: 'La integración revisa cómo colaboran algunos módulos; aquí se recorre toda la aplicación.' },
+                { t: 'Sistema', r: 'Se examina el comportamiento de la aplicación completa.', ok: true }
+            ]
+        },
+        limites: {
+            p: 'Alguien escribe <code>1 &lt; dias &lt;= 7</code> por error. ¿Qué caso lo detecta?',
+            ops: [
+                { t: 'CP-02 (1 día)', r: 'Con ese error, 1 se rechaza aunque la regla lo acepta.', ok: true },
+                { t: 'CP-03 (7 días)', r: 'El límite de 7 quedó bien escrito, así que ese caso pasa.' },
+                { t: 'CP-05 (4 días)', r: 'El 4 se acepta con las dos versiones: un valor interior no revela el error.' }
+            ]
+        },
+        unittest: {
+            p: 'El código acepta 8 días por error. ¿En qué fase se detecta la diferencia?',
+            ops: [
+                { t: 'Preparar', r: 'Al preparar solo se escriben la entrada 8 y el resultado esperado False.' },
+                { t: 'Comparar', r: 'assertEqual contrasta el True obtenido con el False esperado.', ok: true },
+                { t: 'Reportar', r: 'El reporte la muestra después; quien la detecta es la afirmación.' }
+            ]
+        },
+        actions: {
+            p: 'El paso <code>run</code> termina con código de salida 1. ¿Qué significa?',
+            ops: [
+                { t: 'Pasó una prueba', r: 'El número no cuenta pruebas: el éxito se indica con 0.' },
+                { t: 'La fusión fue aprobada', r: 'El código de salida solo dice cómo terminó el comando.' },
+                { t: 'El paso falló', r: 'Todo valor distinto de 0 marca el paso en rojo; el registro dice por qué.', ok: true }
+            ]
+        }
+    };
+
+    function abrirComprueba(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (caja.classList.contains('abierta')) return;
+        caja.classList.add('abierta');
+        caja.innerHTML = `<p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div class="comprueba-ops">${q.ops.map((o, i) => `<button type="button" data-cq="${i}">${o.t}</button>`).join('')}</div>
+            <p class="comprueba-retro"></p>`;
+    }
+
+    function responderComprueba(boton) {
+        const caja = boton.closest('[data-comprueba]'), id = caja.dataset.comprueba;
+        if (caja.classList.contains('resuelta')) return;
+        const o = COMPRUEBA[id].ops[boton.dataset.cq];
+        $$('button', caja).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(o.ok ? 'ok' : 'mal');
+        $('.comprueba-retro', caja).innerHTML = o.ok
+            ? `${I('circle-check')} <b>¡Correcto!</b> ${o.r}`
+            : `${I('triangle-alert')} <b>Inténtalo otra vez.</b> ${o.r}`;
+        if (o.ok) { caja.classList.add('resuelta'); descubrir(id, boton); }
+    }
+
+    function pintarLogradas() {
+        $$('[data-comprueba]').forEach(c => {
+            if (estado.descubrimientos[c.dataset.comprueba]) c.innerHTML = `<p>${I('circle-check')} Ya ganaste los 10 XP de esta lámina. Explora de nuevo para repasar la pregunta.</p>`;
+        });
+    }
+
+    /* ---------- Misiones: el motor marca la opción; aquí se explica cada situación ---------- */
+    function explicarCaso(e) {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]');
+        if (!b || !(b.classList.contains('ok') || b.classList.contains('mal'))) return;
+        const c = b.closest('.m3-caso'), ok = b.classList.contains('ok');
+        if (c.dataset.explicado) return;
+        if (ok) c.dataset.explicado = '1';
+        const r = $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`);
+        r.innerHTML = `${ok ? c.dataset.porque : 'Pista: ' + c.dataset.pista} <b>${r.innerHTML}</b>`;
+    }
+
     /* ---------- 5. Evaluación (6 preguntas · 2 por cada objetivo o1, o2, o3) ---------- */
     const QUIZ = [
         {
@@ -160,7 +242,7 @@
             ],
             correcta: 0,
             bien: 'Correcto: distinguir verificación y validación —y diagnosticar la causa real de cada fallo— evita suposiciones erróneas.',
-            mal: 'Revisa la lámina 3.1 sobre verificación, validación y qué puede causar el fallo de una prueba.',
+            mal: 'Revisa la lámina «Verificación, validación y cadena de fallos» y qué puede causar el fallo de una prueba.',
             objetivo: 'o1'
         },
         {
@@ -173,7 +255,7 @@
             ],
             correcta: 0,
             bien: 'Exacto: cada nivel de la pirámide cubre un alcance y riesgo distinto; las unitarias no sustituyen la integración.',
-            mal: 'Recuerda la pirámide de pruebas (lámina 3.2): ¿qué nivel comprueba la interacción servicio–base de datos?',
+            mal: 'Recuerda la lámina «Niveles, tipos y pirámide de pruebas»: ¿qué nivel comprueba la interacción servicio–base de datos?',
             objetivo: 'o1'
         },
         {
@@ -186,7 +268,7 @@
             ],
             correcta: 0,
             bien: 'Muy bien: los bordes (0, 1, 7, 8), un valor interior (4) y el tipo inválido (True) cubren los errores más frecuentes.',
-            mal: 'Revisa el probador de valores límite (lámina 3.3) y el caso de booleanos en Python (lámina 3.4).',
+            mal: 'Revisa la lámina «Equivalencia y valores límite (1 a 7 días)», incluido el caso del booleano True.',
             objetivo: 'o2'
         },
         {
@@ -199,7 +281,7 @@
             ],
             correcta: 0,
             bien: 'Correcto: la cobertura es un indicador parcial y las pruebas de regresión evitan que defectos corregidos reaparezcan.',
-            mal: 'Recuerda la advertencia sobre cobertura y el ciclo de mejora de pruebas (lámina 3.6).',
+            mal: 'Recuerda qué mide la cobertura («Calidad desde el primer cambio de código») y el ciclo de mejora («Respuesta ante fallos y prueba de regresión»).',
             objetivo: 'o2'
         },
         {
@@ -212,7 +294,7 @@
             ],
             correcta: 0,
             bien: 'Excelente práctica de seguridad en CI: principio de mínimo privilegio y referencias inmutables por SHA.',
-            mal: 'Repasa la lámina 3.5 sobre permisos y seguridad en GitHub Actions.',
+            mal: 'Repasa la lámina «Integración continua con GitHub Actions»: permisos y seguridad.',
             objetivo: 'o3'
         },
         {
@@ -225,13 +307,14 @@
             ],
             correcta: 0,
             bien: 'Sobresaliente: en CI, un fallo se resuelve con corrección verificable o acuerdo formal, nunca silenciando pruebas.',
-            mal: 'Recuerda el caso integrador de CP-04 en la lámina 3.6.',
+            mal: 'Recuerda el caso integrador de CP-04 en la lámina «Respuesta ante fallos y prueba de regresión».',
             objetivo: 'o3'
         }
     ];
 
     function alClic(b) {
-        if (b.dataset.vv) seleccionarVV(b.dataset.vv, b);
+        if (b.dataset.cq) responderComprueba(b);
+        else if (b.dataset.vv) seleccionarVV(b.dataset.vv, b);
         else if (b.dataset.nv) seleccionarNivel(b.dataset.nv, b);
         else if (b.dataset.lm) seleccionarLimite(b.dataset.lm, b);
         else if (b.dataset.ut) seleccionarUT(b.dataset.ut, b);
@@ -244,6 +327,7 @@
             portada: slide => registrar(gsap.fromTo($$('.eslabon', slide), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .14, ease: 'back.out(1.5)', delay: .25, clearProps: 'transform' }))
         },
         alClic,
+        alIniciar: pintarLogradas,
         quiz: {
             preguntas: QUIZ,
             mezclarOpciones: true,
@@ -254,4 +338,7 @@
             }
         }
     });
+
+    // Se registra después del motor: cuando corre, la opción ya está marcada como ok o mal
+    document.addEventListener('click', explicarCaso);
 })();

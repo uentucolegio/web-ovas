@@ -39,6 +39,38 @@
     // GSAP saca de su lugar los nodos de una lámina oculta al medirlos: solo se anima lo que se ve
     const animar = (sel, desde, hasta) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el && el.offsetParent) registrar(gsap.fromTo(sel, desde, hasta)); };
 
+    /* Comprobación breve: al terminar de explorar una lámina aparece una pregunta.
+       El descubrimiento (y su XP) se gana al responderla bien, no por tocar. */
+    const COMPRUEBA = {
+        will: { q: '¿Cuál predicción está bien escrita?', o: ['Robots will cooks our food.', 'Robots will to cook our food.', 'Robots will cook our food.'], r: 2,
+            bien: 'Will + verbo base: will cook.', mal: 'Después de will el verbo va en forma base: sin -s y sin «to».' },
+        going: { q: '«My friends ___ going to create an app.» ¿Qué va en el espacio?', o: ['is', 'are', 'am'], r: 1,
+            bien: 'My friends son varios (they): are going to.', mal: 'Cambia «my friends» por «they»: ¿am, is o are?' },
+        evidencia: { q: 'Un vaso está a punto de caer de la mesa. ¿Qué dices?', o: ['It is going to fall.', 'It is going to falls.', 'It going to fall.'], r: 0,
+            bien: 'Ves la señal, así que usas is going to + verbo base.', mal: 'Necesitas el verbo «is» y el verbo en forma base: is going to…' },
+        trabajo: { q: '¿Cuál oración es una predicción?', o: ['Some people work with robots today.', 'Some people will work with robots.', 'Some people worked with robots last year.'], r: 1,
+            bien: 'Will work habla de lo que crees que pasará.', mal: 'Today habla del presente y last year, del pasado. Busca will.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (estado.descubrimientos[id] || caja.firstElementChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.q}</span><div>${mezclar(c.o.map((o, k) => [o, k])).map(([o, k]) => `<button type="button" data-comp="${k}">${o}</button>`).join('')}</div></div>`;
+        animar(caja.firstElementChild, { y: 14 }, { y: 0, duration: .35, ease: 'power2.out' });
+        if (ova.MOVIL && caja.getBoundingClientRect().bottom > innerHeight) caja.scrollIntoView({ block: 'nearest' });
+    }
+    function responderPregunta(boton) {
+        const fila = boton.closest('.fila-ej'), id = boton.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id];
+        if (fila.classList.contains('bien')) return;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        const ok = +boton.dataset.comp === c.r;
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${c.bien}` : `${I('lightbulb')} ${c.mal}`;
+        if (ok) descubrir(id, boton);
+    }
+
     /* =====================================================
        3.1 Y 3.2 WILL Y GOING TO (las tablas de estructura del OVA anterior)
        Cada oración va en partes: [texto, clase] para resaltar el auxiliar.
@@ -59,7 +91,7 @@
     };
     function partesGoing(forma, suj) {
         const [af, neg, int] = GOING.be[suj];
-        if (forma === 'af') return [[suj, ''], [af, 'aux'], ['going to', 'aux'], ['study', 'verbo-base'], ['web development.', '']];
+        if (forma === 'af') return [[suj, ''], [af, 'aux'], ['going to', 'aux'], ['study', 'verbo-base'], ['web development in Montería.', '']];
         if (forma === 'neg') return [[suj, ''], [neg, 'aux'], ['going to', 'aux'], ['use', 'verbo-base'], ['that old server.', '']];
         return [[int, 'aux'], [suj === 'We' ? 'we' : suj, ''], ['going to', 'aux'], ['learn', 'verbo-base'], ['Python?', '']];
     }
@@ -72,7 +104,7 @@
         if (tipo === 'going') return partesGoing(f, GOING.extras[s.x]);
         const p = WILL[f].p.map(x => [...x]);
         const ex = WILL.extras[s.x];
-        if (ex !== '—' && f !== 'int') { p[0][0] = p[0][0].replace(/^Robots$/, 'robots').replace(/^Computers$/, 'computers'); p.unshift([ex.startsWith('I ') ? ex : ex + ',', 'opinion']); }
+        if (ex !== '—' && f !== 'int') { p[0][0] = p[0][0].replace(/^Robots$/, 'robots').replace(/^Computers$/, 'computers'); p.unshift([ex, 'opinion']); }
         return p;
     }
     const texto = tipo => partes(tipo).map(([t]) => t).join(' ');
@@ -93,7 +125,7 @@
         pintarForma(tipo, true);
         voz.hablar(texto(tipo), null);
         const meta = tipo === 'will' ? s.extras.size >= 1 : s.extras.size >= 3;
-        if (s.formas.size === 3 && meta) descubrir(tipo, boton);
+        if (s.formas.size === 3 && meta) preguntar(tipo);
     }
 
     /* =====================================================
@@ -117,7 +149,7 @@
         boton.classList.add('oido'); escenasVistas.add(i);
         animar($('[data-prediccion]', boton), { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'power2.out' });
         voz.hablar(e.f, boton);
-        if (escenasVistas.size === ESCENAS.length) descubrir('evidencia', boton);
+        if (escenasVistas.size === ESCENAS.length) preguntar('evidencia');
     }
 
     /* =====================================================
@@ -155,7 +187,7 @@
         const i = +boton.dataset.trabajoI;
         voz.hablar(TRABAJO[i].f, boton);
         boton.classList.add('oido'); trabajoOido.add(i);
-        if (trabajoOido.size === TRABAJO.length) descubrir('trabajo', boton);
+        if (trabajoOido.size === TRABAJO.length) preguntar('trabajo');
     }
 
     /* =====================================================
@@ -177,7 +209,7 @@
     const ORDENAR = [
         ['Programmers', 'will', 'need', 'new', 'digital', 'skills', '.'],
         ['Sara', 'is', 'going', 'to', 'study', 'web', 'development', '.'],
-        ['Will', 'people', 'work', 'from', 'home', 'in', '2035', '?']
+        ['Will', 'people', 'work', 'from', 'home', '?']
     ];
     const claveOrden = 'ova-simple-future-predictions-orden';
     const ordenHecho = () => { try { return localStorage.getItem(claveOrden) === '1'; } catch { return false; } };
@@ -229,15 +261,20 @@
     const VERBOS_S = 'creates|changes|helps|works|uses|needs|replaces|learns|becomes|makes|develops|studies|takes|gives|offers|improves|goes|does|has';
     function errorTexto(v) {
         let m;
-        if (/\b(will|won't) to \w+/.test(v)) return 'Después de will no va «to»: AI will help, no will to help.';
+        if (/(?<!\b(the|a|my|your|his|her|our|their|strong|free|no) )\b(will|won't) to \w+/.test(v)) return 'Después de will no va «to»: AI will help, no will to help.';
         if ((m = v.match(new RegExp(`\\b(will|won't)( not)? (${VERBOS_S})\\b`)))) return `Después de will el verbo va en forma base, sin -s: «${m[1]} ${m[3]}» está mal.`;
-        if ((m = [...v.matchAll(/\b(will|won't)( not)? (\w+ing)\b/g)].find(x => !/^(bring|sing|ring|string)$/.test(x[3])))) return `Después de will el verbo va en forma base, sin -ing: «${m[1]} ${m[3]}» está mal.`;
+        if ((m = [...v.matchAll(/\b(will|won't)( not)? (\w+ing)\b/g)].find(x => !/^(bring|sing|ring|string|spring|ping)$/.test(x[3])))) return `Después de will el verbo va en forma base, sin -ing: «${m[1]} ${m[3]}» está mal.`;
         if ((m = v.match(/\b(will|won't)( not)? (worked|created|changed|helped|used|needed|replaced|learned|developed|studied|became|made|went|started)\b/))) return `Después de will el verbo va en forma base, sin -ed: «${m[1]} ${m[3]}» está mal.`;
-        if (/(^|[.!?]\s*|\b(and|but|so|because) )(i|you|we|they|he|she|it|my \w+|our \w+|the \w+|sara|laura) going to\b/.test(v)) return 'A going to le falta el verbo be: I am going to, she is going to, we are going to.';
-        if (/\bi (is|are) going to\b/.test(v)) return 'Con «I» va «am»: I am going to learn…';
-        if (/\b(he|she|it) (am|are) going to\b/.test(v)) return 'Con he, she o it va «is»: She is going to study…';
-        if (/\b(we|they|you) (am|is) going to\b/.test(v)) return 'Con we, they o you va «are»: We are going to create…';
-        if ((m = [...v.matchAll(/\bgoing to (\w+ing)\b/g)].find(x => !/^(bring|sing|ring|string)$/.test(x[1])))) return `Después de going to va el verbo base: no «going to ${m[1]}».`;
+        // Estas reglas miran solo el inicio de la oración o de la idea: «My friend and I are going to…», «One of you is going to…»
+        // y «Are my friends and I going to…?» son correctas
+        const LUGAR = '(?!(the|a|an|my|our|your|his|her|their|school|work|class|university|college|bed|town|montería|monteria|bogotá|bogota)\\b)';
+        if (new RegExp(`((^|[.!?] ?|\\b(but|so|because|think|believe|that|maybe|probably) )(i|you|we|they|he|she|it|my \\w+|our \\w+|the \\w+|sara|laura)|\\b(future|year|month|week|day|semester|tomorrow|20\\d\\d), (i|we|they|he|she|it)) (not )?going to ${LUGAR}\\w+`).test(v)) return 'A going to le falta el verbo be: I am going to, she is going to, we are going to.';
+        const IDEA = "(?:^|[.!?,;:] ?|\\b(?:but|so|because|think|believe|that|maybe|probably|if|when|then|tomorrow) )";
+        if (new RegExp(`${IDEA}i (is|are|isn't|aren't) (not )?going to\\b`).test(v)) return 'Con «I» va «am»: I am going to learn…';
+        if (new RegExp(`${IDEA}(he|she|it) (am|are|aren't) (not )?going to\\b`).test(v)) return 'Con he, she o it va «is»: She is going to study…';
+        if (new RegExp(`${IDEA}(we|they|you) (am|is|isn't) (not )?going to\\b`).test(v)) return 'Con we, they o you va «are»: We are going to create…';
+        // «Going to training» o «going to programming classes» son lugares o actividades, no el futuro
+        if ((m = [...v.matchAll(/\bgoing to (\w+ing)\b(?! (class|classes|lessons?|school|camp|course|courses)\b)/g)].find(x => !/^(bring|sing|ring|string|spring|ping|training|swimming|everything)$/.test(x[1])))) return `Después de going to va el verbo base: no «going to ${m[1]}».`;
         if ((m = v.match(new RegExp(`\\bgoing to (${VERBOS_S})\\b`)))) return `Después de going to va el verbo base, sin -s: no «going to ${m[1]}».`;
         return '';
     }
@@ -275,21 +312,21 @@
        EVALUACIÓN: las 8 preguntas del OVA anterior (opciones mezcladas)
        ===================================================== */
     const QUIZ = [
-        { pregunta: 'Complete the prediction: «In ten years, most companies ______ artificial intelligence in their daily work.»', opciones: ['will use', 'uses', 'used', 'are use'], correcta: 0,
+        { pregunta: 'Completa la predicción: «In ten years, most companies ______ artificial intelligence in their daily work.»', opciones: ['will use', 'uses', 'used', 'are use'], correcta: 0,
             bien: 'Correcto: will + verbo base.', mal: 'Una predicción se expresa con will + verbo base: will use.', objetivo: 'o3' },
-        { pregunta: 'Your team already planned to migrate the website to a new server next weekend. What do you say?', opciones: ['We are going to migrate the website next weekend.', 'We migrated the website yesterday.', 'We will probably never migrate the website.', 'We migrate the website every day.'], correcta: 0,
+        { pregunta: 'Tu equipo ya planeó pasar el sitio web a un servidor nuevo el próximo fin de semana. ¿Qué dices?', opciones: ['We are going to migrate the website next weekend.', 'We migrated the website yesterday.', 'We will probably never migrate the website.', 'We migrate the website every day.'], correcta: 0,
             bien: 'Correcto: es un plan ya decidido.', mal: 'Un plan ya decidido se expresa con going to.', objetivo: 'o2' },
-        { pregunta: 'Which sentence expresses a prediction based on an OPINION?', opciones: ['I believe smartphones will translate languages in real time.', 'The developers are going to release the update tomorrow; it is scheduled.', 'The app crashed last night.', 'Look at the progress bar! The download is going to finish.'], correcta: 0,
+        { pregunta: '¿Qué oración expresa una predicción basada en una opinión?', opciones: ['I believe smartphones will translate languages in real time.', 'The developers are going to release the update tomorrow; it is scheduled.', 'The app crashed last night.', 'Look at the progress bar! The download is going to finish.'], correcta: 0,
             bien: 'Correcto: «I believe» marca una opinión.', mal: 'Busca la opinión: I believe… will.', objetivo: 'o2' },
-        { pregunta: 'The server room is very hot and the fans stopped working. What is the correct sentence?', opciones: ['The server is going to crash.', 'The server will crashed.', 'The server crashed tomorrow.', 'The server is crashing every day.'], correcta: 0,
+        { pregunta: 'La sala de servidores está muy caliente y los ventiladores se dañaron. ¿Qué oración es correcta?', opciones: ['The server is going to crash.', 'The server will crashed.', 'The server crashed tomorrow.', 'The server is crashing every day.'], correcta: 0,
             bien: 'Correcto: hay una evidencia presente.', mal: 'Hay una evidencia que puedes ver: going to.', objetivo: 'o2' },
-        { pregunta: 'Choose the correct NEGATIVE sentence about the future:', opciones: ['Robots won\'t replace human programmers completely.', 'Robots will not to replace human programmers.', 'Robots not will replace human programmers.', 'Robots won\'t replaced human programmers.'], correcta: 0,
+        { pregunta: 'Elige la oración negativa correcta sobre el futuro:', opciones: ['Robots won\'t replace human programmers completely.', 'Robots will not to replace human programmers.', 'Robots not will replace human programmers.', 'Robots won\'t replaced human programmers.'], correcta: 0,
             bien: 'Correcto: won\'t + verbo base.', mal: 'La negativa es sujeto + won\'t + verbo base.', objetivo: 'o1' },
-        { pregunta: 'Choose the correct QUESTION about the future:', opciones: ['Will people work in virtual offices?', 'Will people works in virtual offices?', 'People will work in virtual offices?', 'Do people will work in virtual offices?'], correcta: 0,
+        { pregunta: 'Elige la pregunta correcta sobre el futuro:', opciones: ['Will people work in virtual offices?', 'Will people works in virtual offices?', 'People will work in virtual offices?', 'Do people will work in virtual offices?'], correcta: 0,
             bien: 'Correcto: Will + sujeto + verbo base?', mal: 'La pregunta es Will + sujeto + verbo base?', objetivo: 'o1' },
-        { pregunta: 'Ana has decided to take an online course on databases next semester. What is her plan?', opciones: ['Ana is going to take an online course on databases.', 'Ana took a course on databases.', 'Ana will probably hate databases.', 'Ana takes a course on databases every day.'], correcta: 0,
+        { pregunta: 'Ana decidió tomar un curso en línea de bases de datos el próximo semestre. ¿Cuál es su plan?', opciones: ['Ana is going to take an online course on databases.', 'Ana took a course on databases.', 'Ana will probably hate databases.', 'Ana takes a course on databases every day.'], correcta: 0,
             bien: 'Correcto: es su plan.', mal: 'Ana ya lo decidió: going to.', objetivo: 'o3' },
-        { pregunta: 'Which sentence uses «will» correctly?', opciones: ['Technology will create new digital jobs.', 'Technology will creating new digital jobs.', 'Technology will creates new digital jobs.', 'Technology will created new digital jobs.'], correcta: 0,
+        { pregunta: '¿Qué oración usa bien «will»?', opciones: ['Technology will create new digital jobs.', 'Technology will creating new digital jobs.', 'Technology will creates new digital jobs.', 'Technology will created new digital jobs.'], correcta: 0,
             bien: 'Correcto: will create.', mal: 'Después de will, siempre el verbo base: will create.', objetivo: 'o4' }
     ];
 
@@ -298,6 +335,7 @@
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.comp !== undefined) return responderPregunta(b);
         if (b.dataset.f !== undefined || b.dataset.x !== undefined) return tocarForma(b);
         if (b.dataset.oirForma) return voz.hablar(texto(b.dataset.oirForma), b);
         if (b.dataset.escena !== undefined) return verEscena(b);

@@ -255,7 +255,7 @@
        ===================================================== */
     const ESTACIONES = {
         verbos: {
-            tarjetas: [ ['package', 'package', '', '<b>descargar</b><br>«Download the installer.»', 'Download the installer.'],
+            tarjetas: [ ['package', 'download', '', '<b>descargar</b><br>«Download the installer.»', 'Download the installer.'],
                 ['play', 'run', '', '<b>ejecutar</b><br>«Run the file as administrator.»', 'Run the file as administrator.'],
                 ['keyboard', 'type / enter', '', '<b>escribir / ingresar</b><br>«Type your password and press Enter.»', 'Type your password and press Enter.'],
                 ['mouse-pointer-click', 'select / choose', '', '<b>seleccionar / elegir</b><br>«Select your language.»', 'Select your language.'],
@@ -338,19 +338,19 @@
             pista: 'Requirement = lo que necesitas antes; Step = una acción; Note / Tip = información útil; Warning = un peligro.', fin: '¡Ocho de ocho! Ahora escribe tus instrucciones.', hecho: 'Paso 1 completo. Sigue con el paso 2: tus instrucciones.' }
     };
 
-    const VERBOS = /\b(download|install|uninstall|open|run|click|double-click|select|choose|type|enter|press|save|restart|check|wait|go|create|copy|paste|close|accept|read|follow|write|connect|update|log in|sign in|add|use|make sure|turn on|turn off|delete|remove|find|drag|scroll|keep|start|launch|configure|share|contact|try)\b/g;
+    const VERBOS = /\b(download|install|uninstall|open|run|click|double-click|select|choose|type|enter|press|save|restart|check|wait|go|create|copy|paste|close|accept|read|follow|write|connect|update|log in|sign in|add|use|make sure|turn on|turn off|delete|remove|find|drag|scroll|keep|start|launch|configure|share|contact|try|unzip|extract|register|sign up|visit|tap|choose|plug in|unplug|disconnect|set|change|switch|search|upload|move|rename|import|export|continue|confirm|activate|enable|disable|verify|finish|insert|allow|avoid|read|look for)\b/g;
     const ESCRITURA = {
-        requisitos: [ ['pasos', 6, v => contarOraciones(v)],
+        requisitos: [ ['pasos', 6, (v, t) => contarOraciones(t, 2)],
             ['verbos', 5, v => contarDistintos(v, VERBOS)],
             ['negativo', 1, v => /\b(do not|don't|never) [a-z]+/.test(v) ? 1 : 0],
-            ['aviso', 1, v => /\b(note|tip|warning|important|caution)\s*:|\bmake sure\b/.test(v) ? 1 : 0],
+            ['aviso', 1, v => /\b(notes?|tips?|warnings?|important|caution|danger|attention)\s*[:!-]|\bmake sure\b|\b(note|remember) that\b|\bbe careful\b/.test(v) ? 1 : 0],
             ['condicion', 1, v => /\bif [a-z]+/.test(v) ? 1 : 0]],
         pistas: { pasos: 'escribe al menos 6 pasos o líneas', verbos: 'usa 5 verbos de instrucción distintos (download, open, click, type, save…)', negativo: 'agrega una instrucción negativa (Do not… / Never…)', aviso: 'agrega una nota o una advertencia (Note: / Warning: / Make sure…)', condicion: 'agrega una condición (If…, restart…)' },
-        errores: [ [/\bif (you|it|the [a-z]+) will\b/, 'Después de if va el presente, sin will: «If you see…», «If it fails…».'],
-            [/(^|[.:!\n]\s*|\d[.)]\s*)to (download|install|open|run|click|select|choose|type|enter|press|save|restart|check|wait|close|accept)\b/, m => `El imperativo no lleva to: «${m[2][0].toUpperCase() + m[2].slice(1)}…».`],
-            [/(^|[.:!\n]\s*|\d[.)]\s*)(no|not) (download|install|open|run|click|close|turn|delete|share|remove|use|touch|disconnect)\b/, m => `La negativa del imperativo es «Do not» o «Don't»: «Don't ${m[3]}…».`],
-            [/\b(don't|do not|never) ([a-z]+ing)\b/, m => `Después de ${m[1]} va el verbo base: no «${m[1]} ${m[2]}».`],
-            [/\bclick in\b/, 'Se dice «click on…» o «click + nombre del botón» (Click Next).'],
+        errores: [ [/(?<!\b(check|see|know|ask|verify|sure|decide|confirm|test|tell you|tells you|shows) )\bif (you|it|the [a-z]+) will\b/, 'Después de if va el presente, sin will: «If you see…», «If it fails…».'],
+            [/(^|[.:!\n]\s*|\d[.)]\s*)to (download|install|open|run|click|select|choose|type|enter|press|save|restart|check|wait|close|accept)\b(?!(?:[^.!?]|[.](?=\S))*(?:,|\byou\b|(?<!\b(?:and|or|to|then|the|a|an|next) )\b(?:follow|click|double-click|press|type|go|open|use|run|select|enter|download|choose|visit|write|make sure)\b))/, m => `El imperativo no lleva to: «${m[2][0].toUpperCase() + m[2].slice(1)}…».`],
+            [/(^|[.:!\n]\s*|\d[.)]\s*)(no|not) (download|install|open|run|click|close|turn|delete|share|remove|use|touch|disconnect)\b(?! (is |are )?(needed|required|necessary))/, m => `La negativa del imperativo es «Do not» o «Don't»: «Don't ${m[3]}…».`],
+            [/\b(don't|do not|never) (?!bring\b|ping\b|ring\b|string\b)([a-z]+ing)\b/, m => `Después de ${m[1]} va el verbo base: no «${m[1]} ${m[2]}».`],
+            [/\bclick in\b(?! [^.!?]*\b(box|field|area|bar|cell|window|space|document|terminal|editor|order)\b)/, 'Se dice «click on…» o «click + nombre del botón» (Click Next).'],
             [/\bmust to\b/, 'Después de must no va «to»: «you must install…».']],
         antes: 'Primero completa el paso 1: clasificar las oraciones (lámina anterior).',
         insignia: 'instructor', fin: '¡Instrucciones listas! Cópialas y entrégalas por la plataforma del curso.'

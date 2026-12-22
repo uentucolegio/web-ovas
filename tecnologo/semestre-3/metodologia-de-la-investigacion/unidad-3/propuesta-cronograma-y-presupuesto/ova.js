@@ -47,7 +47,7 @@
         { c: 'Unidad 1', t: 'Avances 1–4', x: 'Contexto, enfoque, problema, pregunta, objetivos y justificación.' },
         { c: 'Unidad 2', t: 'Avances 5–8', x: 'Búsqueda, estado del arte, marco teórico, citas y ética.' },
         { c: 'Unidad 3', t: 'Avances 9–11', x: 'Diseño, población y muestra, e instrumentos validados.' },
-        { c: 'Esta guía', t: 'Avance 12', x: 'Propuesta integrada, cronograma, presupuesto y sustentación.' }
+        { c: 'Este tema', t: 'Avance 12', x: 'Propuesta integrada, cronograma, presupuesto y sustentación.' }
     ];
     const bloquesVistos = new Set();
     function verBloque(b) {
@@ -55,16 +55,24 @@
         $$('[data-bloque]').forEach(x => x.classList.toggle('activa', x === b)); b.classList.add('vista');
         $('[data-bloque-capa]').textContent = d.c; $('[data-bloque-titulo]').textContent = d.t; $('[data-bloque-texto]').textContent = d.x;
         bloquesVistos.add(k);
-        if (bloquesVistos.size === BLOQUES.length) descubrir('camino', b);
+        if (bloquesVistos.size === BLOQUES.length) comprobar('camino');
     }
 
     /* =====================================================
        CONTENIDO · grupos de casos
        ===================================================== */
     const GRUPOS = {
+        camino: {
+            bien: ['¡Bien! La muestra está en el Avance 10, dentro del bloque de la Unidad 3.', '¡Bien! El estado del arte es el Avance 6, dentro del bloque de la Unidad 2.'],
+            pista: 'Pista: vuelve a tocar los bloques: ¿cuál habla de la muestra y cuál del estado del arte?'
+        },
+        sustentacion: {
+            bien: ['¡Bien! El cálculo y el muestreo del Avance 10 muestran por qué la muestra representa a la población.', '¡Bien! La prueba piloto del Avance 11 detecta las preguntas confusas antes de aplicar el cuestionario.'],
+            pista: 'Pista: ¿la pregunta es por a quiénes se estudió o por cómo se probó el instrumento?'
+        },
         secciones: {
             bien: ['¡Bien! Avance 3: descripción, delimitación y pregunta.', '¡Bien! Avance 4: general, específicos y justificación.', '¡Bien! Avances 6 y 7: estado del arte y marco teórico.', '¡Bien! Enfoque (Avance 2), diseño, muestra e instrumentos (Avances 9–11).', '¡Bien! Avance 8: riesgo, consentimiento, datos e IA.'],
-            pista: 'Pista: recuerda qué produjo cada guía del curso.'
+            pista: 'Pista: recuerda qué produjo cada tema del curso.'
         },
         resumen: {
             bien: ['¡Bien! El problema, con un dato que muestra su magnitud.', '¡Bien! El objetivo: lo que la propuesta busca.', '¡Bien! El método: enfoque, técnicas y muestra.', '¡Bien! Los resultados esperados.'],
@@ -75,6 +83,11 @@
             pista: 'Pista: ¿orden lógico, actividades que faltan o falta de holgura?'
         }
     };
+    /* Tras explorar aparece una pregunta breve: el descubrimiento se gana al responderla bien */
+    function comprobar(g) {
+        const c = $(`[data-grupo="${g}"]`);
+        if (c.hidden) { c.hidden = false; gsap.from(c, { y: 10, opacity: 0, duration: .35 }); }
+    }
     function elegir(b) {
         const caso = b.closest('.m3-caso'), grupo = b.closest('[data-grupo]'), g = grupo.dataset.grupo;
         if (caso.classList.contains('resuelto')) return;
@@ -99,19 +112,19 @@
     const CASO = [
         ['Gestión de permisos y consentimientos', 1, 2, 'gestion'], ['OE1. Análisis documental de planillas', 2, 3], ['OE1. Encuesta a socios', 3, 3],
         ['OE2. Entrevistas y observación', 5, 3], ['OE2. Análisis cualitativo', 7, 2], ['OE3. Definición de requisitos', 8, 2],
-        ['OE4. Desarrollo del prototipo', 9, 4], ['OE4. Prueba piloto y usabilidad', 13, 2], ['Informe final y socialización', 15, 2, 'cierre']
+        ['OE4. Desarrollo del prototipo', 9, 3], ['OE4. Prueba piloto y usabilidad', 12, 2], ['Informe final y socialización', 15, 2, 'cierre']
     ];
 
     /* =====================================================
        CONTENIDO · 3.5 Presupuesto del caso
        ===================================================== */
-    const PRESU = [4260000, 213000, 4473000];
+    const PRESU = [4080000, 204000, 4284000];
     let presuOk = false, capOk = false;
     function comprobarPresupuesto(b) {
         let ok = 0;
         $$('[data-presu]').forEach((x, i) => { const bien = Math.round(+String(x.value).replace(/[.\s]/g, '')) === PRESU[i]; x.classList.toggle('ok', bien); x.classList.toggle('mal', !bien); if (bien) ok++; });
         presuOk = ok === 3;
-        retro('presupuesto', presuOk, presuOk ? '¡Correcto! 2.400.000 + 900.000 + 300.000 + 240.000 + 0 + 360.000 + 60.000 = 4.260.000; el 5 % es 213.000 y el total, 4.473.000.' : `Llevas ${ok} de 3. Suma la columna Total; los imprevistos son el 5 % del subtotal.`);
+        retro('presupuesto', presuOk, presuOk ? '¡Correcto! 2.400.000 + 900.000 + 200.000 + 160.000 + 0 + 360.000 + 60.000 = 4.080.000; el 5 % es 204.000 y el total, 4.284.000.' : `Llevas ${ok} de 3. Suma la columna Total; los imprevistos son el 5 % del subtotal.`);
         revisarPresupuesto(b);
     }
     function elegirCap(b) {
@@ -127,7 +140,7 @@
        ===================================================== */
     function abrirJurado(b) {
         $('span', b).hidden = false; b.classList.add('abierta');
-        if ($$('[data-jurado].abierta').length === 4) descubrir('sustentacion', b);
+        if ($$('[data-jurado].abierta').length === 4) comprobar('sustentacion');
     }
 
     /* =====================================================
@@ -172,13 +185,13 @@
             <input data-b="p${n}d" aria-label="Descripción del rubro ${n}" placeholder="Descripción">
             <input type="number" min="0" data-b="p${n}c" aria-label="Cantidad del rubro ${n}" placeholder="Cant.">
             <input type="number" min="0" data-b="p${n}v" aria-label="Valor unitario del rubro ${n}" placeholder="Valor unit.">
-            <select data-b="p${n}f" aria-label="Fuente del rubro ${n}"><option value="">—</option><option>Aporte en dinero</option><option>Contrapartida en especie</option></select></div>`).join('');
+            <select data-b="p${n}f" aria-label="Fuente del rubro ${n}"><option value="">—</option><option>Aporte en dinero</option><option>Contrapartida en especie</option><option>Contrapartida en dinero</option></select></div>`).join('');
         $('[data-verificacion]').innerHTML = VERIF.map((t, i) => `<label class="check-linea"><input type="checkbox" data-b="v${i}"> ${t}</label>`).join('');
     }
     const actividades = () => FILAS_C.filter(n => valor(`c${n}a`) && valor(`c${n}o`) && num(`c${n}i`) >= 1 && num(`c${n}d`) >= 1)
         .map(n => [valor(`c${n}a`), num(`c${n}i`), num(`c${n}d`), valor(`c${n}o`), n]);
     const rubros = () => FILAS_P.filter(n => valor(`p${n}r`) && valor(`p${n}d`) && valor(`p${n}c`) !== '' && valor(`p${n}v`) !== '' && valor(`p${n}f`))
-        .map(n => ({ r: valor(`p${n}r`), d: valor(`p${n}d`), c: num(`p${n}c`), v: num(`p${n}v`), f: valor(`p${n}f`) }));
+        .map(n => ({ r: valor(`p${n}r`), d: valor(`p${n}d`), c: Number(valor(`p${n}c`)) || 0, v: num(`p${n}v`), f: valor(`p${n}f`) }));
     function totales() { const sub = rubros().reduce((s, x) => s + x.c * x.v, 0), imp = Math.round(sub * 0.05); return { sub, imp, total: sub + imp }; }
     function pintarCronograma() {
         const acts = actividades();
@@ -230,27 +243,27 @@
     const QUIZ = [
         { pregunta: '¿De dónde sale la sección de metodología de la propuesta?',
           opciones: ['Del enfoque (Avance 2) y del diseño, la muestra y los instrumentos (Avances 9 a 11)', 'Del marco teórico', 'Del presupuesto', 'Es una sección totalmente nueva'],
-          correcta: 0, bien: 'Exacto.', mal: 'Pista: recuerda la Unidad 3.', objetivo: 'o1' },
+          correcta: 0, bien: 'Exacto: la metodología reúne el enfoque, el diseño, la muestra y los instrumentos que ya definiste.', mal: 'Pista: recuerda la Unidad 3.', objetivo: 'o1' },
         { pregunta: '¿Qué debe contener un buen resumen?',
-          opciones: ['El problema, el objetivo, el método y los resultados esperados, con 3 a 5 palabras clave', 'Solo el título repetido', 'La lista de referencias', 'Los agradecimientos'],
+          opciones: ['El problema, el objetivo, el método y los resultados esperados, con 3 a 5 palabras clave', 'El título, los autores y las referencias más importantes', 'El cronograma, el presupuesto y la justificación', 'La historia de la organización y las conclusiones'],
           correcta: 0, bien: '¡Bien! En unas 250 palabras.', mal: 'Pista: recuerda las cuatro frases del resumen del caso.', objetivo: 'o1' },
         { pregunta: '¿De dónde se derivan las actividades del cronograma?',
           opciones: ['De los objetivos específicos: cada objetivo se descompone en tareas', 'Del presupuesto', 'Del título', 'De las preguntas del jurado'],
-          correcta: 0, bien: 'Exacto.', mal: 'Pista: OE1, OE2, OE3…', objetivo: 'o2' },
+          correcta: 0, bien: 'Exacto: así ningún objetivo queda sin tareas y ninguna tarea queda sin propósito.', mal: 'Pista: OE1, OE2, OE3…', objetivo: 'o2' },
         { pregunta: '¿Por qué no se puede programar el análisis de las entrevistas antes de hacerlas?',
-          opciones: ['Por la dependencia entre actividades: no puedes analizar datos que aún no recogiste', 'Porque el Gantt no lo permite', 'Porque cuesta más', 'Sí se puede'],
-          correcta: 0, bien: '¡Correcto!', mal: 'Pista: piensa en el orden lógico.', objetivo: 'o2' },
+          opciones: ['Por la dependencia entre actividades: no puedes analizar datos que aún no recogiste', 'Porque el Gantt no lo permite', 'Porque el análisis siempre va en la última semana', 'Porque primero hay que aprobar el presupuesto'],
+          correcta: 0, bien: '¡Correcto! Una actividad que usa el resultado de otra empieza después de ella.', mal: 'Pista: piensa en el orden lógico.', objetivo: 'o2' },
         { pregunta: '¿Qué es una contrapartida en un presupuesto?',
-          opciones: ['Un aporte en especie, como horas de asesoría o equipos que ya tiene la institución', 'Un gasto que no se justifica', 'Un descuento del proveedor', 'El total del presupuesto'],
-          correcta: 0, bien: 'Exacto.', mal: 'Pista: no es dinero nuevo.', objetivo: 'o3' },
-        { pregunta: 'Si el subtotal es $ 4.260.000 y los imprevistos son el 5 %, ¿cuál es el total?',
-          opciones: ['$ 4.473.000', '$ 4.260.000', '$ 4.473.300', '$ 5.112.000'],
-          correcta: 0, bien: '¡Bien! 4.260.000 + 213.000.', mal: 'Pista: el 5 % de 4.260.000 es 213.000.', objetivo: 'o3' },
+          opciones: ['El aporte propio o de un aliado, en especie (horas, equipos) o en dinero', 'La reserva del 5 % para gastos imprevistos', 'Un descuento del proveedor', 'El total del presupuesto'],
+          correcta: 0, bien: 'Exacto: complementa lo que aporta el financiador, como las 40 horas de asesoría de la Universidad en el caso.', mal: 'Pista: es lo que pone la institución, no el financiador.', objetivo: 'o3' },
+        { pregunta: 'Si el subtotal es $ 4.080.000 y los imprevistos son el 5 %, ¿cuál es el total?',
+          opciones: ['$ 4.284.000', '$ 4.080.000', '$ 4.488.000', '$ 4.100.400'],
+          correcta: 0, bien: '¡Bien! 4.080.000 + 204.000.', mal: 'Pista: el 5 % de 4.080.000 es 204.000; falta sumarlo.', objetivo: 'o3' },
         { pregunta: '¿Cuáles son los cuatro momentos de una sustentación de 10 minutos?',
-          opciones: ['El problema, lo que se sabe, el plan, y la viabilidad y el cierre', 'Saludo, chiste, lectura y despedida', 'Título, resumen, referencias y anexos', 'Solo responder preguntas'],
+          opciones: ['El problema, lo que se sabe, el plan, y la viabilidad y el cierre', 'Título, objetivos, cronograma y referencias', 'El marco teórico, la metodología, los anexos y las preguntas', 'El resumen, la lectura del documento, las conclusiones y las preguntas'],
           correcta: 0, bien: 'Exacto: 2, 2, 4 y 2 minutos.', mal: 'Pista: una historia con problema, evidencia y plan.', objetivo: 'o4' },
         { pregunta: 'El jurado pregunta «¿Qué aporta tu propuesta que no exista ya?». ¿Con qué respondes?',
-          opciones: ['Con el vacío que encontraste en tu estado del arte', 'Con el presupuesto', 'Diciendo que todo es nuevo', 'Cambiando de tema'],
+          opciones: ['Con el vacío que encontraste en tu estado del arte', 'Con el total del presupuesto y sus rubros', 'Con el número de fuentes que consultaste', 'Con el instrumento que validaron los expertos'],
           correcta: 0, bien: '¡Correcto! El vacío del Avance 6 es tu mejor argumento.', mal: 'Pista: ¿qué falta por investigar según la literatura?', objetivo: 'o4' }
     ];
 

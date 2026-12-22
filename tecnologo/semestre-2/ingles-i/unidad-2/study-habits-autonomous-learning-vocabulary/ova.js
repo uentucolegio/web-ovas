@@ -46,6 +46,27 @@
         return true;
     }
     const plural = (n, uno, varios) => n === 1 ? uno : varios;
+    /* Pregunta de comprobación: aparece al terminar de explorar la lámina y el
+       descubrimiento llega al responderla bien (con reintento). */
+    function pintarComprueba() {
+        Object.entries(COMPRUEBA).forEach(([id, q]) => { $(`[data-comprueba="${id}"]`).innerHTML = `<span><b>Quick question:</b> ${q.p}</span><div>${q.ops.map((o, k) => `<button type="button" data-comp-op="${k}">${o}</button>`).join('')}</div>`; });
+    }
+    function abrirComprueba(id) {
+        const f = $(`[data-comprueba="${id}"]`);
+        if (!f.hidden) return;
+        f.hidden = false;
+        retro(id, true, '¡Bien explorado! Responde la pregunta para ganar los puntos.');
+    }
+    function responderComprueba(boton) {
+        const f = boton.closest('[data-comprueba]'), id = f.dataset.comprueba, q = COMPRUEBA[id], ok = +boton.dataset.compOp === q.c;
+        if (!elegirFila(boton, f, ok)) return;
+        retro(id, ok, ok ? q.bien : q.mal);
+        if (ok) descubrir(id, boton);
+    }
+    const COMPRUEBA = {
+        acciones: { p: 'which action means «repasar los apuntes»?', ops: ['take notes', 'review notes', 'take a break'], c: 1,
+            bien: 'Correct! Review notes = repasar los apuntes.', mal: 'Apuntes = notes. ¿Es tomarlos o leerlos otra vez?' }
+    };
 
     /* =====================================================
        3.1 STUDY HABITS (figura 1 de la guía)
@@ -71,7 +92,7 @@
         $('[data-accion-oracion]').innerHTML = `<span><b class="marca">${a}</b> = ${es}<br>${o}</span>`;
         animar($('[data-accion-oracion]'), { scale: .94 }, { scale: 1, duration: .3, ease: 'back.out(3)' });
         voz.hablar(`${a}. ${o}`, boton);
-        if (accionesOidas.size === ACCIONES.length) descubrir('acciones', boton);
+        if (accionesOidas.size === ACCIONES.length) abrirComprueba('acciones');
     }
 
     /* =====================================================
@@ -211,6 +232,14 @@
        MISIÓN 1: my study routine (actividad 1 de la guía)
        ===================================================== */
     const RUTINA = ['take notes', 'review notes', 'practice', 'read', 'watch a tutorial', 'do homework', 'work on a project', 'take a break', 'organize files', 'study for a test'];
+    /* Oración con hueco para cada acción: comprueba que el estudiante sabe qué significa */
+    const FRASES_RUTINA = {
+        'take notes': ['I ___ during the class.', 'tomar apuntes'], 'review notes': ['I ___ before the test.', 'repasar los apuntes'],
+        'practice': ['I ___ with short exercises.', 'practicar'], 'read': ['I ___ about programming.', 'leer'],
+        'watch a tutorial': ['I ___ about loops.', 'ver un tutorial'], 'do homework': ['I ___ every night.', 'hacer la tarea'],
+        'work on a project': ['I ___ with my team.', 'trabajar en un proyecto'], 'take a break': ['I ___ for five minutes.', 'tomar un descanso'],
+        'organize files': ['I ___ in folders.', 'organizar los archivos'], 'study for a test': ['I ___ in the library.', 'estudiar para un examen']
+    };
     const MOMENTOS = [ ['antes', 'Before'], ['durante', 'While'], ['despues', 'After']];
     const claveRutina = 'ova-study-habits-rutina';
     let elegidos = {};
@@ -221,10 +250,11 @@
         pintarColumnas();
         if (hecho) retro('m1', true, 'Misión completada: esta es tu rutina de estudio.');
     }
+    const unir = lista => lista.length > 1 ? `${lista.slice(0, -1).join(', ')} and ${lista[lista.length - 1]}` : lista[0];
     function pintarColumnas() {
         $('[data-columnas]').innerHTML = MOMENTOS.map(([k, n]) => {
             const lista = RUTINA.filter((_, i) => elegidos[i] === k);
-            return `<div class="col-rutina"><b>${n} studying</b><p>${lista.length ? `${n} studying, I ${lista.join(', ')}.` : '<em>—</em>'}</p></div>`;
+            return `<div class="col-rutina"><b>${n} studying</b><p>${lista.length ? `${n} studying, I ${unir(lista)}.` : '<em>—</em>'}</p></div>`;
         }).join('');
     }
     function elegirMomento(boton) {
@@ -234,12 +264,34 @@
         $$('button', fila).forEach(b => b.setAttribute('aria-pressed', b === boton));
         try { localStorage.setItem(claveRutina, JSON.stringify(elegidos)); } catch { /* sin almacenamiento */ }
         pintarColumnas();
+        $('[data-completar]').innerHTML = '';
+    }
+    /* Dos oraciones con acciones que el estudiante eligió: al completarlas llega el XP */
+    function pintarCompletar(lista) {
+        $('[data-completar]').innerHTML = lista.map((a, k) => {
+            const i = RUTINA.indexOf(a), [frase, es] = FRASES_RUTINA[a], ops = [a, RUTINA[(i + 3) % 10], RUTINA[(i + 6) % 10]], g = (i + k + 1) % 3;
+            return `<div class="fila-ej" data-fila-comp="${a}"><span>${frase} <small>(${es})</small></span><div>${[...ops.slice(g), ...ops.slice(0, g)].map(o => `<button type="button" data-op-rut="${o}">${o}</button>`).join('')}</div></div>`;
+        }).join('');
+    }
+    function elegirCompletar(boton) {
+        if (estado.misiones.m1) return;
+        const fila = boton.closest('[data-fila-comp]'), a = fila.dataset.filaComp, ok = boton.dataset.opRut === a, [frase, es] = FRASES_RUTINA[a];
+        if (!elegirFila(boton, fila, ok)) return;
+        if ($$('[data-fila-comp].bien').length === 2) { terminarRutina(boton); return; }
+        if (ok) voz.hablar(frase.replace('___', a), null);
+        retro('m1', ok, ok ? `Correct! ${a} = ${es}. Completa la otra oración.` : `Busca la acción que significa «${es}».`);
     }
     function comprobarRutina(boton) {
         if (estado.misiones.m1) return;
         const usados = Object.values(elegidos), faltan = MOMENTOS.filter(([k]) => !usados.includes(k)).map(([, n]) => n.toLowerCase());
         if (usados.length < 5) { retro('m1', false, `Elige al menos 5 acciones de tu rutina (llevas ${usados.length}).`); return; }
         if (faltan.length) { retro('m1', false, `Pon al menos una acción en: ${faltan.join(', ')} studying.`); return; }
+        if (!$('[data-fila-comp]')) {
+            pintarCompletar(RUTINA.filter((_, i) => elegidos[i]).slice(0, 2));
+            retro('m1', true, 'Tu rutina está armada. Ahora completa estas dos oraciones con acciones que elegiste.');
+        } else retro('m1', false, 'Completa las dos oraciones para terminar la misión.');
+    }
+    function terminarRutina(boton) {
         $$('[data-momento-r]').forEach(b => { b.disabled = true; });
         const texto = $$('.col-rutina p').map(p => p.textContent).join(' ');
         voz.hablar(texto, null);
@@ -302,12 +354,19 @@
        ===================================================== */
     const claveTexto = 'ova-study-habits-texto';
     const VOCAB_RE = /\b(take notes|review (my )?notes|practice|read|do (my )?homework|study for (a|the) test|ask questions|work on (a|my|the) project|take (a )?(short )?breaks?|watch (a )?tutorials?|organize (my )?files|make a schedule|set (a |my )?goals?|plan|organize|prioritize|deadlines?|tasks?|study sessions?|study time|laptop|notebook|textbook|calendar|online platform|headphones|stay focused|check my progress|autonomous|forum|submit|enroll|certificate)\b/g;
+    /* Cada renglón cuenta como una oración aunque no termine en punto; se quitan
+       la numeración («1)», «-») y los puntos de a.m. / p.m. */
+    const porRenglones = t => t.split(/\n+/)
+        .map(s => s.replace(/^\s*(?:step\s+\d+\s*[.):-]*|\d+\s*[.):-]+(?!\d)|[-*•])\s*/i, '').trim()).filter(Boolean)
+        .map(s => /[.!?:;,]$/.test(s) ? s : s + '.').join(' ')
+        .replace(/\b([ap])\.\s?m\.(?=\s+[A-Z]|\s*$)/gi, (m, l, i, todo) => /^\s+[a-z]/.test(todo.slice(i + m.length)) ? l + 'm' : l + 'm.')
+        .replace(/\b([ap])\.\s?m\./gi, '$1m');
     function medirTexto() {
-        const t = $('[data-rutina]').value, v = normalizar(t);
+        const t = porRenglones($('[data-rutina]').value), v = normalizar(t);
         const frases = (t.match(/[^.!?]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= 3);
         const vocab = new Set((v.match(VOCAB_RE) || []).map(x => x.replace(/\b(my|a|the|short)\b\s*/g, '').replace(/s$/, ''))).size;
         const frec = new Set(v.match(/\b(always|usually|often|sometimes|rarely|never)\b/g) || []).size;
-        const meta = /\b(my goal (for this week )?is to|i want to|i would like to)\b/.test(v) ? 1 : 0;
+        const meta = /\b(my (\w+ )?goals?( [a-z]+){0,4} (is|are)|i want to|i would like to|i'd like to)\b/.test(v) ? 1 : 0;
         const r = { oraciones: [frases.length, 5], vocabulario: [vocab, 5], frecuencia: [frec, 2], meta: [meta, 1] };
         Object.entries(r).forEach(([k, [n, m]]) => {
             $(`[data-req="${k}"]`).classList.toggle('cumple', n >= m);
@@ -324,7 +383,7 @@
         return '';
     }
     function revisarTexto(boton) {
-        const r = medirTexto(), v = normalizar($('[data-rutina]').value);
+        const r = medirTexto(), v = normalizar(porRenglones($('[data-rutina]').value));
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, 'Primero completa el paso 1: tu reto de aprendizaje (lámina anterior).'); return; }
         const falta = Object.entries(r).filter(([, [n, m]]) => n < m).map(([k]) => k);
         if (falta.length) {
@@ -366,7 +425,7 @@
             bien: 'Correcto: los errores te ayudan a mejorar.', mal: 'Ignorar los errores no te ayuda a aprender.', objetivo: 'o1' },
         { pregunta: 'What is a «deadline»?', opciones: ['The date to finish a task', 'A short time to rest', 'A period of time to study', 'A piece of work to do'], correcta: 0,
             bien: 'Correcto: la fecha límite.', mal: 'Deadline = the date to finish a task.', objetivo: 'o1' },
-        { pregunta: 'Which sentence correctly uses study habits vocabulary?', opciones: ['I attend class every day.', 'I assist to class every day.', 'I take class every day.', 'I go class every day.'], correcta: 0,
+        { pregunta: 'Which sentence correctly uses study habits vocabulary?', opciones: ['I attend class every day.', 'I assist to class every day.', 'I make class every day.', 'I go class every day.'], correcta: 0,
             bien: 'Correcto: attend class.', mal: '«Assist» significa ayudar: attend class.', objetivo: 'o1' },
         { pregunta: 'What does «autonomous learning» mean?', opciones: ['Taking an active role in your own learning process', 'Learning only in the classroom', 'Learning without any resources', 'Studying only with a teacher'], correcta: 0,
             bien: 'Correcto: tú diriges tu aprendizaje.', mal: 'Un aprendiz autónomo tiene un papel activo en su aprendizaje.', objetivo: 'o1' }
@@ -377,6 +436,8 @@
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.compOp !== undefined) return responderComprueba(b);
+        if (b.dataset.opRut !== undefined) return elegirCompletar(b);
         if (b.dataset.accionE !== undefined) return oirAccion(b);
         if (b.dataset.vocabT !== undefined) return verVocabT(b);
         if (b.dataset.pomo !== undefined) return elegirPomo(b);
@@ -398,7 +459,7 @@
         alClic,
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
         alIniciar: () => {
-            pintarAcciones(); pintarTiempo(); pintarHerramientas(); pintarCiclo(); pintarHabitos();
+            pintarComprueba(); pintarAcciones(); pintarTiempo(); pintarHerramientas(); pintarCiclo(); pintarHabitos();
             pintarRutina(); pintarReto();
             cargarTexto();
         },

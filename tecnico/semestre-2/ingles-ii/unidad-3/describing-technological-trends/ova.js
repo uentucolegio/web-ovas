@@ -41,6 +41,37 @@
     const marcar = (frase, exp) => frase.replace(exp, `<b class="marca">${exp}</b>`);
 
     /* =====================================================
+       COMPROBACIÓN CORTA: aparece al terminar de explorar y el
+       descubrimiento llega cuando el estudiante responde bien
+       ===================================================== */
+    const CHEQUEOS = {
+        expresiones: { p: 'The use of cloud services ___. (está aumentando)', ops: ['is changing', 'is increasing', 'is becoming'], r: 1,
+            si: 'is increasing = está aumentando.', no: 'is changing = está cambiando; is becoming = se está volviendo. ¿Cuál falta?' },
+        constructor: { p: 'Smart devices ___ evolving rapidly.', ops: ['is', 'are', 'be'], r: 1,
+            si: '«Smart devices» es plural: are + evolving.', no: '«devices» termina en -s: ¿es singular o plural?' },
+        tecnologias: { p: '¿Qué tecnología crece porque aumentan las amenazas digitales?', ops: ['Automation', 'Cloud computing', 'Cybersecurity'], r: 2,
+            si: 'Cybersecurity is growing because digital threats are increasing.', no: 'Vuelve a las tarjetas y busca «digital threats».' },
+        posibilidad: { p: 'Remote work ___ more common next year. (es posible)', ops: ['may become', 'may becomes', 'may becoming'], r: 0,
+            si: 'may + verbo base: may become.', no: 'Después de may va el verbo base, sin -s y sin -ing.' }
+    };
+    function abrirChequeo(id) {
+        const caja = $(`[data-chequeo="${id}"]`), c = CHEQUEOS[id];
+        if (caja.firstChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.p}</span><div>${
+            c.ops.map((o, i) => `<button type="button" data-chequeo-op="${i}">${o}</button>`).join('')}</div><p class="explica">${I('circle-help')} ${id === 'posibilidad' ? 'Elige la forma correcta.' : 'Responde para sumar el descubrimiento.'}</p></div>`;
+    }
+    function responderChequeo(boton) {
+        const id = boton.closest('[data-chequeo]').dataset.chequeo, c = CHEQUEOS[id], fila = boton.closest('.fila-ej');
+        if (fila.classList.contains('bien')) return;
+        const ok = +boton.dataset.chequeoOp === c.r;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        $('.explica', fila).innerHTML = ok ? `${I('check')} ${c.si}` : `${I('lightbulb')} ${c.no}`;
+        if (ok && id !== 'posibilidad') descubrir(id, boton);
+    }
+
+    /* =====================================================
        3.1 NOW OBSERVE: tocar la expresión de cambio
        (entre llaves, la expresión que cuenta)
        ===================================================== */
@@ -108,7 +139,7 @@
         pintarExpresiones();
         voz.hablar(EXPRESIONES[expr.i].f, null);
         animar('[data-expr-ejemplo] .marca', { scale: 1.4 }, { scale: 1, duration: .4, ease: 'back.out(2.5)' });
-        if (expr.vistas.size >= 5) descubrir('expresiones', $('[data-expr-es]'));
+        if (expr.vistas.size >= 5) abrirChequeo('expresiones');
     }
 
     /* =====================================================
@@ -116,7 +147,7 @@
        ===================================================== */
     const SUJETOS = [
         { s: 'Artificial intelligence', pl: false }, { s: 'Cloud computing', pl: false }, { s: 'Automation', pl: false },
-        { s: 'More companies', pl: true }, { s: 'Mobile applications', pl: true }, { s: 'Digital platforms', pl: true }
+        { s: 'Online services', pl: true }, { s: 'Mobile applications', pl: true }, { s: 'Digital platforms', pl: true }
     ];
     const CAMBIOS = ['growing quickly', 'becoming more common', 'changing the way we work', 'evolving rapidly', 'playing an important role'];
     const cons = { s: 0, c: 0, vistos: new Set() };
@@ -130,7 +161,7 @@
         if (!animarlo) return;
         animar('[data-be]', { scale: 1.6 }, { scale: 1, duration: .45, ease: 'back.out(2.5)' });
         cons.vistos.add(x.pl ? 'pl' : 'sg');
-        if (cons.vistos.size === 2) descubrir('constructor', $('[data-regla-be]'));
+        if (cons.vistos.size === 2) abrirChequeo('constructor');
     }
     const fraseTendencia = () => `${SUJETOS[cons.s].s} ${SUJETOS[cons.s].pl ? 'are' : 'is'} ${CAMBIOS[cons.c]}.`;
 
@@ -155,7 +186,7 @@
         voz.hablar(t.f, boton);
         animar($('.tec-frase', boton), { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .35 });
         vistasTec.add(boton.dataset.tec);
-        if (vistasTec.size === TECNOLOGIAS.length) { retro('tecnologias', true, '¡Las cinco! Fíjate: singular con is, plural (applications) con are.'); descubrir('tecnologias', boton); }
+        if (vistasTec.size === TECNOLOGIAS.length) { retro('tecnologias', true, '¡Las cinco! Fíjate: singular con is, plural (applications) con are.'); abrirChequeo('tecnologias'); }
         else retro('tecnologias', true, `${vistasTec.size} de ${TECNOLOGIAS.length} tecnologías.`);
     }
 
@@ -192,8 +223,13 @@
        MISIÓN 3: una oración por tecnología (Exercise 3 de la guía)
        ===================================================== */
     const claveTec = 'ova-describing-technological-trends-m3';
-    // is / are (o 's / 're) + adverbio opcional + verbo-ing
-    const TENDENCIA = /\b(is|are|'s|'re)( [a-z]+ly)? (?!thing\b|something\b|nothing\b|anything\b|everything\b)[a-z]{2,}ing\b/;
+    // is / are (o 's, 're, isn't, has been) + adverbios opcionales (also, now, still, rapidly…) + verbo-ing. También vale «is a growing trend»
+    const ADV = "(?: (?:[a-z]+ly|not|also|now|always|still|already|just|even|very|fast|today|soon|often|currently|constantly|more|and|slowly|clearly|definitely|really|quite|never|only|all|both|here|again|certainly))";
+    const NO_ING = '(?!(?:thing|something|nothing|anything|everything|string|spring|morning|evening|interesting|amazing|boring|exciting|surprising|outstanding|confusing)\\b)';
+    const TENDENCIA = new RegExp(`(?:\\b(?:is|are|isn't|aren't|has been|have been)|'s|'re)${ADV}{0,3} (?:(?:an?|the) (?:(?:fast|rapidly|quickly|constantly)[ -])?)?${NO_ING}[a-z]{2,}ing\\b`);
+    // Concordancia: solo los sujetos seguros, para no rechazar oraciones correctas
+    const PLURAL_IS = /^(?:(?:more|many|most|new|the|these|mobile|some|digital|online|small|big|colombian) )*(?:companies|applications|apps|threats|services|tools|developers|teams|platforms|devices|phones|programmers|robots|machines|users|people|students|businesses) (?:is|isn't)\b/;
+    const SINGULAR_ARE = /^(?:artificial intelligence|ai|cloud computing|cybersecurity|automation|technology) (?:are|aren't)\b/;
     function pintarPorTecnologia() {
         let guardados = [];
         try { guardados = JSON.parse(localStorage.getItem(claveTec) || '[]'); } catch { /* sin almacenamiento */ }
@@ -210,9 +246,10 @@
             const palabras = (v.match(/[a-z']+/g) || []).length;
             let pista = '';
             if (!v) pista = 'Escribe una oración.';
-            else if (palabras < 4) pista = 'Escribe una oración completa (sujeto + is / are + verbo-ing + complemento).';
+            else if (palabras < 3) pista = 'Escribe una oración completa (sujeto + is / are + verbo-ing).';
             else if (!TENDENCIA.test(v)) pista = /\b(is|are)\b/.test(v) ? 'Después de is / are va un verbo con -ing (growing, changing, becoming…).' : 'Falta is / are + verbo-ing para mostrar el cambio.';
-            else if (/^(more [a-z]+|[a-z]+ applications|[a-z]+s) is\b/.test(v) && !/^(cybersecurity|analysis|business)/.test(v)) pista = 'El sujeto es plural: usa are.';
+            else if (PLURAL_IS.test(v)) pista = 'El sujeto es plural: usa are.';
+            else if (SINGULAR_ARE.test(v)) pista = 'El sujeto es singular: usa is.';
             const ok = !pista;
             caja.classList.toggle('bien', ok); caja.classList.toggle('mal', !ok);
             $('.explica', caja).innerHTML = ok ? `${I('check')} Describe una tendencia.` : `${I('lightbulb')} ${pista}`;
@@ -231,18 +268,17 @@
        MISIÓN 4: texto de 4 a 5 líneas (Actividad 4 de la guía)
        ===================================================== */
     const claveTexto = 'ova-describing-technological-trends-texto-m4';
-    const EXPR_TEXTO = {
-        growing: /\b(is|are) growing\b/, increasing: /\b(is|are) increasing\b/, changing: /\b(is|are) changing\b/,
-        becoming: /\b(is|are) becoming (more|less|very)?\s?[a-z]+/, evolving: /\b(is|are) evolving\b/,
-        using: /\bmore [a-z]+ are using\b/, adopting: /\bmore [a-z]+ are adopting\b/,
-        role: /\bplaying an? (important|key|big|major) role\b/, transforming: /\b(is|are) transforming\b/, improving: /\b(is|are) improving\b/
-    };
-    const TECNO = /\b(ai|artificial intelligence|cloud|cybersecurity|security|mobile|apps?|applications?|automation|data|web|software|programming|developers?|technology|digital|platforms?|tools?|internet|devices?)\b/;
+    // Verbos de cambio que cuentan como expresión de tendencia (en una línea que tenga is / are + verbo-ing)
+    const DE_CAMBIO = new RegExp('\\b(' + ('growing increasing changing becoming evolving using adopting transforming improving expanding advancing developing rising spreading gaining getting moving creating ' +
+        'helping replacing reducing bringing making driving shaping leading supporting offering building investing connecting automating optimizing decreasing falling declining emerging accelerating adapting learning').split(' ').join('|') +
+        '|playing (?:an? )?(?:[a-z]+ ){0,3}roles?)\\b', 'g');
+    const expresionesEn = ls => new Set(ls.filter(l => TENDENCIA.test(l)).flatMap(l => (l.match(DE_CAMBIO) || []).map(x => x.split(' ')[0])));
+    const TECNO = /\b(ai|artificial intelligence|cloud|cybersecurity|security|mobile|apps?|applications?|automation|data|web|software|programming|developers?|technology|technologies|digital|platforms?|tools?|internet|devices?|computers?|programmers?|robots?|iot|blockchain|machine learning|chatbots?|smartphones?|phones?|servers?|networks?|code|coding|python|javascript|online)\b/;
     const PLANTILLA = ['Today, technology is …', 'More companies are …', 'One important trend is …', 'This is changing …', 'In the future, this trend may …'].join('\n');
     function medirM4(texto) {
         const ls = texto.split(/\n/).map(l => normalizar(l)).filter(l => /[a-z]{2,}\s+[a-z]{2,}/.test(l) && !/…/.test(l));
         const todo = ls.join('\n');
-        const usadas = Object.keys(EXPR_TEXTO).filter(k => EXPR_TEXTO[k].test(todo)).length;
+        const usadas = expresionesEn(ls).size;
         const tec = TECNO.test(todo) ? 1 : 0;
         return [
             { req: 'lineas', n: ls.length, etiqueta: String(ls.length), ok: ls.length >= 4 && ls.length <= 5, txt: ls.length > 5 ? 'dejar máximo 5 líneas' : `${Math.max(4 - ls.length, 0)} línea(s) más` },
@@ -296,16 +332,16 @@
             bien: 'Correcto: is growing = está creciendo.', mal: 'Las otras son instrucciones, no cambios.', objetivo: 'o2' },
         { pregunta: 'Completa correctamente la oración: Cloud computing is __________ the way companies manage data.', opciones: ['changing', 'open', 'fixing', 'closing'], correcta: 0,
             bien: 'Correcto: is changing the way… = está cambiando la forma…', mal: 'Recuerda la expresión «is changing the way…».', objetivo: 'o2' },
-        { pregunta: '¿Cuál de las siguientes tecnologías suele mencionarse como tendencia actual?', opciones: ['Printed notebook', 'Artificial intelligence', 'Pencil case', 'Blackboard marker'], correcta: 1,
-            bien: 'Correcto: la IA es una de las tendencias principales.', mal: 'Piensa en las cinco tendencias del contenido.', objetivo: 'o1' },
+        { pregunta: '¿Cuál de las siguientes tecnologías suele mencionarse como tendencia actual?', opciones: ['Floppy disks', 'Cloud computing', 'Fax machines', 'CD-ROM encyclopedias'], correcta: 1,
+            bien: 'Correcto: cada vez más empresas usan la nube; las otras tres casi no se usan hoy.', mal: 'Piensa en las cinco tendencias del contenido. Disquetes, fax y CD-ROM son del pasado.', objetivo: 'o1' },
         { pregunta: '¿Qué opción está mejor escrita para expresar una tendencia?', opciones: ['More companies are using remote tools.', 'More companies using remote tools.', 'More companies is using remote tools.', 'More companies are use remote tools.'], correcta: 0,
             bien: 'Correcto: plural + are + verbo-ing.', mal: 'Necesitas are (plural) y el verbo con -ing.', objetivo: 'o3' },
         { pregunta: '¿Cuál oración habla sobre cambio tecnológico?', opciones: ['My phone is blue.', 'Cybersecurity is becoming more important.', 'The teacher enters the room.', 'The keyboard is black.'], correcta: 1,
             bien: 'Correcto: is becoming more important describe un cambio.', mal: 'Busca la oración con is + verbo-ing que muestra cambio.', objetivo: 'o1' },
         { pregunta: 'La expresión «is evolving rapidly» significa:', opciones: ['se usa lentamente', 'está fallando ahora', 'está evolucionando rápidamente', 'se instaló ayer'], correcta: 2,
-            bien: 'Correcto.', mal: 'evolving = evolucionando; rapidly = rápidamente.', objetivo: 'o2' },
-        { pregunta: '¿Para qué sirve describir tendencias tecnológicas?', opciones: ['Para saludar a una persona', 'Para organizar un salón', 'Para comunicar cambios y avances en la tecnología', 'Para contar objetos escolares'], correcta: 2,
-            bien: 'Correcto.', mal: 'Piensa en la lámina «¿Para qué sirve?».', objetivo: 'o3' },
+            bien: 'Correcto: evolving = evolucionando y rapidly = rápidamente.', mal: 'evolving = evolucionando; rapidly = rápidamente.', objetivo: 'o2' },
+        { pregunta: '¿Cuál oración expresa correctamente una posibilidad para el futuro?', opciones: ['Automation may creates new jobs.', 'Automation created new jobs.', 'Automation may create new jobs.', 'Automation is may create new jobs.'], correcta: 2,
+            bien: 'Correcto: may + verbo base (create) expresa una posibilidad.', mal: 'Una posibilidad lleva may + verbo base, sin -s y sin is.', objetivo: 'o3' },
         { pregunta: 'Completa correctamente: More developers are __________ cloud services in their projects.', opciones: ['using', 'uses', 'use', 'used'], correcta: 0,
             bien: 'Correcto: are + using.', mal: 'Después de are va el verbo con -ing.', objetivo: 'o2' },
         { pregunta: '¿Cuál opción expresa mejor una observación sobre el presente tecnológico?', opciones: ['Automation is growing in many industries.', 'Automation yesterday industry.', 'Automation grow in many industries yesterday.', 'Automation are growing many industry.'], correcta: 0,
@@ -316,6 +352,8 @@
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.chequeoOp !== undefined) return responderChequeo(b);
+        if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
         if (b.dataset.palabraDet) return tocarPalabra(b);
         if (b.dataset.expr !== undefined) return elegirExpresion(b);
         if (b.hasAttribute('data-oir-expr')) return voz.hablar(expr.i < 0 ? 'Technology is changing very fast.' : EXPRESIONES[expr.i].f, b);
@@ -333,7 +371,7 @@
         acciones: { revisar: revisarTexto, copiar: copiarTexto, plantilla: usarPlantilla, 'revisar-tecnologias': revisarTecnologias },
         alClic,
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
-        alIniciar: () => { pintarDetecta(); pintarExpresiones(); pintarConstructor(false); pintarTecnologias(); pintarErrores(); pintarPorTecnologia(); cargar(); },
+        alIniciar: () => { pintarDetecta(); pintarExpresiones(); pintarConstructor(false); pintarTecnologias(); pintarErrores(); abrirChequeo('posibilidad'); pintarPorTecnologia(); cargar(); },
         quiz: {
             preguntas: QUIZ,
             mezclarOpciones: true,

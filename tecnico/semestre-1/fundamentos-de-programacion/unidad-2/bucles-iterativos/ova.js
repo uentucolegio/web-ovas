@@ -296,7 +296,53 @@
         if (op === '2') { paso2.hidden = false; gsap.from(paso2, { x: -40, opacity: 0, duration: .45, ease: 'power2.out' }); return; }
         res.innerHTML = RESULTADOS[op]; res.hidden = false; otra.hidden = false;
         gsap.from(res, { scale: .8, opacity: 0, duration: .5, ease: 'back.out(2)' });
-        descubrir('arbol', res);
+        comprobar('arbol');
+    }
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: después de explorar una lámina aparece una pregunta
+       en ella. El descubrimiento se gana al responder bien, no por tocar.
+       COMPROBAR[id] = [{ p, ops: [[texto, pista]…], bien }]; la opción sin pista es la correcta.
+       ===================================================== */
+    const COMPROBAR = {
+        arbol: [
+            { p: 'La cooperativa suma los kilos de ñame que entregan 30 productores de Cereté. ¿Qué ciclo usa?', ops: [['Para'], ['Mientras', 'Primera pregunta del árbol: ¿sabes de antemano cuántos productores son?'], ['Repetir', 'Primera pregunta del árbol: ¿sabes de antemano cuántos productores son?']], bien: 'Son 30 productores: conoces el número de vueltas.' },
+            { p: 'Sacar baldes de agua de un tanque mientras quede agua; puede estar vacío desde el principio.', ops: [['Para', '¿Sabes cuántos baldes van a salir?'], ['Mientras'], ['Repetir', 'Repetir sacaría un balde antes de mirar si queda agua.']], bien: 'La condición se revisa antes: si el tanque está vacío, no hay ninguna vuelta.' },
+            { p: 'Pedir la clave del cajero y volver a pedirla hasta que sea correcta.', ops: [['Para', '¿Sabes cuántos intentos hará la persona?'], ['Mientras', 'La clave hay que pedirla al menos una vez antes de revisarla.'], ['Repetir']], bien: 'Primero se pide la clave y después se revisa: al menos una vuelta.' }
+        ]
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lista = COMPROBAR[id];
+        if (!caja || !caja.hidden) return;
+        const mostrar = (k, enfocar) => {
+            const q = lista[k];
+            let resuelta = false;
+            caja.innerHTML = `<p><b>${I('circle-help')} Comprueba${lista.length > 1 ? ` (${k + 1} de ${lista.length})` : ''}:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="comprueba-r"></p>`;
+            const ops = $('.comprueba-ops', caja), r = $('.comprueba-r', caja);
+            q.ops.forEach(([texto, pista]) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn btn-suave'; b.innerHTML = texto;
+                b.addEventListener('click', () => {
+                    if (resuelta) return;
+                    $$('.btn', ops).forEach(x => x.classList.remove('mal'));
+                    resuelta = !pista;
+                    b.classList.add(pista ? 'mal' : 'ok');
+                    r.className = 'comprueba-r ' + (pista ? 'mal' : 'ok');
+                    r.innerHTML = pista ? `${I('lightbulb')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${q.bien}`;
+                    if (pista) return;
+                    if (k === lista.length - 1) { descubrir(id, b); return; }
+                    const sig = document.createElement('button');
+                    sig.type = 'button'; sig.className = 'btn'; sig.textContent = 'Siguiente →';
+                    sig.addEventListener('click', () => mostrar(k + 1, true));
+                    ops.appendChild(sig);
+                });
+                ops.appendChild(b);
+            });
+            if (enfocar) $('.btn', ops).focus();
+        };
+        caja.hidden = false;
+        mostrar(0, false);
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
     }
 
     /* =====================================================
@@ -316,15 +362,22 @@
 
     function mision2(boton) {
         const resp = [5, 5, 3]; let bien = 0;
+        // Mientras no acierta ve una pista; la explicación con la respuesta sale al acertar
+        const pistas = [
+            'Pista: escribe los valores que toma i: empieza en 2 y sube de 2 en 2 sin pasar de 10. Luego cuéntalos.',
+            'Pista: escribe el valor de x antes de cada vuelta y detente cuando ya no cumpla x &lt;= 20.',
+            'Pista: escribe el valor de n después de cada vuelta y mira cuándo se cumple n &gt;= 3.'
+        ];
         $$('[data-m2]').forEach(inp => {
             const k = +inp.dataset.m2, ok = inp.value !== '' && Number(inp.value) === resp[k];
             inp.classList.toggle('ok', ok); inp.classList.toggle('mal', !ok); if (ok) bien++;
-            const ex = $(`[data-explica="${k}"]`); if (inp.value !== '') { ex.hidden = false; }
+            const ex = $(`[data-explica="${k}"]`); ex.dataset.completa = ex.dataset.completa || ex.innerHTML;
+            if (inp.value !== '') { ex.innerHTML = ok ? ex.dataset.completa : pistas[k]; ex.hidden = false; }
         });
         if (bien === 3) {
             const nueva = completarMision('m2', 'detective', 30, boton);
             retro('m2', true, nueva ? '¡Excelente rastreo de vueltas!' : '¡Correcto! Ya habías completado esta misión.');
-        } else retro('m2', false, `Tienes ${bien} de 3. Lee la explicación de cada caso y vuelve a intentarlo.`);
+        } else retro('m2', false, `Tienes ${bien} de 3. Sigue la pista de cada caso y vuelve a intentarlo.`);
     }
 
     function mision3(boton) {
@@ -353,7 +406,7 @@
         { pregunta: 'Analiza: Para i = 1 Hasta 5 Con Paso 1 Hacer: resultado = 3 * i; Escribir i, resultado. ¿Cuántas veces se ejecutará el ciclo y cuál será la última línea mostrada?', opciones: ['4 veces: 3 x 4 = 12', '5 veces: 3 x 5 = 15', '6 veces: 3 x 6 = 18', '3 veces: 3 x 3 = 9'], correcta: 1, bien: 'Exacto: i toma los valores 1 a 5, y en la última vuelta 3 * 5 = 15.', mal: 'Cuenta los valores que toma i desde 1 hasta 5.', objetivo: 'o3' },
         { pregunta: '¿Qué ocurrirá con un ciclo Mientras x <= 4 Hacer que escribe x y luego hace x = x + 1, iniciando en x = 1?', opciones: ['Imprimirá los números del 1 al 3', 'Imprimirá los números del 1 al 4', 'Se ejecutará infinitamente', 'No imprimirá nada'], correcta: 1, bien: 'Correcto: escribe 1, 2, 3 y 4; con x = 5 la condición es falsa.', mal: 'Sigue el valor de x vuelta a vuelta y revisa la condición antes de cada una.', objetivo: 'o3' },
         { pregunta: '¿Cuál es la característica principal de un ciclo Repetir Mientras Que?', opciones: ['Se ejecuta solo si la condición inicial es verdadera', 'Evalúa la condición antes de ejecutar el bloque', 'Se ejecuta al menos una vez antes de verificar la condición', 'No puede incluir lecturas de datos'], correcta: 2, bien: 'Así es: la condición se revisa al final, por eso hay al menos una vuelta.', mal: 'Recuerda la prueba de fuego con x = 10: ¿cuál de los dos ciclos se ejecutó?', objetivo: 'o3' },
-        { pregunta: '¿Cuál de los siguientes ciclos es más adecuado si no se sabe cuántas veces se repetirá la acción, pero debe ejecutarse mientras una condición siga siendo verdadera?', opciones: ['Ciclo Para', 'Ciclo Mientras', 'Ninguno de los anteriores', 'Condicional Si-Entonces'], correcta: 1, bien: 'Correcto: Mientras repite según una condición, sin un número fijo de vueltas.', mal: 'Repasa el árbol de decisión: ¿sabes de antemano cuántas veces se repite?', objetivo: 'o4' },
+        { pregunta: '¿Cuál de los siguientes ciclos es más adecuado si no se sabe cuántas veces se repetirá la acción, pero debe ejecutarse mientras una condición siga siendo verdadera?', opciones: ['Ciclo Para', 'Ciclo Mientras', 'Secuencia sin ciclo', 'Condicional Si-Entonces'], correcta: 1, bien: 'Correcto: Mientras repite según una condición, sin un número fijo de vueltas.', mal: 'Repasa el árbol de decisión: ¿sabes de antemano cuántas veces se repite?', objetivo: 'o4' },
         { pregunta: '¿Por qué las estructuras iterativas ayudan a automatizar procesos repetitivos?', opciones: ['Porque eliminan la necesidad de usar variables', 'Porque ejecutan las mismas instrucciones muchas veces sin tener que escribirlas una y otra vez', 'Porque hacen que el algoritmo se ejecute una sola vez', 'Porque reemplazan a las estructuras condicionales'], correcta: 1, bien: 'Exacto: un ciclo escribe la instrucción una vez y la repite las veces necesarias, con menos errores.', mal: 'Piensa en la tabla del 5: ¿cuántas veces escribiste la instrucción Escribir?', objetivo: 'o2' },
         { pregunta: 'Una tienda quiere sumar las ventas de los 30 días del mes. ¿Qué ciclo es el más adecuado?', opciones: ['Para, porque se conoce de antemano el número de repeticiones', 'Mientras, porque puede que no se ejecute nunca', 'Repetir Mientras Que, porque valida un dato', 'Ninguno: basta con una estructura secuencial'], correcta: 0, bien: 'Correcto: son exactamente 30 días, así que el ciclo Para es el indicado.', mal: 'Pregúntate primero: ¿sabes cuántas veces se repite?', objetivo: 'o4' }
     ];

@@ -12,7 +12,7 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, registrar, estado } = ova;
 
     /* ---------- 3.1 Ciclo de aprendizaje y conceptos clave ---------- */
     const CICLO = {
@@ -55,7 +55,7 @@
         $('[data-ci-capa]').textContent = `Concepto ${cicloVistos.size} de 4 · ${d.etq}`;
         $('[data-ci-nombre]').textContent = d.nombre;
         $('[data-ci-texto]').innerHTML = d.texto;
-        if (cicloVistos.size === 4) descubrir('ciclo', boton);
+        if (cicloVistos.size === 4) abrirComprueba('ciclo');
     }
 
     /* ---------- 3.2 Los cuatro valores ágiles ---------- */
@@ -99,14 +99,14 @@
         $('[data-vl-capa]').textContent = `Valor ${valoresVistos.size} de 4 · Evidencia observable: ${d.ev}`;
         $('[data-vl-nombre]').textContent = d.nombre;
         $('[data-vl-texto]').innerHTML = d.texto;
-        if (valoresVistos.size === 4) descubrir('valores', boton);
+        if (valoresVistos.size === 4) abrirComprueba('valores');
     }
 
     /* ---------- 3.3 Los doce principios ---------- */
     const PRINCIPIOS = {
         b1: {
             items: [
-                '<b>1. Entrega temprana y continua de valor:</b> prioriza lo esencial. Una app de biblioteca consulta disponibilidad antes de añadir recomendaciones.',
+                '<b>1. Entrega temprana y continua de valor:</b> prioriza lo esencial. La app de la biblioteca de una universidad de Montería consulta disponibilidad antes de añadir recomendaciones.',
                 '<b>2. Apertura a requisitos cambiantes:</b> evalúa cambios por utilidad e impacto. Una nueva regla de préstamo se integra tras revisar funciones afectadas.',
                 '<b>3. Entregas funcionales frecuentes:</b> ciclos cortos verificables. Cada dos semanas se demuestra una capacidad usable del inventario.',
                 '<b>4. Cooperación cotidiana negocio–desarrollo:</b> contacto regular. El encargado de inventario resuelve dudas sobre devoluciones durante la construcción.'
@@ -144,7 +144,7 @@
         });
         $('[data-pr-lista]').innerHTML = d.items.map(t => `<li>${t}</li>`).join('');
         $('[data-pr-nota]').innerHTML = `${I('sparkles')} ${d.nota}`;
-        if (prVistos.size === 3) descubrir('principios', boton);
+        if (prVistos.size === 3) abrirComprueba('principios');
     }
 
     /* ---------- 3.4 Planificación adaptativa ---------- */
@@ -188,7 +188,7 @@
         $('[data-pl-capa]').textContent = `Momento ${planVistos.size} de 4 · ${d.etq}`;
         $('[data-pl-nombre]').textContent = d.preg;
         $('[data-pl-texto]').textContent = d.texto;
-        if (planVistos.size === 4) descubrir('planificacion', boton);
+        if (planVistos.size === 4) abrirComprueba('planificacion');
     }
 
     /* ---------- 3.5 Agilidad, calidad y deuda técnica ---------- */
@@ -218,7 +218,7 @@
             ? 'Al eliminar pruebas y revisiones crece la deuda técnica: aparecen fallos en inventario, errores sin manejo y costos altos al modificar el código.'
             : 'Con pruebas frecuentes, revisión entre pares, documentación útil y refactorización verificada, cada entrega cumple lo acordado y sigue siendo mantenible.';
 
-        if (vioAtajo && vioPracticas) descubrir('calidad', boton);
+        if (vioAtajo && vioPracticas) abrirComprueba('calidad');
     }
 
     /* ---------- 3.6 Predictivo vs. adaptativo + Caso integrador ---------- */
@@ -263,6 +263,88 @@
             ? `${I('circle-check')} <b>¡Decisión argumentada!</b> Se prioriza la consistencia de las reservas sobre las notificaciones, porque una reserva duplicada daña el proceso central. Luego se valida la entrega 3 (préstamo y devolución).`
             : `${I('triangle-alert')} <b>Revisa el impacto:</b> enviar avisos sin evitar horarios superpuestos permitiría confirmar dos reservas del mismo equipo. Prioriza primero la regla central.`;
         if (ok) descubrir('caso', boton);
+    }
+
+    /* ---------- Comprobación breve: los XP llegan al responder bien, no al abrir tarjetas ---------- */
+    const COMPRUEBA = {
+        ciclo: {
+            p: 'El equipo mejora la búsqueda que ya existía después de ver a los usuarios usarla. ¿Qué concepto es?',
+            ops: [
+                { t: 'Incremento', r: 'El incremento añade una capacidad nueva; aquí se mejora una que ya existía.' },
+                { t: 'Iteración', r: 'La iteración revisa y mejora algo existente con base en lo aprendido.', ok: true },
+                { t: 'Valor', r: 'El valor es el beneficio que se obtiene; la pregunta describe la acción de mejorar.' }
+            ]
+        },
+        valores: {
+            p: 'Para aclarar una regla, dos programadores conversan con el encargado en vez de abrir otro formulario en la plataforma. ¿Qué valor priorizan?',
+            ops: [
+                { t: 'Software funcionando', r: 'Todavía no hay una función que mostrar: la decisión es sobre cómo se comunican.' },
+                { t: 'Respuesta ante el cambio', r: 'Nadie pidió cambiar el plan; solo aclaran una duda.' },
+                { t: 'Individuos e interacciones', r: 'Ponen la conversación por encima de la herramienta, sin eliminar la herramienta.', ok: true }
+            ]
+        },
+        principios: {
+            p: 'Cada dos viernes el equipo revisa cómo trabajó y acuerda un ajuste. ¿Qué principio aplica?',
+            ops: [
+                { t: '12. Reflexión y ajuste', r: 'El principio 12 pide revisar con regularidad la forma de trabajar y ajustarla.', ok: true },
+                { t: '3. Entregas frecuentes', r: 'Ese principio trata de entregar software; aquí se revisa la forma de trabajar.' },
+                { t: '5. Equipos motivados', r: 'Ese principio trata de dar recursos y confianza; busca el que habla de mejorar el proceso.' }
+            ]
+        },
+        planificacion: {
+            p: 'El equipo muestra la función a un docente y la compara con los criterios acordados. ¿En qué momento está?',
+            ops: [
+                { t: 'Priorizar', r: 'Priorizar ocurre antes de construir; aquí ya hay una función para mostrar.' },
+                { t: 'Ajustar', r: 'El ajuste viene después, cuando ya se sabe qué mostró la revisión.' },
+                { t: 'Comprobar', r: 'Al comprobar se contrasta el resultado con los criterios, con pruebas y demostración.', ok: true }
+            ]
+        },
+        calidad: {
+            p: '¿Cuál decisión reduce la deuda técnica?',
+            ops: [
+                { t: 'Probar solo si algo falla', r: 'Así los defectos se descubren tarde y corregirlos cuesta más.' },
+                { t: 'Refactorizar y repetir las pruebas', r: 'Mejoras el código y compruebas que sigue haciendo lo mismo.', ok: true },
+                { t: 'Escribir más informes', r: 'Un informe no corrige el código ni detecta defectos.' }
+            ]
+        }
+    };
+
+    function abrirComprueba(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (caja.classList.contains('abierta')) return;
+        caja.classList.add('abierta');
+        caja.innerHTML = `<p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div class="comprueba-ops">${q.ops.map((o, i) => `<button type="button" data-cq="${i}">${o.t}</button>`).join('')}</div>
+            <p class="comprueba-retro"></p>`;
+    }
+
+    function responderComprueba(boton) {
+        const caja = boton.closest('[data-comprueba]'), id = caja.dataset.comprueba;
+        if (caja.classList.contains('resuelta')) return;
+        const o = COMPRUEBA[id].ops[boton.dataset.cq];
+        $$('button', caja).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(o.ok ? 'ok' : 'mal');
+        $('.comprueba-retro', caja).innerHTML = o.ok
+            ? `${I('circle-check')} <b>¡Correcto!</b> ${o.r}`
+            : `${I('triangle-alert')} <b>Inténtalo otra vez.</b> ${o.r}`;
+        if (o.ok) { caja.classList.add('resuelta'); descubrir(id, boton); }
+    }
+
+    function pintarLogradas() {
+        $$('[data-comprueba]').forEach(c => {
+            if (estado.descubrimientos[c.dataset.comprueba]) c.innerHTML = `<p>${I('circle-check')} Ya ganaste los 10 XP de esta lámina. Explora de nuevo para repasar la pregunta.</p>`;
+        });
+    }
+
+    /* ---------- Misiones: el motor marca la opción; aquí se explica cada situación ---------- */
+    function explicarCaso(e) {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]');
+        if (!b || !(b.classList.contains('ok') || b.classList.contains('mal'))) return;
+        const c = b.closest('.m3-caso'), ok = b.classList.contains('ok');
+        if (c.dataset.explicado) return;
+        if (ok) c.dataset.explicado = '1';
+        const r = $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`);
+        r.innerHTML = `${ok ? c.dataset.porque : 'Pista: ' + c.dataset.pista} <b>${r.innerHTML}</b>`;
     }
 
     /* ---------- 5. Evaluación (6 preguntas · 2 por cada objetivo o1, o2, o3) ---------- */
@@ -348,7 +430,8 @@
     ];
 
     function alClic(b) {
-        if (b.dataset.ci) seleccionarCiclo(b.dataset.ci, b);
+        if (b.dataset.cq) responderComprueba(b);
+        else if (b.dataset.ci) seleccionarCiclo(b.dataset.ci, b);
         else if (b.dataset.vl) seleccionarValor(b.dataset.vl, b);
         else if (b.dataset.pr) seleccionarBloque(b.dataset.pr, b);
         else if (b.dataset.pl) seleccionarPlan(b.dataset.pl, b);
@@ -365,6 +448,7 @@
             'cal-ok': b => simularCalidad('ok', b)
         },
         alClic,
+        alIniciar: pintarLogradas,
         quiz: {
             preguntas: QUIZ,
             mezclarOpciones: true,
@@ -375,4 +459,7 @@
             }
         }
     });
+
+    // Se registra después del motor: cuando corre, la opción ya está marcada como ok o mal
+    document.addEventListener('click', explicarCaso);
 })();

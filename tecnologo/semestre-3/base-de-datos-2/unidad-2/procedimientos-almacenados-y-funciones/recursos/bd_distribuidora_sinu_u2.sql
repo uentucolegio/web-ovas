@@ -154,3 +154,103 @@ CREATE TABLE auditoria (
     datos_antes   JSONB,
     datos_despues JSONB
 );
+
+-- ---------------------------------------------------------------------
+-- Procedimiento y disparadores de la Unidad 2 (probados en PostgreSQL 15)
+-- ---------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_registrar_pedido;
+DROP FUNCTION IF EXISTS fn_trg_descontar_stock CASCADE;
+DROP FUNCTION IF EXISTS fn_trg_auditoria CASCADE;
+
+-- Registra un pedido de una sola línea: primero valida, después escribe.
+-- Uso: CALL sp_registrar_pedido(6, 4, 3, 12);
+--      cliente 6, empleado 4, producto 3, 12 unidades
+CREATE PROCEDURE sp_registrar_pedido(
+    p_id_cliente   INTEGER,
+    p_id_empleado  INTEGER,
+    p_id_producto  INTEGER,
+    p_cantidad     INTEGER,
+    INOUT p_id_pedido INTEGER DEFAULT NULL
+)
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_stock   INTEGER;
+    v_precio  NUMERIC(12,2);
+BEGIN
+    -- 1. Validaciones
+    IF p_cantidad <= 0 THEN
+        RAISE EXCEPTION 'La cantidad debe ser mayor que cero: %', p_cantidad;
+    END IF;
+
+    SELECT stock, precio INTO v_stock, v_precio
+    FROM productos
+    WHERE id_producto = p_id_producto;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'El producto % no existe', p_id_producto;
+    END IF;
+    IF v_stock < p_cantidad THEN
+        RAISE EXCEPTION 'Stock insuficiente: hay % unidades y se piden %',
+            v_stock, p_cantidad;
+    END IF;
+
+    -- 2. Escrituras
+    INSERT INTO pedidos (id_cliente, id_empleado, fecha, estado)
+    VALUES (p_id_cliente, p_id_empleado, CURRENT_DATE, 'Pendiente')
+    RETURNING id_pedido INTO p_id_pedido;
+
+    INSERT INTO detalle_pedido (id_pedido, id_producto, cantidad, precio_unitario)
+    VALUES (p_id_pedido, p_id_producto, p_cantidad, v_precio);
+
+    UPDATE productos
+    SET stock = stock - p_cantidad
+    WHERE id_producto = p_id_producto;
+
+    RAISE NOTICE 'Pedido % registrado: % x producto %',
+        p_id_pedido, p_cantidad, p_id_producto;
+END;
+$$;
+
+-- Descuenta el inventario cada vez que se agrega una línea a un pedido
+CREATE FUNCTION fn_trg_descontar_stock()
+RETURNS TRIGGER
+LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE productos
+    SET stock = stock - NEW.cantidad
+    WHERE id_producto = NEW.id_producto;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_descontar_stock
+AFTER INSERT ON detalle_pedido
+FOR EACH ROW EXECUTE FUNCTION fn_trg_descontar_stock();
+
+-- Viene APAGADO: sp_registrar_pedido ya descuenta el inventario y, con los
+-- dos activos, cada venta lo restaría dos veces. Para encenderlo:
+--   ALTER TABLE detalle_pedido ENABLE TRIGGER trg_descontar_stock;
+ALTER TABLE detalle_pedido DISABLE TRIGGER trg_descontar_stock;
+
+-- Auditoría genérica: sirve para cualquier tabla
+CREATE FUNCTION fn_trg_auditoria()
+RETURNS TRIGGER
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        INSERT INTO auditoria (tabla, operacion, datos_despues)
+        VALUES (TG_TABLE_NAME, TG_OP, to_jsonb(NEW));
+    ELSIF TG_OP = 'UPDATE' THEN
+        INSERT INTO auditoria (tabla, operacion, datos_antes, datos_despues)
+        VALUES (TG_TABLE_NAME, TG_OP, to_jsonb(OLD), to_jsonb(NEW));
+    ELSE
+        INSERT INTO auditoria (tabla, operacion, datos_antes)
+        VALUES (TG_TABLE_NAME, TG_OP, to_jsonb(OLD));
+    END IF;
+    RETURN NULL;  -- en un AFTER, el valor devuelto no se usa
+END;
+$$;
+
+CREATE TRIGGER trg_auditoria_clientes
+AFTER INSERT OR UPDATE OR DELETE ON clientes
+FOR EACH ROW EXECUTE FUNCTION fn_trg_auditoria();

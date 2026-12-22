@@ -18,7 +18,7 @@
         // Confeti de notas adhesivas
         colores: ['#fef08a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe', '#7c3aed']
     });
-    const { MOVIMIENTO, $, $$, I, mezclar, descubrir, completarMision, retro, registrar } = ova;
+    const { MOVIMIENTO, $, $$, I, mezclar, descubrir, completarMision, retro, registrar, estado } = ova;
     gsap.registerPlugin(MotionPathPlugin);
 
     /* =====================================================
@@ -29,7 +29,7 @@
           detalle: 'Describe una necesidad frecuente desde la experiencia del usuario, no desde la solución que el equipo imagina.',
           senal: 'Frases repetidas en entrevistas, frecuencia del dolor y contexto donde aparece.',
           pregunta: '¿El problema es suficientemente urgente para que alguien cambie su forma actual de resolverlo?' },
-        { id: 'segmento', icono: 'users', titulo: 'Segmento', corto: 'Usuario inicial', ejemplo: 'Estudiantes de 1.er semestre del técnico',
+        { id: 'segmento', icono: 'users', titulo: 'Segmento', corto: 'Usuario inicial', ejemplo: 'Estudiantes de 1.er semestre del técnico, en Montería',
           detalle: 'Aclara quién usa, quién decide y quién recibe valor. Un público demasiado amplio vuelve débil la validación.',
           senal: 'Perfil de usuario prioritario, canal donde participa y situación concreta de uso.',
           pregunta: '¿Con quién se debe probar primero para obtener evidencia útil?' },
@@ -63,6 +63,71 @@
           pregunta: '¿Qué hace defendible esta propuesta en su contexto?' }
     ];
     const NOTA_COLOR = { problema: 'n1', solucion: 'n2', metricas: 'n3', propuesta: 'n4', ventaja: 'n5', canales: 'n6', segmento: 'n7', costos: 'n8', ingresos: 'n9' };
+
+    /* =====================================================
+       COMPROBACIÓN DE LOS DESCUBRIMIENTOS: al terminar de explorar
+       aparece una pregunta en la misma lámina y el XP llega al
+       responderla bien. ops: [texto, explicación] (la primera es la
+       correcta; se mezclan) · filas: [caso, categoría, por qué, pista]
+       ===================================================== */
+    const COMPRUEBA = {
+        ciclo: { aviso: 'Da una vuelta con el caso. Al final hay una pregunta que da el XP.',
+            q: 'Ya tienes los datos: 9 registros de 120 visitas y la misma duda repetida. ¿Qué hace el equipo en «Aprender»?',
+            ops: [['Decide explicar mejor el beneficio y planea otra prueba.', '¡Bien! Aprender termina en una decisión basada en los datos.'],
+                ['Cuenta las visitas y los correos recibidos.', 'Eso es «Medir»: reunir los datos. Falta decidir qué hacer con ellos.'],
+                ['Publica una página que explica la idea y pide un correo.', 'Eso es «Construir»: la versión mínima ya está publicada.']] },
+        canvas: { aviso: 'Revisa los nueve bloques. Al final hay una pregunta que da el XP.',
+            q: 'El equipo anota: «cuántos estudiantes vuelven a practicar al día siguiente». ¿En qué bloque va esa nota?',
+            ops: [['Métricas clave', '¡Bien! Es un dato que ayuda a decidir si la ruta sirve.'],
+                ['Propuesta de valor', 'La propuesta dice qué beneficio recibe el estudiante. Esta nota mide una conducta.'],
+                ['Problema', 'El problema es no saber qué practicar. Esta nota muestra si la solución funciona.']] },
+        experimentos: { aviso: 'Abre las cuatro tarjetas. Al final relacionas cada duda con su experimento y ganas el XP.',
+            q: '¿Qué experimento resuelve cada duda del equipo?',
+            cats: [['e', 'Entrevista'], ['p', 'Página'], ['c', 'Prototipo'], ['m', 'Concierge']],
+            filas: [
+                ['¿Cada cuánto les pasa el problema?', 'e', '¡Bien! La entrevista muestra frecuencia y contexto.', 'Necesitas que la persona te cuente su experiencia.'],
+                ['¿Entienden la propuesta y dejan su correo?', 'p', '¡Bien! La página de aterrizaje mide comprensión e interés.', 'Busca el experimento que cuenta clics y registros.'],
+                ['¿Terminan la tarea sin perderse?', 'c', '¡Bien! El prototipo clicable prueba el flujo.', 'Hay que ver a la persona usar las pantallas.'],
+                ['¿Les sirve la ruta si la armamos a mano?', 'm', '¡Bien! La prueba concierge valida el valor antes de automatizar.', 'El equipo presta el servicio manualmente. ¿Cuál es?']],
+            fin: 'Relacionaste las cuatro dudas.' }
+    };
+    function pintarComprueba() {
+        $$('[data-comprueba]').forEach(c => {
+            const id = c.dataset.comprueba, p = COMPRUEBA[id];
+            const cuerpo = p.filas
+                ? p.filas.map((f, i) => `<div class="fila-comp" data-comp-fila="${i}"><span>${f[0]}</span><div>${p.cats.map(([v, n]) => `<button type="button" class="pregunta-op" data-comp-cat="${id}|${v}">${n}</button>`).join('')}</div></div>`).join('')
+                : `<div class="ops-comp">${mezclar(p.ops.map((o, i) => ({ t: o[0], i }))).map(o => `<button type="button" class="pregunta-op" data-comp-op="${id}|${o.i}">${o.t}</button>`).join('')}</div>`;
+            c.innerHTML = `<p class="nota-mini" data-comprueba-aviso aria-live="polite">${I('search')} ${p.aviso}</p><div class="pregunta-mision" hidden><h3>${p.q}</h3>${cuerpo}<p class="explica" aria-live="polite"></p></div>`;
+        });
+    }
+    function comprobar(id) {
+        const c = $(`[data-comprueba="${id}"]`), caja = $('.pregunta-mision', c);
+        if (!caja.hidden) return;
+        caja.hidden = false;
+        c.closest('section').classList.add('con-comprueba');
+        $('[data-comprueba-aviso]', c).textContent = 'Ya exploraste esta lámina. Resuelve la comprobación para ganar el XP.';
+        gsap.fromTo(caja, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .35 });
+        if (document.body.classList.contains('modo-movil')) caja.scrollIntoView({ behavior: MOVIMIENTO ? 'smooth' : 'auto', block: 'nearest' });
+    }
+    function responderComprueba(b) {
+        const [id, i] = b.dataset.compOp.split('|'), caja = b.closest('.pregunta-mision'), ok = i === '0';
+        $$('.pregunta-op', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.explica', caja).textContent = COMPRUEBA[id].ops[+i][1];
+        if (ok) { caja.classList.add('resuelta'); $$('.pregunta-op', caja).forEach(x => { x.disabled = true; }); descubrir(id, b); }
+        else gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+    }
+    function clasificarFila(b) {
+        const [id, v] = b.dataset.compCat.split('|'), fila = b.closest('[data-comp-fila]'), caja = b.closest('.pregunta-mision');
+        const filas = COMPRUEBA[id].filas, f = filas[+fila.dataset.compFila], ok = v === f[1];
+        $$('button', fila).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        if (ok) { fila.classList.add('bien'); $$('button', fila).forEach(x => { x.disabled = true; }); }
+        else gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+        const bien = $$('.bien', caja).length;
+        $('.explica', caja).textContent = ok ? `${f[2]} ${bien === filas.length ? COMPRUEBA[id].fin : `(${bien} de ${filas.length})`}` : f[3];
+        if (bien === filas.length) { caja.classList.add('resuelta'); descubrir(id, b); }
+    }
 
     /* =====================================================
        ANIMACIONES POR DIAPOSITIVA
@@ -101,7 +166,7 @@
     }
     function darVuelta(boton) {
         boton.disabled = true;
-        const tl = gsap.timeline({ onComplete: () => { boton.disabled = false; boton.innerHTML = `${I('rotate-ccw')} Dar otra vuelta`; descubrir('ciclo', boton); } });
+        const tl = gsap.timeline({ onComplete: () => { boton.disabled = false; boton.innerHTML = `${I('rotate-ccw')} Dar otra vuelta`; comprobar('ciclo'); } });
         tl.add(() => mostrarEtapa(0, CASO_VUELTA[0]))
           .to({}, { duration: 2.2 })
           .add(moverFicha(1 / 3, 1.1))
@@ -134,16 +199,16 @@
         gsap.fromTo('.ficha-bloque', { x: 16, opacity: .4 }, { x: 0, opacity: 1, duration: .35 });
         // En celular la ficha queda debajo del lienzo: se trae a la vista
         if (document.body.classList.contains('modo-movil')) $('.ficha-bloque').scrollIntoView({ behavior: MOVIMIENTO ? 'smooth' : 'auto', block: 'nearest' });
-        if (vistos.size === 9) descubrir('canvas', boton);
+        if (vistos.size === 9) comprobar('canvas');
     }
 
     /* ---------- 3.3 Tarjeta de experimento ---------- */
     const TARJETA = {
         segmento: { titulo: 'Segmento', ops: [{ t: 'estudiantes de 1.er semestre del técnico', ok: true }, { t: 'todo el mundo', ok: false, por: 'un público tan amplio vuelve débil la validación' }] },
-        conducta: { titulo: 'Comportamiento', ops: [{ t: 'completarán un reto diario durante una semana', ok: true }, { t: 'dirán que la idea les gusta', ok: false, por: 'una opinión no es una conducta observable' }] },
+        conducta: { titulo: 'Comportamiento', ops: [{ t: 'completarán al menos 3 retos en una semana', ok: true }, { t: 'dirán que la idea les gusta', ok: false, por: 'una opinión no es una conducta observable' }] },
         necesidad: { titulo: 'Necesidad', ops: [{ t: 'no saben qué practicar después de clase', ok: true }, { t: 'la app tendrá muchos colores', ok: false, por: 'eso es una función, no una necesidad del usuario' }] },
         metrica: { titulo: 'Métrica', ops: [{ t: 'al menos el 40 % completa 3 retos', ok: true }, { t: 'llegan muchas visitas a la página', ok: false, por: 'es una métrica de vanidad: no cambia ninguna decisión' }] },
-        muestra: { titulo: 'Muestra o tiempo', ops: [{ t: 'un grupo de 30 estudiantes en 2 semanas', ok: true }, { t: 'algún momento', ok: false, por: 'sin muestra ni plazo no se sabe cuándo decidir' }] }
+        muestra: { titulo: 'Muestra o tiempo', ops: [{ t: 'un grupo de 30 estudiantes en una semana', ok: true }, { t: 'algún momento', ok: false, por: 'sin muestra ni plazo no se sabe cuándo decidir' }] }
     };
     const eleccion = {};
     function pintarOpcionesTarjeta() {
@@ -191,7 +256,7 @@
         boton.classList.add('abierta'); boton.setAttribute('aria-expanded', 'true');
         gsap.fromTo($$('.exp-dato', boton), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .35, stagger: .1 });
         expVistos.add(boton.dataset.exp);
-        if (expVistos.size === 4) descubrir('experimentos', boton);
+        if (expVistos.size === 4) comprobar('experimentos');
     }
 
     /* =====================================================
@@ -199,16 +264,16 @@
        ===================================================== */
     const MISIONES = {
         m1: { insignia: 'hipotesis', fin: '¡Bien! La evidencia cambia el supuesto, y la hipótesis se escribe para poder validarla.', preguntas: [
-            { q: 'Un equipo asume que faltan materiales, pero las entrevistas muestran desorientación sobre qué practicar. ¿Qué debe ajustar?', ops: [['La hipótesis de valor: no más contenido, sino una ruta guiada.', 'Correcto: la evidencia cambia el supuesto principal.'], ['El color de la página de aterrizaje.', 'No responde al hallazgo.'], ['Ocultar las entrevistas.', 'La evidencia negativa es útil.']] },
-            { q: 'Una hipótesis crítica debe incluir:', ops: [['Segmento, comportamiento, métrica y criterio.', 'Correcto: así se puede validar.'], ['Solo el nombre del proyecto.', 'No permite decidir.'], ['Promesas generales.', 'Debe ser verificable.']] }
+            { q: 'Un equipo asume que faltan materiales, pero las entrevistas muestran desorientación sobre qué practicar. ¿Qué debe ajustar?', ops: [['La hipótesis de valor: no más contenido, sino una ruta guiada.', 'Correcto: la evidencia cambia el supuesto principal.'], ['La cantidad de materiales: hay que publicar más.', 'Las entrevistas no piden más contenido, sino saber qué practicar.'], ['Nada: se entrevista a otras personas hasta confirmar la idea.', 'Buscar solo confirmación desperdicia evidencia útil.']] },
+            { q: 'Una hipótesis crítica debe incluir:', ops: [['Segmento, comportamiento, métrica y criterio.', 'Correcto: así se puede validar.'], ['La lista de funciones del producto.', 'Las funciones no dicen qué conducta se espera ni cómo medirla.'], ['Promesas generales.', 'Debe ser verificable.']] }
         ] },
         m2: { insignia: 'experimentador', fin: '¡Experimento bien diseñado! MVP pequeño y criterio de éxito definido antes de probar.', preguntas: [
             { q: 'Para validar la comprensión de una propuesta, conviene iniciar con:', ops: [['Página de aterrizaje o demo breve con tarea observable.', 'Correcto: permite aprender sin construir todo.'], ['Backend completo con roles avanzados.', 'Demasiado alcance antes de validar.'], ['Solo una reunión interna.', 'Se necesita evidencia con usuarios.']] },
-            { q: 'El criterio de éxito se define:', ops: [['Antes de aplicar la prueba.', 'Correcto: evita interpretar cualquier resultado como éxito.'], ['Después de ver resultados.', 'Eso sesga la validación.'], ['Nunca.', 'Sin criterio no hay decisión clara.']] }
+            { q: 'El criterio de éxito se define:', ops: [['Antes de aplicar la prueba.', 'Correcto: evita interpretar cualquier resultado como éxito.'], ['Después de ver resultados.', 'Eso sesga la validación.'], ['Durante la prueba, según las primeras respuestas.', 'Mover la meta a mitad del camino también sesga la decisión.']] }
         ] },
         m3: { insignia: 'analista', fin: '¡Decides con datos! Un buen informe deja trazabilidad de la hipótesis a la decisión.', preguntas: [
-            { q: 'La página de aterrizaje recibe visitas, pero pocos registros. ¿Qué decisión razonable aparece?', ops: [['Revisar propuesta de valor, canal o segmento antes de pivotar.', 'Correcto: conviene interpretar mejor la evidencia.'], ['Declarar éxito total.', 'Los datos muestran dudas.'], ['Inventar registros.', 'La evidencia debe ser real.']] },
-            { q: 'El informe final debe incluir:', ops: [['Hipótesis, método, resultados, limitaciones y decisión.', 'Correcto: eso permite trazabilidad.'], ['Solo capturas bonitas.', 'Falta análisis.'], ['Solo opiniones del equipo.', 'Se necesita evidencia.']] }
+            { q: 'La página de aterrizaje recibe visitas, pero pocos registros. ¿Qué decisión razonable aparece?', ops: [['Revisar propuesta de valor, canal o segmento antes de pivotar.', 'Correcto: conviene interpretar mejor la evidencia.'], ['Declarar éxito total.', 'Los datos muestran dudas.'], ['Pagar más publicidad sin cambiar nada.', 'Traería más visitas con el mismo problema: pocas se registrarían.']] },
+            { q: 'El informe final debe incluir:', ops: [['Hipótesis, método, resultados, limitaciones y decisión.', 'Correcto: eso permite trazabilidad.'], ['Solo capturas de la página y del formulario.', 'Muestran lo que construiste, no lo que aprendiste.'], ['Solo opiniones del equipo.', 'Se necesita evidencia.']] }
         ] }
     };
     function pintarMisiones() {
@@ -240,19 +305,55 @@
         let guardado = {};
         try { guardado = JSON.parse(localStorage.getItem(CLAVE_CANVAS)) || {}; } catch { /* sin almacenamiento */ }
         $('[data-lienzo-propio]').innerHTML = BLOQUES.map(b => `<label class="bloque b-${b.id}"><span class="bloque-titulo">${I(b.icono)} ${b.titulo}</span>
-            <textarea data-propio="${b.id}" placeholder="${b.corto}…" aria-label="${b.titulo}">${(guardado[b.id] || '').replace(/</g, '&lt;')}</textarea></label>`).join('');
+            <textarea data-propio="${b.id}" placeholder="${b.corto}…" aria-label="${b.titulo}" aria-describedby="corta-${b.id}">${(guardado[b.id] || '').replace(/</g, '&lt;')}</textarea><small class="nota-corta" id="corta-${b.id}" data-corta="${b.id}" hidden>Amplía un poco esta nota</small></label>`).join('');
         contarPropio(false);
     }
+    let riesgoResuelto = false;
     function contarPropio(premiar) {
         const datos = {};
-        $$('[data-propio]').forEach(t => { datos[t.dataset.propio] = t.value; });
+        $$('[data-propio]').forEach(t => {
+            datos[t.dataset.propio] = t.value;
+            const n = t.value.trim().length;
+            $(`[data-corta="${t.dataset.propio}"]`).hidden = n === 0 || n >= 10;
+        });
         try { localStorage.setItem(CLAVE_CANVAS, JSON.stringify(datos)); } catch { /* sin almacenamiento */ }
         const llenos = Object.values(datos).filter(v => v.trim().length >= 10).length;
         $('[data-propio-conteo]').textContent = `${llenos}/9 bloques con nota${llenos >= 7 ? ' · ¡listo!' : ' · meta: 7'}`;
-        if (premiar && llenos >= 7) {
-            const nueva = completarMision('m4', 'emprendedor', 40, $('[data-propio-conteo]'));
-            if (nueva) retro('m4', true, '¡Tu Lean Canvas está armado! Ahora marca cuál es el supuesto de mayor riesgo y diseña su tarjeta de experimento.');
+        if (premiar && llenos >= 7 && !estado.misiones.m4) {
+            if (riesgoResuelto) cerrarM4($('[data-propio-conteo]'));
+            else retro('m4', true, '¡Tu Lean Canvas está armado! Baja a la lámina siguiente y encuentra el supuesto de mayor riesgo para ganar los 40 XP.');
         }
+        return llenos;
+    }
+    function cerrarM4(origen) {
+        completarMision('m4', 'emprendedor', 40, origen);
+        retro('m4', true, '¡Misión cumplida! Ya sabes qué supuesto se prueba primero. Haz lo mismo con tu propio lienzo.');
+        $('[data-retro-riesgo]').textContent = '¡Misión cumplida! Ahora busca el supuesto de mayor riesgo de tu propio lienzo.';
+    }
+
+    /* Misión 4, segunda parte: el supuesto de mayor riesgo (la primera es la correcta) */
+    const RIESGO = [
+        ['Los estudiantes no saben qué practicar después de clase.', '¡Bien! Si esto es falso, nadie necesita la ruta y lo demás deja de importar. Por eso se prueba primero.'],
+        ['El hosting del primer año cabe en el presupuesto.', 'Es fácil de averiguar y tiene arreglo: se compara otro proveedor. Busca el supuesto que tumba toda la idea.'],
+        ['El grupo del curso sirve para dar a conocer la app.', 'Si falla, se cambia de canal y la idea sigue en pie. Busca el supuesto que tumba toda la idea.']
+    ];
+    function pintarRiesgo() {
+        $('[data-riesgo]').innerHTML = `<h3>¿Cuál de estos supuestos de RutaCode es el de mayor riesgo?</h3>
+            ${mezclar(RIESGO.map((o, i) => ({ t: o[0], i }))).map(o => `<button type="button" class="pregunta-op" data-riesgo-op="${o.i}">${o.t}</button>`).join('')}<p class="explica" aria-live="polite"></p>`;
+    }
+    function elegirRiesgo(b) {
+        const caja = $('[data-riesgo]'), i = +b.dataset.riesgoOp, ok = i === 0;
+        $$('.pregunta-op', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.explica', caja).textContent = RIESGO[i][1];
+        if (!ok) { gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); return; }
+        riesgoResuelto = true;
+        caja.classList.add('resuelta'); $$('.pregunta-op', caja).forEach(x => { x.disabled = true; });
+        const llenos = contarPropio(false), r = $('[data-retro-riesgo]');
+        r.className = 'retro ok';
+        if (estado.misiones.m4) r.textContent = '¡Correcto! Ya habías completado esta misión.';
+        else if (llenos >= 7) cerrarM4(b);
+        else r.textContent = `¡Correcto! Para ganar los 40 XP, vuelve a tu lienzo y completa 7 notas (llevas ${llenos}).`;
     }
     function copiarCanvas(boton) {
         const texto = BLOQUES.map(b => `${b.titulo}: ${($(`[data-propio="${b.id}"]`).value || '—').trim()}`).join('\n');
@@ -271,10 +372,10 @@
        En el OVA original la correcta siempre era la primera: el motor las mezcla.
        ===================================================== */
     const QUIZ = [
-        { pregunta: 'Lean Startup busca principalmente:', opciones: ['Reducir incertidumbre con experimentos y aprendizaje', 'Construir todo desde el inicio', 'Evitar escuchar a los usuarios', 'Diseñar logotipos'], correcta: 0, bien: 'Correcto: construir, medir y aprender orienta decisiones.', mal: 'Lean Startup reduce riesgo aprendiendo antes de invertir demasiado.', objetivo: 'o1' },
-        { pregunta: 'Una hipótesis crítica es:', opciones: ['Un supuesto que, si es falso, compromete la solución', 'Una tarea de diseño visual', 'Un resultado inventado', 'Una lista de deseos'], correcta: 0, bien: 'Correcto: por eso se valida primero.', mal: 'Una hipótesis crítica controla un riesgo central del proyecto.', objetivo: 'o2' },
-        { pregunta: 'Un Lean Canvas sólido debe mostrar:', opciones: ['Coherencia entre problema, segmento, valor, solución, canales, ingresos, costos, métricas y ventaja', 'Respuestas aisladas sin relación', 'Solo costos', 'Solo colores'], correcta: 0, bien: 'Correcto: el Lean Canvas es un mapa de coherencia.', mal: 'El Lean Canvas no se llena por cumplir; debe orientar decisiones.', objetivo: 'o3' },
-        { pregunta: 'Una métrica accionable es:', opciones: ['Tiempo para completar una tarea o registros voluntarios', 'Número total de visitas sin contexto', 'Cantidad de colores usados', 'Opinión del equipo únicamente'], correcta: 0, bien: 'Correcto: permite decidir qué mejorar.', mal: 'Evita métricas de vanidad que no orientan decisiones.', objetivo: 'o4' },
+        { pregunta: 'Lean Startup busca principalmente:', opciones: ['Reducir incertidumbre con experimentos y aprendizaje', 'Construir todo desde el inicio', 'Conseguir inversionistas antes de probar', 'Lanzar rápido todas las funciones'], correcta: 0, bien: 'Correcto: construir, medir y aprender orienta decisiones.', mal: 'Lean Startup reduce riesgo aprendiendo antes de invertir demasiado.', objetivo: 'o1' },
+        { pregunta: 'Una hipótesis crítica es:', opciones: ['Un supuesto que, si es falso, compromete la solución', 'La función que más le gusta al equipo', 'Un dato que ya se comprobó con usuarios', 'La meta de ventas del primer año'], correcta: 0, bien: 'Correcto: por eso se valida primero.', mal: 'Una hipótesis crítica controla un riesgo central del proyecto.', objetivo: 'o2' },
+        { pregunta: 'Un Lean Canvas sólido debe mostrar:', opciones: ['Coherencia entre problema, segmento, valor, solución, canales, ingresos, costos, métricas y ventaja', 'Respuestas aisladas sin relación', 'Solo los costos y los ingresos del proyecto', 'La lista de funciones técnicas de la aplicación'], correcta: 0, bien: 'Correcto: el Lean Canvas es un mapa de coherencia.', mal: 'El Lean Canvas no se llena por cumplir; debe orientar decisiones.', objetivo: 'o3' },
+        { pregunta: 'Una métrica accionable es:', opciones: ['Tiempo para completar una tarea o registros voluntarios', 'Número total de visitas sin contexto', 'Número de seguidores en redes sociales', 'Opinión del equipo únicamente'], correcta: 0, bien: 'Correcto: permite decidir qué mejorar.', mal: 'Evita métricas de vanidad que no orientan decisiones.', objetivo: 'o4' },
         { pregunta: 'Una validación ética debe:', opciones: ['Solicitar solo datos necesarios e informar la finalidad', 'Recolectar datos por si acaso', 'Presionar respuestas favorables', 'Ocultar resultados negativos'], correcta: 0, bien: 'Correcto: aprendizaje y cuidado van juntos.', mal: 'Validar con usuarios exige transparencia, consentimiento y datos mínimos.', objetivo: 'o4' },
         { pregunta: 'La página de aterrizaje recibe visitas, pero casi nadie se registra y la claridad de la propuesta es baja. ¿Qué decisión tiene más sentido?', opciones: ['Ajustar la propuesta o reformular la hipótesis antes de ampliar la prueba', 'Mantener todo igual y ampliar la prueba', 'Declarar que la idea fue un éxito', 'Borrar los datos que no gustaron'], correcta: 0, bien: 'Correcto: la evidencia pide ajustar antes de invertir más.', mal: 'Repasa el simulador: con señal débil se reformula la hipótesis o se ajusta la propuesta.', objetivo: 'o5' }
     ];
@@ -288,6 +389,9 @@
         if (b.dataset.exp !== undefined) return abrirExperimento(b);
         if (b.dataset.tarjeta) return elegirTarjeta(b);
         if (b.dataset.opMision !== undefined) return responderMision(b);
+        if (b.dataset.compOp) return responderComprueba(b);
+        if (b.dataset.compCat) return clasificarFila(b);
+        if (b.dataset.riesgoOp !== undefined) return elegirRiesgo(b);
     }
     document.addEventListener('input', e => {
         if (e.target.dataset.sim) simular();
@@ -302,7 +406,7 @@
         acciones: { vuelta: darVuelta, 'copiar-canvas': copiarCanvas, imprimir: imprimirCanvas },
         alClic,
         alEntrar: () => { const bv = $('[data-accion="vuelta"]'); if (bv) bv.disabled = false; },
-        alIniciar: () => { pintarLienzo(); pintarOpcionesTarjeta(); pintarMisiones(); pintarLienzoPropio(); simular(); },
+        alIniciar: () => { pintarLienzo(); pintarOpcionesTarjeta(); pintarMisiones(); pintarLienzoPropio(); pintarRiesgo(); pintarComprueba(); simular(); },
         quiz: {
             preguntas: QUIZ,
             mezclarOpciones: true,

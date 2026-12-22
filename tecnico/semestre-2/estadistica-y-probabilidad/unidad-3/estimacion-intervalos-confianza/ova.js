@@ -220,10 +220,10 @@ watch(['size14','sd'],compute);el('cl').onchange=compute;
 ask(14,['Duplicar n','Cuadruplicar n'],1,'√(4n) = 2√n. Prueba pasar de 25 a 100.','El tamaño aparece dentro de una raíz.');
 stage(15,box('compare'),range('a','Media A (s)',34,32,25)+range('b','Media B (s)',34,28,25)+range('me','Margen común (s)',4,2,1)+'¿El contacto entre intervalos demuestra igualdad de medias poblacionales?'+buttons(15));
 watch(['a','b','me'],()=>{
- const a=val('a'),b=val('b'),e=val('me');
- put('compare',ruler([ [a/10,e/10,'A'],[b/10,e/10,'B'] ])+'A '+interval(a/10,e/10)+' · B '+interval(b/10,e/10)+'<p>A − B = '+fmt((a-b)/10)+' s · '+(Math.abs(a-b)>2*e?'Separados':Math.abs(a-b)===2*e?'Se tocan':'Se superponen')+'</p>')
+ const a=val('a'),b=val('b'),e=val('me'),ed=Math.SQRT2*e/10;
+ put('compare',ruler([ [a/10,e/10,'A'],[b/10,e/10,'B'] ])+'A '+interval(a/10,e/10)+' · B '+interval(b/10,e/10)+'<p>A − B = '+fmt((a-b)/10)+' s · '+(Math.abs(a-b)>2*e?'Separados':Math.abs(a-b)===2*e?'Se tocan':'Se superponen')+'</p><p><b>Intervalo de la diferencia</b> · Con muestras independientes y el mismo nivel de confianza, E ≈ √('+fmt(e/10)+'² + '+fmt(e/10)+'²) ≈ '+fmt(ed)+' s. A − B queda en '+interval((a-b)/10,ed)+' y '+(Math.abs(a-b)/10>ed?'no incluye 0.':'incluye 0.')+'</p>')
 });
-ask(15,['Sí','No'],1,'Para una conclusión formal se necesita estudiar la diferencia con su propia incertidumbre y conocer el diseño muestral.','Son dos intervalos individuales. ¿Se calculó el de la diferencia?');
+ask(15,['Sí','No'],1,'La diferencia tiene su propio margen. Con A = 3,2, B = 2,8 y E = 0,2 los intervalos se tocan, pero el de la diferencia, [0,12 ; 0,68] s, no incluye 0. También hay que conocer cómo se tomaron las muestras.','Mira el intervalo de la diferencia bajo la gráfica. ¿Incluye 0 con los valores iniciales?');
 stage(16,box('devices'),box('sort')+'<p>¿Cuál tiene menor media observada? ¿Qué revisarías antes de recomendar un equipo?</p>'+buttons(16));
 let devices=[ [2.7,.15,'Celular'],[3,.2,'Computador'],[2.9,.18,'Tableta'] ];
 function device(){put('devices',ruler(devices,2.4,3.4)+devices.map(([x,e,t])=>t+' ≈ '+interval(x,e)).join('<br>'))}

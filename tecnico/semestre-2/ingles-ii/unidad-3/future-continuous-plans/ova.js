@@ -40,6 +40,35 @@
     const animar = (sel, desde, hasta) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el && el.offsetParent) registrar(gsap.fromTo(sel, desde, hasta)); };
 
     /* =====================================================
+       COMPROBACIÓN CORTA: aparece al terminar de explorar y el
+       descubrimiento llega cuando el estudiante responde bien
+       ===================================================== */
+    const CHEQUEOS = {
+        modos: { p: 'At 3 p.m. tomorrow, we ___ the app. (en plena prueba)', ops: ['will testing', 'will be testing', 'are going to testing'], r: 1,
+            si: 'will be + testing: la acción estará en progreso a las 3 p. m.', no: 'La acción en progreso necesita tres piezas: will + be + verbo-ing.' },
+        tiempos: { p: '___ 2030, many schools will use AI tools. (para el año 2030)', ops: ['Next', 'By', 'Soon'], r: 1,
+            si: 'By 2030 = para el año 2030.', no: 'Next va con week o semester; soon va sin fecha. ¿Cuál se usa con un año?' },
+        ejemplos: { p: 'Según el roadmap, ¿qué estará haciendo el equipo mañana?', ops: ['Lanzando una plataforma', 'Estudiando ciberseguridad', 'Probando la actualización'], r: 2,
+            si: 'Tomorrow, we will be testing the new software update.', no: 'Escucha otra vez la viñeta «Tomorrow».' }
+    };
+    function abrirChequeo(id) {
+        const caja = $(`[data-chequeo="${id}"]`), c = CHEQUEOS[id];
+        if (caja.firstChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.p}</span><div>${
+            c.ops.map((o, i) => `<button type="button" data-chequeo-op="${i}">${o}</button>`).join('')}</div><p class="explica">${I('circle-help')} Responde para sumar el descubrimiento.</p></div>`;
+    }
+    function responderChequeo(boton) {
+        const id = boton.closest('[data-chequeo]').dataset.chequeo, c = CHEQUEOS[id], fila = boton.closest('.fila-ej');
+        if (fila.classList.contains('bien')) return;
+        const ok = +boton.dataset.chequeoOp === c.r;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        $('.explica', fila).innerHTML = ok ? `${I('check')} ${c.si}` : `${I('lightbulb')} ${c.no}`;
+        if (ok) descubrir(id, boton);
+    }
+
+    /* =====================================================
        3.1 NOW OBSERVE: tocar la expresión de futuro
        (entre llaves, la expresión que cuenta)
        ===================================================== */
@@ -105,7 +134,7 @@
         pintarModo(true);
         voz.hablar(MODOS[modo.m].t.join(' '), null);
         modo.vistos.add(modo.m);
-        if (modo.vistos.size === 3) descubrir('modos', boton);
+        if (modo.vistos.size === 3) abrirChequeo('modos');
     }
 
     /* =====================================================
@@ -137,7 +166,7 @@
         tiempo.i = +boton.dataset.tiempo; tiempo.vistos.add(tiempo.i);
         pintarTiempos();
         voz.hablar(TIEMPOS[tiempo.i].f, null);
-        if (tiempo.vistos.size >= 5) descubrir('tiempos', $('[data-tiempo-ejemplo]'));
+        if (tiempo.vistos.size >= 5) abrirChequeo('tiempos');
     }
 
     /* =====================================================
@@ -149,7 +178,7 @@
         { t: 'The team be testing the app tomorrow.', r: 1, exp: 'Falta will: will be testing.' },
         { t: 'The team will be test the app tomorrow.', r: 1, exp: 'Después de will be va el verbo con -ing: testing.' },
         { t: 'We are going to redesign the website.', r: 0, exp: 'Correcta: are going to + verbo base.' },
-        { t: 'The company are going to launch a new app.', r: 1, exp: '«The company» es singular: is going to.' }
+        { t: 'The company are going to launch a new app.', r: 1, exp: 'En este curso «The company» va en singular (inglés estadounidense): is going to.' }
     ];
     function pintarErrores() {
         $('[data-errores]').innerHTML = ERRORES.map((d, i) => `<div class="fila-ej" data-fila-err="${i}"><span>${d.t}</span><div>
@@ -174,7 +203,7 @@
        3.5 ROADMAP: escuchar las cuatro viñetas
        ===================================================== */
     const oidos = new Set();
-    function oirEjemplo(boton) { oidos.add(boton.dataset.ejemplo); if (oidos.size === 4) descubrir('ejemplos', boton); }
+    function oirEjemplo(boton) { oidos.add(boton.dataset.ejemplo); if (oidos.size === 4) abrirChequeo('ejemplos'); }
 
     /* =====================================================
        MISIÓN 3: una oración en futuro por área (Exercise 3 de la guía)
@@ -184,13 +213,25 @@
         { n: 'Web development', ico: 'code-xml' }, { n: 'Mobile applications', ico: 'smartphone' }
     ];
     const claveAreas = 'ova-future-continuous-plans-m3';
-    const FUTURO = /\b(will|won't|'ll) [a-z]+|\b(am|is|are|'m|'s|'re) going to [a-z]+/;
+    const FUTURO = /(?:\b(?:will|won't)|'ll) [a-z]+|\bgoing to [a-z]+/;
+    const ADV = '(?: (?:not|also|now|always|still|never|soon|probably|really|definitely|certainly|surely))*';
+    // Lo que va después de will o going to: verbos base que terminan en -ing o -ed no son un error
+    const TRAS_FUTURO = `((?:\\b(?:will|won't)|'ll|\\bgoing to)${ADV}) `;
+    const CON_ING = new RegExp(TRAS_FUTURO + '(?!(?:bring|sing|ring|string|spring|swing|during|something|nothing|everything|anything)\\b)[a-z]{2,}ing\\b');
+    const CON_ED = new RegExp(TRAS_FUTURO + '(?!(?:need|feed|speed|embed|exceed|proceed|succeed|shed|indeed)\\b)[a-z]{2,}ed\\b');
+    const CON_S = new RegExp(TRAS_FUTURO + '(?:is|are|has|uses|changes|helps|improves|creates|grows|protects|transforms|makes|becomes|gives|needs|works|develops|replaces|brings|continues)\\b');
     function errorFuturo(v) {
-        if (/\b(will|'ll) (?!be\b)[a-z]{2,}ing\b/.test(v) && !/\b(will|'ll) (bring|sing|ring)\b/.test(v)) return 'Después de will, para la acción en progreso, va be: will be + verbo-ing.';
-        if (/\bwill be (use|work|test|create|develop|improve|learn|study|make|build|change|transform|grow|launch|protect)\b/.test(v)) return 'Después de will be va el verbo con -ing (will be using, will be working…).';
-        if (/\bgoing to [a-z]{2,}ing\b/.test(v)) return 'Después de going to va el verbo base: going to use, no going to using.';
+        const ing = v.match(CON_ING);
+        if (ing && !/^going/.test(ing[1])) return 'Después de will, para la acción en progreso, va be: will be + verbo-ing.';
+        if (!/\bthere will be\b/.test(v) && /\bwill be (use|work|test|create|develop|improve|learn|study|make|build|change|transform|grow|launch|protect)\b/.test(v)) return 'Después de will be va el verbo con -ing (will be using, will be working…).';
+        if (ing) return 'Después de going to va el verbo base: going to use, no going to using.';
         if (/\bwill (to|going)\b/.test(v)) return 'Después de will va el verbo base, sin «to».';
-        if (/\b(?<!(am|is|are|'m|'s|'re) )going to\b/.test(v) && !/\b(was|were)\b/.test(v)) return 'Falta am / is / are antes de going to.';
+        if (CON_ED.test(v) || CON_S.test(v)) return 'Después de will y de going to va el verbo base: will change, no will changes ni will changed.';
+        // Basta con que haya una forma de be antes de «going to»: is also going to, isn't going to, Is AI going to…?
+        const antes = v.split(/\bgoing to\b/);
+        if (antes.length > 1 && !/\b(am|is|are|was|were|be|isn't|aren't|wasn't|weren't)\b|'(m|s|re)\b/.test(antes[0])) return 'Falta am / is / are antes de going to.';
+        if (/^(artificial intelligence|ai|cybersecurity|cloud computing|web development) (are|aren't)\b/.test(v)) return 'El sujeto es singular: usa is going to.';
+        if (/^mobile (applications|apps) (is|isn't)\b/.test(v)) return '«Mobile applications» es plural: usa are going to.';
         return '';
     }
     function pintarAreas() {
@@ -209,7 +250,7 @@
             const palabras = (v.match(/[a-z']+/g) || []).length;
             let pista = '';
             if (!v) pista = 'Escribe una oración.';
-            else if (palabras < 5) pista = 'Escribe una oración completa sobre esta área.';
+            else if (palabras < 3) pista = 'Escribe una oración completa sobre esta área.';
             else pista = errorFuturo(v) || (FUTURO.test(v) ? '' : 'Usa una estructura de futuro: will, be going to o will be + -ing.');
             const ok = !pista;
             caja.classList.toggle('bien', ok); caja.classList.toggle('mal', !ok);
@@ -237,8 +278,8 @@
     const QUIZ = [
         { pregunta: '¿Cuál oración usa correctamente el future continuous?', opciones: ['The team will be testing the app tomorrow.', 'The team testing the app tomorrow.', 'The team will testing the app tomorrow.', 'The team be testing the app tomorrow.'], correcta: 0,
             bien: 'Correcto: will be + testing.', mal: 'El future continuous necesita las tres piezas: will + be + verbo-ing.', objetivo: 'o2' },
-        { pregunta: '¿Qué estructura expresa mejor un plan futuro?', opciones: ['is going to', 'was going', 'is working yesterday', 'has going'], correcta: 0,
-            bien: 'Correcto: be going to expresa intención o plan.', mal: 'Recuerda la lámina «Will, going to o will be + -ing».', objetivo: 'o1' },
+        { pregunta: '¿Qué estructura expresa mejor un plan futuro?', opciones: ['is going to', 'goes to', 'went to', 'is go to'], correcta: 0,
+            bien: 'Correcto: be going to expresa intención o plan.', mal: 'goes to es presente y went to es pasado. El plan lleva be + going to.', objetivo: 'o1' },
         { pregunta: 'Completa correctamente la oración: Next semester, students __________ new programming tools.', opciones: ['will be learning', 'learning', 'will learned', 'are learned'], correcta: 0,
             bien: 'Correcto: will be learning.', mal: 'Next semester pide futuro: will be + verbo-ing.', objetivo: 'o2' },
         { pregunta: '¿Cuál oración describe una intención o plan?', opciones: ['The server is on the table.', 'We are going to redesign the website.', 'The browser opens quickly.', 'The code is short.'], correcta: 1,
@@ -249,10 +290,10 @@
             bien: 'Correcto: will + verbo base.', mal: 'Después de will va el verbo base.', objetivo: 'o1' },
         { pregunta: 'La expresión «by 2030» se usa para:', opciones: ['hablar de una referencia temporal futura', 'hablar del pasado', 'describir una orden', 'comparar objetos'], correcta: 0,
             bien: 'Correcto: para el año 2030.', mal: 'Recuerda la línea de tiempo de la lámina «¿Cuándo?».', objetivo: 'o1' },
-        { pregunta: '¿Para qué sirve hablar de future plans en tecnología?', opciones: ['Para describir únicamente objetos físicos', 'Para comunicar proyectos, intenciones y acciones previstas', 'Para saludar a un compañero', 'Para contar elementos del salón'], correcta: 1,
-            bien: 'Correcto.', mal: 'Piensa en la lámina «¿Para qué sirve?».', objetivo: 'o3' },
-        { pregunta: 'Completa correctamente: The company __________ release a new digital platform soon.', opciones: ['is going to', 'going', 'are going to', 'will be release'], correcta: 0,
-            bien: 'Correcto: The company (singular) + is going to.', mal: '«The company» es singular y going to necesita is.', objetivo: 'o3' },
+        { pregunta: '¿Para qué sirve hablar de future plans en tecnología?', opciones: ['Para describir los equipos que ya existen', 'Para comunicar proyectos, intenciones y acciones previstas', 'Para reportar un error que ya se resolvió', 'Para dar instrucciones paso a paso'], correcta: 1,
+            bien: 'Correcto: los planes cuentan lo que el equipo hará o piensa hacer.', mal: 'Piensa en la lámina «¿Para qué sirve?».', objetivo: 'o3' },
+        { pregunta: 'Completa correctamente: The developer __________ release a new digital platform soon.', opciones: ['is going to', 'going', 'are going to', 'will be release'], correcta: 0,
+            bien: 'Correcto: The developer (singular) + is going to.', mal: '«The developer» es singular y going to necesita is.', objetivo: 'o3' },
         { pregunta: '¿Cuál opción expresa mejor una proyección tecnológica?', opciones: ['Developers will be creating smarter tools in the coming years.', 'Developers creating smarter tools yesterday.', 'Developers are created smarter tools.', 'Developers smarter tools next year.'], correcta: 0,
             bien: 'Correcto: will be creating + in the coming years.', mal: 'Busca la oración con will be + -ing y una referencia futura.', objetivo: 'o2' }
     ];
@@ -261,6 +302,7 @@
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.chequeoOp !== undefined) return responderChequeo(b);
         if (b.dataset.oir) { voz.hablar(b.dataset.oir, b); if (b.dataset.ejemplo !== undefined) oirEjemplo(b); return; }
         if (b.dataset.palabraDet) return tocarPalabra(b);
         if (b.dataset.modo) return elegirModo(b);

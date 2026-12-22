@@ -23,7 +23,43 @@
     const latido = el => el && gsap.fromTo(el, { scale: 1.12 }, { scale: 1, duration: .35, ease: 'back.out(2)' });
     const sacudir = el => el && gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
 
-    // Tarjetas que se voltean: ver todas las de un grupo es un descubrimiento
+    // Comprobación breve: explorar no da XP. Al terminar de explorar aparece en la misma lámina
+    // la pregunta PREGUNTAS[id]; responderla bien da el descubrimiento (se puede reintentar).
+    function comprobar(id, origen) {
+        const q = PREGUNTAS[id], lamina = origen && origen.closest('section');
+        if (!q || !lamina || ova.estado.descubrimientos[id] || $(`[data-comprueba="${id}"]`)) return;
+        const caja = document.createElement('div');
+        caja.className = 'comprueba'; caja.dataset.comprueba = id;
+        caja.innerHTML = `<button type="button" class="btn btn-alerta comprueba-abrir" aria-expanded="${MOVIL}" aria-controls="comprueba-${id}">${I('search')} Responde y gana 10 XP</button>
+            <div class="comprueba-panel" id="comprueba-${id}" role="group" aria-label="Pregunta de comprobación"${MOVIL ? '' : ' hidden'}>
+                <p class="comprueba-pregunta">${q.pregunta}</p>
+                <div class="comprueba-opciones"></div>
+                <p class="retro" aria-live="polite"></p>
+            </div>
+            <span class="comprueba-aviso" role="status"></span>`;
+        const abrir = $('.comprueba-abrir', caja), panel = $('.comprueba-panel', caja), r = $('.retro', caja), ops = $('.comprueba-opciones', caja);
+        abrir.addEventListener('click', () => { panel.hidden = !panel.hidden; abrir.setAttribute('aria-expanded', String(!panel.hidden)); });
+        ova.mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 }))).forEach(o => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                $$('button', ops).forEach(x => x.classList.remove('mal'));
+                b.classList.add(o.ok ? 'ok' : 'mal');
+                r.className = 'retro ' + (o.ok ? 'ok' : 'mal'); r.innerHTML = o.ok ? q.bien : q.mal + ' Inténtalo de nuevo.';
+                if (!o.ok) return;
+                descubrir(id, b);
+                const listo = document.createElement('button'); listo.type = 'button'; listo.className = 'btn'; listo.textContent = 'Listo';
+                listo.addEventListener('click', () => caja.remove());
+                $$('button', ops).forEach(x => { x.disabled = true; }); abrir.hidden = true;
+                panel.appendChild(listo); listo.focus({ preventScroll: true });
+            });
+            ops.appendChild(b);
+        });
+        lamina.appendChild(caja);
+        gsap.from(abrir, { scale: .7, duration: .5, ease: 'back.out(2.5)', clearProps: 'transform' });
+        setTimeout(() => { $('.comprueba-aviso', caja).textContent = 'Ya puedes responder la pregunta de esta lámina para ganar 10 XP.'; }, 100);
+    }
+
+    // Tarjetas que se voltean: al ver todas las de un grupo aparece su pregunta
     function voltear(b) {
         gsap.to(b, { scaleX: 0, duration: .16, ease: 'power2.in', onComplete: () => {
             b.classList.toggle('volteada');
@@ -31,7 +67,7 @@
         } });
         b.dataset.vista = '1';
         const g = b.dataset.grupo;
-        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) descubrir(g, b);
+        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) comprobar(g, b);
     }
 
     // Clasificar: cada fila trae data-correcta; terminar todas es un descubrimiento
@@ -59,7 +95,7 @@
     }
     function viajeFin(caja) {
         $$('[data-paso]', caja).forEach(li => { li.classList.remove('actual'); li.classList.add('hecho'); });
-        descubrir(caja.dataset.viaje, $('[data-viaje-valor]', caja) || caja);
+        comprobar(caja.dataset.viaje, caja);
     }
     function viajePaso(b) {
         const caja = b.closest('[data-viaje]'), id = caja.dataset.viaje, n = $$('[data-paso]', caja).length;
@@ -103,10 +139,10 @@
         const fin = document.createElement('div'); fin.className = 'prompt'; fin.textContent = ses.fin; t.appendChild(fin);
         t.scrollTop = t.scrollHeight;
         delete caja.dataset.corriendo; b.disabled = false; b.innerHTML = `${I('rotate-ccw')} Ejecutar de nuevo`;
-        descubrir(caja.dataset.terminal, b);
+        comprobar(caja.dataset.terminal, b);
     }
 
-    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; ver todas es un descubrimiento
+    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; al ver todas aparece su pregunta
     function elegir(b) {
         const [g, k] = b.dataset.elige.split(':'), d = FICHAS[g][k], caja = $(`[data-ficha="${g}"]`), grupo = $$(`[data-elige^="${g}:"]`);
         grupo.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -118,23 +154,24 @@
         caja.classList.add('activa');
         gsap.fromTo(caja, { x: 18, opacity: .4 }, { x: 0, opacity: 1, duration: .4, ease: 'power2.out' });
         if (ELEGIR_EXTRA[g]) ELEGIR_EXTRA[g](k, b);
-        if (grupo.every(x => x.dataset.vista)) descubrir(g, b);
+        if (grupo.every(x => x.dataset.vista)) comprobar(g, b);
     }
 
-    // Misión de ordenar (ORDENAR[id] = [ [icono, texto], ... ] en el orden correcto)
+    // Misión de ordenar (ORDENAR[id] = [ [icono, texto, pasos que deben ir antes], ... ])
     const ordenes = {};
     function ordenarIniciar(caja) {
         const id = caja.dataset.ordenar, piezas = ORDENAR[id];
-        ordenes[id] = 0;
+        ordenes[id] = [];
         $('.m1-ruta', caja).innerHTML = '';
         const mezcla = piezas.map((p, i) => i).sort(() => Math.random() - .5);
         $('.m1-piezas', caja).innerHTML = mezcla.map(i => `<button type="button" data-orden="${i}">${I(piezas[i][0])} ${piezas[i][1]}</button>`).join('');
     }
     function ordenarTocar(b) {
-        const caja = b.closest('[data-ordenar]'), id = caja.dataset.ordenar, piezas = ORDENAR[id], n = +b.dataset.orden, k = ordenes[id];
-        if (n !== k) {
+        const caja = b.closest('[data-ordenar]'), id = caja.dataset.ordenar, piezas = ORDENAR[id], n = +b.dataset.orden, puestos = ordenes[id], k = puestos.length;
+        const falta = piezas[n][2].find(i => !puestos.includes(i));
+        if (falta !== undefined) {
             b.classList.add('mal'); setTimeout(() => b.classList.remove('mal'), 600); sacudir(b);
-            retro(id, false, k ? `Todavía no. ¿Qué va después de <b>${piezas[k - 1][1]}</b>?` : 'Todavía no. ¿Con qué empieza?');
+            retro(id, false, k ? `Todavía no: «${piezas[n][1]}» necesita otro paso antes. ¿Cuál falta?` : 'Todavía no. ¿Con qué empieza?');
             return;
         }
         b.disabled = true;
@@ -142,7 +179,7 @@
         if (k) ruta.insertAdjacentHTML('beforeend', '<span class="flecha-ruta">→</span>');
         const ficha = document.createElement('span'); ficha.className = 'ficha-ruta'; ficha.innerHTML = `${I(piezas[n][0])} ${piezas[n][1]}`; ruta.appendChild(ficha);
         gsap.from(ficha, { scale: .4, opacity: 0, duration: .4, ease: 'back.out(2.5)' });
-        ordenes[id] = k + 1;
+        puestos.push(n);
         if (k + 1 === piezas.length) {
             const nueva = completarMision(id, caja.dataset.insignia, +caja.dataset.puntos, ficha);
             retro(id, true, nueva ? caja.dataset.fin : '¡Correcto! Ya habías completado esta misión.');
@@ -164,12 +201,21 @@
     /* =====================================================
        LO PROPIO DE ESTE OVA
        ===================================================== */
+    // Preguntas de comprobación de los descubrimientos: la primera opción es la correcta (se mezclan al mostrarlas)
+    const PREGUNTAS = {
+        escalera: { pregunta: 'Pasas de una máquina virtual a serverless. ¿Qué queda a tu cargo?', opciones: ['Solo tu código', 'Tu código y el sistema operativo', 'Tu código, el escalado y los parches'], bien: 'En serverless el proveedor asume el escalado, el sistema operativo y el hardware.', mal: 'Vuelve a tocar «Serverless» y mira cuántas capas quedan de tu color.' },
+        costo: { pregunta: 'Tu portafolio recibe unas pocas visitas al mes. ¿Por qué serverless sale más barato que una máquina virtual?', opciones: ['Porque pagas por ejecución y no por tenerla encendida', 'Porque serverless siempre cuesta menos', 'Porque las máquinas virtuales cobran por visita'], bien: 'Con poco uso casi no hay ejecuciones que pagar. Con tráfico masivo y constante la cuenta se invierte.', mal: 'Compara el escenario de poco tráfico con el de tráfico masivo.' },
+        letra: { pregunta: 'Tu sitio permite descargar videos y la factura subió, aunque no guardaste más archivos. ¿Qué te cobraron?', opciones: ['La transferencia de salida', 'El arranque en frío', 'Una multa por superar la capa gratuita'], bien: 'Sacar datos hacia internet suele cobrarse aparte del almacenamiento.', mal: 'Piensa en los datos que salen de la nube cada vez que alguien descarga un video.' },
+        almacenamiento: { pregunta: 'Tres servidores deben abrir la misma carpeta al mismo tiempo. ¿Qué almacenamiento usas?', opciones: ['Archivos (como EFS)', 'Bloques (como EBS)', 'Objetos (como S3)'], bien: 'El almacenamiento de archivos se monta como carpeta compartida en varios servidores a la vez.', mal: 'Busca el que funciona como un sistema de carpetas compartido.' },
+        terminal: { pregunta: '¿Por qué hubo que desactivar «Bloquear acceso público» antes de aplicar la política?', opciones: ['Porque S3 rechaza las políticas públicas mientras el bloqueo esté activo', 'Porque el bloqueo impide crear el bucket', 'Porque sin ese paso no se puede subir el <code>index.html</code>'], bien: 'Los buckets nuevos traen el bloqueo activo. Puedes subir archivos, pero nadie los verá por la web.', mal: 'Con el bloqueo activo sí puedes crear el bucket y subir archivos. ¿Qué es lo que no puedes hacer público?' }
+    };
     const TERMINALES = {
         terminal: {
             prompt: '[cloudshell-user ~]$ ',
             sesion: [
                 ['aws s3 mb s3://mi-sitio-estudiante --region sa-east-1', 'make_bucket: mi-sitio-estudiante'],
                 ['aws s3 website s3://mi-sitio-estudiante --index-document index.html', '(alojamiento estático activado)'],
+                ['aws s3api delete-public-access-block --bucket mi-sitio-estudiante', '(«Bloquear acceso público» desactivado en este bucket)'],
                 ['aws s3api put-bucket-policy --bucket mi-sitio-estudiante --policy file://lectura-publica.json', '(política de lectura pública aplicada)'],
                 ['aws s3 cp index.html s3://mi-sitio-estudiante/', 'upload: ./index.html to s3://mi-sitio-estudiante/index.html'],
                 ['curl -I http://mi-sitio-estudiante.s3-website-sa-east-1.amazonaws.com', 'HTTP/1.1 200 OK\nContent-Type: text/html']
@@ -186,7 +232,9 @@
         }
     };
     const ORDENAR = {
-        m3: [ ['archive', 'Crear el bucket en sa-east-1'], ['globe', 'Activar el alojamiento estático'], ['lock', 'Aplicar la política de lectura pública'], ['arrow-up', 'Subir el index.html'], ['external-link', 'Abrir la URL del endpoint'] ]
+        // El tercer dato de cada paso dice cuáles deben ir antes: hay varios órdenes que funcionan
+        m3: [ ['archive', 'Crear el bucket en sa-east-1', []], ['shield-check', 'Desactivar «Bloquear acceso público»', [0]], ['lock', 'Aplicar la política de lectura pública', [0, 1]],
+            ['globe', 'Activar el alojamiento estático', [0]], ['arrow-up', 'Subir el index.html', [0]], ['external-link', 'Abrir la URL del endpoint', [0, 1, 2, 3, 4]] ]
     };
     const VIAJE_EXTRA = {};
     const ELEGIR_EXTRA = {};
@@ -217,7 +265,7 @@
         gsap.to('[data-barra-vm]', { width: e.vm + '%', duration: .6, ease: 'power2.out' });
         const v = $('[data-veredicto]'); v.innerHTML = e.veredicto; latido(v);
         vistos.add(b.dataset.trafico);
-        if (vistos.size === ESCENARIOS.length) descubrir('costo', b);
+        if (vistos.size === ESCENARIOS.length) comprobar('costo', b);
     }
 
     /* =====================================================
@@ -231,7 +279,7 @@
         { pregunta: '¿Qué tipo de almacenamiento es el adecuado para servir el frontend estático (HTML, CSS, JS, imágenes) de una web?', opciones: ['Almacenamiento de objetos (S3)', 'Almacenamiento de bloques (EBS)', 'La memoria RAM del servidor', 'Una cola de mensajes'], correcta: 0, bien: 'Correcto: los objetos se entregan directo por internet.', mal: 'Voltea la tarjeta «Objetos».', objetivo: 'o2' },
         { pregunta: 'El disco duro que usa el sistema operativo de una máquina virtual corresponde a:', opciones: ['Almacenamiento de bloques', 'Almacenamiento de objetos', 'Almacenamiento de archivos compartido', 'Un bucket público'], correcta: 0, bien: 'Exacto: el disco de la VM es almacenamiento de bloques.', mal: 'Voltea la tarjeta «Bloques».', objetivo: 'o1' },
         { pregunta: '¿Cuándo conviene la capacidad fija (VM o contenedores) frente a serverless?', opciones: ['Con tráfico alto y constante 24/7', 'Nunca, serverless siempre es mejor', 'Solo para proyectos de aprendizaje', 'Cuando no hay usuarios'], correcta: 0, bien: 'Correcto: con uso alto y constante, reservar capacidad sale más barato.', mal: 'Prueba el escenario «Tráfico masivo».', objetivo: 'o2' },
-        { pregunta: 'Subiste tu index.html a S3 y activaste el alojamiento estático, pero el navegador muestra «403 Forbidden». ¿Qué falta?', opciones: ['La política del bucket que permite la lectura pública', 'Instalar un servidor web en el bucket', 'Comprar un dominio', 'Cambiar el bucket a almacenamiento de bloques'], correcta: 0, bien: 'Así es: sin esa política, nadie puede leer los archivos.', mal: 'Repasa los pasos del despliegue en la terminal.', objetivo: 'o3' },
+        { pregunta: 'Subiste tu index.html a S3 y activaste el alojamiento estático, pero el navegador muestra «403 Forbidden». ¿Qué falta?', opciones: ['Desactivar «Bloquear acceso público» y aplicar la política de lectura pública', 'Instalar un servidor web en el bucket', 'Comprar un dominio', 'Cambiar el bucket a almacenamiento de bloques'], correcta: 0, bien: 'Así es: sin esos dos pasos, nadie puede leer los archivos.', mal: 'Repasa los pasos del despliegue en la terminal.', objetivo: 'o3' },
         { pregunta: 'Al desplegar un sitio estático en S3, ¿necesitas instalar un servidor web como Apache o Nginx?', opciones: ['No: S3 entrega los archivos directamente por su URL', 'Sí, siempre', 'Sí, dentro de una máquina virtual aparte', 'Solo si el sitio tiene imágenes'], correcta: 0, bien: 'Correcto: S3 sirve los archivos sin que administres ningún servidor.', mal: 'Recuerda la lámina «Tu página en S3, sin servidores».', objetivo: 'o3' }
     ];
 

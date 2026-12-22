@@ -40,6 +40,35 @@
     const animar = (sel, desde, hasta) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el && el.offsetParent) registrar(gsap.fromTo(sel, desde, hasta)); };
 
     /* =====================================================
+       COMPROBACIÓN CORTA: aparece al terminar de explorar y el
+       descubrimiento llega cuando el estudiante responde bien
+       ===================================================== */
+    const CHEQUEOS = {
+        conectar: { p: 'First, open the browser. Then, type the address. ___, read the page. (último paso)', ops: ['First', 'Finally', 'Before that'], r: 1,
+            si: 'Finally marca el último paso.', no: 'Es el último paso del proceso. ¿Qué palabra lo cierra?' },
+        linea: { p: '¿Qué expresión significa «después de eso»?', ops: ['Finally', 'First', 'After that'], r: 2,
+            si: 'After that = después de eso. Va en medio del proceso.', no: 'Busca la expresión que lleva «after» (después).' },
+        procesos: { p: 'En «Router restart», ¿qué haces justo después de apagar el router?', ops: ['Wait 30 seconds.', 'Save the configuration.', 'Verify the connection.'], r: 0,
+            si: 'Then, power off the router. Next, wait 30 seconds.', no: 'Vuelve al proceso «Router restart» y busca el paso que va con Next.' }
+    };
+    function abrirChequeo(id) {
+        const caja = $(`[data-chequeo="${id}"]`), c = CHEQUEOS[id];
+        if (caja.firstChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.p}</span><div>${
+            c.ops.map((o, i) => `<button type="button" data-chequeo-op="${i}">${o}</button>`).join('')}</div><p class="explica">${I('circle-help')} Responde para sumar el descubrimiento.</p></div>`;
+    }
+    function responderChequeo(boton) {
+        const id = boton.closest('[data-chequeo]').dataset.chequeo, c = CHEQUEOS[id], fila = boton.closest('.fila-ej');
+        if (fila.classList.contains('bien')) return;
+        const ok = +boton.dataset.chequeoOp === c.r;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        $('.explica', fila).innerHTML = ok ? `${I('check')} ${c.si}` : `${I('lightbulb')} ${c.no}`;
+        if (ok) descubrir(id, boton);
+    }
+
+    /* =====================================================
        3.1 CONECTAR: las cuatro instrucciones sueltas de la guía
        ===================================================== */
     const CONECTORES = ['First, ', 'Then, ', 'Next, ', 'Finally, '];
@@ -57,7 +86,7 @@
         conectados++;
         pintarConectar();
         animar($$('[data-conectar] .conector')[conectados - 1], { scale: 1.8, opacity: 0 }, { scale: 1, opacity: 1, duration: .45, ease: 'back.out(2.5)' });
-        if (conectados === 4) descubrir('conectar', boton);
+        if (conectados === 4) abrirChequeo('conectar');
     }
 
     /* =====================================================
@@ -67,8 +96,8 @@
         { e: 'First', es: 'Primero', ej: 'First, open the code editor.' },
         { e: 'Then', es: 'Luego', ej: 'Then, write the program.' },
         { e: 'Next', es: 'Después', ej: 'Next, run the code.' },
-        { e: 'After that', es: 'Después de eso', ej: 'After that, fix the errors.' },
-        { e: 'Finally', es: 'Finalmente', ej: 'Finally, check the output.' }
+        { e: 'After that', es: 'Después de eso', ej: 'After that, check the output.' },
+        { e: 'Finally', es: 'Finalmente', ej: 'Finally, fix the errors.' }
     ];
     const lin = { i: -1, vistas: new Set() };
     function pintarLinea() {
@@ -82,7 +111,7 @@
         $('[data-linea-chip]').innerHTML = `<b>${l.e}</b> = ${l.es}. Paso ${lin.i + 1} de 5.`;
         animar('[data-linea-ejemplo]', { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'back.out(2)' });
         voz.hablar(l.ej);
-        if (lin.vistas.size === LINEA.length) descubrir('linea', $('[data-linea-chip]'));
+        if (lin.vistas.size === LINEA.length) abrirChequeo('linea');
     }
 
     /* =====================================================
@@ -103,7 +132,7 @@
         if (marcar) {
             proc.vistos.add(proc.i);
             animar('[data-proceso] .linea', { x: -16, opacity: 0 }, { x: 0, opacity: 1, duration: .35, stagger: .1 });
-            if (proc.vistos.size === PROCESOS.length) descubrir('procesos', $('[data-proceso]'));
+            if (proc.vistos.size === PROCESOS.length) abrirChequeo('procesos');
         }
         $('[data-procesos-cuenta]').textContent = `${proc.vistos.size} de ${PROCESOS.length} procesos explorados`;
     }
@@ -158,6 +187,8 @@
        MISIÓN 1: organizar el proceso (Actividad 1 de la guía)
        ===================================================== */
     const PASOS = ['open the code editor.', 'write the code.', 'run the program.', 'check the output.', 'fix the errors.'];
+    // Corregir y luego comprobar la salida también es un orden lógico
+    const PASOS_ALT = ['open the code editor.', 'write the code.', 'run the program.', 'fix the errors.', 'check the output.'];
     const EXPR = ['First,', 'Then,', 'Next,', 'After that,', 'Finally,'];
     function pintarOrden(armado = []) {
         $('[data-armado]').innerHTML = armado.map(p => `<li><b class="conector"></b><button type="button" data-ficha>${p}</button></li>`).join('');
@@ -175,11 +206,12 @@
         const caso = $('[data-orden-caso]');
         caso.classList.remove('bien', 'mal');
         if (orden.length < PASOS.length) return retro('m1', false, `Te faltan ${PASOS.length - orden.length} pasos por colocar.`);
-        const i = orden.findIndex((p, k) => p !== PASOS[k]);
+        const fallo = ref => orden.findIndex((p, k) => p !== ref[k]);
+        const a = fallo(PASOS), b = fallo(PASOS_ALT), i = a < 0 || b < 0 ? -1 : Math.max(a, b);
         caso.classList.add(i < 0 ? 'bien' : 'mal');
         if (i < 0) {
             const nueva = completarMision('m1', 'orden', 30, boton);
-            retro('m1', true, nueva ? '¡Orden lógico! First, open… Then, write… Next, run… After that, check… Finally, fix the errors.' : '¡Orden correcto! Ya habías completado esta misión.');
+            retro('m1', true, nueva ? `¡Orden lógico! ${orden.map((p, k) => `${EXPR[k]} ${p}`).join(' ')}` : '¡Orden correcto! Ya habías completado esta misión.');
         } else retro('m1', false, `Revisa el paso ${i + 1}: «${orden[i]}». ¿Qué tiene que pasar antes?`);
     }
 
@@ -187,19 +219,26 @@
        MISIÓN 3: producción (Actividad 3 de la guía)
        ===================================================== */
     const claveTexto = 'ova-sequencing-expressions-texto-m3', claveTema = 'ova-sequencing-expressions-tema';
-    const EXPRESIONES = ['first', 'then', 'next', 'after that', 'finally', 'before that', 'afterwards', 'at the same time', 'in the end'];
-    const inicio = l => EXPRESIONES.find(e => l === e || l.startsWith(e + ' ') || l.startsWith(e + ','));
+    // Las más largas van antes: «first of all» no se debe leer como «first»
+    const EXPRESIONES = ['first of all', 'firstly', 'first', 'secondly', 'second', 'thirdly', 'third', 'then', 'next', 'after that', 'after this', 'finally', 'lastly', 'before that',
+        'afterwards', 'afterward', 'later', 'meanwhile', 'at the same time', 'in the end', 'at the end'];
+    // La línea sin numeración, viñeta ni «and» al inicio: «1. First, …», «- Then, …», «And finally, …»
+    const sinNumero = l => l.replace(/^(?:(?:step|paso)\s*\d+\s*[.):-]?|\d+\s*[.):-]+|[-•*–]+)\s*/, '').replace(/^(?:and|so|now),? (?=[a-z])/, '');
+    const inicio = l => /^(first|second|third|next) (step|thing|to|part)\b/.test(l) ? undefined : EXPRESIONES.find(e => l === e || l.startsWith(e + ' ') || l.startsWith(e + ','));
+    const cierra = l => /^(finally|lastly|in the end|at the end)\b/.test(l);
     function medirM3(texto) {
-        const ls = texto.split(/\n/).map(l => normalizar(l)).filter(l => l && !/^[.…_\s]+$/.test(l) && !/…|_{3,}/.test(l));
+        const ls = texto.split(/\n/).map(l => sinNumero(normalizar(l))).filter(l => l && !/^[.…_\s]+$/.test(l) && !/…|_{3,}/.test(l));
         const usadas = new Set(), conExpr = ls.filter(l => inicio(l));
         conExpr.forEach(l => usadas.add(inicio(l)));
-        const conComa = conExpr.filter(l => l.startsWith(inicio(l) + ',')).length;
+        // Con «then» la coma es opcional
+        const sinComa = conExpr.filter(l => inicio(l) !== 'then' && !l.startsWith(inicio(l) + ','));
+        const conComa = conExpr.length - sinComa.length;
         const ultima = ls[ls.length - 1] || '';
         return [
             { req: 'lineas', n: ls.length, meta: null, ok: ls.length >= 6 && ls.length <= 8, txt: 'líneas (de 6 a 8)' },
             { req: 'expresiones', n: usadas.size, meta: 4, ok: usadas.size >= 4, txt: 'expresiones distintas al inicio de línea' },
-            { req: 'coma', n: conComa, meta: null, etiqueta: `${conComa}/${conExpr.length}`, ok: conExpr.length > 0 && conComa === conExpr.length, txt: 'coma después de cada expresión' },
-            { req: 'cierre', n: +/^(finally|in the end)\b/.test(ultima), meta: 1, ok: /^(finally|in the end)\b/.test(ultima), txt: 'última línea con Finally o In the end' }
+            { req: 'coma', n: conComa, meta: null, etiqueta: `${conComa}/${conExpr.length}`, ok: conExpr.length > 0 && conComa === conExpr.length, txt: sinComa.length ? `la coma después de «${inicio(sinComa[0])}»` : 'coma después de cada expresión' },
+            { req: 'cierre', n: +cierra(ultima), meta: 1, ok: cierra(ultima), txt: 'última línea con Finally' }
         ];
     }
     function pintarControl() {
@@ -254,8 +293,8 @@
     const QUIZ = [
         { pregunta: '¿Cuál es la mejor opción para iniciar un proceso?', opciones: ['Then', 'Next', 'First', 'Finally'], correcta: 2,
             bien: 'Correcto: «First» abre el proceso.', mal: 'Piensa en la palabra que significa «primero».', objetivo: 'o2' },
-        { pregunta: 'Elige la oración correctamente escrita:', opciones: ['Then open the program', 'Then, open the program.', 'Then open, the program.', 'Then, open program.'], correcta: 1,
-            bien: 'Correcto: expresión + coma + verbo + complemento + punto.', mal: 'Revisa la coma después de «Then» y el artículo «the».', objetivo: 'o2' },
+        { pregunta: 'Elige la oración correctamente escrita:', opciones: ['Then, to open the program.', 'Then, open the program.', 'Then open, the program.', 'Then, open program.'], correcta: 1,
+            bien: 'Correcto: expresión + coma + verbo + complemento + punto.', mal: 'Revisa dónde va la coma, el verbo sin «to» y el artículo «the».', objetivo: 'o2' },
         { pregunta: '¿Qué expresión se usa para finalizar un proceso?', opciones: ['Next', 'First', 'Finally', 'Then'], correcta: 2,
             bien: 'Correcto: «Finally» marca el último paso.', mal: 'Busca la palabra que significa «finalmente».', objetivo: 'o2' },
         { pregunta: 'First, open the code editor and write the program. ________, run the code.', opciones: ['First', 'Then', 'Before that', 'At the same time'], correcta: 1,
@@ -278,6 +317,7 @@
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.chequeoOp !== undefined) return responderChequeo(b);
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
         if (b.hasAttribute('data-oir-linea')) return lin.i >= 0 && voz.hablar(LINEA[lin.i].ej, b);
         if (b.hasAttribute('data-oir-proceso')) return voz.hablar(PROCESOS[proc.i].p.join(' '), b);

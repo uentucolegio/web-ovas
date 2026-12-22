@@ -17,9 +17,50 @@
     const { $, $$, I, descubrir, registrar } = ova;
 
     /* =====================================================
+       COMPROBACIÓN DE LOS DESCUBRIMIENTOS
+       Explorar no da XP: al terminar aparece una pregunta en
+       [data-comprueba="id"] y el descubrimiento se gana al
+       responderla bien. Se puede reintentar.
+       ===================================================== */
+    const COMPROBAR = {
+        puntos: { pregunta: 'La API responde en 100 ms, pero una persona con señal débil espera 6 segundos. ¿Dónde está el cuello de botella?', opciones: [
+            { t: 'Base de datos', ok: false, r: 'Si la consulta fuera lenta, la API también tardaría en responder.' },
+            { t: 'API / servicio', ok: false, r: 'La API respondió en 100 ms: la demora ocurre después.' },
+            { t: 'Cliente', ok: true, r: 'La demora está en la conexión de esa persona, no en el servidor.' }
+        ] },
+        metricas: { pregunta: 'De 1000 respuestas, 50 llegan con error 500. ¿Qué métrica lo muestra y cuál es su valor?', opciones: [
+            { t: 'Tasa de error: 5 %', ok: true, r: '50 de 1000 son 5 de cada 100.' },
+            { t: 'Tasa de error: 50 %', ok: false, r: 'La métrica es correcta, pero 50 de 1000 no es la mitad. Divide 50 entre 1000.' },
+            { t: 'Tiempo de respuesta: 50 ms', ok: false, r: 'El tiempo de respuesta mide cuánto se espera, no cuántas respuestas fallan.' }
+        ] }
+    };
+    function preguntar(id, enfocar) {
+        const zona = $(`[data-comprueba="${id}"]`), q = COMPROBAR[id];
+        if (!zona || !q || zona.childElementCount) return;
+        const pista = $('.pista', zona.closest('section'));
+        if (pista) pista.style.display = 'none';
+        zona.innerHTML = `<div class="m3-caso comprueba" role="group" aria-label="Pregunta de comprobación" tabindex="-1"><p><b>Comprueba:</b> ${q.pregunta}</p><div>`
+            + q.opciones.map((o, i) => `<button type="button" data-respuesta="${i}">${o.t}</button>`).join('')
+            + '</div><p class="retro" role="status"></p></div>';
+        const caja = zona.firstElementChild;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'power2.out', clearProps: 'transform' });
+        if (enfocar) caja.focus({ preventScroll: true });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = b.closest('[data-comprueba]').dataset.comprueba;
+        if (caja.classList.contains('resuelto')) return;
+        const o = COMPROBAR[id].opciones[+b.dataset.respuesta], r = $('.retro', caja);
+        $$('button', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(o.ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (o.ok ? 'ok' : 'mal');
+        r.innerHTML = (o.ok ? I('circle-check') + ' Correcto. ' : 'Todavía no. ') + o.r;
+        if (o.ok) { caja.classList.add('resuelto'); descubrir(id, b); }
+    }
+
+    /* =====================================================
        ESLABONES TOCABLES (cadena)
-       Los 4 puntos de medición: marcar todos es un
-       descubrimiento.
+       Los 4 puntos de medición: marcar todos abre la
+       pregunta del descubrimiento.
        ===================================================== */
     const vistos = { puntos: new Set(), metricas: new Set() };
     function tocar(pieza) {
@@ -28,12 +69,12 @@
         if (!grupo) return;
         const id = grupo.dataset.tocar;
         vistos[id].add(pieza);
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, pieza);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
        TARJETAS VOLTEABLES (atajos)
-       Las 4 métricas: voltear todas = descubrimiento.
+       Las 4 métricas: voltear todas abre su pregunta.
        ===================================================== */
     function voltear(b) {
         gsap.to(b, { scaleX: 0, duration: .16, ease: 'power2.in', onComplete: () => {
@@ -44,17 +85,16 @@
         if (!grupo) return;
         const id = grupo.dataset.atajos;
         vistos[id].add(b);
-        if (vistos[id].size === $$('[data-atajo]', grupo).length) descubrir(id, b);
+        if (vistos[id].size === $$('[data-atajo]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
        SIMULADOR DE CARGA
        Cada instancia aguanta 200 usuarios bien y 400 al límite.
-       Cuando el estudiante estabiliza el sistema agregando una
-       instancia (≥2 instancias y estado estable con >200
-       usuarios), es un descubrimiento.
+       Cuando el estudiante mantiene el sistema estable con 500
+       usuarios o más, es un descubrimiento.
        ===================================================== */
-    let sim = { usuarios: 50, instancias: 1, listo: false };
+    let sim = { usuarios: 100, instancias: 1 };
     function pintarSim() {
         $('[data-sim-usuarios]').textContent = sim.usuarios;
         $('[data-sim-instancias]').textContent = sim.instancias;
@@ -64,14 +104,15 @@
         else if (porInstancia <= 400) { el.textContent = 'Degradado (lento)'; el.className = 'sim-medio'; }
         else { el.textContent = 'Caído (errores 5xx)'; el.className = 'sim-mal'; }
         const nota = $('[data-sim-nota]');
-        if (sim.instancias >= 2 && porInstancia <= 200 && !sim.listo) {
-            sim.listo = true;
+        if (sim.usuarios >= 500 && porInstancia <= 200) {
             nota.innerHTML = '<b>¡Logrado!</b> Con ' + sim.instancias + ' instancias repartiendo la carga, ' + sim.usuarios + ' usuarios quedan estables: eso es escalado horizontal.';
             descubrir('simula', el);
         } else if (porInstancia > 400) {
-            nota.innerHTML = 'El servicio colapsó: una instancia no da más. <b>Agrega otra instancia</b> para repartir la carga.';
+            nota.innerHTML = 'El servicio colapsó: cada instancia recibe más de 400 usuarios. <b>Agrega otra instancia</b> para repartir la carga.';
         } else if (porInstancia > 200) {
-            nota.innerHTML = 'Se degrada: los usuarios lo sienten lento. Más CPU ayudaría un rato, pero ¿qué pasa si sube a 500?';
+            nota.innerHTML = 'Se degrada: cada instancia atiende ' + Math.round(porInstancia) + ' usuarios y trabaja bien hasta 200. ¿Qué pasa si agregas otra?';
+        } else {
+            nota.innerHTML = 'Estable con ' + sim.usuarios + ' usuarios. Sigue subiendo la carga hasta 500.';
         }
     }
     function simUsuarios() { sim.usuarios += 100; pintarSim(); }
@@ -90,6 +131,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.respuesta !== undefined) return responder(b);
         const atajo = b.closest('[data-atajo]');
         if (atajo) voltear(atajo);
         const pieza = b.closest('[data-pieza]');

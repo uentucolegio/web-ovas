@@ -98,7 +98,7 @@
     };
     const MUESTREOS = {
         simple: () => ({ sel: azar(0, N_POB, 24), t: 'Aleatorio simple', x: 'Un sorteo entre todos: cada socio tiene la misma probabilidad. Se usa un generador de números aleatorios sobre el listado.' }),
-        sistematico: () => { const ini = Math.floor(Math.random() * 10); return { sel: Array.from({ length: 24 }, (_, i) => ini + i * 10), t: `Sistemático: uno de cada k = 240 / 24 = 10`, x: `Se sorteó el inicio (socio ${ini + 1}) y luego se tomó cada décimo. Para 292 de 1 200 planillas, k ≈ 4.` }; },
+        sistematico: () => { const ini = Math.floor(Math.random() * 10); return { sel: Array.from({ length: 24 }, (_, i) => ini + i * 10), t: `Sistemático: uno de cada k = 240 / 24 = 10`, x: `Se sorteó el inicio (socio ${ini + 1}) y luego se tomó cada décimo. Para 292 de 1 200 planillas, k = 1 200 / 292 ≈ 4: saldrían 300.` }; },
         estratificado: () => ({ sel: [...azar(0, 120, 12), ...azar(120, 200, 8), ...azar(200, 240, 4)], t: 'Estratificado proporcional: 12 + 8 + 4', x: 'La población se divide por veredas y se sortea en cada una según su peso: 50 %, 33 % y 17 %.' }),
         conglomerados: () => { const r = azar(0, 12, 2); return { sel: r.flatMap(k => Array.from({ length: 20 }, (_, i) => k * 20 + i)), t: `Por conglomerados: rutas ${r.map(x => x + 1).join(' y ')}`, x: 'Se sortean grupos completos (rutas de recolección) y se estudian todos sus socios. Aquí la unidad de muestreo es la ruta y la de análisis, el socio.' }; }
     };
@@ -125,7 +125,7 @@
         $('[data-tt="0"]').classList.toggle('ok', a === r5); $('[data-tt="0"]').classList.toggle('mal', a !== r5);
         $('[data-tt="1"]').classList.toggle('ok', c === r10); $('[data-tt="1"]').classList.toggle('mal', c !== r10);
         if (a === r5 && c === r10) {
-            retro('calculo', true, `¡Correcto! ${r5} y ${r10} estudiantes. Duplicar el margen de error reduce la muestra a casi la tercera parte, pero los resultados son menos precisos.`);
+            retro('calculo', true, `¡Correcto! ${r5} y ${r10} estudiantes. Duplicar el margen de error reduce la muestra a poco más de la tercera parte, pero los resultados son menos precisos.`);
             descubrir('calculo', b);
         } else retro('calculo', false, 'Revisa: usa N = 500 en la calculadora de la izquierda y compara cada paso. Recuerda redondear hacia arriba.');
     }
@@ -191,25 +191,28 @@
     const PROB = ['Aleatorio simple', 'Sistemático', 'Estratificado', 'Por conglomerados'];
     const NOPROB = ['Intencional o por criterio', 'Por conveniencia', 'Bola de nieve', 'Por cuotas'];
     const FASES = [1, 2, 3];
-    const CAMPOS = [['n', 'Fase', 'Ej.: Fase 1 · diagnóstico (cuantitativa)'], ['p', 'Población', 'Ej.: 1 200 planillas del semestre'], ['m', 'Marco muestral', 'Ej.: archivo de planillas numeradas'], ['u', 'Unidad de análisis', 'Ej.: planilla diaria']];
+    const ENFOQUES = ['Cuantitativa', 'Cualitativa', 'Mixta'];
+    const CAMPOS = [['p', 'Población', 'Ej.: 1 200 planillas del semestre'], ['m', 'Marco muestral', 'Ej.: archivo de planillas numeradas'], ['u', 'Unidad de análisis', 'Ej.: planilla diaria']];
     function construirFases() {
         $('[data-fases-pob]').innerHTML = FASES.map(f => `<div class="fase-pob"><b>Fase ${f}${f === 3 ? ' (opcional)' : ''}</b>
+            <div class="fila-2"><label class="campo"><span>Fase</span><input data-b="f${f}n" placeholder="${f === 1 ? 'Ej.: diagnóstico' : ''}"></label>
+            <label class="campo"><span>Enfoque</span><select data-b="f${f}e"><option value="">Elige…</option>${ENFOQUES.map(o => `<option>${o}</option>`).join('')}</select></label></div>
             ${CAMPOS.map(([k, t, ph]) => `<label class="campo"><span>${t}</span><input data-b="f${f}${k}" placeholder="${f === 1 ? ph : ''}"></label>`).join('')}
             <label class="campo"><span>Muestreo</span><select data-b="f${f}t"><option value="">Elige…</option><optgroup label="Probabilístico">${PROB.map(o => `<option>${o}</option>`).join('')}</optgroup><optgroup label="No probabilístico">${NOPROB.map(o => `<option>${o}</option>`).join('')}</optgroup><option>Censo (toda la población)</option></select></label>
             <label class="campo"><span>¿Por qué ese muestreo?</span><input data-b="f${f}j"></label></div>`).join('');
     }
-    const faseCompleta = f => ['n', 'p', 'm', 'u', 't'].every(k => valor(`f${f}${k}`));
+    const faseCompleta = f => ['n', 'e', 'p', 'm', 'u', 't'].every(k => valor(`f${f}${k}`));
     function revisarBitacora() {
         const completas = FASES.filter(faseCompleta);
         const tipos = completas.map(f => valor(`f${f}t`));
-        const hayProb = tipos.some(t => PROB.includes(t)), hayNoProb = tipos.some(t => NOPROB.includes(t)), hay = completas.length > 0;
+        const hayProb = tipos.some(t => PROB.includes(t)), hayCuali = completas.some(f => valor(`f${f}e`) !== 'Cuantitativa'), hay = completas.length > 0;
         const lin = k => valor(k).split('\n').filter(l => palabras(l) >= 2).length;
         return [
-            [`Al menos 2 fases con población, marco, unidad y muestreo (llevas ${completas.length})`, completas.length >= 2],
+            [`Al menos 2 fases con enfoque, población, marco, unidad y muestreo (llevas ${completas.length})`, completas.length >= 2],
             ['Justificaste el muestreo de cada fase (8 palabras o más)', completas.length >= 1 && completas.every(f => palabras(valor(`f${f}j`)) >= 8)],
             [!hay ? 'Cálculo de la muestra, si usas un muestreo probabilístico' : hayProb ? 'Calculaste el tamaño de la muestra (misión 2)' : 'Cálculo de la muestra: no aplica (no hay muestreo probabilístico)', hay && (!hayProb || !!estado.misiones.m2)],
-            [!hay ? 'Criterios de selección, si usas un muestreo no probabilístico' : hayNoProb ? 'Criterios de selección de los participantes (10 palabras o más)' : 'Criterios cualitativos: no aplica', hay && (!hayNoProb || palabras(valor('crit_sel')) >= 10)],
-            [!hay ? 'Saturación, si tienes una fase cualitativa' : hayNoProb ? 'Explicaste cómo identificarás la saturación' : 'Saturación: no aplica', hay && (!hayNoProb || (palabras(valor('satur')) >= 10 && /(satur|nuev)/i.test(valor('satur'))))],
+            [!hay ? 'Criterios de selección, si tienes una fase cualitativa' : hayCuali ? 'Criterios de selección de los participantes (10 palabras o más)' : 'Criterios de selección: no aplica (no hay fase cualitativa)', hay && (!hayCuali || palabras(valor('crit_sel')) >= 10)],
+            [!hay ? 'Saturación, si tienes una fase cualitativa' : hayCuali ? 'Explicaste cómo identificarás la saturación' : 'Saturación: no aplica (no hay fase cualitativa)', hay && (!hayCuali || (palabras(valor('satur')) >= 10 && /(satur|nuev)/i.test(valor('satur'))))],
             [`Al menos 2 criterios de inclusión y 2 de exclusión (llevas ${lin('inc')} y ${lin('exc')})`, lin('inc') >= 2 && lin('exc') >= 2]
         ];
     }
@@ -219,7 +222,7 @@
             retro('m3', true, '¡Avance 10 listo! En el siguiente tema diseñarás los instrumentos para recoger los datos de tu muestra.');
     }
     function textoBitacora() {
-        const fases = FASES.filter(f => valor(`f${f}n`)).map(f => `  ${valor(`f${f}n`)}\n    Población: ${valor(`f${f}p`)}\n    Marco muestral: ${valor(`f${f}m`)}\n    Unidad de análisis: ${valor(`f${f}u`)}\n    Muestreo: ${valor(`f${f}t`)}. ${valor(`f${f}j`)}`).join('\n');
+        const fases = FASES.filter(f => valor(`f${f}n`)).map(f => `  ${valor(`f${f}n`)} (${valor(`f${f}e`).toLowerCase() || 'sin enfoque'})\n    Población: ${valor(`f${f}p`)}\n    Marco muestral: ${valor(`f${f}m`)}\n    Unidad de análisis: ${valor(`f${f}u`)}\n    Muestreo: ${valor(`f${f}t`)}. ${valor(`f${f}j`)}`).join('\n');
         const m2 = revisarM2();
         const calculo = m2.r ? `N = ${m2.N}, Z = ${String(m2.Z).replace('.', ',')}, e = ${String(m2.e).replace('.', ',')}, p = q = 0,5 → n = ${m2.r.n}` : '(sin cálculo)';
         return `AVANCE 10 · POBLACIÓN Y MUESTRA\n\nPoblaciones y unidades de análisis por fase\n${fases}\n\nTamaño de la muestra\n  Población: ${valor('m_pob')}\n  ${calculo}\n\nCriterios de selección de los participantes\n${valor('crit_sel')}\n\nSaturación\n${valor('satur')}\n\nCriterios de inclusión\n${valor('inc')}\n\nCriterios de exclusión\n${valor('exc')}`;
@@ -248,10 +251,10 @@
           correcta: 0, bien: '¡Bien! Se sortea la ruta; la unidad de análisis es el socio.', mal: 'Pista: ¿qué es lo que se sortea?', objetivo: 'o1' },
         { pregunta: '¿Por qué solo el muestreo probabilístico permite generalizar?',
           opciones: ['Porque todos los elementos tienen una probabilidad conocida y mayor que cero de ser elegidos', 'Porque usa muestras más grandes', 'Porque lo elige el investigador', 'Porque es más rápido'],
-          correcta: 0, bien: 'Exacto.', mal: 'Pista: piensa en la probabilidad de ser elegido.', objetivo: 'o2' },
+          correcta: 0, bien: 'Exacto: como se conoce la probabilidad de cada elemento, se puede estimar el error al generalizar.', mal: 'Pista: piensa en la probabilidad de ser elegido.', objetivo: 'o2' },
         { pregunta: '¿Cuándo es preferible un muestreo estratificado frente a uno aleatorio simple?',
           opciones: ['Cuando la población tiene subgrupos distintos (como veredas) y quieres que cada uno esté representado según su peso', 'Cuando no hay marco muestral', 'Cuando la población es muy pequeña', 'Cuando no se quiere generalizar'],
-          correcta: 0, bien: '¡Correcto!', mal: 'Pista: recuerda el reparto 74, 49 y 25.', objetivo: 'o2' },
+          correcta: 0, bien: '¡Correcto! Así ninguna vereda queda por fuera ni con más peso del que tiene, algo que un sorteo simple no garantiza.', mal: 'Pista: recuerda el reparto 74, 49 y 25.', objetivo: 'o2' },
         { pregunta: '¿Qué ocurre con el tamaño de la muestra si el margen de error baja de 10 % a 5 %?',
           opciones: ['Aumenta: en el ejemplo de 500 estudiantes pasa de 81 a 218', 'Disminuye', 'No cambia', 'Se reduce a la mitad'],
           correcta: 0, bien: 'Exacto: más precisión exige más casos.', mal: 'Pista: menos error, más precisión… ¿más o menos casos?', objetivo: 'o3' },
@@ -260,7 +263,7 @@
           correcta: 0, bien: '¡Bien! 230,50 / 1,5579 = 147,95 → 148.', mal: 'Pista: usa la calculadora del contenido.', objetivo: 'o3' },
         { pregunta: '¿Qué es la saturación y para qué sirve?',
           opciones: ['El momento en que nuevas entrevistas ya no aportan ideas nuevas; sirve para decidir cuándo dejar de entrevistar', 'El número máximo de preguntas de una entrevista', 'Una fórmula para calcular la muestra', 'El cansancio de los participantes'],
-          correcta: 0, bien: 'Exacto.', mal: 'Pista: recuerda la simulación de las entrevistas.', objetivo: 'o4' },
+          correcta: 0, bien: 'Exacto: si dos o tres entrevistas seguidas no traen ideas nuevas, seguir aporta muy poco.', mal: 'Pista: recuerda la simulación de las entrevistas.', objetivo: 'o4' },
         { pregunta: '¿Cuál de estos es un criterio de exclusión bien planteado para entrevistar socios?',
           opciones: ['Personas que no firmen el consentimiento informado', 'Socios simpáticos', 'Socios con al menos un año en la cooperativa', 'Cualquier socio'],
           correcta: 0, bien: '¡Bien! Es claro y excluye a alguien que podría cumplir la inclusión.', mal: 'Pista: la tercera es de inclusión; las otras no son claras.', objetivo: 'o4' }

@@ -37,11 +37,41 @@
         <thead><tr>${columnas.map(c => `<th>${c}</th>`).join('')}</tr></thead>
         <tbody>${filas.map((f, n) => `<tr class="${marca(f, n)}">${f.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
-    /** Explorar: botones [data-ver] que cambian un panel. El descubrimiento llega al ver todas las opciones. */
-    function explorar(id, opciones, descubre) {
+    /** Pregunta de comprobación de un descubrimiento. Al terminar de explorar aparece un botón en «fila» y,
+        con él, una pregunta en el lugar de «zona». Los XP llegan al acertar; si falla, hay pista y otro intento.
+        ops: [texto] es la correcta; [texto, pista] son las demás. */
+    function comprobacion(id, zona, fila, { p, ops, bien }) {
+        const abrir = document.createElement('button'), caja = document.createElement('div');
+        let resuelta = false;
+        abrir.type = 'button'; abrir.className = 'abre-pregunta'; abrir.hidden = true;
+        abrir.innerHTML = `${I('circle-help')} Responde y gana 10 XP`;
+        caja.className = 'panel pregunta'; caja.hidden = true; caja.setAttribute('aria-live', 'polite');
+        caja.innerHTML = `<p>${p}</p><div class="opciones">${mezclar(ops).map(o => `<button type="button" data-op="${ops.indexOf(o)}">${o[0]}</button>`).join('')}</div><p class="retro"></p>`;
+        fila.append(abrir); zona.after(caja);
+        const ver = si => { caja.hidden = !si; zona.hidden = si; abrir.setAttribute('aria-pressed', String(si)); };
+        alPulsar.push(b => {
+            if (b === abrir) { ver(true); return true; }
+            if (!caja.contains(b)) return false;
+            if (resuelta) return true;
+            const pista = ops[+b.dataset.op][1], r = $('.retro', caja);
+            resuelta = !pista;
+            $$('.opciones button', caja).forEach(x => x.classList.remove('mal'));
+            b.classList.add(pista ? 'mal' : 'ok');
+            r.className = `retro ${pista ? 'mal' : 'ok'}`;
+            r.innerHTML = pista ? `${I('circle-help')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${bien}`;
+            if (resuelta) descubrir(id, b);
+            return true;
+        });
+        return { mostrar: () => { abrir.hidden = false; }, cerrar: () => ver(false) };
+    }
+
+    /** Explorar: botones [data-ver] que cambian un panel. Al ver todas las opciones aparece la pregunta del descubrimiento. */
+    function explorar(id, opciones, descubre, pregunta) {
         const caja = $(`[data-explorar="${id}"]`), panel = $('[data-panel]', caja), botones = $$('[data-ver]', caja);
         const vistas = new Set();
+        const prueba = pregunta && comprobacion(descubre, panel, $('.opciones', caja), pregunta);
         const pintar = b => {
+            if (prueba) prueba.cerrar();
             vistas.add(b.dataset.ver);
             botones.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
             panel.innerHTML = opciones[b.dataset.ver];
@@ -50,29 +80,31 @@
             if (!botones.includes(b)) return false;
             pintar(b);
             gsap.fromTo(panel, { opacity: .2, y: 8 }, { opacity: 1, y: 0, duration: .35, clearProps: 'transform,opacity' });
-            if (descubre && vistas.size === botones.length) descubrir(descubre, b);
+            if (prueba && vistas.size === botones.length) prueba.mostrar();
             return true;
         });
         alInicio.push(() => pintar(botones[0]));
     }
 
     /** Pasos: avanza una explicación con «Paso». Cada paso tiene una nota y, si hace falta, una acción.
-        El descubrimiento llega en el último. */
-    function pasos(id, lista, { inicio, limpiar, descubre }) {
+        En el último aparece la pregunta del descubrimiento. */
+    function pasos(id, lista, { inicio, limpiar, descubre, pregunta }) {
         const caja = $(`[data-pasos="${id}"]`), nota = $('[data-pasos-nota]', caja), cuenta = $('[data-pasos-cuenta]', caja);
         const bPaso = $('[data-paso]', caja), bReinicio = $('[data-reinicio]', caja);
+        const prueba = pregunta && comprobacion(descubre, nota, $('.botones', caja), pregunta);
         let k = 0;
         const contar = () => { cuenta.textContent = `Paso ${k} de ${lista.length}`; bPaso.disabled = k === lista.length; };
-        const reiniciar = () => { k = 0; nota.innerHTML = inicio; limpiar(caja); contar(); };
+        const reiniciar = () => { k = 0; if (prueba) prueba.cerrar(); nota.innerHTML = inicio; limpiar(caja); contar(); };
         alPulsar.push(b => {
             if (b === bReinicio) { reiniciar(); return true; }
             if (b !== bPaso) return false;
             const p = lista[k++];
+            if (prueba) prueba.cerrar();
             nota.innerHTML = p.nota;
             if (p.hacer) p.hacer(caja);
             gsap.fromTo(nota, { opacity: .2 }, { opacity: 1, duration: .35 });
             contar();
-            if (k === lista.length && descubre) descubrir(descubre, b);
+            if (k === lista.length && prueba) prueba.mostrar();
             return true;
         });
         alInicio.push(reiniciar);
@@ -201,7 +233,11 @@
         tipo: `<div class="dos ancha-izq"><pre class="codigo"><code><span class="linea"><span class="kw">CREATE</span> <span class="kw">TABLE</span> usuarios (</span><span class="linea">  id_usuario <span class="foco"><span class="kw">INT</span></span> <span class="kw">AUTO_INCREMENT</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span><span class="linea">  nombre <span class="foco"><span class="kw">VARCHAR</span>(<span class="num">100</span>)</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span><span class="linea">  email <span class="foco"><span class="kw">VARCHAR</span>(<span class="num">150</span>)</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">UNIQUE</span>,</span><span class="linea">  fecha_registro <span class="foco"><span class="kw">DATE</span></span> <span class="kw">NOT</span> <span class="kw">NULL</span></span><span class="linea">);</span></code></pre><div><h3>El tipo de dato</h3><p>Dice qué se puede guardar: <b>INT</b> es un número entero y <b>VARCHAR(100)</b>, un texto de hasta 100 letras.</p></div></div>`,
         regla: `<div class="dos ancha-izq"><pre class="codigo"><code><span class="linea"><span class="kw">CREATE</span> <span class="kw">TABLE</span> usuarios (</span><span class="linea">  id_usuario <span class="kw">INT</span> <span class="kw">AUTO_INCREMENT</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span><span class="linea">  nombre <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="foco"><span class="kw">NOT</span> <span class="kw">NULL</span></span>,</span><span class="linea">  email <span class="kw">VARCHAR</span>(<span class="num">150</span>) <span class="foco"><span class="kw">NOT</span> <span class="kw">NULL</span></span> <span class="foco"><span class="kw">UNIQUE</span></span>,</span><span class="linea">  fecha_registro <span class="kw">DATE</span> <span class="foco"><span class="kw">NOT</span> <span class="kw">NULL</span></span></span><span class="linea">);</span></code></pre><div><h3>Las restricciones</h3><p>Son las reglas de la columna. <b>NOT NULL</b> obliga a llenarla; <b>UNIQUE</b> impide que se repita.</p></div></div>`,
         llave: `<div class="dos ancha-izq"><pre class="codigo"><code><span class="linea"><span class="kw">CREATE</span> <span class="kw">TABLE</span> usuarios (</span><span class="linea">  id_usuario <span class="kw">INT</span> <span class="foco"><span class="kw">AUTO_INCREMENT</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span></span>,</span><span class="linea">  nombre <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span><span class="linea">  email <span class="kw">VARCHAR</span>(<span class="num">150</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">UNIQUE</span>,</span><span class="linea">  fecha_registro <span class="kw">DATE</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span><span class="linea">);</span></code></pre><div><h3>La llave primaria</h3><p><b>PRIMARY KEY</b> identifica cada fila. Con <b>AUTO_INCREMENT</b>, el número se genera solo: 1, 2, 3…</p></div></div>`
-    }, 'partes');
+    }, 'partes', {
+        p: '¿Qué parte impide que dos usuarios tengan el mismo correo?',
+        ops: [['UNIQUE'], ['NOT NULL', 'Obliga a llenar la columna, pero dos personas podrían escribir el mismo correo.'], ['VARCHAR(150)', 'Solo dice que es un texto de hasta 150 letras.']],
+        bien: 'Correcto: UNIQUE rechaza un correo que ya está en la tabla.'
+    });
 
     /* Tipos de datos: qué acepta y qué rechaza cada uno */
     const tipo = (nombre, texto, si, no) => `<div class="dos"><div><h3 class="mono">${nombre}</h3><p>${texto}</p></div>
@@ -212,29 +248,42 @@
         text: tipo('TEXT', 'Textos largos. Sirve para comentarios o para el cuerpo de un artículo.', ["'Me gustó mucho el curso porque…'"], []),
         date: tipo('DATE', 'Fechas, en el orden año-mes-día.', ["'2026-01-30'"], ["'30 de enero'"]),
         decimal: tipo('DECIMAL(10,2)', 'Números con decimales: 10 cifras en total y 2 después del punto. Sirve para precios.', ['15000.50'], ["'quince mil'"]),
-        boolean: tipo('BOOLEAN', 'Solo dos valores: verdadero o falso. Sirve para saber si algo está activo.', ['TRUE', 'FALSE'], ["'tal vez'"])
-    }, 'tipos');
+        boolean: tipo('BOOLEAN', 'Solo dos valores: verdadero o falso. Sirve para saber si algo está activo. En MySQL se guarda como un número: 1 es verdadero y 0 es falso.', ['TRUE', 'FALSE'], ["'tal vez'"])
+    }, 'tipos', {
+        p: 'Quieres guardar el día de nacimiento de cada cliente. ¿Qué tipo eliges?',
+        ops: [['DATE'], ['VARCHAR(50)', 'Aceptaría cualquier texto, como «30 de enero».'], ['INT', 'Un número entero no separa el año, el mes y el día.']],
+        bien: 'Correcto: DATE solo acepta fechas, en el orden año-mes-día.'
+    });
 
     /* Restricciones: intentar guardar datos que rompen las reglas */
     const USUARIOS = [ ['1', 'Laura', 'laura@correo.com', '17']];
     const intento = (codigo, filas, clase, mensaje) => `<div class="dos">${codigo}<div>${tabla('usuarios', ['id', 'nombre', 'email', 'edad'], filas, (f, n) => (n === 1 ? 'cambio' : ''))}<div class="consola chica"><div class="${clase}">${mensaje}</div></div></div></div>`;
     explorar('reglas', {
+        tabla: `<div class="dos ancha-izq"><pre class="codigo"><code><span class="linea"><span class="kw">CREATE</span> <span class="kw">TABLE</span> usuarios (</span><span class="linea">  id <span class="kw">INT</span> <span class="kw">AUTO_INCREMENT</span> <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span><span class="linea">  nombre <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span><span class="linea">  email <span class="kw">VARCHAR</span>(<span class="num">150</span>) <span class="kw">UNIQUE</span>,</span><span class="linea activa">  edad <span class="kw">INT</span> <span class="kw">CHECK</span> (edad &gt;= <span class="num">14</span>)</span><span class="linea">);</span></code></pre><div><h3>Cada regla va en su columna</h3><p><b>CHECK</b> lleva entre paréntesis la condición que se debe cumplir: aquí, que la edad sea 14 o más.</p><p>MySQL la revisa desde la versión 8.0.16.</p></div></div>`,
         nulo: intento(`<pre class="codigo"><code><span class="linea"><span class="kw">INSERT</span> <span class="kw">INTO</span> usuarios</span><span class="linea">  (nombre, email, edad)</span><span class="linea"><span class="kw">VALUES</span></span><span class="linea">  (<span class="kw">NULL</span>, <span class="str">'samuel@correo.com'</span>, <span class="num">16</span>);</span></code></pre>`, USUARIOS, 'mal', 'Error: la columna nombre no puede quedar vacía.'),
         repetido: intento(`<pre class="codigo"><code><span class="linea"><span class="kw">INSERT</span> <span class="kw">INTO</span> usuarios</span><span class="linea">  (nombre, email, edad)</span><span class="linea"><span class="kw">VALUES</span></span><span class="linea">  (<span class="str">'Samuel'</span>, <span class="str">'laura@correo.com'</span>, <span class="num">16</span>);</span></code></pre>`, USUARIOS, 'mal', 'Error: laura@correo.com ya existe en la tabla.'),
         edad: intento(`<pre class="codigo"><code><span class="linea"><span class="kw">INSERT</span> <span class="kw">INTO</span> usuarios</span><span class="linea">  (nombre, email, edad)</span><span class="linea"><span class="kw">VALUES</span></span><span class="linea">  (<span class="str">'Samuel'</span>, <span class="str">'samuel@correo.com'</span>, <span class="num">5</span>);</span></code></pre>`, USUARIOS, 'mal', 'Error: la edad no cumple la regla edad >= 14.'),
         bien: intento(`<pre class="codigo"><code><span class="linea"><span class="kw">INSERT</span> <span class="kw">INTO</span> usuarios</span><span class="linea">  (nombre, email, edad)</span><span class="linea"><span class="kw">VALUES</span></span><span class="linea">  (<span class="str">'Samuel'</span>, <span class="str">'samuel@correo.com'</span>, <span class="num">16</span>);</span></code></pre>`, [...USUARIOS, ['2', 'Samuel', 'samuel@correo.com', '16']], 'ok', '1 fila guardada.')
-    }, 'restricciones');
+    }, 'restricciones', {
+        p: 'La regla es «la edad mínima es 14». ¿Cómo se escribe al crear la tabla?',
+        ops: [['edad INT CHECK (edad >= 14)'], ['edad INT NOT NULL', 'Obliga a escribir una edad, pero acepta 5.'], ['edad INT UNIQUE', 'Impide repetir la edad, pero acepta 5.']],
+        bien: 'Correcto: CHECK revisa la condición y rechaza la edad 5.'
+    });
 
     /* Llave foránea: los pedidos solo aceptan clientes que existen */
-    const CLIENTES = [ ['1', 'Marta'], ['2', 'Iván']];
+    const CLIENTES = [ ['1', 'Marta', 'Montería'], ['2', 'Iván', 'Lorica']];
     const pintarLlave = (pedidos, marca = () => '', cliente = -1) => caja => {
-        $('[data-tablas]', caja).innerHTML = tabla('clientes', ['id_cliente', 'nombre'], CLIENTES, (f, n) => (n === cliente ? 'cambio' : '')) + tabla('pedidos', ['id_pedido', 'total', 'id_cliente'], pedidos, marca);
+        $('[data-tablas]', caja).innerHTML = tabla('clientes', ['id_cliente', 'nombre', 'ciudad'], CLIENTES, (f, n) => (n === cliente ? 'cambio' : '')) + tabla('pedidos', ['id_pedido', 'total', 'id_cliente'], pedidos, marca);
     };
     pasos('foranea', [
         { nota: 'El pedido 10 tiene <b>id_cliente = 2</b>. Esa columna es la <b>llave foránea</b>: apunta a la fila de Iván.', hacer: pintarLlave([ ['10', '35000', '2']], () => 'cambio', 1) },
         { nota: 'Llega un pedido para el cliente 1. Marta existe, así que <b>se guarda</b>.', hacer: pintarLlave([ ['10', '35000', '2'], ['11', '12000', '1']], (f, n) => (n === 1 ? 'cambio' : ''), 0) },
         { nota: 'Llega un pedido para el cliente <b>99</b>. Nadie tiene ese número: la base de datos lo <b>rechaza</b> y evita un pedido sin dueño.', hacer: pintarLlave([ ['10', '35000', '2'], ['11', '12000', '1'], ['12', '8000', '99']], (f, n) => (n === 2 ? 'error' : '')) }
-    ], { inicio: 'Dos tablas: una de clientes y otra de pedidos. Pulsa <b>Paso</b>.', limpiar: pintarLlave([ ['10', '35000', '2']]), descubre: 'foranea' });
+    ], { inicio: 'Una tienda de Montería tiene dos tablas: una de clientes y otra de pedidos. Pulsa <b>Paso</b>.', limpiar: pintarLlave([ ['10', '35000', '2']]), descubre: 'foranea', pregunta: {
+        p: 'Llega un pedido con id_cliente = 7 y ese cliente no existe. ¿Qué pasa?',
+        ops: [['La base de datos lo rechaza'], ['Se crea el cliente 7', 'La llave foránea no crea clientes: solo revisa que existan.'], ['Se guarda sin dueño', 'Eso es justo lo que evita la llave foránea.']],
+        bien: 'Correcto: la llave foránea solo acepta clientes que existen.'
+    } });
 
     /* ALTER: cada cambio y cómo queda la tabla */
     const cambio = (codigo, columnas, fila, texto) => `<div class="dos">${codigo}${tabla('usuarios', columnas, [fila])}</div><p>${texto}</p>`;
@@ -243,7 +292,11 @@
         modify: cambio(`<pre class="codigo"><code><span class="linea"><span class="kw">ALTER</span> <span class="kw">TABLE</span> usuarios</span><span class="linea"><span class="kw">MODIFY</span> <span class="kw">COLUMN</span> nombre</span><span class="linea">  <span class="kw">VARCHAR</span>(<span class="num">150</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>;</span></code></pre>`, ['id_usuario', '<mark>nombre</mark>', 'telefono'], ['1', 'Laura', 'NULL'], '<b>Modificar.</b> El nombre ahora acepta hasta 150 letras. Los datos guardados no cambian.'),
         change: cambio(`<pre class="codigo"><code><span class="linea"><span class="kw">ALTER</span> <span class="kw">TABLE</span> usuarios</span><span class="linea">CHANGE <span class="kw">COLUMN</span> telefono celular</span><span class="linea">  <span class="kw">VARCHAR</span>(<span class="num">20</span>);</span></code></pre>`, ['id_usuario', 'nombre', '<mark>celular</mark>'], ['1', 'Laura', 'NULL'], '<b>Renombrar.</b> La columna cambia de nombre. En MySQL se escribe también su tipo de dato.'),
         drop: cambio(`<pre class="codigo"><code><span class="linea"><span class="kw">ALTER</span> <span class="kw">TABLE</span> usuarios</span><span class="linea"><span class="kw">DROP</span> <span class="kw">COLUMN</span> celular;</span></code></pre>`, ['id_usuario', 'nombre'], ['1', 'Laura'], '<b>Eliminar.</b> Se va la columna con todos los datos que tenía.')
-    }, 'alter');
+    }, 'alter', {
+        p: 'La columna nombre se quedó corta: ahora necesitas 200 letras. ¿Qué usas?',
+        ops: [['ALTER TABLE … MODIFY'], ['ALTER TABLE … ADD', 'ADD crea otra columna; la de antes sigue igual de corta.'], ['DROP TABLE', 'Borrarías la tabla con todos sus datos.']],
+        bien: 'Correcto: MODIFY cambia el tipo de una columna que ya existe.'
+    });
 
     /* DROP y TRUNCATE: qué queda después */
     explorar('drop', {
@@ -251,7 +304,11 @@
         truncate: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">TRUNCATE</span> <span class="kw">TABLE</span> productos;</span></code></pre>${tabla('productos', ['id', 'nombre', 'precio'], [ ['—', '—', '—']])}</div><p><b>Vacía la tabla.</b> Se van todas las filas, pero las columnas quedan listas para usarse otra vez.</p>`,
         drop: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">DROP</span> <span class="kw">TABLE</span> productos;</span></code></pre><div class="vacio">La tabla productos ya no existe</div></div><p><b>Elimina la tabla.</b> Se van los datos y también la estructura.</p>`,
         base: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">DROP</span> <span class="kw">DATABASE</span> tienda;</span></code></pre><div class="vacio">La base de datos ya no existe</div></div><p><b>Elimina la base de datos completa</b>, con todas sus tablas.</p>`
-    }, 'drop');
+    }, 'drop', {
+        p: 'Quieres borrar todos los productos, pero conservar las columnas. ¿Qué usas?',
+        ops: [['TRUNCATE TABLE'], ['DROP TABLE', 'También desaparecen las columnas.'], ['DROP DATABASE', 'Se va la base completa, con todas sus tablas.']],
+        bien: 'Correcto: la tabla queda vacía y lista para usarse otra vez.'
+    });
 
     /* =====================================================
        MISIONES

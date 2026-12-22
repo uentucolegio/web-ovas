@@ -25,7 +25,7 @@
         boton.classList.add('abierto');
         set.add(+boton.dataset[clave]);
         if (MOVIMIENTO) registrar(gsap.from($('p', boton), { opacity: 0, y: 8, duration: .35 }));
-        if (set.size === 4) descubrir(nombre, boton);
+        if (set.size === 4) preguntar(nombre);
     }
 
     /* =====================================================
@@ -45,7 +45,7 @@
         panel.innerHTML = `<b>${m.tit}.</b> ${m.txt}`;
         if (MOVIMIENTO) registrar(gsap.from(panel, { opacity: 0, y: 8, duration: .3 }));
         abiertosM.add(+boton.dataset.modulo);
-        if (abiertosM.size === MODULOS.length) descubrir('modulos', boton);
+        if (abiertosM.size === MODULOS.length) preguntar('modulos');
     }
 
     /* =====================================================
@@ -66,7 +66,7 @@
         panel.innerHTML = `<b>${c.tit}</b> ${c.txt}`;
         if (MOVIMIENTO) registrar(gsap.from(panel, { opacity: 0, y: 8, duration: .3 }));
         abiertosCa2.add(+boton.dataset.carpeta);
-        if (abiertosCa2.size === CARPETAS.length) descubrir('estructura', boton);
+        if (abiertosCa2.size === CARPETAS.length) preguntar('estructura');
     }
 
     /* =====================================================
@@ -138,7 +138,7 @@
     }
 
     /* =====================================================
-       EVALUACIÓN: las 8 preguntas del original.
+       EVALUACIÓN: 7 preguntas del original y una sobre la estructura del proyecto.
        ===================================================== */
     const QUIZ = [
         { pregunta: '¿Qué es Node.js?',
@@ -169,14 +169,55 @@
             opciones: ['Para escribir el código del servidor', 'Para guardar las contraseñas', 'Para gestionar las dependencias y scripts del proyecto', 'Para crear la base de datos'], correcta: 2,
             bien: 'Correcto: El archivo package.json gestiona las dependencias y scripts del proyecto.',
             mal: 'Incorrecto. El package.json gestiona dependencias y scripts del proyecto.', objetivo: 'o4' },
-        { pregunta: '¿Qué método HTTP se usa para obtener datos de una API?',
-            opciones: ['POST', 'GET', 'DELETE', 'PUT'], correcta: 1,
-            bien: 'Correcto: GET es el método HTTP usado para obtener datos de una API.',
-            mal: 'Incorrecto. GET es el método HTTP para obtener datos.', objetivo: 'o5' }
+        { pregunta: 'Estás organizando tu API. ¿En qué carpeta va la lógica de lo que hace cada endpoint?',
+            opciones: ['routes/', 'controllers/', 'models/', 'middlewares/'], correcta: 1,
+            bien: 'Correcto: controllers/ contiene la lógica: consulta los datos y prepara la respuesta.',
+            mal: 'routes/ solo define los endpoints, models/ describe los datos y middlewares/ corre antes del controlador.', objetivo: 'o5' }
     ];
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: el descubrimiento no llega por abrir,
+       sino por responder bien la pregunta que aparece al final.
+       ===================================================== */
+    const COMPRUEBA = {
+        capacidades: { p: '¿qué puede hacer un programa en Node.js que una página web no puede hacer por su cuenta?',
+            o: ['Leer los archivos de una carpeta del servidor', 'Reaccionar al clic en un botón', 'Cambiar el color de un texto'], c: 0,
+            bien: 'Node.js tiene acceso al sistema operativo; la página vive encerrada en el navegador.',
+            mal: 'Eso ya lo hace JavaScript en el navegador. Piensa en algo que ocurre en el servidor.' },
+        popular: { p: 'tu equipo ya programa el frontend en JavaScript. ¿Qué ventaja de Node.js aprovecha de inmediato?',
+            o: ['No necesita una base de datos', 'Usa el mismo lenguaje en el backend', 'No tiene que manejar errores'], c: 1,
+            bien: 'Con un solo lenguaje, el equipo puede trabajar en los dos lados.',
+            mal: 'Eso no lo ofrece Node.js. Fíjate en lo que el equipo ya sabe.' },
+        modulos: { p: 'vas a usar <code>fs</code> para leer un archivo. ¿Qué tienes que instalar?',
+            o: ['<code>npm install fs</code>', 'Nada: viene con Node.js', '<code>npm install express</code>'], c: 1,
+            bien: '<code>fs</code> es un módulo nativo: solo lo importas.',
+            mal: 'npm instala módulos de terceros. ¿De qué tipo es <code>fs</code>?' },
+        estructura: { p: '¿dónde va la función que revisa si iniciaste sesión, antes de mostrar tus tareas?',
+            o: ['<code>models/</code>', '<code>routes/</code>', '<code>middlewares/</code>'], c: 2,
+            bien: 'Se ejecuta antes del controlador: es una función intermedia.',
+            mal: '<code>models/</code> describe los datos y <code>routes/</code> lista los endpoints. Busca lo que corre antes del controlador.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if ($('.comprueba', caja)) return;
+        caja.innerHTML = `<div class="m3-caso comprueba"><p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div>${q.o.map((t, i) => `<button type="button" data-resp="${i}">${t}</button>`).join('')}</div><p class="explica"></p></div>`;
+        if (MOVIMIENTO) registrar(gsap.from(caja.firstChild, { opacity: 0, y: 10, duration: .35 }));
+    }
+    function responder(boton) {
+        const caso = boton.closest('.comprueba'), id = boton.closest('[data-comprueba]').dataset.comprueba, q = COMPRUEBA[id];
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +boton.dataset.resp === q.c;
+        $$('button', caso).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        $('.explica', caso).innerHTML = ok ? `${I('circle-check')} ${q.bien}` : `${I('circle-help')} ${q.mal} Inténtalo de nuevo.`;
+        if (ok) descubrir(id, boton);
+    }
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.resp !== undefined) return responder(b);
         if (b.dataset.ca !== undefined) return tocarFicha(b, abiertosCa, 'capacidades', 'ca');
         if (b.dataset.r !== undefined) return tocarFicha(b, abiertosR, 'popular', 'r');
         if (b.dataset.modulo !== undefined) return verModulo(b);

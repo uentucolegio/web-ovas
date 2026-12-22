@@ -258,7 +258,7 @@
             tarjetas: [ ['book-open', 'Skimming', '', 'Leer muy rápido para saber <b>de qué trata</b> el texto: títulos, primeras oraciones, negritas. Pregunta típica: «What is this about?»', 'Skimming. What is this about?'],
                 ['search', 'Scanning', '', 'Buscar <b>un dato concreto</b> sin leer lo demás: un número, un nombre, un comando. Pregunta típica: «What is the minimum version?»', 'Scanning. What is the minimum version?']],
             pista: 'Toca para ver cómo se hace',
-            juego: { filas: [ ['Is this library for charts or for databases?', 'k'], ['What is the minimum Node.js version?', 'c'], ['Is this tool free or paid? (general idea of the page)', 'k'], ['What is the exact command to install it?', 'c'], ['Is this article useful for my project?', 'k'], ['What is the default port number?', 'c']],
+            juego: { filas: [ ['Is this library for charts or for databases?', 'k'], ['What is the minimum Node.js version?', 'c'], ['Is this page a tutorial or an advertisement?', 'k'], ['What is the exact command to install it?', 'c'], ['Is this article useful for my project?', 'k'], ['What is the default port number?', 'c']],
                 cats: [ ['k', 'Skimming (general idea)'], ['c', 'Scanning (specific data)']], mal: 'Idea general = skimming; un dato exacto = scanning.' },
             pregunta: ['you need the release date of version 2.0. You…', ['skim the whole page', 'scan for «2.0»', 'read every word'], 1, 'Correct! Un dato concreto: scanning.', 'Buscas un dato exacto: scanning.'],
             fin: '¡Muy bien! Eliges la estrategia correcta.'
@@ -327,7 +327,7 @@
                 ['Which command installs it?', ['npm start chartnest', 'pip install chartnest', 'npm install chartnest'], 2],
                 ['Which Node.js version do you need?', ['16 or later', '18 or later', 'any version'], 1],
                 ['What is the default theme?', ['dark', 'light', 'blue'], 1],
-                ['How many points can a series have?', ['1,000', '100', '10,000'], 0],
+                ['How many points can a series have by default?', ['1,000', '100', '10,000'], 0],
                 ['Where do you report bugs?', ['by email', 'on GitHub Issues', 'in the FAQ'], 1]],
             pista: 'No leas todo: ve a la sección o a la tabla donde está el dato.', fin: '¡Siete de siete! Haces scanning como un desarrollador.', hecho: 'Misión completada: encontraste todos los datos.' }
     };
@@ -341,14 +341,14 @@
     const ORDEN = {};
 
     const ESCRITURA = {
-        requisitos: [ ['oraciones', 5, v => contarOraciones(v)],
-            ['secciones', 2, v => contarDistintos(v, /\b(overview|requirements?|installation|install|usage|quick start|configuration|troubleshooting|faq|changelog|license|readme|documentation|support|examples?)\b/g)],
+        requisitos: [ ['oraciones', 5, (v, t) => contarOraciones(t)],
+            ['secciones', 2, v => contarDistintos(v, /\b(overview|requirements?|installation|install|usage|quick start|configuration|troubleshooting|faq|changelog|license|readme|documentation|support|examples?|getting started|introduction|features|guide|tutorial|api reference|community|help|issues|contributing)\b/g)],
             ['dato', 1, v => /\d/.test(v) ? 1 : 0],
-            ['comando', 1, v => /\b(npm|pip|git|apt|brew|winget|choco|yarn|docker|download|install)\b/.test(v) ? 1 : 0]],
+            ['comando', 1, v => /\b(npm|pip|git|apt|brew|winget|choco|yarn|docker|pnpm|composer|gem|cargo|pip3|npx|downloads?|downloaded|install(s|ed|er|ing|ation)?|setup)\b/.test(v) ? 1 : 0]],
         pistas: { oraciones: 'escribe al menos 5 oraciones', secciones: 'menciona 2 secciones de la documentación (installation, requirements, usage…)', dato: 'agrega un dato con número (version 3.12, 4 GB…)', comando: 'di cómo se instala (npm install…, download the installer…)' },
-        errores: [ [/(?:^|[.!?:]\s*)(the documentation|the readme|the guide|the page|the tool|the library|the app|the program|it) (say|explain|show|have|need|allow|include|describe|use|work|support|run|offer|contain)\b/, m => `Con ${m[1]} el verbo lleva -s: «${m[1]} ${m[2] === 'have' ? 'has' : m[2] + 's'}».`],
+        errores: [ [/(?:^|[.!?:]\s*)(the documentation|the readme|the guide|the page|the tool|the library|the app|the program|it) (say|explain|show|have|need|allow|include|describe|use|work|support|run|offer|contain)\b(?! (is|are|was|team|page|pages|forum|section|center|case|cases)\b)/, m => `Con ${m[1]} el verbo lleva -s: «${m[1]} ${m[2] === 'have' ? 'has' : m[2] + 's'}».`],
             [/\b(informations|documentations|softwares|feedbacks)\b/, m => `«${m[1]}» no lleva -s: «${m[1].slice(0, -1)}».`],
-            [/\bit permit\b|\bpermits to\b/, 'En inglés se dice «it allows you to…» o «it lets you…».'],
+            [/(?<!\b(does|did|doesn't|didn't|will|can) )\bit permit\b|\bpermits to\b/, 'En inglés se dice «it allows you to…» o «it lets you…».'],
             [/\bis used for to\b/, 'Escribe «is used to + verbo» o «is used for + -ing».'],
             [/\ban (library|tool|program|command|version)\b/, m => `«${m[1]}» empieza con consonante: «a ${m[1]}».`],
             [/\b(you|we) needs\b/, m => `Con ${m[1]} el verbo no lleva -s: «${m[1]} need».`]],
@@ -367,7 +367,7 @@
         { pregunta: 'Which one is a command?', opciones: ['pip install flask', 'v2.4.1', 'config.json', 'MIT license'], correcta: 0, bien: 'Correcto: es una instrucción para la terminal.', mal: 'Un comando se escribe en la terminal: pip install…', objetivo: 'o3' },
         { pregunta: 'You want the default value of an option. Where do you look?', opciones: ['in the Configuration table', 'in the Changelog', 'in the License', 'in the title'], correcta: 0, bien: 'Correcto: la tabla de configuración.', mal: 'Los valores por defecto están en Configuration.', objetivo: 'o3' },
         { pregunta: 'Choose the correct sentence for a summary.', opciones: ['The documentation explains how to install it.', 'The documentation explain how to install it.', 'The documentation explaining install.', 'The documentations explains it.'], correcta: 0, bien: 'Correcto: the documentation explains.', mal: 'Con the documentation el verbo lleva -s.', objetivo: 'o4' },
-        { pregunta: 'Which is the best quick summary of a tool?', opciones: ['Flask is a Python framework for web apps. You need Python 3.8 or later. Install it with pip install flask.', 'Flask is good. I like it.', 'Flask flask flask python.', 'The documentation is long.'], correcta: 0, bien: 'Correcto: qué es, requisito y comando.', mal: 'Un buen resumen dice qué es, qué necesita y cómo se instala.', objetivo: 'o4' }
+        { pregunta: 'Which is the best quick summary of a tool?', opciones: ['Flask is a Python framework for web apps. You need Python 3.9 or later. Install it with pip install flask.', 'Flask is good. I like it.', 'Flask flask flask python.', 'The documentation is long.'], correcta: 0, bien: 'Correcto: qué es, requisito y comando.', mal: 'Un buen resumen dice qué es, qué necesita y cómo se instala.', objetivo: 'o4' }
     ];
 
 

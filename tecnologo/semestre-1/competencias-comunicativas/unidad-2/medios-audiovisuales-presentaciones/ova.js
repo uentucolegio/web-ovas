@@ -15,7 +15,60 @@
         descubrimientos: ['funciones', 'principios', 'diseno', 'recursos', 'integracion'],
         colores: ['#fef08a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe', '#7c3aed']
     });
-    const { $, $$, I, descubrir, completarMision, retro, registrar, estado } = ova;
+    const { $, $$, I, descubrir, completarMision, retro, registrar, estado, MOVIL } = ova;
+
+    /* =====================================================
+       PREGUNTA BREVE: aparece al terminar de explorar una lámina;
+       el XP llega al acertar, con pista y reintento si se falla
+       ===================================================== */
+    function pregunta(ancla, q, alAcertar) {
+        const caja = document.createElement('div');
+        caja.className = 'm3-caso comprueba';
+        caja.setAttribute('role', 'group');
+        caja.setAttribute('aria-label', 'Pregunta breve');
+        caja.setAttribute('aria-live', 'polite');
+        ancla.after(caja);
+        caja.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div>${q.o.map(t => `<button type="button">${t}</button>`).join('')}</div><p class="retro"></p>`;
+        const botones = $$('button', caja), r = $('.retro', caja);
+        botones.forEach((b, i) => b.addEventListener('click', () => {
+            if (caja.classList.contains('resuelto')) return;
+            const ok = i === q.c;
+            botones.forEach(x => x.classList.remove('mal'));
+            b.classList.add(ok ? 'ok' : 'mal');
+            r.className = 'retro ' + (ok ? 'ok' : 'mal');
+            r.textContent = ok ? q.bien : q.mal;
+            if (ok) { caja.classList.add('resuelto'); alAcertar(b); }
+        }));
+        if (MOVIL) caja.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    }
+    const COMPROBAR = {
+        'funciones': { p: 'Pintas de rojo una sola barra del gráfico para que todos miren ahí. ¿Qué hace ese recurso por tu mensaje?',
+          o: ['Sintetiza', 'Resalta', 'Conecta'], c: 1,
+          bien: 'Correcto: lleva la mirada a un punto específico.',
+          mal: 'Pista: no resumiste información ni diste un ejemplo. Guiaste la mirada hacia un punto.' },
+        'principios': { p: 'Los nombres de las partes del diagrama están en una lista aparte, lejos del dibujo. ¿Qué principio incumple?',
+          o: ['Coherencia', 'Señalización', 'Contigüidad'], c: 2,
+          bien: 'Correcto: los nombres deben ir junto a la parte que explican.',
+          mal: 'Pista: no sobra nada ni falta un color guía. El problema es la distancia entre lo que va junto.' },
+        'diseno': { p: 'Tu lámina tiene dos párrafos y los lees completos. ¿Qué cambio la mejora más?',
+          o: ['Dejar tres palabras clave y explicar el resto', 'Animar la entrada de cada párrafo', 'Reducir la letra para agregar una foto'], c: 0,
+          bien: 'Correcto: la lámina apoya y tu voz explica.',
+          mal: 'Pista: animar o reducir la letra deja el mismo exceso de texto en pantalla.' },
+        'recursos': { p: 'Quieres comparar cuántos pedidos hubo en cada mes del año. ¿Qué recurso usas?',
+          o: ['Una captura de la app', 'Un gráfico', 'Un video de la oficina'], c: 1,
+          bien: 'Correcto: un gráfico deja ver la comparación y la tendencia.',
+          mal: 'Pista: necesitas comparar cantidades, no mostrar una pantalla ni un movimiento.' },
+        'integracion': { p: 'Frente a un gráfico dices: «Esta caída significa que la página tardaba demasiado en abrir». ¿Qué paso haces?',
+          o: ['Nombrar', 'Interpretar', 'Conectar'], c: 1,
+          bien: 'Correcto: explicas qué significa el dato.',
+          mal: 'Pista: ya pasaste de señalar qué mirar, y todavía no llegas a la conclusión o la acción. Estás explicando el dato.' }
+    };
+    function comprobar(id, pieza) {
+        const lamina = pieza.closest('section');
+        if (estado.descubrimientos[id] || $('.comprueba', lamina)) return;
+        pregunta(id === 'diseno' ? $('[data-retro="diseno"]') : $('.usos-grid', lamina), COMPROBAR[id], b => descubrir(id, b));
+    }
+
 
     /* =====================================================
        CONTENIDO · 3.1 Qué hacen por tu mensaje
@@ -35,7 +88,7 @@
         $('[data-funcion-titulo]').textContent = f.t;
         $('[data-funcion-texto]').textContent = f.x;
         funcionesVistas.add(b.dataset.funcion);
-        if (funcionesVistas.size === FUNCIONES.length) descubrir('funciones', b);
+        if (funcionesVistas.size === FUNCIONES.length) comprobar('funciones', b);
     }
 
     /* =====================================================
@@ -56,7 +109,7 @@
         $('[data-prin-titulo]').textContent = p.t;
         $('[data-prin-texto]').textContent = p.x;
         prinVistos.add(b.dataset.prin);
-        if (prinVistos.size === PRINCIPIOS.length) descubrir('principios', b);
+        if (prinVistos.size === PRINCIPIOS.length) comprobar('principios', b);
     }
 
     /* =====================================================
@@ -78,7 +131,7 @@
         b.classList.add('vista');
         retro('diseno', buena, `${I(buena ? 'check' : 'ban')} ${buena ? 'Buena práctica: ' : 'Error común: '}${DISENO[i]}`);
         disenoVistos.add(b.dataset.diseno);
-        if (disenoVistos.size === DISENO.length) descubrir('diseno', b);
+        if (disenoVistos.size === DISENO.length) comprobar('diseno', b);
     }
 
     /* =====================================================
@@ -98,7 +151,7 @@
         $('[data-rec-titulo]').textContent = r.t;
         $('[data-rec-texto]').textContent = r.x;
         recVistos.add(b.dataset.rec);
-        if (recVistos.size === RECURSOS.length) descubrir('recursos', b);
+        if (recVistos.size === RECURSOS.length) comprobar('recursos', b);
     }
 
     /* =====================================================
@@ -118,7 +171,7 @@
         $('[data-integ-titulo]').textContent = i.t;
         $('[data-integ-texto]').textContent = i.x;
         integVistos.add(b.dataset.integ);
-        if (integVistos.size === INTEGRACION.length) descubrir('integracion', b);
+        if (integVistos.size === INTEGRACION.length) comprobar('integracion', b);
     }
 
     /* =====================================================

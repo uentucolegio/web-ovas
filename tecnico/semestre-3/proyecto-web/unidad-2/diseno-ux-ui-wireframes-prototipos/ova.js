@@ -13,7 +13,7 @@
     });
 
     /* ==== KIT INICIO · piezas comunes de los OVAs de Proyecto Web ==== */
-    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir, completarMision, retro, registrar } = ova;
+    const { MOVIMIENTO, MOVIL, $, $$, I, descubrir: otorgar, completarMision, retro, registrar } = ova;
     const esperar = ms => (MOVIMIENTO ? ms : 0);
     const pulso = (el, color) => { if (el) gsap.fromTo(el, { scale: 1.35, color: color || '#f59e0b' }, { scale: 1, color: '', duration: .5, ease: 'back.out(3)', clearProps: 'color,transform' }); };
     const sacudir = el => { if (el) gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); };
@@ -245,6 +245,17 @@
         return false;
     }
     /* ==== KIT FIN ==== */
+
+    /* ---------- Comprobar lo explorado: explorar no da XP por sí solo. Si la lámina tiene <div data-practica="id" data-comprueba hidden>,
+       al terminar de explorar aparece esa pregunta y el descubrimiento se gana al responderla bien. ---------- */
+    function descubrir(id, origen) {
+        const p = $(`[data-practica="${id}"][data-comprueba]`);
+        if (p && !$$('.m3-caso', p).every(c => c.classList.contains('resuelto'))) {
+            if (p.hidden) { p.hidden = false; gsap.from(p, { y: 14, opacity: 0, duration: .4, clearProps: 'all' }); }
+            return;
+        }
+        otorgar(id, origen);
+    }
 
     /* ---------- Fidelidad: la misma pantalla en cuatro niveles ---------- */
     let reservada = false;

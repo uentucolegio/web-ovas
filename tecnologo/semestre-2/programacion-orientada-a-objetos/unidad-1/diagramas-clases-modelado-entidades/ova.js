@@ -15,11 +15,12 @@
         iconoDescubrimientos: 'search',
         colores: ['#22c55e', '#fbbf24', '#16a34a', '#f59e0b', '#86efac']
     });
-    const { $, $$, descubrir, registrar } = ova;
+    const { $, $$, descubrir, registrar, retro } = ova;
 
     /* Botones «lente» → ficha con código */
     function grupoTocable(prefijo, datos, descId) {
         const vistos = new Set();
+        $(`[data-${prefijo}]`).closest('.lente-grid').insertAdjacentHTML('afterend', `<div class="comprueba" data-comprueba="${descId}" aria-live="polite"></div>`);
         return b => {
             const d = datos[+b.dataset[prefijo]];
             $$(`[data-${prefijo}]`).forEach(x => x.classList.toggle('activa', x === b));
@@ -30,8 +31,64 @@
             $('[data-' + prefijo + '-texto]').textContent = d.x;
             const cod = $('[data-' + prefijo + '-codigo]');
             if (cod && d.c) cod.textContent = d.c;
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) preguntar(descId);
         };
+    }
+
+    /* Comprobación breve: al explorar todo el grupo aparece una pregunta.
+       El descubrimiento (y sus XP) llega al acertarla. */
+    const COMPRUEBA = {
+        uml: { p: 'Dibujas «Cliente ── Pedido», sin tipos ni métodos, para hablar con el dueño del negocio. ¿Qué nivel es?',
+            ops: ['Conceptual', 'Diseño', 'Implementación'], ok: 0,
+            bien: 'Sí: solo muestra las ideas del negocio y cómo se relacionan.',
+            mal: 'No hay tipos ni detalles del lenguaje. ¿Qué nivel trabaja solo con ideas?' },
+        caja: { p: '¿En qué parte de la caja escribes <code>+ liberar(): void</code>?',
+            ops: ['Arriba', 'En el centro', 'Abajo'], ok: 2,
+            bien: 'Sí: es una operación, algo que la clase hace.',
+            mal: 'Tiene paréntesis y retorno: es una acción. ¿Dónde van las acciones?' },
+        visibilidad: { p: 'Solo la clase <code>Cuenta</code> debe ver su saldo. ¿Qué línea escribes?',
+            ops: ['<code>+ saldo: double</code>', '<code>- saldo: double</code>', '<code># saldo: double</code>'], ok: 1,
+            bien: 'Sí: el signo menos indica privado.',
+            mal: 'El signo + abre el dato a todos y # lo abre a las subclases.' },
+        metodo: { p: '«El hotel registra el número de cada habitación». ¿Qué haces con «número»?',
+            ops: ['Lo convierto en clase', 'Lo dibujo como relación', 'Lo dejo como atributo de Habitacion'], ok: 2,
+            bien: 'Sí: es un dato de la habitación, sin responsabilidades propias.',
+            mal: '¿«Número» hace algo o tiene identidad propia? ¿O solo describe a otra cosa?' },
+        multiplicidad: { p: 'Un recorrido en lancha por la Ciénaga Grande de Lorica puede tener ninguna o muchas reservas. ¿Qué escribes junto a Reserva?',
+            ops: ['<code>1</code>', '<code>0..*</code>', '<code>1..*</code>'], ok: 1,
+            bien: 'Sí: empieza en cero y no tiene tope.',
+            mal: 'El recorrido puede existir sin reservas: el mínimo no es uno.' },
+        relaciones: { p: 'Una Casa tiene habitaciones que no existen sin ella. ¿Qué línea usas?',
+            ops: ['Composición ◆──', 'Asociación ──', 'Generalización ──▷'], ok: 0,
+            bien: 'Sí: la parte depende del todo.',
+            mal: 'La habitación no es un tipo de casa, y tampoco es independiente de ella.' },
+        biblioteca: { p: 'Ana pidió tres libros en fechas distintas y cada préstamo registra un solo libro. ¿Cuántos objetos Prestamo hay?',
+            ops: ['Ninguno: basta con Libro', 'Uno', 'Tres'], ok: 2,
+            bien: 'Sí: cada préstamo conecta a Ana con un libro y una fecha.',
+            mal: 'Cada préstamo registra un libro y su fecha. ¿Cuántas veces ocurrió?' },
+        errores: { p: 'Un compañero dibujó la clase «Pagar». ¿Cómo la corriges?',
+            ops: ['La convierto en atributo', 'La convierto en operación: <code>pagar()</code>', 'La dejo: pagar es importante'], ok: 1,
+            bien: 'Sí: los verbos suelen ser operaciones de otra clase.',
+            mal: '«Pagar» es una acción, no una cosa con identidad ni un dato.' }
+    };
+    function preguntar(id) {
+        const q = COMPRUEBA[id], caja = $(`[data-comprueba="${id}"]`);
+        if (caja.childElementCount) return;
+        caja.previousElementSibling.classList.add('explorada');   // tarjetas más compactas: la pregunta cabe en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.p}</p>
+            <div>${q.ops.map((o, i) => `<button type="button" data-comprobar="${id}" data-i="${i}">${o}</button>`).join('')}</div>
+            <p class="retro" data-retro="c-${id}"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function comprobar(b) {
+        const id = b.dataset.comprobar, q = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.i === q.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        retro('c-' + id, ok, ok ? q.bien : q.mal);
+        if (ok) descubrir(id, b);
     }
 
     /* =====================================================
@@ -43,7 +100,7 @@
         { t: 'Diseño', x: 'Responsabilidades y tipos: qué recuerda y qué hace cada clase.',
           c: 'Pedido\n- total: double\n+ confirmar(): void' },
         { t: 'Implementación', x: 'Detalles del lenguaje: tipos exactos, visibilidad y colecciones concretas.',
-          c: 'private List<Linea> lineas;\npublic BigDecimal total;' }
+          c: 'private List<Linea> lineas;\nprivate BigDecimal total;' }
     ];
     const verNiv = grupoTocable('niv', NIVELES, 'uml');
 
@@ -142,6 +199,7 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.comprobar !== undefined) return comprobar(b);
         if (b.dataset.niv !== undefined) return verNiv(b);
         if (b.dataset.parte !== undefined) return verParte(b);
         if (b.dataset.vis !== undefined) return verVis(b);

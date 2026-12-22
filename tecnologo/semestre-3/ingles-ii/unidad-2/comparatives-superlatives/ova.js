@@ -200,6 +200,8 @@
     }
     const contarOraciones = (t, min = 3) => (t.match(/[^.!?\n]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= min).length;
     const contarDistintos = (v, re) => new Set((v.match(re) || []).map(x => x.trim())).size;
+    /* Comparativos con than: vale el más cercano antes de than (faster than, a better battery than, more user-friendly than) */
+    const comparativos = v => new Set([...v.matchAll(/((?:[a-z'-]+ ){1,4})than\b/g)].map(x => (x[1].match(/\b(?:more|less|fewer) [a-z-]+|\b(?:worse|more|less|[a-z]+er)\b/g) || []).filter(w => !NO_ER.test(w)).pop()).filter(Boolean)).size;
     function revisarTexto(boton) {
         const r = medirTexto(), v = normalizar($('[data-rutina]').value);
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, ESCRITURA.antes); return; }
@@ -295,7 +297,7 @@
             tarjetas: [ ['', 'the cheapest', '', '<b>Laptop B</b>: $600.', 'Laptop B is the cheapest.'],
                 ['', 'the lightest', '', '<b>Laptop A</b>: 1.2 kg.', 'Laptop A is the lightest.'],
                 ['', 'the most powerful', '', '<b>Laptop C</b>: 32 GB of RAM.', 'Laptop C is the most powerful.'],
-                ['', 'the best battery', '', '<b>Laptop A</b>: 12 hours.', 'Laptop A has the best battery.']],
+                ['', 'the best battery life', '', '<b>Laptop A</b>: 12 hours.', 'Laptop A has the best battery life.']],
             pista: 'Toca para ver cuál es',
             pregunta: ['which laptop is the most expensive?', ['Laptop A', 'Laptop B', 'Laptop C'], 2, 'Correct! Laptop C: $1,200.', 'Busca el precio más alto.'],
             fin: '¡Muy bien! Lees una tabla con superlativos.'
@@ -319,10 +321,10 @@
             filas: [ ['Which laptop is the cheapest?', ['Laptop A', 'Laptop B', 'Laptop C'], 1],
                 ['Laptop C is ___ than laptop A.', ['lighter', 'heavier', 'cheaper'], 1],
                 ['Which laptop has the most RAM?', ['Laptop A', 'Laptop B', 'Laptop C'], 2],
-                ['The battery of laptop B is ___ than the battery of laptop C.', ['shorter', 'longer', 'better'], 0],
+                ['The battery life of laptop B is ___ than the battery life of laptop C.', ['shorter', 'longer', 'better'], 0],
                 ['Which laptop has the best rating?', ['Laptop A', 'Laptop B', 'Laptop C'], 2],
                 ['Laptop A is not as ___ as laptop C.', ['cheap', 'light', 'powerful'], 2],
-                ['A student needs a light laptop with a long battery. The best option is…', ['Laptop A', 'Laptop B', 'Laptop C'], 0]],
+                ['A student from Montería travels to Lorica every day and needs a light laptop with long battery life. The best option is…', ['Laptop A', 'Laptop B', 'Laptop C'], 0]],
             pista: 'Lee la tabla fila por fila.', fin: '¡Compra inteligente! Lees bien los datos técnicos.', hecho: 'Misión completada: elegiste bien con la tabla.' },
         resena: { mision: 'paso1', retro: 'resena',
             filas: [ ['«This editor is more fast than Notepad.»', ['This editor is more faster than Notepad.', 'This editor is faster than Notepad.', 'This editor is fastest than Notepad.'], 1],
@@ -335,18 +337,19 @@
     const LISTAS = {};
     const ORDEN = {};
 
-    const CORTOS = 'fast|cheap|big|small|new|old|light|heavy|easy|slow|quick|safe|large|short|long|thin|high|low|clean|simple|hard|nice|busy|young|strong|weak';
+    const CORTOS = 'fast|cheap|big|small|new|old|light|heavy|easy|slow|quick|safe|large|short|long|thin|high|low|clean|hard|nice|busy|young|strong|weak';
+    const NO_ER = /^(other|another|computer|browser|server|user|router|printer|developer|programmer|compiler|docker|folder|number|power|player|explorer|never|ever|over|under|later|after|however|her|per)$/;
     const ESCRITURA = {
-        requisitos: [ ['oraciones', 6, v => contarOraciones(v)],
-            ['comparativos', 3, v => contarDistintos(v, /\b([a-z]+er|more [a-z]+|less [a-z]+) than\b/g)],
-            ['superlativo', 1, v => /\bthe ([a-z]+est|most [a-z]+|least [a-z]+|best|worst)\b/.test(v) ? 1 : 0],
-            ['eleccion', 1, v => /\b(i prefer|i choose|i would choose|i recommend|i'd choose|my choice is|i will choose|i'll choose|i like [a-z ]+ more)\b/.test(v) ? 1 : 0]],
+        requisitos: [ ['oraciones', 6, (v, t) => contarOraciones(t)],
+            ['comparativos', 3, comparativos],
+            ['superlativo', 1, v => /\b(the|its|my|your|our|their) (second |third )?([a-z]+est|most|least|best|worst)\b/.test(v) ? 1 : 0],
+            ['eleccion', 1, v => /\bi('d|'ll| would| will)?( really| definitely| personally| also| still| highly| strongly)* (prefer|choose|chose|pick|select|recommend)\b|\bmy (first |final |best |personal )?(choice|favou?rite|option)\b|\bi like [^.!?]+ (more|better)\b|\bthe best (choice|option)\b/.test(v) ? 1 : 0]],
         pistas: { oraciones: 'escribe al menos 6 oraciones', comparativos: 'usa 3 comparativos distintos con than (faster than, more secure than…)', superlativo: 'usa un superlativo (the best, the most popular)', eleccion: 'di qué eliges (I prefer…, I recommend…)' },
         errores: [ [/\b(more|most) (better|worse|faster|cheaper|bigger|smaller|easier|lighter|heavier|newer|older|slower|larger|safer|quicker|higher|lower|best|worst|fastest|cheapest|easiest)\b/, m => `No uses ${m[1]} con «${m[2]}»: ya es comparativo o superlativo.`],
-            [new RegExp(`\\bmore (${CORTOS})\\b`), m => `«${m[1]}» es corto: usa -er (${m[1]} → ${({ big: 'bigger', thin: 'thinner', easy: 'easier', heavy: 'heavier', busy: 'busier', large: 'larger', safe: 'safer', simple: 'simpler', nice: 'nicer' })[m[1]] || m[1] + 'er'}), no «more ${m[1]}».`],
-            [new RegExp(`\\bthe most (${CORTOS})\\b`), m => `«${m[1]}» es corto: usa the -est (the ${({ big: 'biggest', thin: 'thinnest', easy: 'easiest', heavy: 'heaviest', busy: 'busiest', large: 'largest', safe: 'safest', simple: 'simplest', nice: 'nicest' })[m[1]] || m[1] + 'est'}).`],
+            [new RegExp(`\\bmore (${CORTOS})\\b(?!-)(?:(?<=\\ba more [a-z]+)|(?= (?:than|to|for|because|but|when|if|in|on|now|today)\\b| *[.,;:!?)]|$))`), m => `«${m[1]}» es corto: usa -er (${m[1]} → ${({ big: 'bigger', thin: 'thinner', easy: 'easier', heavy: 'heavier', busy: 'busier', large: 'larger', safe: 'safer', nice: 'nicer' })[m[1]] || m[1] + 'er'}), no «more ${m[1]}».`],
+            [new RegExp(`\\bthe most (${CORTOS})\\b(?!-)(?! (?!is\\b|as\\b|this\\b|was\\b)[a-z-]+s\\b)(?! (?:people|children|software|content|storage|data|information|space)\\b)`), m => `«${m[1]}» es corto: usa the -est (the ${({ big: 'biggest', thin: 'thinnest', easy: 'easiest', heavy: 'heaviest', busy: 'busiest', large: 'largest', safe: 'safest', nice: 'nicest' })[m[1]] || m[1] + 'est'}).`],
             [/\b(gooder|goodest|badder|baddest|easyer|easyest)\b/, m => `«${m[1]}» no existe: escribe «${({ gooder: 'better', goodest: 'the best', badder: 'worse', baddest: 'the worst', easyer: 'easier', easyest: 'the easiest' })[m[1]]}».`],
-            [/\b([a-z]+er|more [a-z]+|less [a-z]+) then\b/, m => `Para comparar se usa than: «${m[1]} than».`],
+            [v => [...v.matchAll(/\b([a-z]+er|more [a-z]+|less [a-z]+) then\b/g)].find(x => !NO_ER.test(x[1])), m => `Para comparar se usa than: «${m[1]} than».`],
             [/\bas ([a-z]+) than\b/, m => `La igualdad es as… as: «as ${m[1]} as».`]],
         antes: 'Primero completa el paso 1: la reseña (lámina anterior).',
         insignia: 'critico', fin: '¡Comparación lista! Cópiala y entrégala por la plataforma del curso: te servirá para el diálogo en parejas.'
@@ -361,7 +364,7 @@
         { pregunta: 'Complete: «The new update is ___ than the old one.»', opciones: ['better', 'gooder', 'more good', 'best'], correcta: 0, bien: 'Correcto: good → better.', mal: 'Good es irregular: better.', objetivo: 'o1' },
         { pregunta: 'Complete: «An SSD is faster ___ a hard disk.»', opciones: ['than', 'then', 'as', 'that'], correcta: 0, bien: 'Correcto: than.', mal: 'Después del comparativo va than.', objetivo: 'o2' },
         { pregunta: '«Python is not as fast as C» means…', opciones: ['C is faster than Python.', 'Python is faster than C.', 'They are the same speed.', 'Python is the fastest.'], correcta: 0, bien: 'Correcto: C es más rápido.', mal: 'Not as fast as = no tan rápido como.', objetivo: 'o2' },
-        { pregunta: 'Phone X: 6 hours of battery. Phone Y: 9 hours. Phone Z: 12 hours. Which sentence is true?', opciones: ['Phone Z has the longest battery.', 'Phone X has the longest battery.', 'Phone Y has the longest battery.', 'Phone Z has the shortest battery.'], correcta: 0, bien: 'Correcto: 12 hours.', mal: 'La batería más larga es la de 12 horas.', objetivo: 'o3' },
+        { pregunta: 'Phone X: 6 hours of battery life. Phone Y: 9 hours. Phone Z: 12 hours. Which sentence is true?', opciones: ['Phone Z has the longest battery life.', 'Phone X has the longest battery life.', 'Phone Y has the longest battery life.', 'Phone Z has the shortest battery life.'], correcta: 0, bien: 'Correcto: 12 hours.', mal: 'La batería que más dura es la de 12 horas.', objetivo: 'o3' },
         { pregunta: 'Complete: «It is the ___ language in my university: everybody uses it.»', opciones: ['most popular', 'popularest', 'more popular', 'popular than'], correcta: 0, bien: 'Correcto: the most popular.', mal: 'Popular es largo: the most popular.', objetivo: 'o3' },
         { pregunta: 'Which sentence justifies a choice?', opciones: ['I prefer Firefox because it is more private than other browsers.', 'Firefox is a browser.', 'Firefox more private.', 'I prefer Firefox then other browsers.'], correcta: 0, bien: 'Correcto: elección + razón con comparativo.', mal: 'Busca I prefer + because + comparativo.', objetivo: 'o4' }
     ];

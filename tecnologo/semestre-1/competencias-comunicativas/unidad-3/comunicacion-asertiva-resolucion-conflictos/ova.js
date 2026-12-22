@@ -16,7 +16,68 @@
         descubrimientos: ['asertiva', 'estilos', 'conflicto', 'tipos', 'etapas', 'afrontamiento', 'tecnicas'],
         colores: ['#fef08a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe', '#7c3aed']
     });
-    const { $, $$, I, descubrir, completarMision, retro, registrar, estado } = ova;
+    const { $, $$, descubrir, completarMision, retro, registrar, estado, MOVIL } = ova;
+
+    /* =====================================================
+       PREGUNTA BREVE: aparece al terminar de explorar una lámina;
+       el XP llega al acertar, con pista y reintento si se falla
+       ===================================================== */
+    function pregunta(ancla, q, alAcertar) {
+        const caja = document.createElement('div');
+        caja.className = 'm3-caso comprueba';
+        caja.setAttribute('role', 'group');
+        caja.setAttribute('aria-label', 'Pregunta breve');
+        caja.setAttribute('aria-live', 'polite');
+        ancla.after(caja);
+        caja.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div>${q.o.map(t => `<button type="button">${t}</button>`).join('')}</div><p class="retro"></p>`;
+        const botones = $$('button', caja), r = $('.retro', caja);
+        botones.forEach((b, i) => b.addEventListener('click', () => {
+            if (caja.classList.contains('resuelto')) return;
+            const ok = i === q.c;
+            botones.forEach(x => x.classList.remove('mal'));
+            b.classList.add(ok ? 'ok' : 'mal');
+            r.className = 'retro ' + (ok ? 'ok' : 'mal');
+            r.textContent = ok ? q.bien : q.mal;
+            if (ok) { caja.classList.add('resuelto'); alAcertar(b); }
+        }));
+        if (MOVIL) caja.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    }
+    const COMPROBAR = {
+        'asertiva': { p: 'Antes de responder, preguntas qué plazo tiene la otra persona y qué le preocupa. ¿Qué rasgo muestras?',
+          o: ['Expresa tu postura', 'Orienta la solución', 'Escucha el contexto'], c: 2,
+          bien: 'Correcto: consideras sus necesidades antes de responder.',
+          mal: 'Pista: todavía no opinas ni propones. Primero averiguas qué necesita la otra persona.' },
+        'estilos': { p: 'Ana ve un riesgo en la entrega, pero dice «tranquilos, no es nada» y se queda con la molestia. ¿Qué estilo usa?',
+          o: ['Pasivo', 'Agresivo', 'Asertivo'], c: 0,
+          bien: 'Correcto: calla su opinión y el riesgo sigue sin atender.',
+          mal: 'Pista: Ana no ataca a nadie, pero tampoco dice lo que piensa.' },
+        'conflicto': { p: 'Dos compañeros discuten por una tabla y descubren que leían versiones distintas del requerimiento. ¿Qué muestra el caso?',
+          o: ['Que todo conflicto daña al equipo', 'Que un conflicto puede aclarar información incompleta', 'Que el problema era solo técnico'], c: 1,
+          bien: 'Correcto: hablarlo sirvió para encontrar la causa real y corregirla.',
+          mal: 'Pista: mira qué descubrieron gracias a la discusión.' },
+        'tipos': { p: 'El analista trabaja con la lista de precios vieja y el desarrollador, con la nueva. ¿Qué tipo de conflicto puede surgir?',
+          o: ['De valores', 'De información', 'Estructural'], c: 1,
+          bien: 'Correcto: cada uno parte de datos distintos.',
+          mal: 'Pista: no chocan creencias ni hay desigualdad de poder. Fíjate en los datos que usa cada uno.' },
+        'etapas': { p: 'En la reunión alguien suelta un comentario hiriente delante de todos. ¿En qué etapa está el conflicto?',
+          o: ['Incomodidades', 'Incidentes', 'Crisis'], c: 1,
+          bien: 'Correcto: aparece una acción hiriente, y aún se puede intervenir antes de las tensiones.',
+          mal: 'Pista: ya pasó de la simple sospecha, pero todavía no es una situación explosiva.' },
+        'afrontamiento': { p: 'Falta un día para la entrega: tú recortas una función y la otra parte acepta una pantalla más sencilla. ¿Qué forma usaron?',
+          o: ['Competición', 'Evitación', 'Compromiso'], c: 2,
+          bien: 'Correcto: ambas partes cedieron algo para llegar a un punto medio.',
+          mal: 'Pista: nadie impuso su idea ni aplazó el problema. Mira qué cedió cada parte.' },
+        'tecnicas': { p: '«Entonces, lo que más te preocupa es la fecha, ¿es así?» ¿Qué técnica usas?',
+          o: ['Escucha activa', 'Lenguaje del yo', 'Tono positivo'], c: 0,
+          bien: 'Correcto: confirmas lo que entendiste antes de responder.',
+          mal: 'Pista: la frase no habla de lo que tú sientes. Confirma lo que dijo la otra persona.' }
+    };
+    function comprobar(id, pieza) {
+        const lamina = pieza.closest('section');
+        if (estado.descubrimientos[id] || $('.comprueba', lamina)) return;
+        pregunta($('.usos-grid', lamina), COMPROBAR[id], b => descubrir(id, b));
+    }
+
 
     /* Fábrica de descubrimiento: notas tocables → ficha */
     function descubrimiento(prefijo, datos, descId, total = datos.length) {
@@ -31,7 +92,7 @@
             const lista = $('[data-' + prefijo + '-items]');
             if (lista) lista.innerHTML = (d.items || []).map(i => `<li>${i}</li>`).join('');
             vistos.add(b.dataset[prefijo]);
-            if (vistos.size === total) descubrir(descId, b);
+            if (vistos.size === total) comprobar(descId, b);
         };
     }
 
@@ -161,14 +222,24 @@
         acordar: 'Me gustaría que acordemos un procedimiento claro para evitar que esto se repita.',
         priorizar: 'Sugiero que definamos la prioridad inmediata y quién se hará cargo del siguiente paso.'
     };
+    /* El XP de la misión llega al responder bien esta pregunta */
+    const PREGUNTA_M3 = { p: '¿Cuál de estas respuestas usa bien el lenguaje del yo?',
+        o: ['«Yo creo que tú nunca revisas tu código»', '«Yo necesito conocer los cambios antes del viernes para probarlos. ¿Acordamos una fecha?»', '«Todos pensamos que eso está mal hecho»'], c: 1,
+        bien: 'Correcto: dice qué necesita, por qué, y propone un acuerdo.',
+        mal: 'Pista: empezar con «yo» no basta si la frase culpa a la otra persona. Busca la que expresa una necesidad y propone algo.' };
     function generarRespuesta() {
         const s = $('[data-resp="situacion"]').value, e = $('[data-resp="enfoque"]').value, p = $('[data-resp="solicitud"]').value;
         if (!s || !e || !p) return retro('m3', false, 'Faltan datos: selecciona la situación, el enfoque del lenguaje del yo y la solicitud final.');
         $('[data-resp-vista]').innerHTML = `${RESPUESTAS[s][e]}<br><br>${SOLICITUDES[p]}`;
         registrar(gsap.fromTo('[data-resp-vista]', { opacity: .3 }, { opacity: 1, duration: .4 }));
         if (!estado.misiones.m3) {
-            completarMision('m3', 'diplomatico', 30, $('[data-resp-vista]'));
-            retro('m3', true, '¡Misión completada! Lenguaje del yo + solicitud concreta: así se construye una respuesta asertiva.');
+            const grilla = $('[data-resp-vista]').closest('.pitch-grid');
+            if ($('.comprueba', grilla.parentElement)) return;
+            retro('m3', true, 'Respuesta lista. Ahora contesta la pregunta para ganar la misión.');
+            pregunta(grilla, PREGUNTA_M3, b => {
+                completarMision('m3', 'diplomatico', 30, b);
+                retro('m3', true, '¡Misión completada! Lenguaje del yo + solicitud concreta: así se construye una respuesta asertiva.');
+            });
         }
     }
     function limpiarRespuesta() {
@@ -191,7 +262,7 @@
           correcta: 2, bien: 'Correcto: gestionado bien, impulsa cambios y aclara diferencias reales.', mal: 'Pista: no todo conflicto destruye; muchas veces revisa supuestos erróneos.', objetivo: 'o2' },
         { pregunta: 'Son tipos de conflictos según sus causas:',
           opciones: ['Intereses, poder, derecho y negociación', 'Intrapersonales, intragrupales e intergrupales', 'De relación, de información, de intereses, estructurales y de valores', 'Técnicos, humanos, jurídicos y administrativos'],
-          correcta: 2, bien: 'Exacto: esas son las cinco causas; las de la opción B son niveles o actores.', mal: 'Pista: intra/intergrupal son niveles, no causas.', objetivo: 'o2' },
+          correcta: 2, bien: 'Exacto: esas son las cinco causas; intrapersonal, intragrupal e intergrupal son niveles del conflicto.', mal: 'Pista: intra/intergrupal son niveles, no causas.', objetivo: 'o2' },
         { pregunta: '¿Cuál frase usa mejor el lenguaje del yo en un desacuerdo técnico?',
           opciones: ['«Tú siempre entregas el código con fallas»', '«Yo noto que estas fallas están afectando la estabilidad del módulo y el tiempo de revisión»', '«Eso está mal, hay que rehacerlo ya»', '«Bueno, como ustedes digan»'],
           correcta: 1, bien: 'Exacto: centra la frase en tu observación, sin culpar ni callar.', mal: 'Pista: el lenguaje del yo describe el impacto sin atacar a la persona.', objetivo: 'o3' },

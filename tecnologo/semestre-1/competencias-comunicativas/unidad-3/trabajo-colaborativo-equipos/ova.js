@@ -15,7 +15,64 @@
         descubrimientos: ['colaborar', 'importancia', 'roles', 'habilidades', 'problemas', 'estrategias'],
         colores: ['#fef08a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe', '#7c3aed']
     });
-    const { $, $$, I, descubrir, completarMision, retro, registrar, estado } = ova;
+    const { $, $$, descubrir, completarMision, retro, registrar, estado, MOVIL } = ova;
+
+    /* =====================================================
+       PREGUNTA BREVE: aparece al terminar de explorar una lámina;
+       el XP llega al acertar, con pista y reintento si se falla
+       ===================================================== */
+    function pregunta(ancla, q, alAcertar) {
+        const caja = document.createElement('div');
+        caja.className = 'm3-caso comprueba';
+        caja.setAttribute('role', 'group');
+        caja.setAttribute('aria-label', 'Pregunta breve');
+        caja.setAttribute('aria-live', 'polite');
+        ancla.after(caja);
+        caja.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div>${q.o.map(t => `<button type="button">${t}</button>`).join('')}</div><p class="retro"></p>`;
+        const botones = $$('button', caja), r = $('.retro', caja);
+        botones.forEach((b, i) => b.addEventListener('click', () => {
+            if (caja.classList.contains('resuelto')) return;
+            const ok = i === q.c;
+            botones.forEach(x => x.classList.remove('mal'));
+            b.classList.add(ok ? 'ok' : 'mal');
+            r.className = 'retro ' + (ok ? 'ok' : 'mal');
+            r.textContent = ok ? q.bien : q.mal;
+            if (ok) { caja.classList.add('resuelto'); alAcertar(b); }
+        }));
+        if (MOVIL) caja.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    }
+    const COMPROBAR = {
+        'colaborar': { p: '¿Cuál de estos equipos está colaborando?',
+          o: ['«Repartimos las pantallas y las juntamos el último día»', '«Cada semana integramos las partes y ajustamos entre todos»', '«Quien más sabe terminó lo de los demás»'], c: 1,
+          bien: 'Correcto: hay interacción y la solución se construye en conjunto.',
+          mal: 'Pista: repartir y juntar al final, o dejarle todo a una persona, es trabajo en grupo sin colaboración.' },
+        'importancia': { p: 'Al revisar juntos el código, el equipo encuentra un error antes de publicar. ¿Qué beneficio obtiene?',
+          o: ['Integración de habilidades', 'Resolución de complejidad', 'Calidad del producto'], c: 2,
+          bien: 'Correcto: la revisión conjunta mejora la estabilidad del resultado final.',
+          mal: 'Pista: fíjate en qué mejora cuando se corrige un error antes de publicar.' },
+        'roles': { p: 'Prueba el formulario con un campo vacío y reporta el fallo que encontró. ¿Qué rol cumple?',
+          o: ['Tester', 'Líder', 'Analista'], c: 0,
+          bien: 'Correcto: verifica el funcionamiento y aporta evidencia para mejorar.',
+          mal: 'Pista: no coordina al equipo ni define requerimientos. Busca fallos.' },
+        'habilidades': { p: '«Me equivoqué al subir los cambios, ¿me ayudan a corregirlo?» ¿Qué habilidad del equipo permite decir esto?',
+          o: ['Compromiso', 'Confianza', 'Respeto e inclusión'], c: 1,
+          bien: 'Correcto: con confianza se admiten errores y se pide ayuda sin miedo.',
+          mal: 'Pista: piensa en qué hace posible admitir un error delante de los demás.' },
+        'problemas': { p: 'Dos personas programaron la misma función sin saberlo. ¿Qué problema tuvo el equipo?',
+          o: ['Conflictos no gestionados', 'Falta de compromiso', 'Falta de comunicación'], c: 2,
+          bien: 'Correcto: nadie compartió en qué estaba trabajando.',
+          mal: 'Pista: las dos trabajaron y no discutieron. Faltó compartir los avances.' },
+        'estrategias': { p: 'Una persona escribe el código, la otra lo revisa y guía en vivo, y luego cambian. ¿Qué estrategia usan?',
+          o: ['Jigsaw', 'Pair Programming', 'Peer Review'], c: 1,
+          bien: 'Correcto: programan juntas y alternan los roles de driver y navigator.',
+          mal: 'Pista: no es una revisión al final ni un tema repartido por partes. Trabajan a la vez en el mismo código.' }
+    };
+    function comprobar(id, pieza) {
+        const lamina = pieza.closest('section');
+        if (estado.descubrimientos[id] || $('.comprueba', lamina)) return;
+        pregunta($('.usos-grid', lamina), COMPROBAR[id], b => descubrir(id, b));
+    }
+
 
     /* Fábrica de descubrimiento: notas tocables → ficha */
     function descubrimiento(prefijo, datos, descId) {
@@ -30,7 +87,7 @@
             const lista = $('[data-' + prefijo + '-items]');
             if (lista) lista.innerHTML = (d.items || []).map(i => `<li>${i}</li>`).join('');
             vistos.add(b.dataset[prefijo]);
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) comprobar(descId, b);
         };
     }
 
@@ -120,14 +177,24 @@
             peer: 'Aplicaremos revisión entre pares antes de cada entrega para afinar calidad y consistencia.'
         }
     };
+    /* El XP de la misión llega al responder bien esta pregunta */
+    const PREGUNTA_M3 = { p: 'Este acuerdo dice: «Haremos el sistema de pedidos entre los cuatro y lo revisaremos antes de entregar». ¿Qué le falta?',
+        o: ['El castigo para quien falle', 'Quién hace cada parte y para cuándo', 'El lenguaje de programación favorito del equipo'], c: 1,
+        bien: 'Correcto: sin responsables ni fechas, nadie sabe qué debe entregar ni cuándo.',
+        mal: 'Pista: piensa en lo que evita la desorganización: tareas, tiempos y entregables claros.' };
     function generarAcuerdo() {
         const p = $('[data-acu="proyecto"]').value, f = $('[data-acu="foco"]').value, d = $('[data-acu="dinamica"]').value;
         if (!p || !f || !d) return retro('m3', false, 'Faltan datos: selecciona el proyecto, el foco de colaboración y la dinámica.');
         $('[data-acu-vista]').innerHTML = `${ACUERDOS.proyecto[p]}<br><br>${ACUERDOS.foco[f]}<br><br>${ACUERDOS.dinamica[d]}`;
         registrar(gsap.fromTo('[data-acu-vista]', { opacity: .3 }, { opacity: 1, duration: .4 }));
         if (!estado.misiones.m3) {
-            completarMision('m3', 'pactante', 30, $('[data-acu-vista]'));
-            retro('m3', true, '¡Misión completada! Proyecto + foco + dinámica por escrito: así nace un acuerdo de equipo.');
+            const grilla = $('[data-acu-vista]').closest('.pitch-grid');
+            if ($('.comprueba', grilla.parentElement)) return;
+            retro('m3', true, 'Acuerdo listo. Ahora contesta la pregunta para ganar la misión.');
+            pregunta(grilla, PREGUNTA_M3, b => {
+                completarMision('m3', 'pactante', 30, b);
+                retro('m3', true, '¡Misión completada! Proyecto + foco + dinámica por escrito: así nace un acuerdo de equipo.');
+            });
         }
     }
     function limpiarAcuerdo() {
@@ -136,18 +203,18 @@
     }
 
     /* =====================================================
-       EVALUACIÓN: las 5 preguntas originales de la guía
+       EVALUACIÓN: 3 preguntas originales y 2 que miden o2 (roles) y o4 (habilidades)
        ===================================================== */
     const QUIZ = [
         { pregunta: 'El trabajo colaborativo se caracteriza por:',
           opciones: ['Trabajo individual', 'División sin interacción', 'Construcción conjunta', 'Falta de comunicación'],
           correcta: 2, bien: '¡Correcto! Se construye junto, con interacción y responsabilidad compartida.', mal: 'Pista: dividir tareas sin intercambio es trabajo en grupo, no colaboración.', objetivo: 'o1' },
-        { pregunta: 'Una característica clave de un equipo colaborativo es:',
-          opciones: ['Competencia interna', 'Comunicación', 'Aislamiento', 'Individualismo'],
-          correcta: 1, bien: 'Exacto: compartir avances, dudas y bloqueos de forma constante.', mal: 'Pista: competencia interna, aislamiento e individualismo rompen la colaboración.', objetivo: 'o2' },
-        { pregunta: 'Un problema común en equipos es:',
-          opciones: ['Claridad', 'Organización', 'Falta de comunicación', 'Cooperación'],
-          correcta: 2, bien: 'Correcto: la falta de comunicación produce suposiciones y dependencias invisibles.', mal: 'Pista: las otras tres son fortalezas, no problemas.', objetivo: 'o4' },
+        { pregunta: '¿Quién traduce las necesidades del negocio en requerimientos claros?',
+          opciones: ['El tester', 'El analista', 'El líder', 'El desarrollador'],
+          correcta: 1, bien: 'Exacto: el analista define los requerimientos y mantiene el foco en el problema real.', mal: 'Pista: el líder coordina, el desarrollador construye y el tester verifica.', objetivo: 'o2' },
+        { pregunta: 'Una compañera no puede avanzar porque depende de tu parte. ¿Qué haces?',
+          opciones: ['Espero a la próxima reunión para contarlo', 'Termino mi parte sin decir nada', 'Aviso el estado y acordamos cómo desbloquearla', 'Le sugiero que haga ella mi parte'],
+          correcta: 2, bien: 'Correcto: avisar a tiempo y acordar una salida muestra comunicación y compromiso.', mal: 'Pista: callar, esperar o pasarle tu trabajo mantiene el bloqueo. Piensa en avisar y acordar.', objetivo: 'o4' },
         { pregunta: '¿Qué metodología se caracteriza por trabajar en ciclos cortos con entregas parciales y reuniones frecuentes?',
           opciones: ['Aprendizaje Basado en Proyectos', 'Técnica Jigsaw', 'Metodología Ágil (Scrum)', 'Brainstorming'],
           correcta: 2, bien: 'Exacto: Scrum adaptado al aula usa backlog, sprints y entregas incrementales.', mal: 'Pista: ciclos cortos + reuniones breves + entregas parciales = Scrum.', objetivo: 'o3' },

@@ -25,6 +25,29 @@
         if (e.target.closest('select') || (e.key === ' ' && e.target.closest('button'))) e.stopPropagation();
     });
 
+    /* ---------- Pregunta de comprobación ----------
+       Al terminar de explorar aparece una pregunta en la misma lámina; el
+       descubrimiento se gana al responderla bien. */
+    function preguntar(id) {
+        const c = $(`[data-comprueba="${id}"]`); if (!c || !c.hidden) return;
+        c.hidden = false;
+        if (!MOVIL) c.closest('section').classList.add('con-pregunta');   // deja sitio a la pregunta
+        gsap.fromTo(c, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+        if (MOVIL) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    CLICS.push(b => {
+        if (b.dataset.resp === undefined) return false;
+        const c = b.closest('[data-comprueba]'), id = c.dataset.comprueba;
+        if (c.classList.contains('resuelto')) return true;
+        const ok = b.dataset.resp === 'si';
+        $$('[data-resp]', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        c.classList.toggle('resuelto', ok);
+        retro('p-' + id, ok, b.dataset.por);
+        if (ok) descubrir(id, b);
+        return true;
+    });
+
     /* ---------- Botones que muestran su ficha ---------- */
     CLICS.push(b => {
         if (b.dataset.ver === undefined) return false;
@@ -35,7 +58,7 @@
         $$('[data-panel]', grupo).forEach(p => p.classList.toggle('visible', p === panel));
         gsap.fromTo(panel, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
         if (MOVIL) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        if (!$('[data-ver]:not(.vista)', grupo)) descubrir(grupo.dataset.explora, b);
+        if (!$('[data-ver]:not(.vista)', grupo)) preguntar(grupo.dataset.explora);
         return true;
     });
 
@@ -75,7 +98,7 @@
         pintarEscena(caja);
         const puestas = $$('.palanca[aria-pressed="true"]', caja).length, total = $$('.palanca', caja).length;
         esc.classList.toggle('todo', puestas === total);
-        if (puestas === total) { retro(caja.dataset.escena, true, caja.dataset.fin); descubrir(caja.dataset.escena, b); }
+        if (puestas === total) { retro(caja.dataset.escena, true, caja.dataset.fin); preguntar(caja.dataset.escena); }
         else { const r = $('.retro', caja); r.className = 'retro'; r.textContent = `${puestas} de ${total}.`; }
         return true;
     });
@@ -139,7 +162,7 @@
         },
         {
             pregunta: '¿Cuál de los siguientes NO es un síntoma común del miedo escénico?',
-            opciones: ['Sudor en las manos.', 'Voz temblorosa.', 'Reír sin parar.'], correcta: 2,
+            opciones: ['Sudor en las manos.', 'Voz temblorosa.', 'Sentir total tranquilidad.'], correcta: 2,
             bien: 'Los síntomas comunes son sudor en las manos, voz temblorosa y olvidar lo que ibas a decir.',
             mal: 'El miedo escénico suele mostrarse con sudor, voz temblorosa y olvidos.', objetivo: 'o3'
         },

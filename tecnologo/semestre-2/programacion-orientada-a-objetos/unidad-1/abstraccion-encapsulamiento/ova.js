@@ -21,6 +21,7 @@
     /* Botones «lente» → ficha con código */
     function grupoTocable(prefijo, datos, descId) {
         const vistos = new Set();
+        $(`[data-${prefijo}]`).closest('.lente-grid').insertAdjacentHTML('afterend', `<div class="comprueba" data-comprueba="${descId}" aria-live="polite"></div>`);
         return b => {
             const d = datos[+b.dataset[prefijo]];
             $$(`[data-${prefijo}]`).forEach(x => x.classList.toggle('activa', x === b));
@@ -31,8 +32,56 @@
             $('[data-' + prefijo + '-texto]').textContent = d.x;
             const cod = $('[data-' + prefijo + '-codigo]');
             if (cod && d.c) cod.textContent = d.c;
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) preguntar(descId);
         };
+    }
+
+    /* Comprobación breve: al explorar todo el grupo aparece una pregunta.
+       El descubrimiento (y sus XP) llega al acertarla. */
+    const COMPRUEBA = {
+        principios: { p: 'En la clase <code>Paciente</code> dejas fuera el color del cabello porque no sirve para la cita. ¿Qué aplicaste?',
+            ops: ['Encapsulamiento', 'Abstracción', 'Ninguno de los dos'], ok: 1,
+            bien: 'Sí: elegiste solo lo relevante para el problema.',
+            mal: 'No protegiste un dato: decidiste qué datos importan.' },
+        contrato: { p: 'Otra clase necesita saber el precio de un producto. ¿Qué debe usar?',
+            ops: ['El atributo <code>precio</code>', 'El código interno de Producto', '<code>consultarPrecio()</code>'], ok: 2,
+            bien: 'Sí: es una operación de la interfaz pública.',
+            mal: 'El estado y el código interno no se tocan desde afuera. ¿Qué parte sí está disponible?' },
+        juntas: { p: 'Ya elegiste nombre, precio y stock para Producto. ¿Qué paso sigue?',
+            ops: ['Hacer privados los campos y definir los métodos', 'Volver a analizar el problema', 'Hacer públicos los campos'], ok: 0,
+            bien: 'Sí: después de abstraer, encapsulas.',
+            mal: 'Elegir los datos fue abstraer. El paso siguiente los protege.' },
+        cuenta: { p: 'El saldo es 50000 y alguien llama <code>retirar(80000)</code>. ¿Qué debe pasar?',
+            ops: ['El saldo queda en -30000', 'La operación se rechaza y el saldo no cambia', 'El saldo queda en 0'], ok: 1,
+            bien: 'Sí: la regla «saldo suficiente» se revisa antes de cambiar nada.',
+            mal: 'Mira la tarjeta Reglas: ¿qué se comprueba antes de retirar?' },
+        acceso: { p: 'Una subclase de otro paquete debe usar <code>validar()</code>, pero no cualquier código externo. ¿Qué modificador eliges?',
+            ops: ['<code>private</code>', 'sin modificador', '<code>protected</code>'], ok: 2,
+            bien: 'Sí: <code>protected</code> llega a las subclases de otros paquetes sin abrirse a todos.',
+            mal: 'Busca el modificador que incluye subclases externas pero no a todo el mundo.' },
+        api: { p: 'Un estudiante envía <code>{nombre, promedio}</code> para editar su perfil. ¿Qué hace un buen diseño?',
+            ops: ['Actualiza el nombre e ignora el promedio', 'Guarda los dos campos', 'Esconde el promedio en la pantalla y guarda los dos'], ok: 0,
+            bien: 'Sí: solo se aceptan los campos previstos.',
+            mal: 'Esconder un campo en la pantalla no impide enviarlo. ¿Qué campos debería poder cambiar?' }
+    };
+    function preguntar(id) {
+        const q = COMPRUEBA[id], caja = $(`[data-comprueba="${id}"]`);
+        if (caja.childElementCount) return;
+        caja.previousElementSibling.classList.add('explorada');   // tarjetas más compactas: la pregunta cabe en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.p}</p>
+            <div>${q.ops.map((o, i) => `<button type="button" data-comprobar="${id}" data-i="${i}">${o}</button>`).join('')}</div>
+            <p class="retro" data-retro="c-${id}"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function comprobar(b) {
+        const id = b.dataset.comprobar, q = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.i === q.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        retro('c-' + id, ok, ok ? q.bien : q.mal);
+        if (ok) descubrir(id, b);
     }
 
     /* =====================================================
@@ -57,7 +106,7 @@
     const verCon = grupoTocable('con', CONTRATO, 'contrato');
 
     const PASOS = [
-        { t: '1. Analiza', x: 'Identifica el problema y su dominio.', c: '«Gestionar inventario\n de una tienda»' },
+        { t: '1. Analiza', x: 'Identifica el problema y su dominio.', c: '«Llevar el inventario de una\n tienda de queso costeño en\n Ciénaga de Oro»' },
         { t: '2. Abstrae', x: 'Elige los datos y acciones relevantes; lo demás sobra.', c: 'nombre, precio, stock\nvender, reponer' },
         { t: '3. Encapsula', x: 'Protege el estado y define por dónde se entra.', c: 'private int stock;\npublic void vender(int n)' },
         { t: '4. Valida', x: 'Impide estados incorrectos dentro del método: las reglas viven en un solo lugar.', c: 'if (n <= 0 || n > stock)\n  throw …' }
@@ -117,6 +166,23 @@
         if (MOVIMIENTO) gsap.fromTo(linea, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: .3 });
     }
 
+    /* ---------- Invariante: el caso de la venta ---------- */
+    const INVARIANTE = {
+        a: 'Un stock de -3 no puede existir: el objeto quedó en un estado inválido. Busca otra opción.',
+        b: '¡Correcto! Se valida antes de restar: si la venta no cumple, se rechaza y el stock sigue en 5.',
+        c: 'Con el stock público, cualquiera podría dejarlo mal. La regla debe vivir dentro de Producto.'
+    };
+    function casoInvariante(b) {
+        const caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = b.dataset.opcion === caso.dataset.correcta;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        retro('inv', ok, INVARIANTE[b.dataset.opcion]);
+        if (ok) descubrir('invariante', b);
+    }
+
     /* =====================================================
        MISIÓN 2 · Explícalo con tu mundo
        ===================================================== */
@@ -125,10 +191,10 @@
         const t = $('[data-ejemplo]').value, n = norm(t), largo = t.trim().length;
         const abstraccion = /abstracc/.test(n) || /relevante|esencial|importante/.test(n);
         const encapsul = /encapsul/.test(n) || /proteg|ocult|privad/.test(n);
-        const ejemplo = largo >= 60 && /ejemplo|situaci|caso|como cuando|como un|como una|cajero|biciclet|telefon|videojuego|puerta|carro|cuenta|mundo|diari|vida|cotidian/.test(n);
+        const ejemplo = largo >= 60 && /ejemplo|situaci|caso|como cuando|como un|como una|cajero|biciclet|telefon|celular|videojuego|puerta|carro|moto|nevera|televisor|control remoto|tienda|producto|cuenta|mundo|diari|vida|cotidian/.test(n);
         const diferencia = abstraccion && encapsul && largo >= 80;
         return [
-            { req: 'ejemplo', ok: ejemplo, em: ejemplo ? 'sí' : '—', falta: 'un ejemplo claro de la vida diaria' },
+            { req: 'ejemplo', ok: ejemplo, em: ejemplo ? 'sí' : '—', falta: 'un ejemplo de la vida diaria (puedes empezar con «Por ejemplo, …»)' },
             { req: 'relevante', ok: abstraccion, em: abstraccion ? 'sí' : '—', falta: 'qué es relevante (abstracción)' },
             { req: 'protegido', ok: encapsul, em: encapsul ? 'sí' : '—', falta: 'qué queda protegido (encapsulamiento)' },
             { req: 'diferencia', ok: diferencia, em: diferencia ? 'sí' : '—', falta: 'la diferencia explícita entre ambos' }
@@ -190,6 +256,8 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.comprobar !== undefined) return comprobar(b);
+        if (b.dataset.opcion !== undefined && b.closest('[data-mision-casos="inv"]')) return casoInvariante(b);
         if (b.dataset.idea !== undefined) return verIdea(b);
         if (b.dataset.con !== undefined) return verCon(b);
         if (b.dataset.paso !== undefined) return verPaso(b);
@@ -203,7 +271,8 @@
             portada: slide => registrar(gsap.fromTo($$('.codigo', slide), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .2, clearProps: 'transform' }))
         },
         acciones: {
-            'precio-run': precioRun
+            'precio-run': precioRun,
+            'revisar-m2': revisarM2
         },
         alClic,
         quiz: {

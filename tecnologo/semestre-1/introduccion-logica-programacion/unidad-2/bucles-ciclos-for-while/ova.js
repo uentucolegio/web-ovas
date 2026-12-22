@@ -94,7 +94,7 @@
     const NOTAS = {
         beneficios: {
             automatizan: '<b>Automatizan tareas repetitivas:</b> la misma acción se repite manualmente → se define el ciclo y su condición → cada iteración ejecuta la tarea automáticamente.',
-            reducen: '<b>Reducen código y mejoran eficiencia:</b> el bucle reutiliza una sola estructura en vez de instrucciones repetidas. Menos líneas, mayor eficiencia.',
+            reducen: '<b>Reducen código y errores al copiar:</b> escribes la instrucción una sola vez. El computador hace las mismas operaciones, pero tú corriges en un solo lugar.',
             claridad: '<b>Mayor claridad lógica:</b> con entrada, condición de inicio y fin, y seguimiento iteración por iteración, la solución queda clara y lógica.'
         },
         errores: {
@@ -116,25 +116,111 @@
             nota.innerHTML = NOTAS[id][boton.dataset.pieza];
             if (MOVIMIENTO) gsap.fromTo(nota, { y: 8, opacity: .4 }, { y: 0, opacity: 1, duration: .35 });
         }
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, boton);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) comprobar(id);
+    }
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: después de explorar una lámina aparece una pregunta
+       en ella. El descubrimiento se gana al responder bien, no por tocar.
+       COMPROBAR[id] = [{ p, ops: [[texto, pista]…], bien }]; la opción sin pista es la correcta.
+       ===================================================== */
+    const COMPROBAR = {
+        beneficios: [
+            { p: 'Un programa imprime 200 recibos con un ciclo de tres líneas. ¿Qué se gana con el ciclo?', ops: [['Que el computador imprima menos recibos', 'El ciclo hace las 200 impresiones: el trabajo es el mismo.'], ['Escribir la instrucción una vez y corregirla en un solo lugar'], ['Que ya no haga falta saber cuándo parar', 'Todo ciclo necesita un límite o una condición.']], bien: 'El ciclo acorta el algoritmo y lo hace más fácil de corregir; las 200 impresiones se hacen igual.' }
+        ],
+        errores: [
+            { p: '<code>i ← 1 · Mientras i ≤ 5: Escribir i</code> nunca termina. ¿Cuál es la causa?', ops: [['No se actualiza la variable de control'], ['El acumulador no se inició', 'Aquí no se suma nada: no hay acumulador.'], ['El límite de la condición está mal', 'El límite 5 es correcto. ¿Cambia i en alguna vuelta?']], bien: 'Falta <code>i ← i + 1</code> dentro del ciclo.' },
+            { p: '<code>Para i ← 1 hasta 5: suma ← suma + i · Escribir suma</code>. ¿Qué falla?', ops: [['No se actualiza la variable de control', 'En Para, i sube sola en cada vuelta.'], ['El acumulador no se inició'], ['El límite de la condición está mal', 'Va de 1 a 5, como se pide. Mira la primera suma: ¿cuánto vale suma?']], bien: 'Falta <code>suma ← 0</code> antes del ciclo.' },
+            { p: 'Debe escribir del 1 al 5: <code>i ← 1 · Mientras i &lt; 5: Escribir i · i ← i + 1</code>. ¿Qué falla?', ops: [['No se actualiza la variable de control', 'i sí cambia: está <code>i ← i + 1</code>.'], ['El acumulador no se inició', 'Aquí no se suma nada: no hay acumulador.'], ['El límite de la condición está mal']], bien: 'Con <code>i &lt; 5</code> el 5 no se escribe: debe ser <code>i ≤ 5</code>.' }
+        ]
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lista = COMPROBAR[id];
+        if (!caja || !caja.hidden) return;
+        const mostrar = (k, enfocar) => {
+            const q = lista[k];
+            let resuelta = false;
+            caja.innerHTML = `<p><b>${I('circle-help')} Comprueba${lista.length > 1 ? ` (${k + 1} de ${lista.length})` : ''}:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="comprueba-r"></p>`;
+            const ops = $('.comprueba-ops', caja), r = $('.comprueba-r', caja);
+            q.ops.forEach(([texto, pista]) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn btn-suave'; b.innerHTML = texto;
+                b.addEventListener('click', () => {
+                    if (resuelta) return;
+                    $$('.btn', ops).forEach(x => x.classList.remove('mal'));
+                    resuelta = !pista;
+                    b.classList.add(pista ? 'mal' : 'ok');
+                    r.className = 'comprueba-r ' + (pista ? 'mal' : 'ok');
+                    r.innerHTML = pista ? `${I('lightbulb')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${q.bien}`;
+                    if (pista) return;
+                    if (k === lista.length - 1) { descubrir(id, b); return; }
+                    const sig = document.createElement('button');
+                    sig.type = 'button'; sig.className = 'btn'; sig.textContent = 'Siguiente →';
+                    sig.addEventListener('click', () => mostrar(k + 1, true));
+                    ops.appendChild(sig);
+                });
+                ops.appendChild(b);
+            });
+            if (enfocar) $('.btn', ops).focus();
+        };
+        caja.hidden = false;
+        mostrar(0, false);
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
     }
 
     /* =====================================================
        MISIÓN 3: pseudocódigo de la suma hasta 0 con lista de control
        (de la Actividad 3 del formato anterior)
        ===================================================== */
-    const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    /* Lee el pseudocódigo línea por línea: sin comentarios, tildes ni mayúsculas, y con un solo
+       signo para cada operación (← asigna, # es «distinto de», - es el menos, * multiplica). */
+    const lineasDe = t => t.replace(/≠|!==?|<>/g, ' # ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/[−–]/g, '-').replace(/×/g, '*').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/<-|:=/g, '←').replace(/==/g, '=').replace(/[“”«»]/g, '"')
+        .replace(/\b(?:distint[oa]|diferente)\s+(?:de|a|que)\b/g, ' # ').replace(/\bfin[ _-]+(?=(?:si|para|mientras|proceso|algoritmo)\b)/g, 'fin')
+        .replace(/\b(hacer|entonces)\b/g, '$1\n').replace(/^([ \t]*sino)\b/gm, '$1\n')
+        .split(/[\n;]/).map(l => l.replace(/\/\/.*/, '').replace(/^\s*\d+[.)]\s+/, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const LEER = /^(?:leer|pedir|solicitar|ingresar|recibir|digitar|input)\b|[←=] ?(?:leer|input)\b/;
+    const ESCRIBIR = /^(?:escribir|mostrar|imprimir|presentar|informar|print)\b/;
+    const sinTextos = l => l.replace(/"[^"]*"|'[^']*'/g, ' ');
+    /** Primer ciclo Mientras o Repetir: lo de antes, lo de adentro, lo de después y su condición. */
+    function cicloCondicional(L) {
+        const i = L.findIndex(l => /^(?:mientras|while|repetir)\b/.test(l));
+        if (i < 0) return null;
+        const repite = /^repetir/.test(L[i]);
+        const f = L.findIndex((l, k) => k > i && (repite ? /^(?:hasta|mientras) que\b/ : /^(?:finmientras|end ?while)\b/).test(l));
+        return { repite, antes: L.slice(0, i), dentro: f < 0 ? [] : L.slice(i + 1, f), despues: f < 0 ? [] : L.slice(f + 1), cond: repite ? (L[f] || '') : L[i], cerrado: f > 0 };
+    }
+    const tiene = (l, v) => !!v && new RegExp(`\\b${v}\\b`).test(sinTextos(l));
+    const iniciaEn0 = (lineas, v) => !!v && lineas.some(l => new RegExp(`\\b${v} ?[←=] ?(?:\\w+ ?[←=] ?)*0(?![\\d.])`).test(l));
+    /** Línea que acumula un dato: suma ← suma + num. */
+    function acumulado(lineas) {
+        for (let k = 0; k < lineas.length; k++) {
+            const m = lineas[k].match(/\b(\w+) ?[←=] ?(?:\1 ?\+ ?([a-z_]\w*)|([a-z_]\w*) ?\+ ?\1\b)/) || lineas[k].match(/\b(\w+) ?\+= ?([a-z_]\w*)/);
+            if (m) return { v: m[1], dato: m[2] || m[3], k };
+        }
+        return { k: -1 };
+    }
+    /** El dato se lee antes de la condición y otra vez en cada vuelta, sin perder ni repetir valores. */
+    function lecturaCorrecta(c, a) {
+        const leeAdentro = c.dentro.map((l, k) => (LEER.test(l) && tiene(l, a.dato) ? k : -1)).filter(k => k >= 0);
+        if (!leeAdentro.length) return false;
+        const leeAntes = c.antes.some(l => LEER.test(l) && tiene(l, a.dato));
+        if (c.repite) return !leeAntes && leeAdentro[0] < a.k;
+        if (leeAntes) return leeAdentro.length === 1 && leeAdentro[0] > a.k;
+        return c.antes.some(l => new RegExp(`\\b${a.dato} ?[←=] ?-?\\d`).test(l)) && leeAdentro[0] < a.k;
+    }
     function medirM3() {
-        const n = norm($('[data-algo]').value);
-        const acumulador = /(suma|acumul|total)/.test(n) && /0|←|=/.test(n);
-        const ciclo = /(mientras|while|para|for |repetir|hasta)/.test(n);
-        const condicion = n.includes('0') && /(≠|!=|<>|distint|diferent|hasta|mientras)/.test(n);
-        const salida = /(mostrar|escribir|imprimir|presentar|informar)/.test(n) && /(suma|total)/.test(n);
+        const L = lineasDe($('[data-algo]').value), c = cicloCondicional(L);
+        const a = c ? acumulado(c.dentro) : { k: -1 };
+        const acumulador = !!c && iniciaEn0(c.antes, a.v);
+        const ciclo = !!c && c.cerrado && a.k >= 0 && lecturaCorrecta(c, a);
+        const condicion = !!c && (c.repite && /^hasta/.test(c.cond) ? /\w ?= ?0(?![\d.])/ : /# ?0(?![\d.])/).test(c.cond) && (!a.dato || tiene(c.cond, a.dato));
+        const salida = !!c && c.despues.some(l => ESCRIBIR.test(l) && tiene(l, a.v));
         return [
-            { req: 'acumulador', ok: acumulador, em: acumulador ? 'sí' : '—', falta: 'iniciar un acumulador (ej.: «suma ← 0»)' },
-            { req: 'ciclo', ok: ciclo, em: ciclo ? 'sí' : '—', falta: 'usar un ciclo («mientras» o «while»)' },
-            { req: 'condicion', ok: condicion, em: condicion ? 'sí' : '—', falta: 'la condición de parada con el 0 («mientras num ≠ 0»)' },
-            { req: 'salida', ok: salida, em: salida ? 'sí' : '—', falta: 'mostrar la suma total al final («escribir suma»)' }
+            { req: 'acumulador', ok: acumulador, em: acumulador ? 'sí' : '—', falta: 'iniciar en 0, antes del ciclo, la variable que acumula («suma ← 0»)' },
+            { req: 'ciclo', ok: ciclo, em: ciclo ? 'sí' : '—', falta: 'un ciclo cerrado con «FinMientras» que sume cada número y lea el siguiente; el primero se lee antes del ciclo' },
+            { req: 'condicion', ok: condicion, em: condicion ? 'sí' : '—', falta: 'la condición de parada con el 0 en la línea del ciclo («Mientras num ≠ 0»)' },
+            { req: 'salida', ok: salida, em: salida ? 'sí' : '—', falta: 'escribir la suma después de cerrar el ciclo («Escribir suma»)' }
         ];
     }
     function pintarControl() {

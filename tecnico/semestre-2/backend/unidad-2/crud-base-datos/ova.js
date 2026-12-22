@@ -10,8 +10,8 @@
 
     const ova = OVA.crear({
         clave: 'ova-crud-base-datos-v1', // única por OVA: guarda el progreso del estudiante
-        xpMax: 150,                      // 3 misiones (30 + 40 + 40) + 4 descubrimientos × 10
-        descubrimientos: ['crud', 'putpatch', 'bd', 'status'],
+        xpMax: 160,                      // 3 misiones (30 + 40 + 40) + 5 descubrimientos × 10
+        descubrimientos: ['crud', 'putpatch', 'bd', 'status', 'validacion'],
         iconoDescubrimientos: 'search',
         colores: ['#22c55e', '#fbbf24', '#16a34a', '#f59e0b', '#86efac']
     });
@@ -25,14 +25,14 @@
         boton.classList.add('abierto');
         abiertosC.add(+boton.dataset.op);
         if (MOVIMIENTO) registrar(gsap.from($('p', boton), { opacity: 0, y: 8, duration: .35 }));
-        if (abiertosC.size === 4) descubrir('crud', boton);
+        if (abiertosC.size === 4) preguntar('crud');
     }
 
     /* =====================================================
        3.3 PUT vs PATCH
        ===================================================== */
     const PP = [
-        { tit: 'PUT', txt: '<b>Reemplaza completamente el recurso.</b> Debes enviar todos los campos, aunque solo cambie uno: lo que no envíes queda como nuevo.' },
+        { tit: 'PUT', txt: '<b>Reemplaza completamente el recurso.</b> Debes enviar todos los campos, aunque solo cambie uno: el que no envíes se pierde.' },
         { tit: 'PATCH', txt: '<b>Actualiza parcialmente.</b> Solo envías los campos que cambiarán; el resto queda igual.' }
     ];
     const abiertosPP = new Set();
@@ -44,7 +44,7 @@
         panel.innerHTML = `<b>${p.tit}.</b> ${p.txt}`;
         if (MOVIMIENTO) registrar(gsap.from(panel, { opacity: 0, y: 8, duration: .3 }));
         abiertosPP.add(+boton.dataset.pp);
-        if (abiertosPP.size === PP.length) descubrir('putpatch', boton);
+        if (abiertosPP.size === PP.length) preguntar('putpatch');
     }
 
     /* =====================================================
@@ -63,7 +63,7 @@
         panel.innerHTML = `<b>${b.tit}.</b> ${b.txt}`;
         if (MOVIMIENTO) registrar(gsap.from(panel, { opacity: 0, y: 8, duration: .3 }));
         abiertosBD.add(+boton.dataset.bd);
-        if (abiertosBD.size === BD.length) descubrir('bd', boton);
+        if (abiertosBD.size === BD.length) preguntar('bd');
     }
 
     /* =====================================================
@@ -83,7 +83,7 @@
         panel.innerHTML = `<b>${c.tit}.</b> ${c.txt}`;
         if (MOVIMIENTO) registrar(gsap.from(panel, { opacity: 0, y: 8, duration: .3 }));
         abiertosCod.add(+boton.dataset.cod);
-        if (abiertosCod.size === CODS.length) descubrir('status', boton);
+        if (abiertosCod.size === CODS.length) preguntar('status');
     }
 
     /* =====================================================
@@ -91,12 +91,14 @@
        ===================================================== */
     const sinTildes = s => normalizar(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
     const vacio = t => !t || !t.trim();
+    const CAMPO = /^[\s\-*•]*(?:\d+[.)]\s*)?[a-z_]\w*( \w+)*?\s*[\s(:-]\s*(string|text|texto|varchar|char|number|numero|int|integer|entero|decimal|float|double|real|bool|boolean|booleano|date|datetime|timestamp|fecha|array|arreglo|lista|object|objeto|json)\b/;
     function medirM3() {
         const rec = $('[data-msg="recurso"]').value.trim().toLowerCase();
-        const campos = sinTildes($('[data-msg="campos"]').value).toLowerCase();
+        const campos = $('[data-msg="campos"]').value;
         const empieza = rec.startsWith('/');
         const plural = empieza && rec.length > 2 && (rec.endsWith('s') || rec.endsWith('es'));
-        const nCampos = (campos.match(/[a-z]/g) || []).length && campos.split(/[,\n]+/).map(x => x.trim()).filter(Boolean).length;
+        // Cada campo es una pareja «nombre (tipo)»; se separan con coma, punto y coma, «y» o en otra línea
+        const nCampos = campos.split(/[,;\n]|\s+y\s+/i).filter(x => CAMPO.test(sinTildes(x))).length;
         return [
             { req: 'r1', ok: empieza, em: empieza ? 'sí' : '—', falta: 'que el recurso empiece por /' },
             { req: 'r2', ok: plural, em: plural ? 'sí' : 'revisa', falta: 'que el recurso esté en plural (ej. /compras)' },
@@ -155,7 +157,7 @@
     }
 
     /* =====================================================
-       EVALUACIÓN: las 10 preguntas del original.
+       EVALUACIÓN: 9 preguntas del original y una sobre cómo validar.
        ===================================================== */
     const QUIZ = [
         { pregunta: '¿Qué significa CRUD?',
@@ -190,18 +192,82 @@
             opciones: ['Hacer el código más largo', 'Proteger la API de datos inválidos o maliciosos', 'Aumentar la velocidad', 'Reducir el uso de memoria'], correcta: 1,
             bien: 'Las validaciones protegen la API de información inválida o maliciosa desde el cliente.',
             mal: 'Validar es la barrera que evita que datos inválidos o maliciosos entren a la API.', objetivo: 'o5' },
-        { pregunta: '¿Qué método HTTP se usa para eliminar un recurso?',
-            opciones: ['GET', 'POST', 'PUT', 'DELETE'], correcta: 3,
-            bien: 'DELETE sobre el id del recurso lo elimina.',
-            mal: 'GET lee, POST crea y PUT actualiza; para eliminar se usa DELETE.', objetivo: 'o3' },
+        { pregunta: 'Alguien envía un titulo formado por cinco espacios. ¿Qué condición lo detecta para responder 400?',
+            opciones: ['titulo === undefined', 'titulo.length < 3', 'titulo.trim().length < 3', 'typeof titulo !== "string"'], correcta: 2,
+            bien: 'trim() quita los espacios: quedan 0 caracteres, menos de 3, y la API responde 400.',
+            mal: 'Los cinco espacios son un texto de longitud 5: primero hay que quitarlos con trim() y luego medir.', objetivo: 'o5' },
         { pregunta: '¿Qué ventaja tiene usar una base de datos SQL como MySQL?',
             opciones: ['Es más rápida que NoSQL siempre', 'Permite relaciones estructuradas entre tablas', 'No necesita instalación', 'Solo funciona con Node.js'], correcta: 1,
             bien: 'Las bases SQL relacionan tablas entre sí con datos estructurados.',
             mal: 'La fuerza de SQL está en las tablas y sus relaciones, no en la velocidad.', objetivo: 'o2' }
     ];
 
+    /* =====================================================
+       COMPROBACIÓN BREVE: el descubrimiento no llega por abrir,
+       sino por responder bien la pregunta que aparece al final.
+       ===================================================== */
+    const COMPRUEBA = {
+        crud: { p: 'en una app de domicilios revisas tus pedidos anteriores. ¿Qué operación es?',
+            o: ['Create', 'Read', 'Update'], c: 1,
+            bien: 'Solo consultas datos que ya existen: es Read.',
+            mal: 'Revisar no agrega ni cambia nada. Busca la operación que solo consulta.' },
+        putpatch: { p: 'la tarea 5 tiene <code>titulo</code> y <code>completada</code>. Envías <code>PUT /tareas/5</code> solo con <code>titulo</code>. ¿Qué pasa con <code>completada</code>?',
+            o: ['Queda igual', 'Se pierde', 'Pasa a otra tarea'], c: 1,
+            bien: 'PUT reemplaza el recurso completo por lo que envías. Para conservar lo demás se usa PATCH.',
+            mal: 'PUT no mezcla los datos viejos con los nuevos: reemplaza todo el recurso.' },
+        bd: { p: 'una tienda guarda clientes y pedidos, y cada pedido pertenece a un cliente. ¿Qué encaja mejor?',
+            o: ['SQL, con tablas relacionadas', 'Una variable en memoria', 'Redis, con pares clave-valor'], c: 0,
+            bien: 'Los datos son estructurados y están relacionados: ese es el fuerte de SQL.',
+            mal: 'Los datos deben durar y relacionarse entre sí. ¿Qué tipo trabaja con tablas y relaciones?' },
+        status: { p: 'llega un <code>POST /tareas</code> sin <code>titulo</code>. ¿Qué código respondes?',
+            o: ['<code>201</code>', '<code>400</code>', '<code>500</code>'], c: 1,
+            bien: 'Faltan datos en la petición: es un error del cliente, 400.',
+            mal: 'No se creó nada y el servidor funciona bien: el error está en lo que envió el cliente.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if ($('.comprueba', caja)) return;
+        caja.innerHTML = `<div class="m3-caso comprueba"><p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div>${q.o.map((t, i) => `<button type="button" data-resp="${i}">${t}</button>`).join('')}</div><p class="explica"></p></div>`;
+        if (MOVIMIENTO) registrar(gsap.from(caja.firstChild, { opacity: 0, y: 10, duration: .35 }));
+    }
+    function responder(boton) {
+        const caso = boton.closest('.comprueba'), id = boton.closest('[data-comprueba]').dataset.comprueba, q = COMPRUEBA[id];
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +boton.dataset.resp === q.c;
+        $$('button', caso).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        $('.explica', caso).innerHTML = ok ? `${I('circle-check')} ${q.bien}` : `${I('circle-help')} ${q.mal} Inténtalo de nuevo.`;
+        if (ok) descubrir(id, boton);
+    }
+
+    /* =====================================================
+       3.7 VALIDACIÓN: completar la condición
+       ===================================================== */
+    const HUECOS = {
+        tipo: { ok: 'string', pista: 'un título es texto; ¿cómo llama JavaScript a ese tipo?' },
+        metodo: { ok: 'trim', pista: 'busca el método que quita los espacios de los extremos.' },
+        largo: { ok: 'lt', pista: 'se rechaza cuando hay menos de 3 caracteres.' },
+        codigo: { ok: '400', pista: 'los datos los envió mal el cliente: la familia es 4xx.' }
+    };
+    function validarHuecos(boton) {
+        const malos = $$('[data-hueco]').filter(s => {
+            const bien = s.value === HUECOS[s.dataset.hueco].ok;
+            s.classList.toggle('ok', bien); s.classList.toggle('mal', !bien);
+            s.setAttribute('aria-invalid', String(!bien));
+            return !bien;
+        });
+        if (malos.length) return retro('validacion', false, `Llevas ${4 - malos.length} de 4. Pista: ${HUECOS[malos[0].dataset.hueco].pista}`);
+        retro('validacion', true, 'Un número, «   » o «ab» reciben un 400 y no llegan a la base de datos.');
+        descubrir('validacion', boton);
+    }
+    // Las flechas cambian la opción de la lista, no la lámina
+    $$('[data-hueco]').forEach(s => s.addEventListener('keydown', e => e.stopPropagation()));
+
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.resp !== undefined) return responder(b);
         if (b.dataset.op !== undefined) return tocarCrud(b);
         if (b.dataset.pp !== undefined) return verPP(b);
         if (b.dataset.bd !== undefined) return verBD(b);
@@ -213,6 +279,7 @@
             portada: slide => registrar(gsap.fromTo($$('.portada-log .linea', slide), { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: .4, stagger: .35, ease: 'power2.out', delay: .3, clearProps: 'transform,opacity' }))
         },
         acciones: {
+            validar: validarHuecos,
             'revisar-m3': revisarM3,
             'copiar-m3': copiarM3
         },

@@ -313,7 +313,7 @@ function report(){
  ['Sala de montaje',E.xp+' / 190 XP · '+pct(E.xp/190)+' · '+stops.filter(found).length+'/10 escenas · '+Object.keys(done).length+'/9 tomas'],
  ['Fotogramas · '+stops.filter(found).length+' de 10',names.map((t,i)=>t+' · '+(found(stops[i])?'✓':'pendiente')).join('   /   ')],
  ...titles.map((t,m)=>[t,tasks.slice(m*3,m*3+3).map(([q],j)=>q+'  →  '+(done[m*3+j]?'✓ '+done[m*3+j]:'Pendiente')).join('\n')]),
- ['Evidencia A/B',finished(2)===3?'Caso original · A 48 % y B 56 % · p dado = 0,04 · α = 0,05. Diferencia observada de 8 puntos porcentuales.':'Pendiente de acreditar las tres tomas A/B.'],
+ ['Evidencia A/B',finished(2)===3?'Caso A/B · A 48 % y B 56 % · p dado = 0,04 · α = 0,05. Diferencia observada de 8 puntos porcentuales.':'Pendiente de acreditar las tres tomas A/B.'],
  ['Avance por misión',titles.map((t,m)=>'M'+(m+1)+' · '+finished(m)+'/3 · '+pct(finished(m)/3)).join('    /    ')],
  ['Colección · '+badges.filter((_,i)=>won(i)).length+' de 5',badges.map((b,i)=>b+' · '+(won(i)?'✓':'bloqueada')).join('   /   ')],
  ['Dictamen personal',options[E.verdict||0]+'\n'+(E.memo||'Reflexión pendiente')],

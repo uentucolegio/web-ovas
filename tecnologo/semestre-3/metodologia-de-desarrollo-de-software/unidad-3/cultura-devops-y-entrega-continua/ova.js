@@ -12,7 +12,7 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, registrar, estado } = ova;
 
     /* ---------- 3.1 Fundamentos culturales ---------- */
     const CULT = {
@@ -35,7 +35,7 @@
         $('[data-cu-capa]').textContent = `Práctica ${cultVistas.size} de 4 · ${d.etq}`;
         $('[data-cu-nombre]').textContent = d.nombre;
         $('[data-cu-texto]').innerHTML = d.texto;
-        if (cultVistas.size === 4) descubrir('cultura', boton);
+        if (cultVistas.size === 4) abrirComprueba('cultura');
     }
 
     /* ---------- 3.2 CI vs CD vs Despliegue continuo ---------- */
@@ -58,7 +58,7 @@
         $('[data-cd-capa]').textContent = `Práctica ${cdVistos.size} de 3 · ${d.etq}`;
         $('[data-cd-nombre]').textContent = d.nombre;
         $('[data-cd-texto]').textContent = d.texto;
-        if (cdVistos.size === 3) descubrir('cicd', boton);
+        if (cdVistos.size === 3) abrirComprueba('cicd');
     }
 
     /* ---------- 3.3 Ambientes y artefacto único ---------- */
@@ -82,7 +82,7 @@
         $('[data-am-capa]').textContent = `Ambiente ${ambVistos.size} de 4 · ${d.etq}`;
         $('[data-am-nombre]').textContent = d.nombre;
         $('[data-am-texto]').innerHTML = d.texto;
-        if (ambVistos.size === 4) descubrir('ambientes', boton);
+        if (ambVistos.size === 4) abrirComprueba('ambientes');
     }
 
     /* ---------- 3.4 Estrategias de liberación ---------- */
@@ -106,7 +106,7 @@
         $('[data-est-capa]').textContent = `Estrategia ${estVistas.size} de 4 · Condición: ${d.cond}`;
         $('[data-est-nombre]').textContent = d.nombre;
         $('[data-est-texto]').textContent = d.texto;
-        if (estVistas.size === 4) descubrir('estrategias', boton);
+        if (estVistas.size === 4) abrirComprueba('estrategias');
     }
 
     /* ---------- 3.5 Observabilidad ---------- */
@@ -128,7 +128,7 @@
         $('[data-obs-icono]').innerHTML = I(d.ico);
         $('[data-obs-titulo]').textContent = d.titulo;
         $('[data-obs-texto]').innerHTML = d.texto;
-        if (obsVistos.size === 3) descubrir('observabilidad', boton);
+        if (obsVistos.size === 3) abrirComprueba('observabilidad');
     }
 
     /* ---------- 3.6 Caso integrador: acta de liberación ---------- */
@@ -144,6 +144,88 @@
         if (ok) descubrir('entrega', boton);
     }
 
+    /* ---------- Comprobación breve: los XP llegan al responder bien, no al abrir tarjetas ---------- */
+    const COMPRUEBA = {
+        cultura: {
+            p: 'Tras un incidente, el equipo escribe las causas y acuerda dos controles nuevos. ¿Qué práctica se ve?',
+            ops: [
+                { t: 'Medición', r: 'Medir da los datos; aquí el equipo convierte el incidente en acciones.' },
+                { t: 'Automatización', r: 'No dice que hayan automatizado un paso; analizaron causas y acordaron controles.' },
+                { t: 'Aprendizaje continuo', r: 'El incidente se vuelve una mejora verificable, sin buscar culpables.', ok: true }
+            ]
+        },
+        cicd: {
+            p: 'Todo cambio que supera los controles llega solo a los usuarios, sin que nadie lo apruebe. ¿Qué práctica es?',
+            ops: [
+                { t: 'Despliegue continuo', r: 'La publicación es automática cuando los controles se cumplen.', ok: true },
+                { t: 'Entrega continua', r: 'En la entrega continua una persona decide cuándo publicar.' },
+                { t: 'Integración continua', r: 'La integración continua combina y prueba cambios; no publica a los usuarios.' }
+            ]
+        },
+        ambientes: {
+            p: '¿Qué debe instalarse en Producción?',
+            ops: [
+                { t: 'Un paquete recién compilado allí', r: 'Compilar de nuevo puede dar un resultado distinto del que se probó.' },
+                { t: 'El mismo v1.2 ya probado', r: 'Así lo que reciben los usuarios es exactamente lo que se verificó.', ok: true },
+                { t: 'La rama más reciente', r: 'La rama puede tener cambios que nadie ha probado todavía.' }
+            ]
+        },
+        estrategias: {
+            p: 'Tienes dos ambientes equivalentes y pasas el tráfico al nuevo cuando compruebas que está sano. ¿Qué estrategia es?',
+            ops: [
+                { t: 'Canary', r: 'Canary empieza con una fracción pequeña de usuarios, no con el cambio completo.' },
+                { t: 'Directa', r: 'La directa reemplaza la versión sin mantener otro ambiente equivalente.' },
+                { t: 'Blue-green', r: 'Los dos ambientes permiten conmutar y volver al anterior si algo falla.', ok: true }
+            ]
+        },
+        observabilidad: {
+            p: 'La latencia p95 pasó de 420 a 900 ms en una semana. ¿Qué tipo de señal lo muestra?',
+            ops: [
+                { t: 'Una métrica', r: 'Es una medida agregada en el tiempo. Para saber en qué parte se demora, revisa las trazas.', ok: true },
+                { t: 'Un registro', r: 'Un registro describe un evento puntual, no la evolución de una semana.' },
+                { t: 'Una traza', r: 'Una traza sigue una sola solicitud; el p95 resume muchas.' }
+            ]
+        }
+    };
+
+    function abrirComprueba(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (caja.classList.contains('abierta')) return;
+        caja.classList.add('abierta');
+        caja.innerHTML = `<p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div class="comprueba-ops">${q.ops.map((o, i) => `<button type="button" data-cq="${i}">${o.t}</button>`).join('')}</div>
+            <p class="comprueba-retro"></p>`;
+    }
+
+    function responderComprueba(boton) {
+        const caja = boton.closest('[data-comprueba]'), id = caja.dataset.comprueba;
+        if (caja.classList.contains('resuelta')) return;
+        const o = COMPRUEBA[id].ops[boton.dataset.cq];
+        $$('button', caja).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(o.ok ? 'ok' : 'mal');
+        $('.comprueba-retro', caja).innerHTML = o.ok
+            ? `${I('circle-check')} <b>¡Correcto!</b> ${o.r}`
+            : `${I('triangle-alert')} <b>Inténtalo otra vez.</b> ${o.r}`;
+        if (o.ok) { caja.classList.add('resuelta'); descubrir(id, boton); }
+    }
+
+    function pintarLogradas() {
+        $$('[data-comprueba]').forEach(c => {
+            if (estado.descubrimientos[c.dataset.comprueba]) c.innerHTML = `<p>${I('circle-check')} Ya ganaste los 10 XP de esta lámina. Explora de nuevo para repasar la pregunta.</p>`;
+        });
+    }
+
+    /* ---------- Misiones: el motor marca la opción; aquí se explica cada situación ---------- */
+    function explicarCaso(e) {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]');
+        if (!b || !(b.classList.contains('ok') || b.classList.contains('mal'))) return;
+        const c = b.closest('.m3-caso'), ok = b.classList.contains('ok');
+        if (c.dataset.explicado) return;
+        if (ok) c.dataset.explicado = '1';
+        const r = $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`);
+        r.innerHTML = `${ok ? c.dataset.porque : 'Pista: ' + c.dataset.pista} <b>${r.innerHTML}</b>`;
+    }
+
     /* ---------- 5. Evaluación (6 preguntas · 2 por cada objetivo o1, o2, o3) ---------- */
     const QUIZ = [
         {
@@ -156,7 +238,7 @@
             ],
             correcta: 0,
             bien: 'Correcto: DevOps une prácticas culturales y técnicas para entregar valor confiable y aprender continuamente del servicio.',
-            mal: 'Repasa las láminas de introducción y 3.1 sobre qué es y qué no es DevOps.',
+            mal: 'Repasa las láminas «Qué es y qué no es DevOps» y «Fundamentos culturales y bucle DevOps».',
             objetivo: 'o1'
         },
         {
@@ -169,7 +251,7 @@
             ],
             correcta: 0,
             bien: 'Exacto: la responsabilidad compartida abarca construcción, pruebas, operación y mejora continua.',
-            mal: 'Recuerda el ejemplo de la lámina 3.1 sobre cuándo una funcionalidad está terminada en DevOps.',
+            mal: 'Recuerda el ejemplo de la lámina «Fundamentos culturales y bucle DevOps» sobre cuándo una funcionalidad está terminada en DevOps.',
             objetivo: 'o1'
         },
         {
@@ -182,7 +264,7 @@
             ],
             correcta: 0,
             bien: 'Muy bien: el punto de autorización hacia producción es lo que distingue ambas prácticas.',
-            mal: 'Revisa la lámina 3.2: ¿dónde está el paso manual y dónde es automático?',
+            mal: 'Revisa la lámina «CI, entrega continua y despliegue continuo»: ¿dónde está el paso manual y dónde es automático?',
             objetivo: 'o2'
         },
         {
@@ -195,7 +277,7 @@
             ],
             correcta: 0,
             bien: 'Correcto: promover el mismo artefacto verificado garantiza que el código desplegado coincide exactamente con el probado.',
-            mal: 'Repasa la lámina 3.3 sobre promoción de artefactos y separación de ambientes.',
+            mal: 'Repasa la lámina «Promoción del mismo artefacto y ambientes».',
             objetivo: 'o2'
         },
         {
@@ -208,11 +290,11 @@
             ],
             correcta: 0,
             bien: 'Excelente: la liberación gradual reduce el riesgo, y las migraciones de datos exigen compatibilidad y respaldos probados.',
-            mal: 'Revisa la lámina 3.4 sobre estrategias de liberación y la advertencia de bases de datos.',
+            mal: 'Revisa la lámina «Estrategias de liberación y recuperación» y su advertencia sobre bases de datos.',
             objetivo: 'o3'
         },
         {
-            pregunta: 'Un equipo aumenta su frecuencia de despliegues (2/semana), pero su tasa de fallos sube a 20 %. ¿Qué principio de observabilidad y uso de indicadores debe aplicar?',
+            pregunta: 'Un equipo aumenta su frecuencia de despliegues (de 1 a 2,5 por semana), pero su tasa de fallos sube a 20 %. ¿Qué principio de observabilidad y uso de indicadores debe aplicar?',
             opciones: [
                 'Revisar controles de calidad y recuperación con registros, métricas y trazas sin exponer secretos, usando los indicadores para mejorar el sistema y no para clasificar personas',
                 'Guardar tokens y contraseñas en los logs para depurar más rápido',
@@ -221,13 +303,14 @@
             ],
             correcta: 0,
             bien: 'Sobresaliente: la observabilidad segura y ética fortalece el sistema sin comprometer privacidad ni la cultura de aprendizaje.',
-            mal: 'Repasa la lámina 3.5 sobre pilares de observabilidad, seguridad en logs y propósito de los indicadores.',
+            mal: 'Repasa la lámina «Observabilidad e indicadores operativos» sobre pilares de observabilidad, seguridad en logs y propósito de los indicadores.',
             objetivo: 'o3'
         }
     ];
 
     function alClic(b) {
-        if (b.dataset.cu) seleccionarCult(b.dataset.cu, b);
+        if (b.dataset.cq) responderComprueba(b);
+        else if (b.dataset.cu) seleccionarCult(b.dataset.cu, b);
         else if (b.dataset.cd) seleccionarCD(b.dataset.cd, b);
         else if (b.dataset.am) seleccionarAmb(b.dataset.am, b);
         else if (b.dataset.est) seleccionarEst(b.dataset.est, b);
@@ -240,6 +323,7 @@
             portada: slide => registrar(gsap.fromTo($$('.eslabon', slide), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .14, ease: 'back.out(1.5)', delay: .25, clearProps: 'transform' }))
         },
         alClic,
+        alIniciar: pintarLogradas,
         quiz: {
             preguntas: QUIZ,
             mezclarOpciones: true,
@@ -250,4 +334,7 @@
             }
         }
     });
+
+    // Se registra después del motor: cuando corre, la opción ya está marcada como ok o mal
+    document.addEventListener('click', explicarCaso);
 })();

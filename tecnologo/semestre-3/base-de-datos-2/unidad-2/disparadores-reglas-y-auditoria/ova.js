@@ -60,12 +60,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -171,10 +193,15 @@
     };
 
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        oldnew: ['Al borrar un cliente quieres copiar su nombre en un historial. ¿De dónde lo tomas?', ['De NEW.nombre', 'De OLD.nombre', 'De cualquiera de los dos'], 1, 'en un DELETE solo existe la fila vieja.', 'después de borrar, ¿queda una fila nueva?'],
+        camara: ['En la auditoría hay una fila con contenido en datos_antes y también en datos_despues. ¿Qué operación fue?', ['Un INSERT', 'Un DELETE', 'Un UPDATE'], 2, 'solo al cambiar una fila existen las dos versiones.', '¿en cuál operación hay un antes y un después?']
+    };
     const MISIONES = {
         m1: { fin: '¡Puerta vigilada! Si la regla cabe en un CHECK, usa el CHECK. Si compara con el pasado, usa un disparador.' },
         m2: { fin: '¡Bodega cuadrada! Crear, cambiar y borrar una línea siempre deja el inventario correcto.' },
-        m3: { fin: '¡Caso resuelto! Grabas cada cambio, sabes leerlo y nadie puede borrar la grabación.' }
+        m3: { fin: '¡Caso resuelto! Grabas cada cambio, sabes leerlo y limitas quién puede tocar la grabación.' }
     };
 
     /* ---------- Historial de precios ---------- */
@@ -301,7 +328,7 @@
 
     ova.arrancar({
         animaciones: { portada },
-        acciones: { comprobar, ...ACC, portero: guardarPrecio },
+        acciones: { comprobar, responder, ...ACC, portero: guardarPrecio },
         alClic,
         alIniciar: () => {
             [iniciarHistorial, iniciarMomentos, iniciarOldNew, iniciarPortero, iniciarCascada, iniciarCamara, iniciarDonde].forEach(f => f());

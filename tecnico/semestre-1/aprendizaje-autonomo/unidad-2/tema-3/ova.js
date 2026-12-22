@@ -24,6 +24,13 @@
     /** Cierra una actividad: si trae data-puntos es una misión; si no, un descubrimiento. */
     function lograr(caja, origen) {
         const { id, puntos, fin } = caja.dataset;
+        /* Explorar no da XP: abre una pregunta corta, y el descubrimiento llega al responderla bien */
+        const pregunta = !puntos && caja.dataset.comprueba === undefined && $(`[data-comprueba="${id}"]`);
+        if (pregunta) {
+            if (!pregunta.hidden) return;
+            pregunta.hidden = false; aparecer(pregunta);
+            return retro(id, true, pista('Responde la pregunta para ganar el descubrimiento.'));
+        }
         if (!puntos) { descubrir(id, origen); return retro(id, true, bien(fin)); }
         const nueva = completarMision(id, id, +puntos, origen);
         retro(id, true, bien(nueva ? fin : fin + ' Ya habías sumado el XP de esta misión.'));
@@ -151,8 +158,8 @@
         m3: {
             reglas: [
                 ['Hay un logro', v => palabras(v.logro) >= 3],
-                ['Hay una dificultad', v => palabras(v.dificultad) >= 2],
-                ['Hay una estrategia', v => palabras(v.estrategia) >= 2],
+                ['Hay una dificultad', v => palabras(v.dificultad) >= 1],
+                ['Hay una estrategia', v => palabras(v.estrategia) >= 1],
                 ['Hay un próximo paso', v => palabras(v.paso) >= 3]
             ],
             copia: v => `MI DIARIO DE PROGRESO\nLogro: ${v.logro}\nDificultad: ${v.dificultad}\nEstrategia: ${v.estrategia}\nPróximo paso: ${v.paso}`

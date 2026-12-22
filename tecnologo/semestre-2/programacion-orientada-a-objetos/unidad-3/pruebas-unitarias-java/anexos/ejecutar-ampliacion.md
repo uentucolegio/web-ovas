@@ -13,4 +13,4 @@ java -jar lib/junit-platform-console-standalone-1.11.4.jar execute --class-path 
 
 Esperado: 12 pruebas aprobadas (5 originales + 7 ejecuciones parametrizadas). El JAR no está incluido.
 
-El editor web permite escribir y descargar código. No compila ni ejecuta Java. Las soluciones son de referencia: intenta resolver la misión antes de consultarlas.
+Este OVA no compila ni ejecuta Java: hazlo en tu equipo con el JDK. Las soluciones son de referencia: intenta resolver la misión antes de consultarlas.

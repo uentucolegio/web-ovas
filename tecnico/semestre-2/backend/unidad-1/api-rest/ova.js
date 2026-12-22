@@ -34,7 +34,7 @@
         panel.innerHTML = `<b>${v.tit}.</b> ${v.txt}`;
         if (MOVIMIENTO) registrar(gsap.from(panel, { opacity: 0, y: 8, duration: .3 }));
         abiertosV.add(+boton.dataset.vocab);
-        if (abiertosV.size === VOCAB.length) descubrir('vocabulario', boton);
+        if (abiertosV.size === VOCAB.length) preguntar('vocabulario');
     }
 
     /* =====================================================
@@ -45,7 +45,7 @@
         boton.classList.add('abierto');
         abiertosM.add(+boton.dataset.m);
         if (MOVIMIENTO) registrar(gsap.from($('p', boton), { opacity: 0, y: 8, duration: .35 }));
-        if (abiertosM.size === 4) descubrir('metodos', boton);
+        if (abiertosM.size === 4) preguntar('metodos');
     }
 
     /* =====================================================
@@ -55,7 +55,7 @@
         { cod: '200', txt: '<b>Todo salió bien.</b> La petición se resolvió y la respuesta trae lo que pediste.' },
         { cod: '201', txt: '<b>Se creó algo.</b> Suele aparecer cuando un POST creó el recurso correctamente.' },
         { cod: '400', txt: '<b>El problema está en lo que enviaste.</b> La petición está mal formada: falta un campo, el JSON está roto…' },
-        { cod: '401', txt: '<b>Faltan permisos.</b> Suele significar que necesitas autenticación para acceder.' },
+        { cod: '401', txt: '<b>Falta identificarte.</b> Debes iniciar sesión o enviar credenciales válidas. Si ya te identificaste pero no tienes permiso, el código es 403.' },
         { cod: '404', txt: '<b>No existe.</b> Esa ruta o ese recurso no está en el servidor.' },
         { cod: '500', txt: '<b>Falló el servidor.</b> La petición estaba bien, pero algo se rompió del lado del Backend.' }
     ];
@@ -68,7 +68,7 @@
         panel.innerHTML = `<b>${s.cod}.</b> ${s.txt}`;
         if (MOVIMIENTO) registrar(gsap.from(panel, { opacity: 0, y: 8, duration: .3 }));
         abiertosE.add(+boton.dataset.estado);
-        if (abiertosE.size === ESTADOS.length) descubrir('codigos', boton);
+        if (abiertosE.size === ESTADOS.length) preguntar('codigos');
     }
 
     /* =====================================================
@@ -166,17 +166,54 @@
             bien: '404 = no existe esa ruta o ese recurso.',
             mal: '404 no es un fallo del servidor (eso sería 500): significa «no encontrado».', objetivo: 'o4' },
         { pregunta: '¿Cuál es la función del código de estado 201 en una respuesta de API REST?',
-            opciones: ['Indicar que falta un permiso de autenticación.', 'Confirmar que se ha creado un recurso correctamente.', 'Señalar que el formato del JSON enviado es incorrecto.', 'Ninguna'], correcta: 1,
+            opciones: ['Indicar que falta identificarse ante el servidor.', 'Confirmar que se ha creado un recurso correctamente.', 'Señalar que el formato del JSON enviado es incorrecto.', 'Ninguna'], correcta: 1,
             bien: '201 = Created: el recurso quedó creado.',
-            mal: 'Faltan permisos sería 401 y JSON mal formado sería 400; 201 confirma una creación.', objetivo: 'o4' },
+            mal: 'No haberse identificado sería 401 y un JSON mal formado sería 400; 201 confirma una creación.', objetivo: 'o4' },
         { pregunta: 'Estás analizando una petición y ves el endpoint GET /libros/12. ¿Cuál es la intención de esta consulta?',
             opciones: ['Listar todos los libros disponibles en la biblioteca.', 'Borrar el libro que tiene el identificador número 12.', 'Ver la información de un libro específico identificado con el ID 12.', 'Ninguna'], correcta: 2,
             bien: 'GET con identificador en la ruta: pide ese libro en concreto.',
             mal: 'El método es GET (pedir) y la ruta lleva un id: se pide un solo libro.', objetivo: 'o2' }
     ];
 
+    /* =====================================================
+       COMPROBACIÓN BREVE: el descubrimiento no llega por abrir,
+       sino por responder bien la pregunta que aparece al final.
+       ===================================================== */
+    const COMPRUEBA = {
+        vocabulario: { p: '¿cuál de estas opciones es un endpoint completo?',
+            o: ['<code>/tareas</code>', '<code>GET /tareas</code>', '<code>tareas</code>'], c: 1,
+            bien: 'Un endpoint junta la intención (<code>GET</code>) con la ruta (<code>/tareas</code>).',
+            mal: 'Ahí falta la intención: un endpoint también dice con qué método se pide la ruta.' },
+        metodos: { p: 'solo quieres corregir el título de una tarea que ya existe. ¿Qué método usas?',
+            o: ['<code>POST</code>', '<code>PATCH</code>', '<code>GET</code>'], c: 1,
+            bien: '<code>PATCH</code> cambia solo los campos que envías.',
+            mal: '<code>POST</code> crea y <code>GET</code> solo consulta. Busca el que actualiza una parte.' },
+        codigos: { p: 'ya iniciaste sesión y pides una tarea que alguien borró. ¿Qué código llega?',
+            o: ['<code>401</code>', '<code>500</code>', '<code>404</code>'], c: 2,
+            bien: 'La tarea ya no existe en el servidor: <code>404</code>.',
+            mal: '<code>401</code> es que falta identificarte y <code>500</code> que falló el servidor. Aquí el recurso no está.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if ($('.comprueba', caja)) return;
+        caja.innerHTML = `<div class="m3-caso comprueba"><p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div>${q.o.map((t, i) => `<button type="button" data-resp="${i}">${t}</button>`).join('')}</div><p class="explica"></p></div>`;
+        if (MOVIMIENTO) registrar(gsap.from(caja.firstChild, { opacity: 0, y: 10, duration: .35 }));
+    }
+    function responder(boton) {
+        const caso = boton.closest('.comprueba'), id = boton.closest('[data-comprueba]').dataset.comprueba, q = COMPRUEBA[id];
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +boton.dataset.resp === q.c;
+        $$('button', caso).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        $('.explica', caso).innerHTML = ok ? `${I('circle-check')} ${q.bien}` : `${I('circle-help')} ${q.mal} Inténtalo de nuevo.`;
+        if (ok) descubrir(id, boton);
+    }
+
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.resp !== undefined) return responder(b);
         if (b.dataset.vocab !== undefined) return verVocab(b);
         if (b.dataset.m !== undefined) return tocarMetodo(b);
         if (b.dataset.estado !== undefined) return verEstado(b);

@@ -39,6 +39,38 @@
     // GSAP saca de su lugar los nodos de una lámina oculta al medirlos: solo se anima lo que se ve
     const animar = (sel, desde, hasta) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el && el.offsetParent) registrar(gsap.fromTo(sel, desde, hasta)); };
 
+    /* Comprobación breve: al terminar de explorar una lámina aparece una pregunta.
+       El descubrimiento (y su XP) se gana al responderla bien, no por tocar. */
+    const COMPRUEBA = {
+        vocabulario: { q: 'Quieres convertir un diseño digital en un objeto real. ¿Qué tecnología usas?', o: ['VR', '3D printing', 'Machine learning'], r: 1,
+            bien: '3D printing crea objetos físicos a partir de diseños digitales.', mal: 'VR muestra mundos digitales y machine learning aprende de datos. Busca la que crea objetos.' },
+        usos: { q: 'Una fábrica quiere que las máquinas hagan solas una tarea repetida. Necesita robotics, que se usa para…', o: ['storing data', 'communication', 'automation'], r: 2,
+            bien: 'Robotics is used for automation.', mal: 'Guardar datos y comunicar son otros usos. Busca la palabra que significa «automatización».' },
+        frases: { q: '«VR ___ students to visit digital museums.» ¿Qué frase va?', o: ['allows', 'can', 'is used'], r: 0,
+            bien: 'Allows + persona + to + verbo: allows students to visit.', mal: 'Después del espacio hay una persona y luego «to»: revisa la cuarta frase.' },
+        futuro: { q: '¿Cuál ayuda a saber si una imagen fue creada con IA?', o: ['Collaborative sensing', 'Generative watermarking', 'Structural battery composites'], r: 1,
+            bien: 'Sus marcas invisibles muestran de dónde viene el contenido.', mal: 'Busca la que pone marcas invisibles en el contenido.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (estado.descubrimientos[id] || caja.firstElementChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.q}</span><div>${mezclar(c.o.map((o, k) => [o, k])).map(([o, k]) => `<button type="button" data-comp="${k}">${o}</button>`).join('')}</div></div>`;
+        animar(caja.firstElementChild, { y: 14 }, { y: 0, duration: .35, ease: 'power2.out' });
+        if (ova.MOVIL && caja.getBoundingClientRect().bottom > innerHeight) caja.scrollIntoView({ block: 'nearest' });
+    }
+    function responderPregunta(boton) {
+        const fila = boton.closest('.fila-ej'), id = boton.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id];
+        if (fila.classList.contains('bien')) return;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        const ok = +boton.dataset.comp === c.r;
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${c.bien}` : `${I('lightbulb')} ${c.mal}`;
+        if (ok) descubrir(id, boton);
+    }
+
     /* =====================================================
        3.1 OCHO TECNOLOGÍAS (el vocabulario del OVA anterior)
        ===================================================== */
@@ -47,9 +79,9 @@
         { t: 'VR', n: 'Virtual Reality', ico: 'gamepad-2', es: 'Realidad virtual', d: 'Tecnología que permite ver y moverse dentro de entornos digitales.', e: 'People use VR to explore digital worlds.' },
         { t: '3D printing', n: '3D Printing', ico: 'printer', es: 'Impresión 3D', d: 'Tecnología que crea objetos físicos usando diseños digitales.', e: '3D printing can create physical models from digital designs.' },
         { t: 'Smart devices', n: 'Smart Devices', ico: 'smartphone', es: 'Dispositivos inteligentes', d: 'Aparatos electrónicos que pueden conectarse a internet.', e: 'Smart devices can connect to Wi-Fi and other devices.' },
-        { t: 'Cloud computing', n: 'Cloud Computing', ico: 'cloud', es: 'Computación en la nube', d: 'Almacenamiento de datos en internet en lugar de dispositivos físicos.', e: 'Cloud computing is used to store information online.' },
+        { t: 'Cloud computing', n: 'Cloud Computing', ico: 'cloud', es: 'Computación en la nube', d: 'Uso de servidores, almacenamiento y programas a través de internet, sin tenerlos en tu propio equipo.', e: 'Cloud computing is used to store information online.' },
         { t: 'Robotics', n: 'Robotics', ico: 'bot', es: 'Robótica', d: 'Máquinas programadas para realizar tareas automáticamente.', e: 'Factories use robotics to automate repetitive tasks.' },
-        { t: 'Wearables', n: 'Wearable Technology', ico: 'timer', es: 'Tecnología portátil', d: 'Tecnología que puedes llevar puesta, como los relojes inteligentes.', e: 'Wearable technology tracks your health and fitness.' },
+        { t: 'Wearables', n: 'Wearable Technology', ico: 'timer', es: 'Tecnología ponible', d: 'Tecnología que puedes llevar puesta, como los relojes inteligentes.', e: 'Wearable technology tracks your health and fitness.' },
         { t: 'Machine learning', n: 'Machine Learning', ico: 'chart-spline', es: 'Aprendizaje automático', d: 'Programas que aprenden automáticamente de los datos.', e: 'Machine learning helps computers improve without explicit programming.' }
     ];
     const tec = { i: 0, vistas: new Set([0]) };
@@ -67,7 +99,7 @@
         tec.i = +boton.dataset.tec; tec.vistas.add(tec.i);
         pintarTecnologias(true);
         voz.hablar(TECH[tec.i].n, null);
-        if (tec.vistas.size >= 6) descubrir('vocabulario', boton);
+        if (tec.vistas.size >= 6) preguntar('vocabulario');
     }
 
     /* =====================================================
@@ -90,7 +122,7 @@
         boton.classList.add('oido'); usosVistos.add(i);
         animar($('[data-uso-tec]', boton), { scale: .5, opacity: 0 }, { scale: 1, opacity: 1, duration: .4, ease: 'back.out(2.5)' });
         voz.hablar(u.f, boton);
-        if (usosVistos.size === USOS.length) descubrir('usos', boton);
+        if (usosVistos.size === USOS.length) preguntar('usos');
     }
 
     /* =====================================================
@@ -124,7 +156,31 @@
         else { frase.m = +boton.dataset.marco; frase.marcos.add(frase.m); }
         pintarFrases(true);
         voz.hablar(textoFrase(), null);
-        if (frase.marcos.size === MARCOS.length) descubrir('frases', boton);
+        if (frase.marcos.size === MARCOS.length) preguntar('frases');
+    }
+
+    /* =====================================================
+       COMPARAR DOS TECNOLOGÍAS (práctica breve del objetivo 3, sin XP)
+       ===================================================== */
+    const COMPARA = [
+        { t: 'A smart watch is ___ a laptop.', o: ['more small than', 'smaller than', 'smallest than'], r: 1, exp: '«Small» es corto: smaller than.' },
+        { t: 'VR headsets are ___ smart watches.', o: ['more expensive than', 'expensiver than', 'more expensive that'], r: 0, exp: '«Expensive» es largo: more expensive than.' },
+        { t: 'VR is ___ AR: both create digital images.', o: ['different from', 'similar than', 'similar to'], r: 2, exp: 'Las dos crean imágenes: se parecen, similar to.' }
+    ];
+    function pintarCompara() {
+        $('[data-compara]').innerHTML = COMPARA.map((d, i) => `<div class="fila-ej" data-fila-cmp="${i}"><span>${d.t.replace('___', '<b data-hueco>____</b>')}</span><div>
+            ${d.o.map((o, k) => `<button type="button" data-cmp-op="${k}">${o}</button>`).join('')}</div></div>`).join('');
+    }
+    function elegirCompara(boton) {
+        const fila = boton.closest('[data-fila-cmp]'), d = COMPARA[+fila.dataset.filaCmp];
+        if (fila.classList.contains('bien')) return;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        const ok = +boton.dataset.cmpOp === d.r;
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        if (ok) $('[data-hueco]', fila).textContent = d.o[d.r];
+        const n = $$('[data-compara] .fila-ej.bien').length;
+        retro('compara', ok, !ok ? 'Mira las fórmulas de arriba: ¿el adjetivo es corto o largo?, ¿se parecen o no?' : n === COMPARA.length ? `${d.exp} ¡Tres de tres! Ya puedes comparar dos tecnologías.` : `${d.exp} ${n} de ${COMPARA.length}.`);
     }
 
     /* =====================================================
@@ -132,7 +188,7 @@
        ===================================================== */
     const SITUACIONES = [
         { s: 'A streaming app recommends a new series for you.', o: ['Machine learning', 'VR', '3D printing'], r: 0, exp: 'Machine learning aprende de lo que ves para recomendarte más.' },
-        { s: 'Your watch counts your steps and your heart rate.', o: ['Robotics', 'Wearables', 'Cloud computing'], r: 1, exp: 'Un reloj inteligente es tecnología portátil (wearable).' },
+        { s: 'Your watch counts your steps and measures your heart rate.', o: ['Robotics', 'Wearables', 'Cloud computing'], r: 1, exp: 'Un reloj inteligente se lleva puesto: es un wearable.' },
         { s: 'You save your photos online and see them on any phone.', o: ['VR', 'Robotics', 'Cloud computing'], r: 2, exp: 'Tus fotos se guardan en la nube (cloud computing).' },
         { s: 'You put on a headset and walk inside a digital museum.', o: ['VR', 'AI', 'Smart devices'], r: 0, exp: 'Moverse dentro de un mundo digital es realidad virtual (VR).' },
         { s: 'A speaker at home turns on the lights when you ask.', o: ['3D printing', 'Smart devices', 'Wearables'], r: 1, exp: 'Un parlante conectado a internet es un smart device.' }
@@ -174,7 +230,7 @@
         const i = +boton.dataset.futuroI;
         voz.hablar(`${FUTURO[i].t}. ${FUTURO[i].e}`, boton);
         boton.classList.add('oido'); futuroOido.add(i);
-        if (futuroOido.size === FUTURO.length) descubrir('futuro', boton);
+        if (futuroOido.size === FUTURO.length) preguntar('futuro');
     }
 
     /* =====================================================
@@ -183,7 +239,7 @@
     const UNIR = [
         ['AI', 'Ayuda a las computadoras a tomar decisiones'], ['VR', 'Entornos digitales en los que te mueves'],
         ['3D printing', 'Crea objetos físicos desde diseños digitales'], ['Smart devices', 'Dispositivos conectados a internet'],
-        ['Cloud computing', 'Guarda datos en internet'], ['Robotics', 'Máquinas programadas para realizar tareas'],
+        ['Cloud computing', 'Servidores, datos y programas por internet'], ['Robotics', 'Máquinas programadas para realizar tareas'],
         ['Wearable technology', 'Tecnología que puedes llevar puesta'], ['Machine learning', 'Programas que aprenden automáticamente de los datos']
     ];
     const unir = { en: null };
@@ -225,6 +281,8 @@
         ['Cloud', 'computing', 'is', 'used', 'to', 'store', 'information', 'online', '.'],
         ['Wearable', 'technology', 'tracks', 'your', 'health', '.']
     ];
+    // Otro orden correcto
+    const TAMBIEN = { 1: ['Cloud computing is used online to store information .'] };
     const claveOrden = 'ova-emerging-technologies-orden';
     const ordenHecho = () => { try { return localStorage.getItem(claveOrden) === '1'; } catch { return false; } };
     function pintarOrdenar() {
@@ -245,7 +303,7 @@
         let bien = 0;
         $$('[data-orden]').forEach(caso => {
             const armada = $$('[data-armado] button', caso).map(b => b.textContent).join(' ');
-            const ok = armada === ORDENAR[+caso.dataset.orden].join(' ');
+            const i = +caso.dataset.orden, ok = armada === ORDENAR[i].join(' ') || (TAMBIEN[i] || []).includes(armada);
             caso.classList.toggle('bien', ok); caso.classList.toggle('mal', !ok);
             if (ok) bien++;
         });
@@ -276,10 +334,12 @@
     }
     function errorTexto(v) {
         if (/\b(is|are) use (to|for)\b/.test(v)) return 'Se dice «is used to»: Cloud computing is used to store information.';
-        if (/\bcan to\b/.test(v)) return 'Después de can va el verbo base, sin «to»: AI can help…';
+        if (/(?<!\b(what|all|everything|whatever|as \w+ as) (you|we|they|i|he|she|it) )\bcan to\b/.test(v)) return 'Después de can va el verbo base, sin «to»: AI can help…';
         if (/\bcan (helps|creates|stores|tracks|makes|connects|allows|saves|does|learns|recognizes)\b/.test(v)) return 'Después de can el verbo no lleva -s: AI can help, VR can create.';
-        if (/\ballows? (users|people|us|you|students|companies|teams|computers|doctors) (?!to\b)[a-z]+/.test(v)) return 'Con allow va «to»: VR allows users to explore…';
-        if (/(?<!\band )\b(ai|vr|robotics|cloud computing|3d printing|machine learning|wearable technology) (help|allow|create|store|track|make|use|learn)\b/.test(v)) return 'Con una tecnología en singular el verbo lleva -s: AI helps…, VR allows…, Robotics creates…';
+        // Solo si el verbo va pegado a la persona: «allows students and teachers to explore» y «allows users access to files» son correctas
+        if (/\ballows? (users|people|us|you|students|companies|teams|computers|doctors|teachers|programmers)( and \w+)? (explore|create|store|see|learn|make|send|connect|move|do|find|save|translate|travel|visit|monitor|communicate|improve|produce|share|play|work)\b/.test(v)) return 'Con allow va «to»: VR allows users to explore…';
+        // Solo si la tecnología abre la oración: «Robots with AI help…», «How can AI help…?» y «AI use is growing» son correctas
+        if (/(^|[.!?] ?)((also|today|now|first|then|for example),? )?(ai|vr|robotics|cloud computing|3d printing|machine learning|wearable technology) (help|allow|create|store|track|make|use|learn)\b(?! (is|has|of|in|can|will|cases?|desks?)\b)/.test(v)) return 'Con una tecnología en singular el verbo lleva -s: AI helps…, VR allows…, Robotics creates…';
         return '';
     }
     function revisarTexto(boton) {
@@ -316,8 +376,8 @@
        EVALUACIÓN: las 10 preguntas del OVA anterior (partes A y C)
        ===================================================== */
     const QUIZ = [
-        { pregunta: 'AI (Artificial Intelligence) is used to…', opciones: ['help computers learn from data', 'create physical objects', 'explore virtual worlds'], correcta: 0,
-            bien: 'Correcto: la IA aprende de los datos.', mal: 'La IA ayuda a las computadoras a aprender de los datos.', objetivo: 'o2' },
+        { pregunta: 'AI (Artificial Intelligence) is used to…', opciones: ['make predictions and decisions', 'create physical objects', 'explore virtual worlds'], correcta: 0,
+            bien: 'Correcto: la IA hace predicciones y ayuda a decidir.', mal: 'Crear objetos es 3D printing y explorar mundos virtuales es VR.', objetivo: 'o2' },
         { pregunta: 'VR (Virtual Reality) allows users to…', opciones: ['see and move inside digital environments', 'connect devices to Wi-Fi', 'store data online'], correcta: 0,
             bien: 'Correcto: la realidad virtual te lleva dentro de un mundo digital.', mal: 'VR permite ver y moverse dentro de entornos digitales.', objetivo: 'o2' },
         { pregunta: '3D printing can…', opciones: ['create physical models from digital designs', 'build digital robots', 'track your health'], correcta: 0,
@@ -334,8 +394,8 @@
             bien: 'Correcto: cloud computing.', mal: 'La información en línea se guarda con cloud computing.', objetivo: 'o1' },
         { pregunta: '______ can connect to Wi-Fi and other devices.', opciones: ['Smart devices', 'Robotics', 'VR', 'Cloud computing'], correcta: 0,
             bien: 'Correcto: smart devices.', mal: 'Los smart devices se conectan a Wi-Fi.', objetivo: 'o4' },
-        { pregunta: 'Factories use ______ to automate repetitive tasks.', opciones: ['Robotics', 'VR', 'Smart devices', 'AI'], correcta: 0,
-            bien: 'Correcto: robotics.', mal: 'Las fábricas automatizan tareas con robótica.', objetivo: 'o5' }
+        { pregunta: 'Factories use ______: machines that move and do repetitive tasks.', opciones: ['Robotics', 'VR', 'Smart devices', 'AI'], correcta: 0,
+            bien: 'Correcto: robotics.', mal: 'Las máquinas que se mueven y hacen tareas repetidas son robótica.', objetivo: 'o5' }
     ];
 
     /* =====================================================
@@ -343,10 +403,12 @@
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.comp !== undefined) return responderPregunta(b);
         if (b.dataset.tec !== undefined) return elegirTecnologia(b);
         if (b.dataset.uso !== undefined) return verUso(b);
         if (b.dataset.fraseT !== undefined || b.dataset.marco !== undefined) return elegirFrase(b);
         if (b.hasAttribute('data-oir-frase')) return voz.hablar(textoFrase(), b);
+        if (b.dataset.cmpOp !== undefined) return elegirCompara(b);
         if (b.dataset.sitOp !== undefined) return elegirSituacion(b);
         if (b.dataset.futuroI !== undefined) return oirFuturo(b);
         if (b.dataset.unirA !== undefined || b.dataset.unirB !== undefined) return tocarUnir(b);
@@ -362,7 +424,7 @@
         alClic,
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
         alIniciar: () => {
-            pintarTecnologias(false); pintarUsos(); pintarFrases(false); pintarSituaciones(); pintarFuturo();
+            pintarTecnologias(false); pintarUsos(); pintarFrases(false); pintarCompara(); pintarSituaciones(); pintarFuturo();
             pintarUnir(); pintarOrdenar(); cargarTexto();
         },
         quiz: {

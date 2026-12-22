@@ -25,7 +25,7 @@
         boton.classList.add('abierto');
         set.add(+boton.dataset[set === abiertos.h ? 'h' : 'c']);
         if (MOVIMIENTO) registrar(gsap.from($('p', boton), { opacity: 0, y: 8, duration: .35 }));
-        if (set.size === total) descubrir(nombre, boton);
+        if (set.size === total) preguntar(nombre);
     }
 
     /* =====================================================
@@ -46,7 +46,7 @@
         panel.innerHTML = `<b>${r.tit}</b> ${r.txt}`;
         if (MOVIMIENTO) registrar(gsap.from(panel, { opacity: 0, y: 8, duration: .3 }));
         abiertosR.add(+boton.dataset.rutina);
-        if (abiertosR.size === RUTINA.length) descubrir('rutina', boton);
+        if (abiertosR.size === RUTINA.length) preguntar('rutina');
     }
 
     /* =====================================================
@@ -68,13 +68,13 @@
     function medirM3() {
         const api = sinTildes($('[data-msg="api"]').value).toLowerCase();
         const campos = sinTildes($('[data-msg="campos"]').value).toLowerCase();
-        const esUrl = /https?:\/\/|www\.|\.com|\.co\b|typicode|localhost|\/api/.test(api);
-        const conRecurso = /\/[a-z]{2,}/.test(api);
-        const hayCampos = campos.length >= 10;
+        // Dominio (o localhost) seguido de una ruta: https://fakestoreapi.com solo no es un endpoint
+        const esEndpoint = /(^|[\s/])(localhost|[\w-]+(\.[\w-]+)+)(:\d+)?\/\w+/.test(api);
+        const nCampos = $('[data-msg="campos"]').value.split(/[,;\n]|\s+y\s+/i).filter(x => /[a-zñáéíóú]/i.test(x)).length;
         return [
             { req: 'a1', ok: !vacio(api), em: !vacio(api) ? 'sí' : '—', falta: 'escribir la API que vas a consumir' },
-            { req: 'a2', ok: esUrl && conRecurso, em: esUrl && conRecurso ? 'sí' : 'revisa', falta: 'que la URL apunte a un endpoint (con dominio y ruta)' },
-            { req: 'c1', ok: hayCampos, em: hayCampos ? 'sí' : '—', falta: 'listar los campos que mostrarás' },
+            { req: 'a2', ok: esEndpoint, em: esEndpoint ? 'sí' : 'revisa', falta: 'que la URL apunte a un endpoint (con dominio y ruta)' },
+            { req: 'c1', ok: nCampos >= 2, em: nCampos ? `${Math.min(nCampos, 2)}/2` : '—', falta: 'listar al menos dos campos, separados por comas' },
             { req: 'c2', ok: !vacio(api) && !vacio(campos), em: !vacio(api) && !vacio(campos) ? '2/2' : '—', falta: 'llenar los dos campos' }
         ];
     }
@@ -129,12 +129,12 @@
     }
 
     /* =====================================================
-       EVALUACIÓN: las 5 preguntas del original.
+       EVALUACIÓN: las 5 preguntas del original y una sobre límites de espera.
        ===================================================== */
     const QUIZ = [
         { pregunta: '¿Qué significa técnicamente consumir una API en el desarrollo web?',
             opciones: ['Escribir el código de la base de datos desde cero.', 'Hacer una petición a un endpoint y recibir una respuesta del servidor.', 'Instalar un programa de diseño gráfico en el computador.', 'Ninguna de las anteriores'], correcta: 1,
-            bien: 'B es correcta. Consumir una API se describe como una "conversación corta" donde envías una petición y recibes datos para usarlos en tu app.',
+            bien: 'Consumir una API es como una conversación corta: envías una petición y recibes datos para usarlos en tu app.',
             mal: 'Consumir = hacer una petición a un endpoint y recibir una respuesta.', objetivo: 'o2' },
         { pregunta: '¿Por qué el formato JSON es fundamental al trabajar con APIs modernas?',
             opciones: ['Porque es un formato de video de alta resolución.', 'Porque es el formato en que la mayoría de APIs devuelven información y es muy similar a los objetos de JavaScript.', 'Porque sirve para proteger el código de virus.', 'Ninguna de las anteriores'], correcta: 1,
@@ -142,7 +142,7 @@
             mal: 'JSON es el formato estándar de respuesta de las APIs y se parece a los objetos de JavaScript.', objetivo: 'o1' },
         { pregunta: 'Al usar fetch en JavaScript, ¿cuál es el propósito de verificar la propiedad res.ok?',
             opciones: ['Convertir los datos automáticamente a HTML.', 'Revisar si la respuesta del servidor fue correcta antes de procesar los datos.', 'Cambiar el color de fondo de la página web.', 'Ninguna de las anteriores'], correcta: 1,
-            bien: 'Un ejemplo resuelto muestra que es un paso importante para asegurar que la comunicación no tuvo errores antes de intentar usar res.json().',
+            bien: 'fetch no lanza error con un 404 o un 500: por eso se revisa res.ok antes de usar res.json().',
             mal: 'res.ok te dice si la respuesta fue correcta antes de procesarla.', objetivo: 'o3' },
         { pregunta: 'Si una petición falla, ¿cuál es la rutina de revisión recomendada para encontrar el error?',
             opciones: ['Reiniciar el computador y borrar todo el código.', 'Verificar la URL, el método, los headers y el código de estado devuelto.', 'Cambiar de API pública inmediatamente.', 'Ninguna de las anteriores'], correcta: 1,
@@ -151,11 +151,52 @@
         { pregunta: 'En el ejemplo resuelto, ¿qué hace la línea const data = await res.json();?',
             opciones: ['Envía datos nuevos al servidor.', 'Convierte el cuerpo de la respuesta, que viene en JSON, en un objeto o arreglo de JavaScript.', 'Muestra un mensaje de error si la URL está mal escrita.', 'Ninguna de las anteriores'], correcta: 1,
             bien: 'res.json() lee el cuerpo de la respuesta y lo convierte en datos de JavaScript que luego puedes mostrar o transformar.',
-            mal: 'res.json() convierte la respuesta JSON en un objeto o arreglo de JavaScript.', objetivo: 'o2' }
+            mal: 'res.json() convierte la respuesta JSON en un objeto o arreglo de JavaScript.', objetivo: 'o2' },
+        { pregunta: 'La API a veces tarda más de un minuto en responder. ¿Qué agregas a tu fetch para que la app no espere sin fin?',
+            opciones: ['Una segunda llamada a res.json().', 'Un límite con signal: AbortSignal.timeout(5000) y un mensaje en el catch.', 'El header Content-Type: application/json.', 'El método POST en lugar de GET.'], correcta: 1,
+            bien: 'A los 5 segundos fetch cancela la petición y el catch puede avisarle al usuario.',
+            mal: 'Ni el método ni los headers ponen un tiempo máximo: eso lo hace la opción signal con AbortSignal.timeout.', objetivo: 'o3' }
     ];
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: el descubrimiento no llega por abrir,
+       sino por responder bien la pregunta que aparece al final.
+       ===================================================== */
+    const COMPRUEBA = {
+        apis: { p: 'quieres enviar una petición sin escribir código. ¿Qué abres?',
+            o: ['JSONPlaceholder', 'Postman', 'Fake Store API'], c: 1,
+            bien: 'Postman envía la petición por ti; las otras dos son APIs que la responden.',
+            mal: 'Esa es una API: recibe peticiones y responde datos. Busca la herramienta que las envía.' },
+        componentes: { p: 'vas a enviar datos en JSON. ¿Qué pieza le avisa al servidor que el contenido es JSON?',
+            o: ['La URL', 'El método', 'El header <code>Content-Type</code>'], c: 2,
+            bien: '<code>Content-Type: application/json</code> indica el tipo de contenido que envías.',
+            mal: 'La URL dice a dónde va y el método dice la intención. Falta la pieza que lleva datos extra.' },
+        rutina: { p: 'la API respondió <code>500</code>. ¿Dónde está el problema, según el código?',
+            o: ['En la URL que escribiste', 'En el servidor', 'En que falta iniciar sesión'], c: 1,
+            bien: 'Los códigos 5xx avisan que falló el servidor.',
+            mal: 'Los problemas de tu petición llegan como 4xx. Este código empieza por 5.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if ($('.comprueba', caja)) return;
+        caja.innerHTML = `<div class="m3-caso comprueba"><p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div>${q.o.map((t, i) => `<button type="button" data-resp="${i}">${t}</button>`).join('')}</div><p class="explica"></p></div>`;
+        if (MOVIMIENTO) registrar(gsap.from(caja.firstChild, { opacity: 0, y: 10, duration: .35 }));
+    }
+    function responder(boton) {
+        const caso = boton.closest('.comprueba'), id = boton.closest('[data-comprueba]').dataset.comprueba, q = COMPRUEBA[id];
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +boton.dataset.resp === q.c;
+        $$('button', caso).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        $('.explica', caso).innerHTML = ok ? `${I('circle-check')} ${q.bien}` : `${I('circle-help')} ${q.mal} Inténtalo de nuevo.`;
+        if (ok) descubrir(id, boton);
+    }
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.resp !== undefined) return responder(b);
         if (b.dataset.h !== undefined) return tocarFicha(b, abiertos.h, 'apis', 4);
         if (b.dataset.c !== undefined) return tocarFicha(b, abiertos.c, 'componentes', 4);
         if (b.dataset.rutina !== undefined) return verRutina(b);

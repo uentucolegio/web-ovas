@@ -36,14 +36,46 @@
     }
 
     /* =====================================================
+       Pregunta de comprobación: aparece al terminar de explorar
+       (data-practica="id") y el descubrimiento llega al acertarla
+       ===================================================== */
+    function preguntar(id) {
+        const p = $(`[data-practica="${id}"]`);
+        if (!p.hidden) return;
+        p.hidden = false; aparecer(p, 'y', 14);
+        if (ova.MOVIL) p.scrollIntoView({ block: 'nearest' });
+    }
+    function comprobar(b) {
+        const caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = b.dataset.popcion === caso.dataset.correcta;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal'); caso.classList.toggle('resuelto', ok);
+        let ex = $('.p-explica', caso);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'p-explica'; caso.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('circle-check')} ${caso.dataset.explica}` : `${I('lightbulb')} ${caso.dataset.pista} Intenta otra vez.`;
+        ex.classList.toggle('mal', !ok);
+        if (ok) descubrir(b.closest('[data-practica]').dataset.practica, caso);
+        else gsap.fromTo(caso, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+    }
+
+    /* =====================================================
        C1 · UI o UX
        ===================================================== */
     function uiux(b) {
-        const tipo = b.dataset.uiux;
-        $('em', b).innerHTML = `${I(tipo === 'ux' ? 'route' : 'palette')} <b>${tipo.toUpperCase()}</b> · ${b.dataset.porque}`;
-        b.classList.add(tipo);
-        gsap.fromTo(b, { scale: .94 }, { scale: 1, duration: .35, ease: 'back.out(2)' });
-        if (marcarVisto(b, '.decision') === 6) {
+        const caja = b.closest('.decision'), tipo = caja.dataset.uiux, em = $('em', caja);
+        if (caja.classList.contains('visto')) return;
+        if (b.dataset.elige !== tipo) {
+            b.classList.add('mal');
+            em.innerHTML = `${I('triangle-alert')} ${tipo === 'ui' ? '¿Cambia los pasos para lograr el objetivo, o solo cómo se ve?' : '¿Es solo apariencia, o cambia lo que la persona puede lograr?'}`;
+            gsap.fromTo(caja, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+            return;
+        }
+        $$('button', caja).forEach(x => x.classList.remove('mal')); b.classList.add('ok');
+        em.innerHTML = `${I(tipo === 'ux' ? 'route' : 'palette')} <b>${tipo.toUpperCase()}</b> · ${caja.dataset.porque}`;
+        caja.classList.add(tipo);
+        gsap.fromTo(caja, { scale: .94 }, { scale: 1, duration: .35, ease: 'back.out(2)' });
+        if (marcarVisto(caja, '.decision') === 6) {
             const nota = $('[data-uiux-nota]'); nota.hidden = false;
             aparecer(nota, 'y', 16);
             descubrir('uiux', nota);
@@ -69,7 +101,7 @@
             <p><span>Entregable típico</span>${c.entrega}</p>
             <p><span>Responsable habitual</span>${c.quien}</p>`;
         aparecer(d, 'x', 20);
-        if (marcarVisto(b, '.capa') === 5) descubrir('capas', d);
+        if (marcarVisto(b, '.capa') === 5) preguntar('capas');
     }
 
     /* =====================================================
@@ -83,7 +115,7 @@
         linea.classList.add('activa');
         gsap.fromTo(linea, { x: -6 }, { x: 0, duration: .3 });
         gsap.fromTo($$('.vista-btn, .vista-etiqueta, .vista-enlace'), { scale: 1.12 }, { scale: 1, duration: .45, ease: 'back.out(2)' });
-        if (color !== '#2563eb') descubrir('tokens', b);
+        if (color !== '#2563eb') preguntar('tokens');
     }
 
     /* =====================================================
@@ -103,7 +135,7 @@
         aparecer(d, 'y', 10);
         if (marcarVisto(b, '.persona-dato') === 5) {
             d.innerHTML += ` <span class="extra">Cada dato justifica al menos una decisión: así se construye una persona útil.</span>`;
-            descubrir('persona', d);
+            preguntar('persona');
         }
     }
 
@@ -120,7 +152,7 @@
         $$('[data-mm]').forEach(l => l.classList.toggle('activa', c.lineas.includes(+l.dataset.mm)));
         const n = $('[data-camino-nota]'); n.innerHTML = c.nota;
         aparecer(n, 'y', 10);
-        if (marcarVisto(b, '[data-camino]') === 3) descubrir('flujo', n);
+        if (marcarVisto(b, '[data-camino]') === 3) preguntar('flujo');
     }
 
     /* =====================================================
@@ -148,7 +180,7 @@
         const d = $('[data-heuristica-detalle]');
         d.innerHTML = `<h3>${k + 1}. ${h[0]}</h3><p><span>Qué se verifica:</span> ${h[1]}</p><p><span>Ejemplo:</span> ${h[2]}</p>`;
         aparecer(d, 'y', 10);
-        if (marcarVisto(b, '.heuristica') === 10) descubrir('heuristicas', d);
+        if (marcarVisto(b, '.heuristica') === 10) preguntar('heuristicas');
     }
 
     /* =====================================================
@@ -199,7 +231,7 @@
         const p = $('[data-defecto-detalle]');
         p.innerHTML = `<h3>${d.criterio}</h3><p>${d.problema}</p><p class="arreglo">${I('wrench')} ${d.arreglo}</p>`;
         aparecer(p, 'y', 10);
-        if (marcarVisto(b, '.defecto') === 4) descubrir('login', p);
+        if (marcarVisto(b, '.defecto') === 4) preguntar('login');
     }
 
     /* =====================================================
@@ -289,7 +321,8 @@
        ARRANQUE
        ===================================================== */
     function alClic(b) {
-        if (b.dataset.uiux) return uiux(b);
+        if (b.dataset.elige) return uiux(b);
+        if (b.dataset.popcion) return comprobar(b);
         if (b.dataset.capa) return capa(b);
         if (b.dataset.marca) return marca(b);
         if (b.dataset.persona) return persona(b);

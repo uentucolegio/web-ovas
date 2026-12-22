@@ -200,6 +200,17 @@
     }
     const contarOraciones = (t, min = 3) => (t.match(/[^.!?\n]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= min).length;
     const contarDistintos = (v, re) => new Set((v.match(re) || []).map(x => x.trim())).size;
+    /* La oración donde está la posición i: lo que va antes, y si es una pregunta. */
+    const frase = (v, i) => {
+        const antes = v.slice(0, i).split(/[.!?:;](?=\s|$)/).pop(), fin = v.slice(i).match(/[.!?](?=\s|$)/);
+        return { antes: antes.trim(), pregunta: !!fin && fin[0] === '?' };
+    };
+    const base = w => ({ has: 'have', does: 'do', goes: 'go' })[w] || w.replace(/(sh|ch|x|ss)es$/, '$1').replace(/ies$/, 'y').replace(/s$/, '');
+    /* Verbo con -s después de un modal. En «Can users share files?» el modal abre la pregunta y users es el sujeto. */
+    const verboConS = (v, re, permitidas) => [...v.matchAll(re)].find(x => {
+        const f = frase(v, x.index);
+        return !permitidas.has(x[3]) && !/ss$/.test(x[3]) && !f.pregunta && !/(^|\b(how|what|when|where|why|who|which|so|then|,))$/.test(f.antes) && !/^[\d\s)*-]*$/.test(f.antes);
+    });
     function revisarTexto(boton) {
         const r = medirTexto(), v = normalizar($('[data-rutina]').value);
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, ESCRITURA.antes); return; }
@@ -275,7 +286,7 @@
         pedidos: {
             tarjetas: [ ['', 'Can I use your charger?', 'pedir permiso', '<b>Sure! / Of course.</b>', 'Can I use your charger? Sure!'],
                 ['', 'Could you check my code, please?', 'pedido cortés', '<b>Of course. / Sorry, I can\'t right now.</b>', 'Could you check my code, please? Of course.'],
-                ['', 'Can you send me the file?', 'pedido informal', '<b>Yes, no problem.</b>', 'Can you send me the file? Yes, no problem.'],
+                ['', 'Can you send me the photos of the Sinú River?', 'pedido informal', '<b>Yes, no problem.</b>', 'Can you send me the photos of the Sinú River? Yes, no problem.'],
                 ['', 'Could I install this program?', 'permiso cortés', '<b>Sorry, you can\'t. Ask the IT team.</b>', 'Could I install this program? Sorry, you can\'t.']],
             pista: 'Toca para ver la respuesta',
             pregunta: ['which request is the MOST polite?', ['Give me the password.', 'Can you give me the password?', 'Could you give me the password, please?'], 2, 'Correct! Could… please es lo más cortés.', 'Could + please suena más cortés.'],
@@ -333,17 +344,17 @@
     };
     const ORDEN = {};
 
-    const NO_S = new Set(['access', 'process', 'focus', 'discuss', 'pass', 'express', 'miss', 'guess', 'cross', 'press', 'address', 'bless', 'this', 'us', 'as', 'is', 'his', 'its', 'always', 'sometimes', 'perhaps', 'yes', 'less', 'class']);
+    const NO_S = new Set(['access', 'process', 'focus', 'discuss', 'pass', 'express', 'miss', 'guess', 'cross', 'press', 'address', 'bless', 'this', 'us', 'as', 'is', 'his', 'its', 'always', 'sometimes', 'perhaps', 'yes', 'less', 'class', 'besides', 'nowadays', 'afterwards', 'towards', 'users', 'students', 'people', 'apps', 'files', 'programs', 'was']);
     const ESCRITURA = {
-        requisitos: [ ['oraciones', 6, v => contarOraciones(v)],
+        requisitos: [ ['oraciones', 6, (v, t) => contarOraciones(t)],
             ['can', 2, v => (v.match(/\b(can|can't|cannot|can not) [a-z]+/g) || []).length],
             ['could', 1, v => /\b(could|couldn't|could not) [a-z]+/.test(v) ? 1 : 0],
             ['should', 2, v => (v.match(/\b(should|shouldn't|should not) [a-z]+/g) || []).length]],
         pistas: { oraciones: 'escribe al menos 6 oraciones', can: 'escribe 2 frases con can o can\'t (you can save…)', could: 'escribe 1 frase con could o couldn\'t (before, I couldn\'t…)', should: 'da 2 consejos con should o shouldn\'t' },
         errores: [ [/\b(can|could|should|can't|couldn't|shouldn't|cannot) to [a-z]+/, m => `Después de ${m[1]} no va «to»: «${m[1]} + verbo».`],
-            [v => { const m = [...v.matchAll(/\b(can|could|should|can't|couldn't|shouldn't|cannot)( not)? ([a-z]+s)\b/g)].find(x => !NO_S.has(x[3]) && !/ss$/.test(x[3])); return m ? `Después de ${m[1]} el verbo va sin -s: «${m[1]} ${m[3].replace(/(sh|ch|x)es$/, '$1').replace(/ies$/, 'y').replace(/s$/, '')}».` : null; }, m => m],
-            [v => { const m = [...v.matchAll(/\b(can|could|should|can't|couldn't|shouldn't)( not)? ([a-z]+ing)\b/g)].find(x => !['bring', 'sing', 'ring', 'string'].includes(x[3])); return m ? `Después de ${m[1]} va el verbo base: no «${m[1]} ${m[3]}».` : null; }, m => m],
-            [/\b(cans|coulds|shoulds)\b/, m => `Los modales no llevan -s: «${m[1].slice(0, -1)}».`],
+            [v => verboConS(v, /\b(can|could|should|can't|couldn't|shouldn't|cannot)( not)? ([a-z]+s)\b/g, NO_S), m => `Después de ${m[1]} el verbo va sin -s: «${m[1]} ${base(m[3])}».`],
+            [v => { const m = [...v.matchAll(/\b(can|could|should|can't|couldn't|shouldn't)( not)? ([a-z]+ing)\b/g)].find(x => !['bring', 'thing', 'sing', 'ring', 'string', 'ping', 'during', 'nothing', 'something', 'anything', 'everything'].includes(x[3]) && !frase(v, x.index).pregunta); return m ? `Después de ${m[1]} va el verbo base: no «${m[1]} ${m[3]}».` : null; }, m => m],
+            [/(?<!\b(trash|the|these|those) )\b(cans|coulds|shoulds)\b/, m => `Los modales no llevan -s: «${m[0].slice(0, -1)}».`],
             [/\b(should|could|will|might|may|must) can\b/, m => `No se juntan dos modales: «${m[1]} be able to…».`],
             [/\b(don't|doesn't|didn't) can\b/, 'La negativa de can es can\'t: «you can\'t…».']],
         antes: 'Primero completa el paso 1: clasificar las oraciones (lámina anterior).',

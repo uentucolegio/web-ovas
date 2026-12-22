@@ -38,7 +38,7 @@
             <div>
                 <p class="etiqueta entra">Tecnólogo · Semestre 2 · Base de Datos I</p>
                 <h1 class="titulo-xl entra">Las tablas <span class="resalta">conversan</span></h1>
-                <p class="lead entra">Normalizamos para separar los datos… y JOIN los vuelve a juntar en la consulta. INNER para coincidencias, LEFT para incluir huérfanos del lado izquierdo.</p>
+                <p class="lead entra">Normalizamos para separar los datos… y JOIN los vuelve a juntar en la consulta. INNER para coincidencias, LEFT para incluir también las filas de la izquierda sin coincidencia.</p>
                 <p class="pista entra">Avanza con las flechas <kbd>→</kbd> <kbd>↓</kbd> o deslizando la pantalla</p>
             </div>
             <div class="tarjetas-3" aria-hidden="true" style="grid-template-columns:1fr;gap:12px">
@@ -66,10 +66,10 @@ ORDER BY e.nombre;</code></pre>
 <section id="objetivos" data-anim="entrada">
     <h2 class="entra"><i class="ico" data-icono="target"></i> Objetivos de aprendizaje</h2>
     <ul class="objetivos">
-        <li class="entra"><i class="ico" data-icono="book-open"></i><div><b>🧠</b> Comprender el propósito del JOIN como mecanismo para combinar información almacenada en distintas tablas relacionadas.</div></li>
-        <li class="entra"><i class="ico" data-icono="search"></i><div><b>🔗</b> Aplicar INNER JOIN para recuperar información combinada de dos o más tablas a partir de sus claves primarias y foráneas.</div></li>
-        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>⬅️</b> Diferenciar y aplicar LEFT JOIN y RIGHT JOIN para incluir registros sin coincidencia en la tabla relacionada.</div></li>
-        <li class="entra"><i class="ico" data-icono="list-checks"></i><div><b>🚀</b> Construir consultas aplicadas que integren JOIN, WHERE, ORDER BY y funciones de agregación para resolver preguntas de negocio realistas.</div></li>
+        <li class="entra"><i class="ico" data-icono="book-open"></i><div><b>Comprender</b> el propósito del JOIN como mecanismo para combinar información almacenada en distintas tablas relacionadas.</div></li>
+        <li class="entra"><i class="ico" data-icono="search"></i><div><b>Aplicar</b> INNER JOIN para recuperar información combinada de dos o más tablas a partir de sus claves primarias y foráneas.</div></li>
+        <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Diferenciar</b> y aplicar LEFT JOIN y RIGHT JOIN para incluir registros sin coincidencia en la tabla relacionada.</div></li>
+        <li class="entra"><i class="ico" data-icono="list-checks"></i><div><b>Construir</b> consultas aplicadas que integren JOIN, WHERE, ORDER BY y funciones de agregación para resolver preguntas de negocio realistas.</div></li>
     </ul>
     <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>1 descubrimiento</b> que suma XP.</p>
 </section>
@@ -86,17 +86,35 @@ ORDER BY e.nombre;</code></pre>
             <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="arrow-right"></i> RIGHT JOIN</b><p>Todas las de la <b>derecha</b>. Espejo del LEFT — casi nunca se usa: se reescribe como LEFT.</p></button>
             <button type="button" class="bloque" data-pieza><b><i class="ico" data-icono="layers"></i> FULL OUTER</b><p>Todas las filas de <b>ambas</b>. Ojo: <b>MySQL no lo trae nativo</b> (se simula con UNION).</p></button>
         </div>
-        <p class="pista fragment fade-up"><i class="ico" data-icono="mouse-pointer-click"></i> Revisa los 4 tipos para ganar el descubrimiento.</p>
+        <p class="pista fragment fade-up"><i class="ico" data-icono="mouse-pointer-click"></i> Revisa los 4 tipos y responde la pregunta que aparece para ganar el descubrimiento.</p>
+        <div class="m3-caso comprueba" data-comprueba="joins" data-correcta="a" data-bien="LEFT JOIN conserva todas las filas de la izquierda, y aquí la izquierda es curso." data-mal="Fíjate qué tabla está a la izquierda: de esa no se pierde ninguna fila." hidden><p>En <code>curso c LEFT JOIN matricula m</code>, un curso no tiene inscritos. ¿Qué pasa con él?</p><div><button type="button" data-opcion="a">Aparece, con NULL en las columnas de matrícula</button><button type="button" data-opcion="b">No aparece en el resultado</button><button type="button" data-opcion="c">Aparece solo si se usa RIGHT JOIN</button></div></div>
+        <p class="retro" data-retro="joins" aria-live="polite"></p>
     </section>
 
     <section data-anim="entrada">
         <h2 class="entra"><i class="ico" data-icono="user"></i> El caso Luis Torres</h2>
-        <p class="lead entra">Luis está registrado pero <b>no tiene matrículas</b>. ¿Aparece en el reporte?</p>
+        <p class="lead entra">Luis Torres, estudiante de la Universidad de Córdoba en Montería, está registrado pero <b>no tiene matrículas</b>. ¿Aparece en el reporte?</p>
         <div class="matriz entra">
             <div class="matriz-celda"><b><i class="ico" data-icono="ban"></i> Con INNER JOIN</b><p><code>estudiante e INNER JOIN matricula m</code> — Luis <b>desaparece</b>: no tiene coincidencias.</p></div>
             <div class="matriz-celda"><b><i class="ico" data-icono="check"></i> Con LEFT JOIN</b><p><code>estudiante e LEFT JOIN matricula m</code> — Luis aparece con sus columnas de matrícula en <code>NULL</code>.</p></div>
         </div>
         <p class="nota fragment fade-up"><i class="ico" data-icono="lightbulb"></i> Regla práctica: la tabla de la que <b>no quieres perder ni una fila</b> va a la izquierda del LEFT JOIN.</p>
+    </section>
+
+    <section data-anim="entrada">
+        <h2 class="entra"><i class="ico" data-icono="sigma"></i> ¿Cuántas matrículas tiene cada uno?</h2>
+        <p class="lead entra">JOIN, WHERE, GROUP BY y ORDER BY en una sola consulta, para los estudiantes de Montería.</p>
+        <pre class="codigo entra"><code>SELECT e.nombre, COUNT(m.id_curso) AS total
+FROM estudiante e
+LEFT JOIN matricula m
+    ON e.id_estudiante = m.id_estudiante
+WHERE e.municipio = 'Montería'
+GROUP BY e.id_estudiante, e.nombre
+ORDER BY total DESC;</code></pre>
+        <div class="consola entra" style="height:auto;margin-top:14px"><div>Ana Ruiz     | 2
+María Páez   | 1
+Luis Torres  | 0</div></div>
+        <p class="nota fragment fade-up"><i class="ico" data-icono="alert-triangle"></i> No uses <code>COUNT(*)</code> aquí: cuenta filas y a Luis le daría 1. <code>COUNT(m.id_curso)</code> no cuenta los <code>NULL</code> y le da 0.</p>
     </section>
 
 </section>
@@ -129,8 +147,8 @@ ORDER BY e.nombre;</code></pre>
         <div class="mision-cabecera entra"><h2><i class="ico" data-icono="git-compare"></i> Misión 1 · INNER o LEFT</h2><span class="xp-chip"><i class="ico" data-icono="star"></i> <i data-xp>0</i> XP</span></div>
         <p class="lead entra">¿Qué JOIN necesita el reporte?</p>
         <div class="casos" data-mision-casos="m1" data-puntos="40" data-insignia="cruzador" data-fin="¡Cruces perfectos!">
-            <div class="m3-caso entra" data-correcta="left"><p>Reporte de <b>todos</b> los estudiantes, incluidos los que no tienen matrículas.</p><div><button type="button" data-opcion="inner">INNER JOIN</button><button type="button" data-opcion="left">LEFT JOIN</button><button type="button" data-opcion="sinon">JOIN sin ON</button></div></div>
-            <div class="m3-caso entra" data-correcta="inner"><p>Listado de matrículas <b>válidas</b> con nombre de estudiante y de curso (sin huérfanos).</p><div><button type="button" data-opcion="inner">INNER JOIN</button><button type="button" data-opcion="left2">LEFT JOIN</button><button type="button" data-opcion="full">FULL OUTER JOIN</button></div></div>
+            <div class="m3-caso entra" data-correcta="left"><p>Reporte de <b>todos</b> los estudiantes: los que no tienen matrículas salen con <code>NULL</code>.</p><div><button type="button" data-opcion="inner">INNER JOIN</button><button type="button" data-opcion="left">LEFT JOIN</button><button type="button" data-opcion="sinon">JOIN sin ON</button></div></div>
+            <div class="m3-caso entra" data-correcta="inner"><p>Listado de matrículas <b>válidas</b> con nombre de estudiante y de curso (solo filas con coincidencia).</p><div><button type="button" data-opcion="inner">INNER JOIN</button><button type="button" data-opcion="left2">LEFT JOIN</button><button type="button" data-opcion="full">FULL OUTER JOIN</button></div></div>
             <div class="m3-caso entra" data-correcta="null"><p>En un LEFT JOIN sin coincidencia, las columnas de la tabla derecha muestran…</p><div><button type="button" data-opcion="cero">0</button><button type="button" data-opcion="vacio">Texto vacío</button><button type="button" data-opcion="null">NULL</button></div></div>
         </div>
         <p class="retro" data-retro="m1" aria-live="polite"></p>
@@ -161,7 +179,7 @@ ORDER BY e.nombre;</code></pre>
 
 <section id="evaluacion" data-anim="entrada">
     <h2 class="entra"><i class="ico" data-icono="list-checks"></i> Evaluación</h2>
-    <p class="lead entra">Comprueba tu dominio. Son 6 preguntas.</p>
+    <p class="lead entra">Comprueba tu dominio. Son 7 preguntas.</p>
     <div class="quiz" data-quiz>
         <div class="quiz-puntos" data-quiz-puntos></div>
         <div class="quiz-tarjeta" data-quiz-tarjeta></div>
@@ -172,18 +190,18 @@ ORDER BY e.nombre;</code></pre>
     <h2 class="entra"><i class="ico" data-icono="paperclip"></i> Recursos para profundizar</h2>
     <ul class="recursos">
         <li class="entra">
-            <img src="img/qr1.png" alt="Código QR de 🎥 Cómo combinar dos o más tablas — INNER JOIN | PostgreSQL (Video)" loading="lazy">
-            <div><h3><i class="ico" data-icono="book-open"></i> 🎥 Cómo combinar dos o más tablas — INNER JOIN | PostgreSQL (Video)</h3><p>Video paso a paso para combinar varias tablas con INNER JOIN.</p>
+            <img src="img/qr1.png" alt="Código QR de Cómo combinar dos o más tablas — INNER JOIN | PostgreSQL (Video)" loading="lazy">
+            <div><h3><i class="ico" data-icono="book-open"></i> Cómo combinar dos o más tablas — INNER JOIN | PostgreSQL (Video)</h3><p>Video paso a paso para combinar varias tablas con INNER JOIN.</p>
             <a href="https://www.youtube.com/watch?v=bRx4f7Nqxlw" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
         </li>
         <li class="entra">
-            <img src="img/qr2.png" alt="Código QR de 🔗 SQL INNER JOIN" loading="lazy">
-            <div><h3><i class="ico" data-icono="book-open"></i> 🔗 SQL INNER JOIN</h3><p>Explicación y ejemplos que puedes probar en línea en W3Schools.</p>
+            <img src="img/qr2.png" alt="Código QR de SQL INNER JOIN" loading="lazy">
+            <div><h3><i class="ico" data-icono="book-open"></i> SQL INNER JOIN</h3><p>Explicación y ejemplos que puedes probar en línea en W3Schools.</p>
             <a href="https://www.w3schools.com/sql/sql_join_inner.asp" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
         </li>
         <li class="entra">
-            <img src="img/qr3.png" alt="Código QR de ⭕ ¿Cómo funciona INNER JOIN, LEFT JOIN, RIGHT JOIN y FULL JOIN?" loading="lazy">
-            <div><h3><i class="ico" data-icono="book-open"></i> ⭕ ¿Cómo funciona INNER JOIN, LEFT JOIN, RIGHT JOIN y FULL JOIN?</h3><p>Artículo con diagramas que compara los distintos tipos de JOIN.</p>
+            <img src="img/qr3.png" alt="Código QR de ¿Cómo funciona INNER JOIN, LEFT JOIN, RIGHT JOIN y FULL JOIN?" loading="lazy">
+            <div><h3><i class="ico" data-icono="book-open"></i> ¿Cómo funciona INNER JOIN, LEFT JOIN, RIGHT JOIN y FULL JOIN?</h3><p>Artículo con diagramas que compara los distintos tipos de JOIN.</p>
             <a href="https://programacionymas.com/blog/como-funciona-inner-left-right-full-join" target="_blank" rel="noopener">Ir al recurso <i class="ico" data-icono="external-link"></i></a></div>
         </li>
     </ul>
@@ -192,7 +210,7 @@ ORDER BY e.nombre;</code></pre>
 <section id="bibliografia" data-anim="entrada">
     <h2 class="entra"><i class="ico" data-icono="book-marked"></i> Bibliografía</h2>
     <ul class="biblio">
-        <li class="entra">PostgreSQL Global Development Group. (2026). <i>PostgreSQL 18 documentation: Joins between tables</i>.<br> <a href="https://www.postgresql.org/docs/current/tutorial-join.html" class="text-green-700 underline break-all" target="_blank" rel="noopener">https://www.postgresql.org/docs/current/tutorial-join.html</a></li>
+        <li class="entra">PostgreSQL Global Development Group. (2026). <i>PostgreSQL 18 documentation: Joins between tables</i>.<br> <a href="https://www.postgresql.org/docs/18/tutorial-join.html" class="text-green-700 underline break-all" target="_blank" rel="noopener">https://www.postgresql.org/docs/18/tutorial-join.html</a></li>
         <li class="entra">MySQL. (2026). <i>MySQL 8.4 reference manual: JOIN clause</i>. Oracle Corporation.<br> <a href="https://dev.mysql.com/doc/refman/8.4/en/join.html" class="text-green-700 underline break-all" target="_blank" rel="noopener">https://dev.mysql.com/doc/refman/8.4/en/join.html</a></li>
         <li class="entra">Coronel, C., &amp; Morris, S. (2019). <i>Database systems: Design, implementation, and management</i> (13.ª ed.). Cengage Learning.</li>
         <li class="entra">Reis, J., &amp; Housley, M. (2022). <i>Fundamentals of data engineering: Plan and build robust data systems</i>. O'Reilly Media.</li>

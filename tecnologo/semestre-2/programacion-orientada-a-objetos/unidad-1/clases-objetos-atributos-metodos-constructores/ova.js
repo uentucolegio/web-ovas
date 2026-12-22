@@ -21,6 +21,7 @@
     /* Botones «lente» → ficha con código */
     function grupoTocable(prefijo, datos, descId) {
         const vistos = new Set();
+        $(`[data-${prefijo}]`).closest('.lente-grid').insertAdjacentHTML('afterend', `<div class="comprueba" data-comprueba="${descId}" aria-live="polite"></div>`);
         return b => {
             const d = datos[+b.dataset[prefijo]];
             $$(`[data-${prefijo}]`).forEach(x => x.classList.toggle('activa', x === b));
@@ -31,8 +32,52 @@
             $('[data-' + prefijo + '-texto]').textContent = d.x;
             const cod = $('[data-' + prefijo + '-codigo]');
             if (cod && d.c) cod.textContent = d.c;
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) preguntar(descId);
         };
+    }
+
+    /* Comprobación breve: al explorar todo el grupo aparece una pregunta.
+       El descubrimiento (y sus XP) llega al acertarla. */
+    const COMPRUEBA = {
+        plano: { p: 'La bicicleta verde y la roja salen de la misma clase. ¿Qué comparten?',
+            ops: ['El mismo color', 'El mismo objeto en memoria', 'Los mismos atributos y métodos'], ok: 2,
+            bien: 'Sí: comparten la estructura; los valores son de cada objeto.',
+            mal: 'La clase es el plano. ¿Qué define un plano: los valores o la estructura?' },
+        anatomia: { p: 'Dos bicicletas son rojas y van a la misma velocidad. ¿Qué permite distinguirlas?',
+            ops: ['Su estado', 'Su identidad', 'Su comportamiento'], ok: 1,
+            bien: 'Sí: aunque sus datos coincidan, cada una es un objeto distinto.',
+            mal: 'Sus valores son iguales y hacen lo mismo. ¿Qué rasgo queda?' },
+        miembros: { p: 'Quieres contar cuántos libros se han creado en total. ¿Qué miembro usas?',
+            ops: ['Un dato de clase (<code>static</code>)', 'Un dato de instancia', 'Un parámetro'], ok: 0,
+            bien: 'Sí: el contador es uno solo y lo comparten todas las instancias.',
+            mal: 'Si cada libro tuviera su propio contador, ¿sabrías el total?' },
+        nacimiento: { p: 'En <code>Libro a = new Libro("1984");</code>, ¿qué parte crea el objeto?',
+            ops: ['<code>Libro a</code>', 'El nombre <code>a</code>', '<code>new Libro("1984")</code>'], ok: 2,
+            bien: 'Sí: <code>new</code> crea la instancia y el constructor la inicializa.',
+            mal: '<code>Libro a</code> solo declara una referencia. ¿Qué palabra reserva el objeto?' },
+        caso: { p: 'El restaurante quiere guardar la hora de entrega de cada pedido. ¿Cómo la modelas?',
+            ops: ['Como un método <code>entregar()</code>', 'Como un atributo de Pedido', 'Como una clase por cada pedido'], ok: 1,
+            bien: 'Sí: es un dato que cada pedido recuerda.',
+            mal: 'La hora no es una acción ni un tipo nuevo: es un dato del pedido.' }
+    };
+    function preguntar(id) {
+        const q = COMPRUEBA[id], caja = $(`[data-comprueba="${id}"]`);
+        if (caja.childElementCount) return;
+        caja.previousElementSibling.classList.add('explorada');   // tarjetas más compactas: la pregunta cabe en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.p}</p>
+            <div>${q.ops.map((o, i) => `<button type="button" data-comprobar="${id}" data-i="${i}">${o}</button>`).join('')}</div>
+            <p class="retro" data-retro="c-${id}"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function comprobar(b) {
+        const id = b.dataset.comprobar, q = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.i === q.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        retro('c-' + id, ok, ok ? q.bien : q.mal);
+        if (ok) descubrir(id, b);
     }
 
     /* =====================================================
@@ -42,7 +87,7 @@
         { t: 'La clase', x: 'Reúne una descripción de datos y operaciones relacionadas: un tipo creado por el programador que establece qué tendrán en común sus instancias.',
           c: 'class Bicicleta {\n  String color;\n  int velocidad;\n  void acelerar() {…}\n  void frenar() {…}\n}' },
         { t: 'El objeto', x: 'Cada instancia tiene identidad y su propio estado: una puede ser verde y rápida mientras otra es roja y está detenida.',
-          c: 'Bicicleta a = new Bicicleta();\nBicicleta b = new Bicicleta();\n// a.color != b.color' }
+          c: 'Bicicleta a = new Bicicleta();\nBicicleta b = new Bicicleta();\na.color = "verde";\nb.color = "roja";\n// cada objeto guarda su color' }
     ];
     const verRel = grupoTocable('rel', REL, 'plano');
 
@@ -112,16 +157,45 @@
        MISIÓN 3 · Diseña la clase Libro
        ===================================================== */
     const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    /* Recorre la clase Libro y separa lo que está directamente en ella (no dentro
+       de los métodos): campos terminados en ; y cabeceras seguidas de {. */
+    function leerClase(n) {
+        n = n.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ' ').replace(/"(?:\\.|[^"\\\n])*"/g, '""');
+        const MOD = '(?:@\\w+\\s+)*(?:(?:public|private|protected|static|final|abstract)\\s+)*(?!(?:public|private|protected|static|final|abstract)\\b)';
+        const CAMPO = new RegExp(`^${MOD}[a-z_][\\w.]*(?:\\s*\\[\\s*\\])*\\s+[a-z_]\\w*(?:\\s*,\\s*[a-z_]\\w*)*$`);
+        const METODO = new RegExp(`^${MOD}[a-z_][\\w.]*(?:\\s*\\[\\s*\\])*\\s+[a-z_]\\w*\\s*\\(\\)(?:\\s*throws\\s.*)?$`);
+        const CTOR = new RegExp(`^${MOD}libro\\s*\\(\\)(?:\\s*throws\\s.*)?$`);
+        const limpiar = s => s.replace(/<[^<>;]*>/g, '').replace(/<[^<>;]*>/g, '').replace(/\([^()]*\)/g, '()').replace(/\s+/g, ' ').trim();
+        const r = { clase: false, atributos: 0, metodos: 0, ctor: false, cerrada: false };
+        const ini = n.search(/\bclass\s+libro\b[^{;]*\{/);
+        r.clase = /\bclass\s+libro\b/.test(n);
+        if (ini < 0) return r;
+        let prof = 0, parte = '';
+        for (const ch of n.slice(ini)) {
+            if (ch === '{') {
+                if (prof === 1 && !/=\s*$/.test(parte)) {
+                    const c = limpiar(parte);
+                    if (CTOR.test(c)) r.ctor = true; else if (METODO.test(c)) r.metodos++;
+                    parte = '';
+                } else if (prof === 0) parte = '';
+                prof++;
+            } else if (ch === '}') {
+                if (--prof === 0) { r.cerrada = true; break; }
+            } else if (prof === 1 && ch === ';') {
+                const c = limpiar(parte).replace(/\s*=[^,]*/g, '');
+                if (CAMPO.test(c)) r.atributos += c.split(',').length;
+                parte = '';
+            } else if (prof <= 1) parte += ch;
+        }
+        return r;
+    }
     function medirM3() {
-        const t = $('[data-clase]').value, n = norm(t);
-        const atributos = (n.match(/\b(private|public|protected)\s+(static\s+)?(final\s+)?[a-z][a-z0-9_<>\[\]]*\s+[a-z_][a-z0-9_]*\s*;/g) || []).length;
-        const metodos = (n.match(/[a-z_][a-z0-9_]*\s*\([^)]*\)\s*\{/g) || []).filter(m => !/^class|if|for|while|switch|return/.test(m.trim())).length;
-        const ctor = /\b(?:public\s+)?libro\s*\([^)]*\)\s*\{/.test(n);
-        const clase = /class\s+libro\b/.test(n);
+        const { clase, atributos, metodos, ctor, cerrada } = leerClase(norm($('[data-clase]').value));
+        const llaves = cerrada ? '' : ' (revisa también que cada { tenga su })';
         return [
             { req: 'clase', ok: clase, em: clase ? 'sí' : '—', falta: 'declarar «class Libro»' },
             { req: 'atributos', ok: atributos >= 4, em: `${Math.min(atributos, 4)}/4`, falta: '4 atributos con tipo y nombre (private String titulo;)' },
-            { req: 'metodos', ok: metodos >= 4, em: `${Math.min(Math.max(metodos - 1, 0), 3)}/3`, falta: '3 métodos con paréntesis y cuerpo (prestar() {…})' },
+            { req: 'metodos', ok: metodos >= 3, em: `${Math.min(metodos, 3)}/3`, falta: '3 métodos con tipo de retorno, paréntesis y cuerpo (void prestar() {…})' + llaves },
             { req: 'ctor', ok: ctor, em: ctor ? 'sí' : '—', falta: 'un constructor Libro(…) {…}' }
         ];
     }
@@ -181,6 +255,7 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.comprobar !== undefined) return comprobar(b);
         if (b.dataset.rel !== undefined) return verRel(b);
         if (b.dataset.ana !== undefined) return verAna(b);
         if (b.dataset.miem !== undefined) return verMiem(b);

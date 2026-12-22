@@ -41,6 +41,33 @@
     const may = s => s.charAt(0).toUpperCase() + s.slice(1);
 
     /* =====================================================
+       COMPROBACIÓN CORTA: aparece al terminar de explorar y el
+       descubrimiento llega cuando el estudiante responde bien
+       ===================================================== */
+    const CHEQUEOS = {
+        transformar: { p: 'The app crashed. → ¿Cuál es la negativa?', ops: ['The app didn’t crashed.', 'The app didn’t crash.', 'The app not crashed.'], r: 1,
+            si: 'didn’t + verbo base: didn’t crash.', no: 'La negativa lleva didn’t y el verbo vuelve a su forma base.' },
+        verbos: { p: 'Yesterday, she ___ (write) the report and ___ (save) it.', ops: ['writed / saved', 'wrote / save', 'wrote / saved'], r: 2,
+            si: 'write es irregular (wrote) y save es regular (save + -d).', no: 'Uno de los dos verbos es irregular y el otro es regular. Los dos van en pasado.' }
+    };
+    function abrirChequeo(id) {
+        const caja = $(`[data-chequeo="${id}"]`), c = CHEQUEOS[id];
+        if (caja.firstChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.p}</span><div>${
+            c.ops.map((o, i) => `<button type="button" data-chequeo-op="${i}">${o}</button>`).join('')}</div><p class="explica">${I('circle-help')} Responde para sumar el descubrimiento.</p></div>`;
+    }
+    function responderChequeo(boton) {
+        const id = boton.closest('[data-chequeo]').dataset.chequeo, c = CHEQUEOS[id], fila = boton.closest('.fila-ej');
+        if (fila.classList.contains('bien')) return;
+        const ok = +boton.dataset.chequeoOp === c.r;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        $('.explica', fila).innerHTML = ok ? `${I('check')} ${c.si}` : `${I('lightbulb')} ${c.no}`;
+        if (ok) descubrir(id, boton);
+    }
+
+    /* =====================================================
        3.1 NOW OBSERVE: tocar los verbos de las tres oraciones
        ===================================================== */
     const DETECTA = [
@@ -141,7 +168,7 @@
         pintarAux(true);
         if (aux.modo !== 'afirmativa') {
             aux.vistos[aux.modo] = true;
-            if (aux.vistos.negativa && aux.vistos.pregunta) descubrir('transformar', boton);
+            if (aux.vistos.negativa && aux.vistos.pregunta) abrirChequeo('transformar');
         }
     }
 
@@ -192,7 +219,7 @@
         voz.hablar(`${v.b}. ${v.p}.`, null);
         animar('[data-forma-verbo] .marca', { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'back.out(2)' });
         verbo.vistos.add(boton.dataset.verbo); verbo.tipos.add(t);
-        if (verbo.tipos.size === 2 && verbo.vistos.size >= 4) descubrir('verbos', $('[data-regla-verbo]'));
+        if (verbo.tipos.size === 2 && verbo.vistos.size >= 4) abrirChequeo('verbos');
     }
 
     /* =====================================================
@@ -233,7 +260,7 @@
     const REPORTE = [
         { et: 'Issue', l: '{Yesterday}, the Wi-Fi router stopped working {during the test}.' },
         { et: 'Impact', l: 'Users lost the connection and didn’t save their work.' },
-        { et: 'Actions', l: '{This morning}, I checked the cables and restarted the router.' },
+        { et: 'Actions', l: '{This morning}, I checked the cables, restarted the router and updated the software.' },
         { et: 'Result', l: 'The connection worked again {two hours ago}.' },
         { et: 'Status', l: '{After the update}, the router didn’t fail again.' }
     ];
@@ -318,16 +345,18 @@
     const claveTexto = 'ova-past-simple-incident-reports-texto-m4';
     const claveTema = 'ova-past-simple-incident-reports-tema-m4';
     const IRREGULARES = new Set(('found went had did wrote ran saw made lost froze broke sent got took began came knew thought told gave put left felt kept bought built ' +
-        'chose forgot understood spoke became set cut hit met paid said sold stood won fell brought caught taught drove ate slept woke was were could tried').split(' '));
-    const NO_VERBOS = new Set('need speed feed seed bed red shed embed indeed exceed proceed succeed hundred'.split(' '));
-    const TIEMPO = /\b(yesterday|last (night|week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|this morning|this afternoon|ago|during the|after the|before the|in \d{4}|on (monday|tuesday|wednesday|thursday|friday))\b/;
+        'chose forgot understood spoke became set cut hit met paid said sold stood won fell brought caught taught drove ate slept woke was were could tried ' +
+        'wasn\'t weren\'t couldn\'t reset read shut heard spent led meant put let quit split spread drew grew hid rose stole stuck threw dealt rebuilt rewrote reran overwrote undid').split(' '));
+    const NO_VERBOS = new Set('need speed feed seed bed red shed embed indeed exceed proceed succeed hundred weed breed bleed'.split(' '));
+    const TIEMPO = /\b(yesterday|last (night|week|weekend|month|semester|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|this (morning|afternoon|evening)|(earlier|early) today|ago|during|after|before|in \d{4}|at (\d+|noon|midnight|night)|in the (morning|afternoon|evening)|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/;
     const NEGATIVA = /\b(didn't|did not) [a-z]+/;
-    const DOBLE = /\b(didn't|did not) [a-z]+ed\b/;
+    const DOBLE = /\b(didn't|did not) ([a-z]+ed|found|went|had|did|wrote|ran|saw|made|lost|froze|broke|sent|got|took|began|came|knew|gave|left|kept|chose|forgot|understood|stopped|was|were)\b/;
     const PLANTILLA = ['Yesterday, …', 'The problem started when …', 'I checked …', 'Then, I fixed …', 'Finally, …'].join('\n');
     function contarPasados(linea) {
-        // El verbo que sigue a didn't va en forma base; en una pregunta (Did you…?) tampoco cuenta
+        // «didn't + verbo» cuenta una vez como past simple; en una pregunta (Did you…?) el verbo base no cuenta
+        const negativas = (linea.match(/\b(didn't|did not) [a-z]+/g) || []).length;
         const ws = linea.replace(/\b(didn't|did not) [a-z]+/g, ' ').replace(/^did [a-z]+ [a-z]+/, ' ').match(/[a-z']+/g) || [];
-        return ws.filter(w => IRREGULARES.has(w) || (/^[a-z]{3,}ed$/.test(w) && !NO_VERBOS.has(w))).length;
+        return negativas + ws.filter(w => IRREGULARES.has(w) || (/^[a-z]{2,}ed$/.test(w) && !NO_VERBOS.has(w))).length;
     }
     function medirM4(texto) {
         const ls = texto.split(/\n/).map(l => normalizar(l)).filter(l => /[a-z]{2,}\s+[a-z]{2,}/.test(l) && !/…/.test(l));
@@ -391,32 +420,33 @@
        EVALUACIÓN: las 10 preguntas de la guía (opciones mezcladas)
        ===================================================== */
     const QUIZ = [
-        { pregunta: 'The system ________ during the activity.', opciones: ['fail', 'failed', 'failing', 'fails'], correcta: 1,
+        { pregunta: 'The system ________ during the activity yesterday.', opciones: ['fail', 'failed', 'failing', 'fails'], correcta: 1,
             bien: 'Correcto: el fallo ya ocurrió: failed.', mal: 'La acción ya terminó: el verbo va en pasado (-ed).', objetivo: 'o1' },
         { pregunta: 'I ________ the code and found an error.', opciones: ['check', 'checked', 'checking', 'checks'], correcta: 1,
             bien: 'Correcto: checked, igual que found, está en pasado.', mal: 'Fíjate en «found»: la oración está en pasado.', objetivo: 'o1' },
         { pregunta: 'We ________ the task yesterday.', opciones: ['completed', 'complete', 'completes', 'completing'], correcta: 0,
             bien: 'Correcto: yesterday pide past simple: completed.', mal: '«yesterday» indica pasado: complete + -d.', objetivo: 'o1' },
-        { pregunta: 'She ________ the computer after the problem.', opciones: ['restart', 'restarted', 'restarting', 'restarts'], correcta: 1,
+        { pregunta: 'She ________ the computer after the problem last night.', opciones: ['restart', 'restarted', 'restarting', 'restarts'], correcta: 1,
             bien: 'Correcto: restarted.', mal: 'Es una acción terminada: restart + -ed.', objetivo: 'o1' },
-        { pregunta: 'Which sentence is correct?', opciones: ['I didn’t fixed the problem.', 'I didn’t fix the problem.', 'I not fixed the problem.', 'I didn’t fixing the problem.'], correcta: 1,
+        { pregunta: '¿Cuál oración es correcta?', opciones: ['I didn’t fixed the problem.', 'I didn’t fix the problem.', 'I not fixed the problem.', 'I didn’t fixing the problem.'], correcta: 1,
             bien: 'Correcto: didn’t + verbo base: didn’t fix.', mal: 'Después de didn’t, el verbo vuelve a su forma base.', objetivo: 'o2' },
         { pregunta: '________ you check the file?', opciones: ['Do', 'Did', 'Does', 'Are'], correcta: 1,
             bien: 'Correcto: la pregunta en pasado empieza con Did.', mal: 'Para preguntar en pasado: Did + sujeto + verbo base.', objetivo: 'o2' },
         { pregunta: 'The application ________ last night.', opciones: ['crash', 'crashed', 'crashes', 'crashing'], correcta: 1,
             bien: 'Correcto: last night pide past simple: crashed.', mal: '«last night» indica pasado: crash + -ed.', objetivo: 'o1' },
-        { pregunta: 'The past simple is used to talk about:', opciones: ['actions happening now', 'instructions and commands', 'completed actions in the past', 'future plans'], correcta: 2,
+        { pregunta: 'El past simple se usa para hablar de:', opciones: ['acciones que pasan ahora', 'instrucciones y órdenes', 'acciones terminadas en el pasado', 'planes futuros'], correcta: 2,
             bien: 'Correcto: acciones terminadas en el pasado.', mal: 'Recuerda: el past simple cuenta hechos que ya terminaron.', objetivo: 'o3' },
-        { pregunta: 'They ________ the software after the class.', opciones: ['install', 'installed', 'installing', 'installs'], correcta: 1,
+        { pregunta: 'They ________ the software after the class yesterday.', opciones: ['install', 'installed', 'installing', 'installs'], correcta: 1,
             bien: 'Correcto: installed.', mal: 'La instalación ya terminó: install + -ed.', objetivo: 'o2' },
-        { pregunta: 'The team ________ the incident quickly.', opciones: ['solve', 'solved', 'solving', 'solves'], correcta: 1,
-            bien: 'Correcto: solve + -d: solved.', mal: 'El incidente ya se resolvió: el verbo va en pasado.', objetivo: 'o3' }
+        { pregunta: 'The team ________ the problem quickly last night.', opciones: ['solve', 'solved', 'solving', 'solves'], correcta: 1,
+            bien: 'Correcto: solve + -d: solved.', mal: 'El problema ya se resolvió: el verbo va en pasado.', objetivo: 'o3' }
     ];
 
     /* =====================================================
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.chequeoOp !== undefined) return responderChequeo(b);
         if (b.dataset.palabraDet) return tocarPalabra(b);
         if (b.dataset.frase !== undefined) return elegirFrase(b);
         if (b.dataset.modo) return elegirModo(b);

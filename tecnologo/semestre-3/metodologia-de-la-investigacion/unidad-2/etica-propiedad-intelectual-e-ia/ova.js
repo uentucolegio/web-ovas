@@ -38,6 +38,33 @@
     }
 
     /* =====================================================
+       COMPROBACIÓN BREVE: aparece al terminar de explorar una
+       lámina y da el descubrimiento cuando se responde bien.
+       p: pregunta · o: opciones · ok: posición de la correcta
+       ===================================================== */
+    const COMPRUEBA = {
+        autor: { p: 'le vendes a la cooperativa los derechos patrimoniales de tu app. ¿Qué conservas?',
+            o: ['La patente del programa', 'Los derechos morales: sigues siendo su autor', 'El derecho exclusivo a venderla'], ok: 1,
+            bien: '¡Exacto! Los derechos morales son irrenunciables: siempre se te reconoce como autor.', mal: 'Pista: vendiste el derecho a explotar la obra. ¿Qué rama es irrenunciable?' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (caja.childElementCount) return;               // ya está en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p>${I('circle-help')} <b>Compruébalo:</b> ${c.p}</p><div>${c.o.map((t, i) =>
+            `<button type="button" data-cp="${i}">${t}</button>`).join('')}</div><p class="retro" data-retro="cp-${id}" aria-live="polite"></p></div>`;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const id = b.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.cp === c.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal'); caso.classList.toggle('resuelto', ok);
+        retro(`cp-${id}`, ok, ok ? c.bien : c.mal);
+        if (ok) descubrir(id, b);
+    }
+
+    /* =====================================================
        CONTENIDO · grupos de casos (principios, IA)
        ===================================================== */
     const GRUPOS = {
@@ -86,7 +113,7 @@
        ===================================================== */
     const PROBLEMAS = [0, 1, 2];
     const CORRECCIONES = [
-        '<b>Grabar sin avisar</b> viola el respeto y la Ley 1581 → pedir el consentimiento y la <b>autorización previa</b> antes de grabar.',
+        '<b>Grabar sin avisar</b> viola el respeto y la Ley 1581 → pedir el consentimiento y la <b>autorización previa</b> antes de grabar (Ley 1581 de 2012 y Decreto 1377 de 2013).',
         '<b>La cédula</b> no es necesaria para estudiar el registro → <b>minimización</b>: pedir solo lo necesario.',
         '<b>Nombres en un celular sin contraseña</b> no tienen <b>seguridad</b> → usar códigos (<b>seudonimización</b>) y guardar los archivos cifrados.'
     ];
@@ -121,16 +148,16 @@
         $$('[data-rama]').forEach(x => x.classList.toggle('activa', x === b)); b.classList.add('vista');
         $('[data-rama-capa]').textContent = r.c; $('[data-rama-titulo]').textContent = r.t; $('[data-rama-texto]').textContent = r.x;
         ramasVistas.add(k);
-        if (ramasVistas.size === RAMAS.length) descubrir('autor', b);
+        if (ramasVistas.size === RAMAS.length) preguntar('autor');
     }
 
     /* =====================================================
-       CONTENIDO · 3.5 Licencias (tabla de la guía)
+       CONTENIDO · 3.5 Licencias
        ===================================================== */
     const LICENCIAS = [
         ['MIT', 'Software libre permisiva', 'Usar, modificar y vender', 'Conservar el aviso de copyright y la licencia.'],
-        ['Apache 2.0', 'Software libre permisiva', 'Usar, modificar y distribuir', 'Conservar los avisos e indicar los cambios.'],
-        ['GPL v3', 'Software libre con copyleft', 'Usar, modificar y distribuir', 'Las obras derivadas deben publicarse con la misma licencia.'],
+        ['Apache 2.0', 'Software libre permisiva', 'Usar, modificar, distribuir y vender', 'Conservar los avisos e indicar los cambios.'],
+        ['GPL v3', 'Software libre con copyleft', 'Usar, modificar, distribuir y vender', 'Si distribuyes una obra derivada, debe llevar la misma licencia y entregar su código fuente.'],
         ['CC BY', 'Creative Commons', 'Usar y adaptar', 'Dar crédito al autor.'],
         ['CC BY-NC-SA', 'Creative Commons', 'Usar y adaptar sin fines comerciales', 'Dar crédito y compartir con la misma licencia.']
     ];
@@ -146,7 +173,7 @@
         $$('[data-venta]').forEach(x => x.classList.remove('ok', 'mal'));
         ventaOk = b.dataset.venta === 'b'; b.classList.add(ventaOk ? 'ok' : 'mal');
         retro('licencias', ventaOk, ventaOk
-            ? '¡Correcto! Con GPL, el software que la incorpore y se distribuya debe publicarse con GPL y su código fuente. Con MIT o Apache 2.0 podrías venderlo conservando los avisos de copyright y de licencia.'
+            ? '¡Correcto! Con GPL, el software que la incorpore y se distribuya debe publicarse con GPL y su código fuente. También puedes cobrar por él. Con MIT o Apache 2.0 podrías venderlo como software cerrado, conservando los avisos.'
             : 'Piénsalo otra vez: «gratis» no significa «sin condiciones». Revisa la condición de la GPL v3.');
         revisarLicencias(b);
     }
@@ -186,7 +213,8 @@
         $('[data-campos-consentimiento]').innerHTML = ELEMENTOS.map((e, i) =>
             `<label class="campo"><span>${i + 1} · ${esc(e)}</span><input data-b="ci${i}" placeholder="${esc(AYUDAS[i])}"></label>`).join('');
     }
-    const LICENCIA = /(MIT|Apache|GPL|LGPL|BSD|MPL|Creative Commons|CC[ -]?(BY|0)|propietari|privativ|dominio p[uú]blico|freeware|gratuit)/i;
+    // Nombres completos de licencias: «permite» no es MIT y «gratis» no es una licencia.
+    const LICENCIA = /(^|[^a-záéíóúñ])(MIT|Apache|[AL]?GPL(\s?v?\d[\d.]*)?|BSD|MPL|ISC|EPL|OFL|PSF|Python Software Foundation|PostgreSQL Licen[cs]e|licencia (de )?PostgreSQL|Unlicense|Creative Commons|CC[ -]?(BY|0)|propietari[ao]s?|privativ[ao]s?|dominio p[uú]blico|freeware)(?![a-záéíóúñ])/i;
     function revisarBitacora() {
         const ci = ELEMENTOS.filter((_, i) => palabras(valor(`ci${i}`)) >= 3).length;
         const plan = ['d_que', 'd_cod', 'd_donde', 'd_elim'].filter(k => palabras(valor(k)) >= 2).length;
@@ -198,7 +226,7 @@
             [`Plan de datos completo: qué, códigos, dónde y cuándo (llevas ${plan} de 4)`, plan === 4],
             ['Los datos se seudonimizan con códigos', /([A-Z]{1,3}\d{1,3}|c[oó]dig|seud[oó]nim|anonim)/i.test(valor('d_cod'))],
             ['El plan dice cuándo se eliminarán los datos', /(\d|mes|año|semestre|termin|final|conclu|cierre|entrega)/i.test(valor('d_elim'))],
-            [`Al menos 2 herramientas o contenidos con su licencia (llevas ${lics})`, lics >= 2],
+            [`Al menos 2 herramientas o contenidos con el nombre de su licencia; «gratis» no es una licencia (llevas ${lics})`, lics >= 2],
             ['Integraste el documento de la Unidad 2 con las consideraciones éticas', textos.integre === true]
         ];
     }
@@ -257,6 +285,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.cp !== undefined) return responder(b);
         if (b.dataset.elige !== undefined) return elegir(b);
         if (b.dataset.elemento !== undefined) return marcarElemento(b);
         if (b.dataset.plan !== undefined) return marcarPlan(b);

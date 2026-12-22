@@ -44,6 +44,29 @@
         fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
         return true;
     }
+    /* Pregunta de comprobación: aparece al terminar de explorar la lámina y el
+       descubrimiento llega al responderla bien (con reintento). */
+    function pintarComprueba() {
+        Object.entries(COMPRUEBA).forEach(([id, q]) => { $(`[data-comprueba="${id}"]`).innerHTML = `<span><b>Quick question:</b> ${q.p}</span><div>${q.ops.map((o, k) => `<button type="button" data-comp-op="${k}">${o}</button>`).join('')}</div>`; });
+    }
+    function abrirComprueba(id) {
+        const f = $(`[data-comprueba="${id}"]`);
+        if (!f.hidden) return;
+        f.hidden = false;
+        retro(id, true, '¡Bien explorado! Responde la pregunta para ganar los puntos.');
+    }
+    function responderComprueba(boton) {
+        const f = boton.closest('[data-comprueba]'), id = f.dataset.comprueba, q = COMPRUEBA[id], ok = +boton.dataset.compOp === q.c;
+        if (!elegirFila(boton, f, ok)) return;
+        retro(id, ok, ok ? q.bien : q.mal);
+        if (ok) descubrir(id, boton);
+    }
+    const COMPRUEBA = {
+        escala: { p: 'which adverb is closer to <b>0 %</b>?', ops: ['often', 'rarely', 'usually'], c: 1,
+            bien: 'Correct! Rarely = 5 %: casi nunca.', mal: 'Mira la escala: ¿cuál de los tres tiene el porcentaje más bajo?' },
+        posicion: { p: 'which sentence is correct?', ops: ['She always is late.', 'Always she is late.', 'She is always late.'], c: 2,
+            bien: 'Correct! Con am / is / are, el adverbio va después: is always.', mal: 'Aquí el verbo es to be (is): ¿el adverbio va antes o después?' }
+    };
 
     /* =====================================================
        3.1 LA ESCALA DE FRECUENCIA (figura 1 de la guía)
@@ -63,18 +86,19 @@
         $('[data-escala-oracion]').innerHTML = `<span>${o.replace(a, `<b class="marca">${a}</b>`)} <small>(${p}%)</small></span>`;
         animar($('[data-escala-oracion]'), { scale: .94 }, { scale: 1, duration: .3, ease: 'back.out(3)' });
         voz.hablar(o, boton);
-        if (escalaOida.size >= 7) descubrir('escala', boton);
+        if (escalaOida.size >= 7) abrirComprueba('escala');
     }
 
     /* =====================================================
        3.2 POSICIÓN DEL ADVERBIO (figura 2 de la guía)
        ===================================================== */
     const ADVS = ['always', 'usually', 'often', 'sometimes', 'rarely', 'never'];
+    const SIN_NEGATIVA = /^(sometimes|rarely|never)$/; // no suenan naturales con don't / doesn't
     const TIPOS = [
         { n: 'Verbo principal', r: 'Sujeto + adverbio + verbo principal', p: a => [ ['I', ''], [a, 'aux'], ['code', 'verbo-base'], ['at night.', '']] },
         { n: 'Verbo to be', r: 'Sujeto + am / is / are + adverbio', p: a => [ ['She', ''], ['is', 'verbo-base'], [a, 'aux'], ['busy on Mondays.', '']] },
         { n: 'Pregunta', r: 'Do / Does + sujeto + adverbio + verbo?', p: a => [ ['Do', ''], ['you', ''], [a, 'aux'], ['study', 'verbo-base'], ['at night?', '']] },
-        { n: 'Negativa', r: 'Sujeto + don\'t / doesn\'t + adverbio + verbo', p: a => [ ['He', ''], ['doesn\'t', ''], [a === 'never' ? 'usually' : a, 'aux'], ['work', 'verbo-base'], ['late.', '']] }
+        { n: 'Negativa', r: 'Sujeto + don\'t / doesn\'t + adverbio + verbo', p: a => [ ['He', ''], ['doesn\'t', ''], [SIN_NEGATIVA.test(a) ? 'usually' : a, 'aux'], ['work', 'verbo-base'], ['late.', '']] }
     ];
     const pos = { a: 0, t: 0, advs: new Set([0]), tipos: new Set([0]) };
     function pintarPosicion(animarlo) {
@@ -82,7 +106,7 @@
         $('[data-tipo-or]').innerHTML = TIPOS.map((t, i) => `<button type="button" data-tipo-o="${i}" aria-pressed="${i === pos.t}">${t.n}</button>`).join('');
         const partes = TIPOS[pos.t].p(ADVS[pos.a]), texto = partes.map(([w]) => w).join(' ');
         $('[data-oracion-adv]').innerHTML = partes.map(([w, c]) => `<span class="palabra ${c}">${w}</span>`).join('') + `<button type="button" class="oir" data-oir="${texto.replace(/"/g, '&quot;')}" aria-label="Escuchar">${I('volume-2')}</button>`;
-        $('[data-regla-adv]').textContent = TIPOS[pos.t].r + (pos.t === 3 && ADVS[pos.a] === 'never' ? ' (never ya es negativo: no va con don\'t)' : '');
+        $('[data-regla-adv]').textContent = TIPOS[pos.t].r + (pos.t === 3 && SIN_NEGATIVA.test(ADVS[pos.a]) ? ` (con don't / doesn't usa always, usually u often; ${ADVS[pos.a]} no)` : '');
         if (animarlo) animar($$('[data-oracion-adv] .aux'), { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'back.out(2.5)' });
     }
     function tocarPosicion(boton) {
@@ -90,7 +114,7 @@
         else { pos.t = +boton.dataset.tipoO; pos.tipos.add(pos.t); }
         pintarPosicion(true);
         voz.hablar(TIPOS[pos.t].p(ADVS[pos.a]).map(([w]) => w).join(' '), null);
-        if (pos.tipos.size === TIPOS.length && pos.advs.size >= 3) descubrir('posicion', boton);
+        if (pos.tipos.size === TIPOS.length && pos.advs.size >= 3) abrirComprueba('posicion');
     }
 
     /* =====================================================
@@ -136,7 +160,7 @@
     /* =====================================================
        3.4 A DEVELOPER'S WEEKLY ROUTINE + FREQUENCY VS TIME (OVA anterior)
        ===================================================== */
-    const DANIEL = 'Daniel is a backend developer. He always checks his messages before starting work. He usually writes code in the morning and often reviews his teammates\' code in the afternoon. He sometimes attends meetings on Tuesdays. He rarely works late at night, and he never skips his daily stand-up meeting.';
+    const DANIEL = 'Daniel is a backend developer in Montería. He always checks his messages before starting work. He usually writes code in the morning and often reviews his teammates\' code in the afternoon. He sometimes attends meetings on Tuesdays. He rarely works late at night, and he never skips his daily stand-up meeting.';
     let danielBien = false, tiempoBien = false;
     function pintarDaniel() {
         $('[data-lectura]').innerHTML = DANIEL.replace(/\b(always|usually|often|sometimes|rarely|never)\b/g, '<b class="marca">$1</b>') + ` <span class="oir-mini">${I('volume-2')}</span>`;
@@ -147,7 +171,7 @@
         if (!elegirFila(boton, fila, ok)) return;
         if (ok && tipo === 'd') danielBien = true;
         if (ok && tipo === 't') tiempoBien = true;
-        retro('daniel', ok, ok ? (tipo === 'd' ? 'Correct! «He never skips his daily stand-up meeting».' : 'Correct! Today es un adverbio de tiempo: va al final.') : (tipo === 'd' ? 'Busca la oración con never.' : 'Always, usually y often van en medio de la oración.'));
+        retro('daniel', ok, ok ? (tipo === 'd' ? 'Correct! «He never skips his daily stand-up meeting».' : 'Correct! Today es un adverbio de tiempo: va al final.') : (tipo === 'd' ? 'Busca la oración con never.' : 'Always y usually casi siempre van en medio de la oración.'));
         if (danielBien && tiempoBien) { retro('daniel', true, '¡Muy bien! Entiendes la rutina de Daniel y la diferencia entre frecuencia y tiempo.'); descubrir('daniel', boton); }
     }
 
@@ -158,7 +182,7 @@
         ['I study always at night.', 'I always study at night.', 'El adverbio va antes del verbo principal.'],
         ['Always I am tired.', 'I am always tired.', 'Con to be, el adverbio va después del verbo.'],
         ['She is always late always.', 'She is always late.', 'No se repite el adverbio.'],
-        ['Do you study often?', 'Do you often study?', 'En preguntas, va después del sujeto.']
+        ['Do often you study?', 'Do you often study?', 'En preguntas, va después del sujeto.']
     ];
     const errVistos = new Set();
     let errBien = false;
@@ -247,7 +271,10 @@
         ['Grandma is happy.', 'always', 'Grandma is always happy.'], ['Jack forgets to bring his homework.', 'sometimes', 'Jack sometimes forgets to bring his homework.'],
         ['I check my email after class.', 'usually', 'I usually check my email after class.'], ['The server is slow.', 'rarely', 'The server is rarely slow.']
     ];
-    const limpiar = s => normalizar(s).replace(/[.!?]+$/, '').trim();
+    const limpiar = s => normalizar(s).replace(/,/g, '').replace(/[.!?]+$/, '').trim();
+    /* Sometimes, often y usually también van al inicio o al final; They are = They're */
+    const variantes = (o, a, r) => [r, r.replace(/^They are /, "They're ").replace(/ is /, "'s "),
+        ...(/^(sometimes|often|usually)$/.test(a) ? [`${a} ${o}`, `${limpiar(o)} ${a}`] : [])].map(limpiar);
     function pintarReescribir() {
         const hecho = !!estado.misiones.m2;
         $('[data-reescribir]').innerHTML = REESCRIBIR.map(([o, a, r], i) => `<label class="fila-ej${hecho ? ' bien' : ''}" data-fila-re="${i}"><span>${i + 1}. ${o} <b class="marca">(${a})</b></span><input type="text" data-re="${i}" autocomplete="off" spellcheck="false" aria-label="Oración ${i + 1} reescrita"${hecho ? ` value="${r}" disabled` : ''}></label>`).join('');
@@ -257,7 +284,7 @@
         if (estado.misiones.m2) return;
         let bien = 0, pista = '';
         REESCRIBIR.forEach(([o, a, r], i) => {
-            const inp = $(`[data-re="${i}"]`), v = limpiar(inp.value), ok = v === limpiar(r);
+            const inp = $(`[data-re="${i}"]`), v = limpiar(inp.value), ok = variantes(o, a, r).includes(v);
             const fila = inp.closest('[data-fila-re]');
             fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok && v !== '');
             if (ok) bien++;
@@ -275,12 +302,19 @@
        ===================================================== */
     const claveTexto = 'ova-adverbs-of-frequency-texto';
     const ADV_RE = 'always|usually|generally|often|frequently|sometimes|occasionally|seldom|rarely|hardly ever|never';
+    /* Cada renglón cuenta como una oración aunque no termine en punto; se quitan
+       la numeración («1)», «-») y los puntos de a.m. / p.m. */
+    const porRenglones = t => t.split(/\n+/)
+        .map(s => s.replace(/^\s*(?:step\s+\d+\s*[.):-]*|\d+\s*[.):-]+(?!\d)|[-*•])\s*/i, '').trim()).filter(Boolean)
+        .map(s => /[.!?:;,]$/.test(s) ? s : s + '.').join(' ')
+        .replace(/\b([ap])\.\s?m\.(?=\s+[A-Z]|\s*$)/gi, (m, l, i, todo) => /^\s+[a-z]/.test(todo.slice(i + m.length)) ? l + 'm' : l + 'm.')
+        .replace(/\b([ap])\.\s?m\./gi, '$1m');
     function medirTexto() {
-        const t = $('[data-rutina]').value, v = normalizar(t);
+        const t = porRenglones($('[data-rutina]').value), v = normalizar(t);
         const frases = (t.match(/[^.!?]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= 3);
         const advs = new Set(v.match(new RegExp(`\\b(${ADV_RE})\\b`, 'g')) || []).size;
-        const be = new RegExp(`\\b(am|is|are|i'm|you're|he's|she's|it's|we're|they're) (${ADV_RE})\\b`).test(v) ? 1 : 0;
-        const num = /\b(once|twice|\w+ times) a (day|week|month|year)\b|\bevery (other )?(day|week|month|morning|night|monday|tuesday|wednesday|thursday|friday|weekend)\b/.test(v) ? 1 : 0;
+        const be = new RegExp(`\\b(am|is|are|i'm|you're|he's|she's|it's|we're|they're|isn't|aren't)( not| i| you| he| she| it| we| they| (?:my|the|your) \\w+)? (${ADV_RE})\\b`).test(v) ? 1 : 0;
+        const num = /\b(once|twice|\w+ times) (a|per|each|every) (day|week|weekend|month|semester|year)\b|\bevery (other |single |\w+ )?(days?|weeks?|months?|semester|year|morning|afternoon|evening|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend)\b/.test(v) ? 1 : 0;
         const r = { oraciones: [frases.length, 5], adverbios: [advs, 4], be: [be, 1], numerica: [num, 1] };
         Object.entries(r).forEach(([k, [n, meta]]) => {
             $(`[data-req="${k}"]`).classList.toggle('cumple', n >= meta);
@@ -289,20 +323,35 @@
         return r;
     }
     const may = w => w === 'i' ? 'I' : w;
-    const conS = w => /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(s|sh|ch|x|o)$/.test(w) ? w + 'es' : w + 's';
-    const NO_VERBO = /^(am|is|are|was|were|do|does|did|don't|doesn't|can|can't|will|won't|should|must|not|very|so|also|still)$/;
+    const conS = w => w === 'have' ? 'has' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(s|sh|ch|x|o)$/.test(w) ? w + 'es' : w + 's';
+    const NO_VERBO = /^(am|is|are|was|were|do|does|did|don't|doesn't|can|can't|will|won't|would|could|should|must|may|might|not|very|so|also|still|almost|nearly|really|just|both|all|only|probably|normally|who|that|now|and|or)$/;
+    const ES_BASE = /^(study|work|go|have|do|watch|play|code|practice|read|write|like|live|eat|get|take|start|finish|use|check|review|test|fix|help|need|want|wake|sleep|exercise|attend|learn|teach|walk|drive|call|talk|listen|meet|love|open|make|cook|clean|run|begin|end|leave|arrive|speak|drink|send|build|design|prefer|visit|wash|travel|come|spend|save|forget|skip|ask|answer|organize|plan|prepare|rest|relax|chat|share|solve|submit|upload|download|complete|bring|stay|try|feel|think|know|look|see|give|buy)$/;
+    /* «Ana and she», «my brother and my sister»: sujeto plural, el verbo va sin -s */
+    const compuesto = antes => /(?:^|[.!?,;:]\s*|\b(?:because|when|but|so|if|that|do|does|and) )(?:(?:my|the|our|his|her|your) [^\s.!?,;]+(?: [^\s.!?,;]+)?|[^\s.!?,;]+) (?:and|or) $/.test(antes);
+    /* Antes de «she never arrive» puede ir does, can, help…: ahí el verbo sí va sin -s */
+    const AUX_ANTES = /\b(?:does|doesn't|do|don't|did|didn't|can|can't|could|will|would|should|must|may|might|let|lets|make|makes|help|helps|see|sees)\s$/;
+    /* «I study often at night», «I exercise sometimes»: posiciones que también son correctas */
+    const SIGUE_BIEN = /^(?:[.!?,;]|$|(?:at|in|on|with|by|after|before|during|for|from|to|when|while|because|and|but|or|so|if|too|i|you|he|she|it|we|they)\b)/;
+    const PARTICIPIO = /^(?:\w+ed|been|had|done|gone|made|seen|written|read|taken|studied|wanted|known|come|eaten|slept|forgotten)\b/;
+    function malColocado(x, v) {
+        const [todo, , verbo, adv] = x, sigue = v.slice(x.index + todo.length).trim();
+        if (NO_VERBO.test(verbo) || new RegExp(`^(${ADV_RE})$`).test(verbo) || /^to\b/.test(sigue)) return false;
+        if (/^(have|has|had)$/.test(verbo) && PARTICIPIO.test(sigue)) return false;
+        if (/^(often|sometimes|occasionally|frequently)$/.test(adv)) return !SIGUE_BIEN.test(sigue);
+        return /^(always|never|hardly ever)$/.test(adv) || !/^(?:[.!?,;]|$)/.test(sigue);
+    }
     function errorTexto(v) {
         let m;
-        if ((m = v.match(new RegExp(`\\b(${ADV_RE}) (am|is|are)\\b`))) && !/^(sometimes|usually|often|generally)$/.test(m[1])) return `Con to be, el adverbio va después: «${m[2]} ${m[1]}», no «${m[1]} ${m[2]}».`;
+        if ((m = v.match(new RegExp(`\\b(${ADV_RE}) (am|is|are)\\b`))) && !/^(sometimes|usually|often|generally|frequently|occasionally)$/.test(m[1])) return `Con to be, el adverbio va después: «${m[2]} ${m[1]}», no «${m[1]} ${m[2]}».`;
         if ((m = v.match(new RegExp(`(^|[.!?]\\s*)(always|never|rarely|seldom) (i|you|he|she|we|they)\\b`)))) return `«${m[2]}» no va al inicio: ponlo antes del verbo principal (I ${m[2]} study…).`;
-        if ((m = [...v.matchAll(new RegExp(`\\b(i|you|we|they|he|she) (\\w+) (${ADV_RE})\\b`, 'g'))].find(x => !NO_VERBO.test(x[2]) && !/'/.test(x[2])))) return `El adverbio va antes del verbo principal: «${may(m[1])} ${m[3]} ${m[2]}», no «${may(m[1])} ${m[2]} ${m[3]}».`;
-        if ((m = [...v.matchAll(new RegExp(`\\b(he|she|it) (${ADV_RE}) (\\w+)\\b`, 'g'))].find(x => !/(s|'s|'t)$/.test(x[3]) && !/^(can|will|must|should|have|do)$/.test(x[3])))) return `Con ${m[1]}, el verbo lleva -s: «${m[1]} ${m[2]} ${conS(m[3])}».`;
-        if ((m = v.match(new RegExp(`\\b(${ADV_RE})\\b[^.!?]*\\b\\1\\b`)))) return `No repitas «${m[1]}» en la misma oración.`;
+        if ((m = [...v.matchAll(new RegExp(`\\b(i|you|we|they|he|she) (\\w+) (${ADV_RE})\\b`, 'g'))].find(x => malColocado(x, v)))) return `El adverbio va antes del verbo principal: «${may(m[1])} ${m[3]} ${m[2]}», no «${may(m[1])} ${m[2]} ${m[3]}».`;
+        if ((m = [...v.matchAll(new RegExp(`\\b(he|she|it) (${ADV_RE}) (\\w+)\\b`, 'g'))].find(x => { const antes = v.slice(0, x.index); return ES_BASE.test(x[3]) && !AUX_ANTES.test(antes) && !compuesto(antes); }))) return `Con ${m[1]}, el verbo lleva -s: «${m[1]} ${m[2]} ${conS(m[3])}».`;
+        if ((m = [...v.matchAll(new RegExp(`\\b(${ADV_RE})\\b((?: [a-z']+){0,4}) \\1\\b`, 'g'))].find(x => !/\b(i|you|he|she|it|we|they|and|but|or|when|because|so|if|that|who|what)\b/.test(x[2])))) return `No repitas «${m[1]}» en la misma oración.`;
         if (/\bdon't never\b|\bdoesn't never\b/.test(v)) return 'Never ya es negativo: I never…, no I don\'t never…';
         return '';
     }
     function revisarTexto(boton) {
-        const r = medirTexto(), v = normalizar($('[data-rutina]').value);
+        const r = medirTexto(), v = normalizar(porRenglones($('[data-rutina]').value));
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, 'Primero completa el paso 1: el texto de Amy (lámina anterior).'); return; }
         const falta = Object.entries(r).filter(([, [n, meta]]) => n < meta).map(([k]) => k);
         if (falta.length) {
@@ -360,6 +409,7 @@
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.compOp !== undefined) return responderComprueba(b);
         if (b.dataset.esc !== undefined) return oirEscala(b);
         if (b.dataset.adv !== undefined || b.dataset.tipoO !== undefined) return tocarPosicion(b);
         if (b.dataset.num !== undefined) return verNumerica(b);
@@ -380,7 +430,7 @@
         alClic,
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
         alIniciar: () => {
-            pintarEscala(); pintarPosicion(false); pintarNumericas(); pintarDaniel(); pintarErrores();
+            pintarComprueba(); pintarEscala(); pintarPosicion(false); pintarNumericas(); pintarDaniel(); pintarErrores();
             $('[data-tabla-biblio]').innerHTML = tabla(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], BIBLIO, ICONO_LIBRO);
             $('[data-tabla-lectura]').innerHTML = tabla(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], LECTURA, CHECK);
             pintarHuecos('biblio', HUECOS_BIBLIO, !!estado.misiones.m1);

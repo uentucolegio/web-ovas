@@ -189,8 +189,15 @@
        MISIÓN 3 · PASO 2: escritura con requisitos y revisión de errores
        ===================================================== */
     const paso1Hecho = () => { try { return localStorage.getItem(CLAVE_PASO1) === '1'; } catch { return false; } };
+    /* Cada renglón cuenta como una oración aunque no termine en punto; se quitan
+       la numeración («1)», «-») y los puntos de a.m. / p.m. */
+    const porRenglones = t => t.split(/\n+/)
+        .map(s => s.replace(/^\s*(?:step\s+\d+\s*[.):-]*|\d+\s*[.):-]+(?!\d)|[-*•])\s*/i, '').trim()).filter(Boolean)
+        .map(s => /[.!?:;,]$/.test(s) ? s : s + '.').join(' ')
+        .replace(/\b([ap])\.\s?m\.(?=\s+[A-Z]|\s*$)/gi, (m, l, i, todo) => /^\s+[a-z]/.test(todo.slice(i + m.length)) ? l + 'm' : l + 'm.')
+        .replace(/\b([ap])\.\s?m\./gi, '$1m');
     function medirTexto() {
-        const t = $('[data-rutina]').value, v = normalizar(t);
+        const t = $('[data-rutina]').value, v = normalizar(porRenglones(t));
         const r = {};
         ESCRITURA.requisitos.forEach(([k, meta, contar]) => { r[k] = [contar(v, t), meta]; });
         Object.entries(r).forEach(([k, [n, meta]]) => {
@@ -202,7 +209,7 @@
     const contarOraciones = (t, min = 3) => (t.match(/[^.!?\n]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= min).length;
     const contarDistintos = (v, re) => new Set((v.match(re) || []).map(x => x.trim())).size;
     function revisarTexto(boton) {
-        const r = medirTexto(), v = normalizar($('[data-rutina]').value);
+        const r = medirTexto(), v = normalizar(porRenglones($('[data-rutina]').value));
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, ESCRITURA.antes); return; }
         const falta = Object.entries(r).filter(([, [n, meta]]) => n < meta).map(([k]) => k);
         if (falta.length) { retro('m3', false, `Te falta: ${falta.map(k => ESCRITURA.pistas[k]).join('; ')}.`); return; }
@@ -288,7 +295,7 @@
             tarjetas: [ ['copy', 'Ctrl + C', 'copy', 'Copy = copiar.', 'Control C: copy.'], ['clipboard-list', 'Ctrl + V', 'paste', 'Paste = pegar.', 'Control V: paste.'],
                 ['hard-drive', 'Ctrl + S', 'save', 'Save = guardar.', 'Control S: save.'], ['rotate-ccw', 'Ctrl + Z', 'undo', 'Undo = deshacer.', 'Control Z: undo.'],
                 ['scale', 'Ctrl + X', 'cut', 'Cut = cortar.', 'Control X: cut.'], ['layout-grid', 'Ctrl + A', 'select all', 'Select all = seleccionar todo.', 'Control A: select all.']],
-            juego: { filas: [ ['Copy the text.', 'c'], ['Save your work.', 's'], ['Undo a mistake.', 'z'], ['Paste the text.', 'v']], cats: [ ['c', 'Ctrl + C'], ['v', 'Ctrl + V'], ['s', 'Ctrl + S'], ['z', 'Ctrl + Z']], mal: 'Busca la letra del verbo: C copy, V paste, S save, Z undo.' },
+            juego: { filas: [ ['Copy the text.', 'c'], ['Save your work.', 's'], ['Undo a mistake.', 'z'], ['Paste the text.', 'v']], cats: [ ['c', 'Ctrl + C'], ['v', 'Ctrl + V'], ['s', 'Ctrl + S'], ['z', 'Ctrl + Z']], mal: 'C y S son la inicial del verbo (copy, save). V y Z no: Ctrl + V = paste y Ctrl + Z = undo.' },
             fin: '¡Muy bien! Ya trabajas más rápido con los atajos.'
         },
         programacion: {
@@ -302,7 +309,7 @@
                 ['play', 'run', '/ran/', 'Ejecutar un programa (ponerlo a funcionar).', 'Run the program and check the result.']
             ].map(([ico, p, pr, es, ej]) => [ico, p, pr, `${es}<br>«${ej}»`, ej]),
             minimo: 6,
-            pregunta: ['«The program repeats the song five times.» What does that?', ['a bug', 'a loop', 'a folder'], 1, 'Correct! A loop repeats code.', 'Repetir código = loop.'],
+            pregunta: ['«The program repeats the song five times.» What does it use?', ['a bug', 'a loop', 'a folder'], 1, 'Correct! A loop repeats code.', 'Repetir código = loop.'],
             fin: '¡Excelente! Ya hablas como desarrollador.'
         },
         web: {
@@ -354,15 +361,15 @@
     const TERMINOS = /\b(hardware|software|computer|keyboard|mouse|screen|monitor|laptop|usb( drive)?|device|apps?|applications?|files?|folders?|interface|download|install|save|delete|code|bugs?|variables?|functions?|loops?|debug|programmer|developer|run|browser|website|server|database|link|username|password|cloud|log in|log out|copy|paste|undo|shortcuts?|program|python|java|editor)\b/g;
     const ESCRITURA = {
         requisitos: [ ['oraciones', 5, (v, t) => contarOraciones(t)], ['vocabulario', 8, v => contarDistintos(v, TERMINOS)],
-            ['instruccion', 1, v => /(^|[.!?\n]\s*)(please )?(save|open|download|install|run|delete|copy|paste|click|log in|enter|debug|check|close|type)\b/.test(v) ? 1 : 0]],
+            ['instruccion', 1, v => /(^|[.!?:]\s*)(?:(?:first|then|next|finally|after that|always|also|remember|please|don't|do not|never),? )*(save|open|download|install|run|delete|copy|paste|click|log in|log out|enter|debug|check|close|type|write|use|turn|press|restart|update|create|put|select|go|search|upload|visit|test)\b/.test(v) ? 1 : 0]],
         pistas: { oraciones: 'escribe al menos 5 oraciones', vocabulario: 'usa 8 términos técnicos distintos (file, code, browser…)', instruccion: 'agrega una instrucción que empiece con un verbo: Save the file…' },
         errores: [
             [/\b(softwares|hardwares|informations)\b/, m => `«${m[1].replace(/s$/, '')}» no tiene plural en inglés: di «${m[1].replace(/s$/, '')}».`],
-            [/\b(a|an) (software|hardware|information)\b/, m => `«${m[2]}» no se cuenta: di «${m[2]}» o «a ${m[2] === 'software' ? 'program' : m[2] === 'hardware' ? 'device' : 'piece of information'}».`],
+            [/\b(a|an) (software|hardware|information)\b(?=\s*(?:[.,;:!?]|$|(?:that|which|to|for|in|on|with|is|called|from|and (?:a|an|the|my|i|it))\b))/, m => `«${m[2]}» no se cuenta: di «${m[2]}» o «a ${m[2] === 'software' ? 'program' : m[2] === 'hardware' ? 'device' : 'piece of information'}».`],
             [/\ban usb\b/, 'USB se pronuncia «iu-es-bí»: di «a USB drive».'],
             [/\ba (app|application|editor|interface)\b/, m => `Antes de vocal va «an»: «an ${m[1]}».`],
             [/\b(i|you|we|they) (login|logout)\b/, m => `Como verbo se escribe separado: «${m[2] === 'login' ? 'log in' : 'log out'}».`],
-            [/\bclick in the\b/, 'En inglés se dice «click the button» o «click on the button».']
+            [/\bclick in the (?:\w+ )?(?:button|link|icon|file|folder|app)\b/, 'En inglés se dice «click the button» o «click on the button».']
         ],
         antes: 'Primero completa el paso 1: los mensajes del computador (lámina anterior).',
         insignia: 'mensajes', fin: '¡Texto listo! Cópialo y entrégalo por la plataforma del curso.'

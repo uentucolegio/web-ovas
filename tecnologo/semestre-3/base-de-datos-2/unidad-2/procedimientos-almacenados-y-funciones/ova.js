@@ -60,12 +60,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -171,6 +193,15 @@
     };
 
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        cual: ['En un WHERE quieres comparar el total calculado de cada pedido con $300.000. ¿Qué creas para calcularlo?', ['Un procedimiento', 'Una función', 'Cualquiera de los dos'], 1, 'una función va dentro de una consulta. Un procedimiento se llama aparte, con CALL.', '¿cuál de los dos puede ir dentro de una consulta?'],
+        partes: ['Una función solo suma los dos números que recibe y no lee ninguna tabla. ¿Qué promesa le corresponde?', ['STABLE', 'VOLATILE', 'IMMUTABLE'], 2, 'con los mismos números siempre da el mismo resultado y no depende de ninguna tabla.', 'repasa la explicación de STABLE: ¿qué pasa si nunca lee tablas?'],
+        clasifica: ['Un cliente ha comprado $800.000 exactos. ¿Qué devuelve la función?', ['Plata', 'Oro', 'Bronce'], 0, '800.000 no es mayor que 800.000, así que pasa a la segunda pregunta: sí es mayor o igual que 200.000.', 'fíjate en el signo de la primera pregunta: es > y no >=.'],
+        reporte: ['Ahora te piden las ventas de abril. ¿Qué cambias?', ['El código de la función', 'Las fechas de la llamada', 'Nada: hay que crear otra función'], 1, 'las fechas son parámetros. La función queda igual.', 'compara el código de las tres pestañas.'],
+        validar: ['Piden 0 unidades del producto 99, que no existe. ¿Qué mensaje aparece?', ['El producto 99 no existe', 'Los dos mensajes', 'La cantidad debe ser mayor que cero'], 2, 'se detiene en la primera validación que falla y no llega a buscar el producto.', 'mira qué se revisa primero.'],
+        falla: ['Aparece un error que tu procedimiento no sabe resolver. ¿Qué es mejor?', ['Dejar que llegue a la aplicación', 'Atraparlo y no hacer nada', 'Atraparlo y responder siempre 0'], 0, 'así alguien se entera y la operación no queda como si hubiera salido bien.', '¿qué pasa si la aplicación cree que todo salió bien?']
+    };
     const MISIONES = {
         m1: { fin: '¡Funciones listas! Cada cálculo quedó con nombre y cualquiera puede usarlo en un SELECT.' },
         m2: { partes: 2, fin: '¡Proceso protegido! Buscar, validar y solo al final escribir: ese orden evita datos a medias.' },
@@ -199,7 +230,7 @@
             ['-- Registra la venta completa\nsp_registrar_pedido(6, 4, 3, 12)', '<b>Ejecutar un proceso</b> del negocio. Sirve para registrar un pedido o cerrar un mes.']],
         llama: [ ['SELECT id_pedido,\n       fn_total_pedido(id_pedido)\nFROM pedidos;', 'Va <b>dentro de una consulta</b>, igual que UPPER o SUM. Se puede usar en SELECT o en WHERE.'],
             ['CALL sp_registrar_pedido(6, 4, 3, 12);', 'Va <b>sola</b>, con CALL. No puedes meterla dentro de un SELECT.']],
-        devuelve: [ ['RETURNS NUMERIC\nRETURNS VARCHAR\nRETURNS TABLE (…)', 'Declara <b>siempre</b> con RETURNS qué entrega: un valor, una fila o una tabla completa.'],
+        devuelve: [ ['RETURNS NUMERIC\nRETURNS VARCHAR\nRETURNS TABLE (…)', 'Casi siempre declara con <b>RETURNS</b> qué entrega: un valor, una fila o una tabla. Puede omitirlo si usa parámetros OUT o INOUT.'],
             ['INOUT p_id_pedido INTEGER\n  DEFAULT NULL', 'No lleva RETURNS. Si necesita entregar algo, usa <b>parámetros de salida</b> OUT o INOUT.']],
         commit: [ ['-- COMMIT  → no permitido', '<b>No.</b> Trabaja dentro de la transacción de quien la llamó.'],
             ['UPDATE pedidos SET …;\nCOMMIT;', '<b>Sí</b>, si la llamaste por fuera de un BEGIN. Es útil en procesos largos que guardan por partes.']]
@@ -294,7 +325,7 @@
 
     ova.arrancar({
         animaciones: { portada },
-        acciones: { comprobar, ...ACC, total: b => { presionar(b); verTotal(b.dataset.v); } },
+        acciones: { comprobar, responder, ...ACC, total: b => { presionar(b); verTotal(b.dataset.v); } },
         alClic,
         alIniciar: () => {
             [iniciarViajes, iniciarCual, iniciarPartes, iniciarClasifica, iniciarReporte, iniciarValidar, iniciarFalla].forEach(f => f());

@@ -10,12 +10,65 @@
     'use strict';
 
     const ova = OVA.crear({
-        clave: 'ova-tecnicas-oratoria-expresion-oral-v1',
+        clave: 'ova-tecnicas-oratoria-expresion-oral-v2',
         xpMax: 150,                                // misiones 30 + 40 + 30 y 5 descubrimientos de 10
         descubrimientos: ['procesos', 'metodos', 'componentes', 'estructura', 'audiencia'],
         colores: ['#fef08a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe', '#7c3aed']
     });
-    const { $, $$, I, descubrir, completarMision, retro, registrar, estado } = ova;
+    const { $, $$, descubrir, completarMision, retro, registrar, estado, MOVIL } = ova;
+
+    /* =====================================================
+       PREGUNTA BREVE: aparece al terminar de explorar una lámina;
+       el XP llega al acertar, con pista y reintento si se falla
+       ===================================================== */
+    function pregunta(ancla, q, alAcertar) {
+        const caja = document.createElement('div');
+        caja.className = 'm3-caso comprueba';
+        caja.setAttribute('role', 'group');
+        caja.setAttribute('aria-label', 'Pregunta breve');
+        caja.setAttribute('aria-live', 'polite');
+        ancla.after(caja);
+        caja.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div>${q.o.map(t => `<button type="button">${t}</button>`).join('')}</div><p class="retro"></p>`;
+        const botones = $$('button', caja), r = $('.retro', caja);
+        botones.forEach((b, i) => b.addEventListener('click', () => {
+            if (caja.classList.contains('resuelto')) return;
+            const ok = i === q.c;
+            botones.forEach(x => x.classList.remove('mal'));
+            b.classList.add(ok ? 'ok' : 'mal');
+            r.className = 'retro ' + (ok ? 'ok' : 'mal');
+            r.textContent = ok ? q.bien : q.mal;
+            if (ok) { caja.classList.add('resuelto'); alAcertar(b); }
+        }));
+        if (MOVIL) caja.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    }
+    const COMPROBAR = {
+        'procesos': { p: 'Antes de hablar decides qué idea va primero y cuál es secundaria. ¿Qué proceso usas?',
+          o: ['Cognitivo', 'Lingüístico', 'Social'], c: 0,
+          bien: 'Correcto: ordenar y jerarquizar ideas es un proceso cognitivo.',
+          mal: 'Pista: aún no eliges palabras ni interactúas con el público. Estás organizando ideas.' },
+        'metodos': { p: 'Defiendes una optimización y agregas: «En la prueba, la página pasó de seis a dos segundos». ¿Qué parte de PEEL es?',
+          o: ['Point: la idea principal', 'Example: la evidencia', 'Link: el enlace'], c: 1,
+          bien: 'Correcto: es una evidencia concreta que apoya la idea.',
+          mal: 'Pista: la frase no enuncia la postura ni la enlaza con otra. Muestra una prueba.' },
+        'componentes': { p: 'Haces una pausa de dos segundos antes de decir el resultado. ¿Qué lenguaje usas?',
+          o: ['Verbal', 'No verbal', 'Paraverbal'], c: 2,
+          bien: 'Correcto: las pausas, el tono y el volumen son lenguaje paraverbal.',
+          mal: 'Pista: no es lo que dices ni cómo te ves. Es cómo suena tu voz.' },
+        'estructura': { p: '«En resumen, la app ahorra tiempo. Los invito a probarla hoy.» ¿Qué parte del discurso es?',
+          o: ['Introducción', 'Desarrollo', 'Cierre'], c: 2,
+          bien: 'Correcto: resume la idea central y deja una conclusión clara.',
+          mal: 'Pista: fíjate en «En resumen» y en la invitación final.' },
+        'audiencia': { p: '¿Cómo le explicas la app de domicilios a una comerciante del mercado?',
+          o: ['«La app consume una API para registrar cada orden»', '«Tus clientes piden desde el celular y tú recibes el pedido al instante»', '«El servidor procesa las peticiones de forma asíncrona»'], c: 1,
+          bien: 'Correcto: usa palabras cotidianas y muestra el beneficio.',
+          mal: 'Pista: «API» y «asíncrona» sirven con el equipo técnico. Busca la frase que habla del beneficio.' }
+    };
+    function comprobar(id, pieza) {
+        const lamina = pieza.closest('section');
+        if (estado.descubrimientos[id] || $('.comprueba', lamina)) return;
+        pregunta($('.usos-grid', lamina), COMPROBAR[id], b => descubrir(id, b));
+    }
+
 
     /* =====================================================
        CONTENIDO · 3.1 Procesos que sostienen la oratoria
@@ -34,7 +87,7 @@
         $('[data-proc-titulo]').textContent = p.t;
         $('[data-proc-texto]').textContent = p.x;
         procVistos.add(b.dataset.proc);
-        if (procVistos.size === PROCESOS.length) descubrir('procesos', b);
+        if (procVistos.size === PROCESOS.length) comprobar('procesos', b);
     }
 
     /* =====================================================
@@ -58,7 +111,7 @@
         $('[data-metodo-texto]').textContent = m.x;
         $('[data-metodo-items]').innerHTML = m.items.map(i => `<li>${i}</li>`).join('');
         metodosVistos.add(b.dataset.metodo);
-        if (metodosVistos.size === METODOS.length) descubrir('metodos', b);
+        if (metodosVistos.size === METODOS.length) comprobar('metodos', b);
     }
 
     /* =====================================================
@@ -82,7 +135,7 @@
         $('[data-comp-texto]').textContent = c.x;
         $('[data-comp-items]').innerHTML = c.items.map(i => `<li>${i}</li>`).join('');
         compVistos.add(b.dataset.comp);
-        if (compVistos.size === COMPONENTES.length) descubrir('componentes', b);
+        if (compVistos.size === COMPONENTES.length) comprobar('componentes', b);
     }
 
     /* =====================================================
@@ -102,7 +155,7 @@
         $('[data-parte-titulo]').textContent = p.t;
         $('[data-parte-texto]').textContent = p.x;
         partesVistas.add(b.dataset.parte);
-        if (partesVistas.size === PARTES.length) descubrir('estructura', b);
+        if (partesVistas.size === PARTES.length) comprobar('estructura', b);
     }
 
     /* =====================================================
@@ -124,7 +177,7 @@
         $('[data-aud-texto]').textContent = a.x;
         $('[data-aud-items]').innerHTML = a.items.map(i => `<li>${i}</li>`).join('');
         audVistas.add(b.dataset.aud);
-        if (audVistas.size === AUDIENCIAS.length) descubrir('audiencia', b);
+        if (audVistas.size === AUDIENCIAS.length) comprobar('audiencia', b);
     }
 
     /* =====================================================
@@ -161,16 +214,15 @@
     }
 
     /* =====================================================
-       ACTIVIDADES · Misión 3: autoobservación
+       ACTIVIDADES · Autoobservación (reflexión, sin XP).
+       La misión 3 es por casos: la resuelve el motor.
        ===================================================== */
     function tocarCheck(b) {
-        if (estado.misiones.m3) return;
-        b.classList.toggle('marcada');
-        const marcadas = $$('[data-check].marcada').length;
-        if (marcadas >= 4) {
-            completarMision('m3', 'autorregulado', 30, b);
-            retro('m3', true, `¡Misión completada! Marcaste ${marcadas} de 6 indicadores: tu presentación ya tiene base sólida.`);
-        } else retro('m3', true, `${marcadas} de 6 indicadores marcados (la misión se completa con 4).`);
+        b.setAttribute('aria-pressed', String(b.classList.toggle('marcada')));
+        const total = $$('[data-check]').length, marcadas = $$('[data-check].marcada').length;
+        retro('auto', true, marcadas === total
+            ? 'Marcaste los seis. Vuelve a ver la grabación y confirma cada uno.'
+            : `Marcaste ${marcadas} de ${total}. Elige uno de los que faltan y vuelve a grabarte.`);
     }
 
     /* =====================================================
@@ -219,7 +271,6 @@
                 $$('[data-paso]').forEach(x => x.classList.add('usada'));
                 $$('[data-hueco]').forEach((h, i) => { h.innerHTML = `<b>${NOMBRES[ORDEN[i]]}</b>`; h.classList.add('lleno'); });
             }
-            if (estado.misiones.m3) $$('[data-check]').forEach(x => x.classList.add('marcada'));
         },
         quiz: {
             preguntas: QUIZ,

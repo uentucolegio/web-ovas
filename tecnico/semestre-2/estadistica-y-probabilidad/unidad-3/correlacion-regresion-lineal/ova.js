@@ -301,7 +301,7 @@ function report(){
  [phase(),E.xp+' / 190 XP · '+pct(E.xp/190)+' · '+stops.filter(found).length+'/10 motivos · '+Object.keys(done).length+'/9 retos'],
  ['Motivos',names.map((t,i)=>t+' · '+(found(stops[i])?'✓':'pendiente')).join('   /   ')],
  ...titles.map((t,m)=>[t,tasks.slice(m*3,m*3+3).map(([q],j)=>q+' → '+(done[m*3+j]?'✓ '+done[m*3+j]:review[m*3+j]?'Revisar':'Pendiente')).join('\n')]),
- ['Estimaciones acreditadas · ŷ = 4 + 0,10x',done[6]||done[7]?'Ecuación del ejercicio original. Las barras muestran formularios estimados para las visitas indicadas.':'Pendiente · completa un pronóstico en la misión 3.'],
+ ['Estimaciones acreditadas · ŷ = 4 + 0,10x',done[6]||done[7]?'Ecuación del ejercicio. Las barras muestran formularios estimados para las visitas indicadas.':'Pendiente · completa un pronóstico en la misión 3.'],
  ['Avance por misión',titles.map((t,m)=>'M'+(m+1)+' · '+finished(m)+'/3 · '+pct(finished(m)/3)).join('    /    ')],
  ['Colección · '+badges.filter((_,i)=>won(i)).length+' de 5',badges.map((b,i)=>b+' · '+(won(i)?'✓':'bloqueada')).join('   /   ')],
  ['Decisión personal',options[E.verdict||0]+'\n'+(E.memo||'Reflexión pendiente')],

@@ -13,11 +13,41 @@
         descubrimientos: ['atipico', 'mediana', 'forma', 'servidores', 'varianza', 'cv', 'hoja'],
         colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
     });
-    const { $, $$, descubrir, completarMision, retro } = ova;
+    const { $, $$, mezclar, descubrir, completarMision, retro } = ova;
     const fmt = (n, d = 0) => n.toFixed(d).replace('.', ',');
     const NS = 'http://www.w3.org/2000/svg';
 
+    /* ---------- Preguntas de comprobación del contenido: [opción, ¿correcta?, retroalimentación] ---------- */
+    const COMPRUEBA = {
+        mediana: { q: 'Datos: 10, 12, 15, 20, 90, 14. ¿Cuál es la mediana?', ops: [['14,5', true, '¡Bien! Ordenados: 10, 12, 14, 15, 20, 90. Los dos centrales son 14 y 15, y su promedio es 14,5.'], ['17,5', false, 'Promediaste 15 y 20 sin ordenar. Primero ordena los datos.'], ['26,8', false, 'Esa es la media, arrastrada por el 90.']] },
+        forma: { q: 'En una empresa, unos pocos salarios muy altos forman una cola a la derecha. ¿Qué esperas?', ops: [['La media queda por encima de la mediana', true, '¡Bien! Los salarios altos arrastran la media hacia la cola.'], ['La media queda por debajo de la mediana', false, 'La media se va hacia la cola, y aquí la cola está en los valores altos.'], ['La media y la mediana coinciden', false, 'Eso pasa cuando la distribución es simétrica.']] },
+        servidores: { q: 'Un servidor C tiene x̄ = 130 ms y s = 12 ms. ¿Qué tan estable es?', ops: [['Menos que A y más que B', true, '¡Bien! Su s está entre 1,41 y 56,8 ms.'], ['Igual que A y B: la media es la misma', false, 'La media no mide la estabilidad. Compara las desviaciones.'], ['Más que A y que B', false, 'Para ser el más estable, su s tendría que ser menor que 1,41 ms.']] },
+        varianza: { q: 'Datos: 2, 4, 6, con x̄ = 4. ¿Cuánto vale s?', ops: [['2', true, '¡Bien! Σ = 4 + 0 + 4 = 8; s² = 8 ÷ 2 = 4, y s = √4 = 2.'], ['4', false, 'Esa es la varianza. Falta sacar la raíz.'], ['1,63', false, 'Dividiste entre n = 3. En una muestra se divide entre n − 1 = 2.']] },
+        hoja: { q: 'Tienes los datos de toda la población, no de una muestra. ¿Con qué función hallas la desviación estándar?', ops: [['DESVEST.P', true, '¡Bien! La .P es para la población: divide entre N.'], ['DESVEST.M', false, 'La .M es para una muestra: divide entre n − 1.'], ['VAR.P', false, 'Esa da la varianza, no la desviación estándar.']] }
+    };
+
     /* ---------- Ayudas comunes de los OVAs de Estadística ---------- */
+    // Al terminar de explorar aparece la pregunta de la lámina ([data-comprueba]):
+    // el descubrimiento se gana al acertarla, no por abrir las fichas.
+    function explorado(id, b) {
+        const c = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (!c || !q) return descubrir(id, b);
+        if (!c.hidden) return;
+        c.hidden = false;
+        c.innerHTML = `<p><b>${q.q}</b></p><div>${mezclar(q.ops.map((o, i) => [o[0], i])).map(([t, i]) => `<button type="button" data-comprueba-op="${i}">${t}</button>`).join('')}</div><p class="retro" aria-live="polite" hidden></p>`;
+        gsap.fromTo(c, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4 });
+        if (ova.MOVIL) c.scrollIntoView({ behavior: ova.MOVIMIENTO ? 'smooth' : 'auto', block: 'nearest' });
+    }
+    function responderComprueba(b) {
+        const c = b.closest('[data-comprueba]'), id = c.dataset.comprueba, [, ok, texto] = COMPRUEBA[id].ops[+b.dataset.compruebaOp];
+        const r = $('.retro', c), botones = $$('button', c);
+        botones.forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.hidden = false; r.className = 'retro ' + (ok ? 'ok' : 'mal'); r.textContent = texto;
+        if (!ok) return gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+        c.classList.add('resuelto'); botones.forEach(x => { x.disabled = true; });
+        descubrir(id, b);
+    }
     function ver(b) {
         const g = b.closest('[data-explora]'); if (!g) return false;
         $$('[data-ver]', g).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -25,7 +55,7 @@
         const f = $(`[data-ficha="${b.dataset.ver}"]`, g);
         if (f) gsap.fromTo(f, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35 });
         b.classList.add('visto');
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(g.dataset.explora, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) explorado(g.dataset.explora, b);
         return true;
     }
     function paso(b) {
@@ -33,7 +63,7 @@
         const siguiente = $$('.paso', g).find(p => p.hidden); if (!siguiente) return;
         siguiente.hidden = false;
         gsap.fromTo(siguiente, { x: -14, opacity: 0 }, { x: 0, opacity: 1, duration: .4 });
-        if (!$$('.paso', g).some(p => p.hidden)) { b.disabled = true; descubrir(g.dataset.pasos, b); }
+        if (!$$('.paso', g).some(p => p.hidden)) { b.disabled = true; explorado(g.dataset.pasos, b); }
     }
     const leerNumero = s => { const t = String(s).trim().replace('%', '').replace(',', '.'); return t === '' || isNaN(+t) ? null : +t; };
     function comprobarRetos(b) {
@@ -108,7 +138,7 @@
     function cambiarForma(b) {
         $$('[data-conmutador="forma"] button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         dibujarForma(b.dataset.forma); formasVistas.add(b.dataset.forma);
-        if (formasVistas.size === 3) descubrir('forma', b);
+        if (formasVistas.size === 3) explorado('forma', b);
     }
 
     /* ---------- Dos servidores ---------- */
@@ -156,10 +186,11 @@
         { pregunta: 'Según la regla práctica, un CV superior al 30 % indica un conjunto de datos:', opciones: ['Heterogéneo', 'Muy homogéneo', 'Moderadamente variable', 'Sin variabilidad'], correcta: 0, bien: 'Sí: menos de 10 % es homogéneo; entre 10 y 30 %, moderado.', mal: 'Recuerda las tres zonas del semáforo.', objetivo: 'o4' },
         { pregunta: 'Dos servidores tienen la misma media de tiempos de respuesta, pero uno tiene mayor desviación estándar. ¿Qué significa?', opciones: ['El servidor con mayor desviación es menos predecible', 'El servidor con mayor desviación es más rápido en promedio', 'Ambos servidores son idénticos', 'El servidor con menor desviación tiene errores'], correcta: 0, bien: 'Correcto: como el servidor B, alterna respuestas muy rápidas y muy lentas.', mal: 'La media es la misma; la desviación habla de la estabilidad.', objetivo: 'o4' },
         { pregunta: 'En un reporte de rendimiento web con datos asimétricos y valores atípicos, ¿qué medida de tendencia central conviene reportar?', opciones: ['La mediana', 'La media aritmética', 'La moda', 'El rango'], correcta: 0, bien: 'Sí: por eso se habla de la latencia p50.', mal: 'Busca la medida que no se deja arrastrar por los picos.', objetivo: 'o3' },
-        { pregunta: 'Tienes los tiempos de una muestra de peticiones en las celdas A1:A50. ¿Qué fórmula da su desviación estándar?', opciones: ['=DESVEST.S(A1:A50)', '=VAR.S(A1:A50)', '=PROMEDIO(A1:A50)', '=DESVEST.P(A1:A50)'], correcta: 0, bien: 'Correcto: la .S es para muestras (divide entre n − 1).', mal: 'VAR.S da la varianza, y la .P es para la población completa.', objetivo: 'o5' }
+        { pregunta: 'Tienes los tiempos de una muestra de peticiones en las celdas A1:A50. ¿Qué fórmula da su desviación estándar?', opciones: ['=DESVEST.M(A1:A50)', '=VAR.S(A1:A50)', '=PROMEDIO(A1:A50)', '=DESVEST.P(A1:A50)'], correcta: 0, bien: 'Correcto: la .M es para muestras (divide entre n − 1).', mal: 'VAR.S da la varianza, y la .P es para la población completa.', objetivo: 'o5' }
     ];
 
     function alClic(b) {
+        if (b.dataset.compruebaOp) return responderComprueba(b);
         if (b.dataset.forma) return cambiarForma(b);
         if (b.dataset.ver) ver(b);
     }
@@ -174,7 +205,7 @@
             servidores: b => {
                 dibujarServidores(true);
                 $('[data-servidores-texto]').innerHTML = '<b>A:</b> R = 4 ms, s ≈ 1,41 ms, CV ≈ 1,1 % (muy homogéneo).<br><b>B:</b> R = 135 ms, s ≈ 56,8 ms, CV ≈ 43,7 % (heterogéneo). A es mucho más predecible.';
-                descubrir('servidores', b);
+                explorado('servidores', b);
             }
         },
         alClic,

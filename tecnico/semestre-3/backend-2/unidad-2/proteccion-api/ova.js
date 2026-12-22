@@ -12,7 +12,7 @@ const QUIZ = [
     "correcta": 0,
     "objetivo": "o1",
     "bien": "CORS controla la lectura de respuestas entre orígenes en navegadores.",
-    "mal": "Repasa el alcance de cada defensa."
+    "mal": "CORS no autentica ni cifra, y curl puede llamar a la API sin problema. Piensa en qué hace el navegador."
   },
   {
     "pregunta": "¿Qué código HTTP se devuelve cuando se excede un límite de rate limiting?",
@@ -25,7 +25,7 @@ const QUIZ = [
     "correcta": 2,
     "objetivo": "o2",
     "bien": "429 indica demasiadas solicitudes.",
-    "mal": "Repasa el alcance de cada defensa."
+    "mal": "401 es falta de autenticación y 500 un fallo interno. Busca el que habla de cantidad."
   },
   {
     "pregunta": "¿Por qué son seguras las consultas parametrizadas?",
@@ -38,7 +38,7 @@ const QUIZ = [
     "correcta": 1,
     "objetivo": "o3",
     "bien": "Los parámetros separan los valores de la estructura de la consulta.",
-    "mal": "Repasa el alcance de cada defensa."
+    "mal": "No se trata de memoria ni de ocultar la consulta. ¿Cómo interpreta el motor el valor que recibe?"
   },
   {
     "pregunta": "En producción, ¿qué información NUNCA debe incluir un mensaje de error al cliente?",
@@ -50,8 +50,8 @@ const QUIZ = [
     ],
     "correcta": 2,
     "objetivo": "o4",
-    "bien": "La traza interna no debe mostrarse al cliente.",
-    "mal": "Repasa el alcance de cada defensa."
+    "bien": "La traza revela rutas y nombres internos: queda en el registro del servidor.",
+    "mal": "El código, un mensaje genérico y un identificador ayudan sin riesgo. ¿Qué dato le serviría a un atacante?"
   },
   {
     "pregunta": "¿Cuál es el orden recomendado de middlewares en Express?",
@@ -64,7 +64,7 @@ const QUIZ = [
     "correcta": 1,
     "objetivo": "o4",
     "bien": "En este ejemplo el manejador de errores se registra después de las rutas.",
-    "mal": "Repasa el alcance de cada defensa."
+    "mal": "El manejador de errores va al final, y las defensas generales van antes de las rutas."
   },
   {
     "pregunta": "¿Cuál configuración de CORS es adecuada cuando la API usa cookies entre orígenes?",
@@ -77,7 +77,7 @@ const QUIZ = [
     "correcta": 1,
     "objetivo": "o1",
     "bien": "Cuando se usan credenciales, se permiten orígenes específicos.",
-    "mal": "Repasa el alcance de cada defensa."
+    "mal": "Con cookies, el navegador rechaza el asterisco: la API debe nombrar los orígenes en los que confía."
   },
   {
     "pregunta": "¿Qué medida ayuda a evitar la inyección de operadores NoSQL?",
@@ -89,7 +89,7 @@ const QUIZ = [
     "correcta": 0,
     "objetivo": "o3",
     "bien": "Validar el tipo evita aceptar operadores donde se esperaba un valor.",
-    "mal": "Revisa la forma del dato antes de consultar."
+    "mal": "Un operador llega como objeto donde se esperaba un texto o un número. ¿Cómo lo detectas?"
   }
 ];
 document.addEventListener('click', event => { const b=event.target.closest('button[data-opcion]'); if (!b) return; const c=b.closest('.m3-caso'); if (!c || c.classList.contains('resuelto')) return; const p=c.dataset.pista; setTimeout(()=>{ const r=c.closest('section').querySelector('.retro'); if(r) r.textContent += ' ' + (b.dataset.opcion === c.dataset.correcta ? p : 'Pista: '+p); },0); }, true);
@@ -130,7 +130,7 @@ function pintarRepaso(){
  if(!p)return; a.replaceChildren();
  if(indiceRepaso>=repasoOriginal.length){p.textContent='Completaste las cinco preguntas.';return;}
  const q=repasoOriginal[indiceRepaso];p.textContent=`${indiceRepaso+1} de ${repasoOriginal.length}: ${q[0]}`;
- [1,2].forEach(i=>{const b=document.createElement('button');b.type='button';b.dataset.respuestaRepaso=String(i);b.textContent=q[i];a.appendChild(b);});
+ ova.mezclar([1,2]).forEach(i=>{const b=document.createElement('button');b.type='button';b.dataset.respuestaRepaso=String(i);b.textContent=q[i];a.appendChild(b);});
 }
 document.addEventListener('click', e=>{
  const b=e.target.closest('button[data-respuesta-repaso]');if(!b)return;
@@ -142,5 +142,106 @@ document.addEventListener('click', e=>{
 });
 
 pintarRepaso();
-ova.arrancar({alClic: b => { const id=b.dataset.descubrir; if (!id) return; document.getElementById('respuesta-'+id).hidden=false; ova.descubrir(id,b); },quiz:{preguntas:QUIZ,mezclarOpciones:true}});
+// Pregunta corta que aparece al explorar: el descubrimiento se gana al responderla bien.
+const COMPRUEBA = {
+ "d1": [
+  {
+   "p": "La API solo permite https://tienda.example. Una página en https://otra.example pide los datos con fetch. ¿Qué pasa en el navegador?",
+   "ops": [
+    [
+     "La página no puede leer la respuesta",
+     true,
+     "Ese origen no está permitido, así que el navegador bloquea la lectura."
+    ],
+    [
+     "La página lee la respuesta",
+     false,
+     "Compara el origen de la página con el origen permitido."
+    ]
+   ]
+  }
+ ],
+ "d3": [
+  {
+   "p": "Alguien envía como id el texto: 1 OR 1=1. Con la consulta parametrizada, ¿qué hace el motor?",
+   "ops": [
+    [
+     "Lo trata como un valor",
+     true,
+     "El texto no cambia la consulta: el motor lo toma como un dato y no como SQL."
+    ],
+    [
+     "Lo ejecuta como parte del SQL",
+     false,
+     "Eso pasa al concatenar. Aquí el valor viaja aparte, en la lista de valores."
+    ]
+   ]
+  }
+ ],
+ "d4": [
+  {
+   "p": "Falla la conexión a la base de datos. ¿Qué recibe el cliente?",
+   "ops": [
+    [
+     "500 y “Error interno”",
+     true,
+     "El cliente sabe que algo falló y el detalle queda en el registro del servidor."
+    ],
+    [
+     "La traza con el nombre del servidor",
+     false,
+     "Ese detalle le sirve a un atacante. Debe quedar solo en el servidor."
+    ]
+   ]
+  }
+ ],
+ "d5": [
+  {
+   "p": "Una solicitud supera el límite de intentos. ¿Llega a la autenticación?",
+   "ops": [
+    [
+     "No, se detiene en el límite",
+     true,
+     "El límite va antes y responde 429, así que las etapas siguientes no trabajan."
+    ],
+    [
+     "Sí, pasa por todas las etapas",
+     false,
+     "Mira el orden: ¿qué etapa está antes de la autenticación?"
+    ]
+   ]
+  }
+ ]
+};
+function comprobar(id, boton) {
+  const nota = document.getElementById('respuesta-' + id);
+  nota.hidden = false;
+  if (document.getElementById('comprueba-' + id)) return;
+  const caja = document.createElement('div');
+  caja.className = 'm3-caso comprueba'; caja.id = 'comprueba-' + id;
+  caja.innerHTML = '<p></p><div></div><p class="retro" aria-live="polite"></p>';
+  nota.after(caja);
+  const [texto, opciones, retro] = caja.children, preguntas = COMPRUEBA[id];
+  let n = 0;
+  const pintar = () => {
+    texto.textContent = (preguntas.length > 1 ? `${n + 1} de ${preguntas.length}: ` : '') + preguntas[n].p;
+    opciones.replaceChildren(...ova.mezclar(preguntas[n].ops).map(([rotulo, ok, explica]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = rotulo;
+      b.addEventListener('click', () => {
+        if (caja.classList.contains('resuelto')) return;
+        opciones.querySelectorAll('.mal').forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        retro.className = 'retro ' + (ok ? 'ok' : 'mal');
+        retro.textContent = (ok ? 'Correcto. ' : 'Inténtalo de nuevo. ') + explica;
+        if (!ok) return;
+        if (++n < preguntas.length) { pintar(); texto.tabIndex = -1; texto.focus(); return; }
+        caja.classList.add('resuelto'); ova.descubrir(id, b);
+      });
+      return b;
+    }));
+  };
+  pintar();
+}
+ova.arrancar({alClic: b => { const id=b.dataset.descubrir; if (!id) return; comprobar(id,b); },quiz:{preguntas:QUIZ,mezclarOpciones:true}});
 })();

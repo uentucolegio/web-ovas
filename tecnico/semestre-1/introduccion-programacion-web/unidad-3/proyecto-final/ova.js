@@ -23,7 +23,7 @@
         const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const sacudir = el => gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
         const latir = el => gsap.fromTo(el, { scale: 1.04 }, { scale: 1, duration: .4 });
-        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '').toLowerCase();
+        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '');
 
         /* ---------- Colorear código (html, css, js) ---------- */
         const REGLAS = {
@@ -183,12 +183,13 @@
             completar[id] = {
                 listo: false,
                 revisar(b) {
-                    let bien = 0;
+                    let bien = 0, letras = false;
                     inputs.forEach((inp, i) => {
                         const ok = (cfg.respuestas[i] || []).some(r => norm(r) === norm(inp.value));
                         inp.classList.toggle('ok', ok); inp.classList.toggle('mal', !ok); if (ok) bien++;
+                        else if ((cfg.respuestas[i] || []).some(r => norm(r).toLowerCase() === norm(inp.value).toLowerCase())) letras = true;
                     });
-                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
+                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${letras ? 'Ojo con las mayúsculas y minúsculas: JavaScript las distingue. ' : ''}${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
                     this.listo = true;
                     retro(id, true, cfg.listo || '¡Código correcto! Ahora pruébalo.');
                     if (cfg.alAcertar) cfg.alAcertar(b);
@@ -296,12 +297,53 @@
     }
     /* ---- fin piezas comunes ---- */
 
-    const P = Piezas(ova);
+    /* ---------- Preguntas que abren los descubrimientos de exploración ---------- */
+    const PREGUNTAS = {
+        rfc: { p: '«Al pulsar <b>Pagar</b> aparece el total de la compra». ¿Qué pregunta del RFC responde?',
+            ops: [ ['¿Cómo se comporta?'], ['¿Qué se construye?', 'Eso sería nombrar páginas, secciones o elementos.'], ['¿Qué reglas cumple?', 'Una regla es una condición obligatoria, como «debe verse bien en celular». Aquí algo ocurre al pulsar.']],
+            bien: 'Cuenta qué pasa cuando alguien usa el sitio.' },
+        pruebas: { p: 'La consola muestra un error en <code>app.js:12</code>. ¿Qué haces primero?',
+            ops: [ ['Revisar la línea 12 de <code>app.js</code>'], ['Revisar la línea 12 de <code>index.html</code>', 'Mira bien el nombre del archivo.'], ['Probar con otro ancho de pantalla', 'El ancho no corrige un error del código.']],
+            bien: 'La consola da el archivo y el número de línea.' }
+    };
+
+    /* ---------- Comprobación tras explorar ----------
+       Abrir o tocar no da XP: al explorarlo todo aparece una pregunta corta en la misma lámina
+       y el descubrimiento se gana al responder bien. En el HTML va un
+       <div class="comprueba" data-comprueba="id" aria-live="polite" hidden></div>.
+       PREGUNTAS[id] = { p, ops: [[correcta], [otra, pista], …], bien } */
+    const descubrir = (id, origen) => {
+        const q = PREGUNTAS[id], caja = $(`[data-comprueba="${id}"]`);
+        if (!q || !caja) return ova.descubrir(id, origen);
+        if (ova.estado.descubrimientos[id] || !caja.hidden) return;
+        caja.innerHTML = `<p><b>Compruébalo:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="retro"></p>`;
+        const r = $('.retro', caja);
+        let listo = false;
+        ova.mezclar(q.ops.map(([texto, pista]) => ({ texto, pista }))).forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'chip-btn'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                if (listo) return;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                listo = !o.pista;
+                b.classList.add(listo ? 'ok' : 'mal');
+                r.className = 'retro ' + (listo ? 'ok' : 'mal');
+                r.innerHTML = listo ? `¡Correcto! ${q.bien}` : `Todavía no. ${o.pista} Intenta otra vez.`;
+                if (listo) { $$('button', caja).forEach(x => x.setAttribute('aria-disabled', 'true')); ova.descubrir(id, b); }
+            });
+            $('.comprueba-ops', caja).appendChild(b);
+        });
+        caja.hidden = false;
+        gsap.fromTo(caja, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .35 });
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+    };
+
+    const P = Piezas(Object.assign({}, ova, { descubrir }));
 
     /* ---------- Por etapas: una tarjeta de producto ---------- */
     const HTML = `<article class="producto">
-  <h2>Camiseta</h2>
-  <p>Algodón, todas las tallas</p>
+  <h2>Sombrero vueltiao</h2>
+  <p>Caña flecha, tejido en Tuchín</p>
   <button id="agregar">Agregar</button>
   <p id="total">En el carrito: 0</p>
 </article>`;
@@ -343,8 +385,8 @@ boton.addEventListener("click", () => {
     /* ---------- Prueba antes de entregar: la página en varios anchos ----------
        El iframe se dibuja al ancho pedido y se encoge para caber en su caja. */
     const TIENDA = P.PAGINA(
-        '<header><h1>Mi tienda</h1><nav><a>Inicio</a><a>Productos</a><a>Contacto</a></nav></header><main>' +
-        [ ['Camiseta', '#bbf7d0'], ['Gorra', '#fde68a'], ['Termo', '#bae6fd'], ['Bolso', '#fecdd3'], ['Agenda', '#ddd6fe'], ['Lapicero', '#fed7aa']]
+        '<header><h1>Artesanías de Tuchín</h1><nav><a>Inicio</a><a>Productos</a><a>Contacto</a></nav></header><main>' +
+        [ ['Sombrero', '#bbf7d0'], ['Bolso', '#fde68a'], ['Pulsera', '#bae6fd'], ['Cinturón', '#fecdd3'], ['Aretes', '#ddd6fe'], ['Monedero', '#fed7aa']]
             .map(([n, c]) => `<article><div style="background:${c}"></div><h2>${n}</h2><button>Agregar</button></article>`).join('') + '</main>',
         'body{margin:0;font-size:18px}header{display:flex;justify-content:space-between;align-items:center;background:#166534;color:#fff;padding:12px 24px}h1{margin:0;font-size:28px}nav{display:flex;gap:18px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:20px}article{border:1px solid #e2e8f0;border-radius:12px;padding:12px;text-align:center}article div{height:70px;border-radius:8px}h2{font-size:20px;margin:8px 0}button{background:#16a34a;color:#fff;border:0;border-radius:8px;padding:8px 16px;font-size:16px}@media(max-width:800px){main{grid-template-columns:1fr 1fr}}@media(max-width:500px){header{flex-direction:column;gap:8px}main{grid-template-columns:1fr}}');
     let anchoActual = 1100;
@@ -375,7 +417,7 @@ boton.addEventListener("click", () => {
 
     /* ---------- Evaluación ---------- */
     const QUIZ = [
-        { pregunta: '¿Qué es un RFC (Request for Comments) en el contexto del desarrollo web?', opciones: ['Un lenguaje de programación', 'Un documento técnico que define los requerimientos de un proyecto', 'Una herramienta de diseño', 'Un tipo de servidor web'], correcta: 1, objetivo: 'o1', bien: '¡Correcto! Dice qué construir, cómo se comporta y qué reglas cumple.' },
+        { pregunta: 'En este curso, ¿a qué llamamos el RFC (Request for Comments) del proyecto?', opciones: ['Al código JavaScript del proyecto', 'Al documento técnico que define los requisitos del proyecto', 'A la herramienta con la que se diseña el sitio', 'Al servidor donde se publica el sitio'], correcta: 1, objetivo: 'o1', bien: '¡Correcto! Dice qué construir, cómo se comporta y qué reglas cumple.' },
         { pregunta: '¿Cuál es el primer paso para desarrollar un proyecto web a partir de un RFC?', opciones: ['Escribir el código JavaScript', 'Analizar y comprender los requerimientos del RFC', 'Diseñar los estilos CSS', 'Publicar el sitio web'], correcta: 1, objetivo: 'o1', bien: '¡Correcto! Primero se entiende lo que piden; después se construye.' },
         { pregunta: '¿Para qué se utilizan las etiquetas semánticas en HTML?', opciones: ['Para dar color al texto', 'Para estructurar el contenido de manera significativa y accesible', 'Para crear animaciones', 'Para conectar con bases de datos'], correcta: 1, objetivo: 'o2', bien: '¡Correcto! header, nav, main o footer dicen qué es cada parte.' },
         { pregunta: '¿Cuál es el propósito de JavaScript en un proyecto web?', opciones: ['Estructurar el contenido', 'Dar estilo visual', 'Agregar interactividad y funcionalidad', 'Crear la base de datos'], correcta: 2, objetivo: 'o2', bien: '¡Correcto! JavaScript se encarga del comportamiento.' },
@@ -397,7 +439,7 @@ boton.addEventListener("click", () => {
             P.traza('etapas', {
                 archivos: { 'index.html': { lang: 'html', texto: HTML }, 'estilos.css': { lang: 'css', texto: CSS }, 'app.js': { lang: 'js', texto: JS } },
                 pasos: PASOS, desc: 'etapas', vistaInicial: P.PAGINA(''),
-                inicio: 'Una tienda pide una tarjeta de producto con un contador. Pulsa <b>Siguiente paso</b> y constrúyela por capas.'
+                inicio: 'Una tienda de artesanías de caña flecha de Tuchín pide una tarjeta de producto con un contador. Pulsa <b>Siguiente paso</b> y constrúyela por capas.'
             });
             consola = P.consola($('[data-consola="prueba"]'));
             const vista = $('[data-prueba-vista]');

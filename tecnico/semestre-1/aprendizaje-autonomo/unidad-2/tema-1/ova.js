@@ -24,6 +24,13 @@
     /** Cierra una actividad: si trae data-puntos es una misión; si no, un descubrimiento. */
     function lograr(caja, origen) {
         const { id, puntos, fin } = caja.dataset;
+        /* Explorar no da XP: abre una pregunta corta, y el descubrimiento llega al responderla bien */
+        const pregunta = !puntos && caja.dataset.comprueba === undefined && $(`[data-comprueba="${id}"]`);
+        if (pregunta) {
+            if (!pregunta.hidden) return;
+            pregunta.hidden = false; aparecer(pregunta);
+            return retro(id, true, pista('Responde la pregunta para ganar el descubrimiento.'));
+        }
         if (!puntos) { descubrir(id, origen); return retro(id, true, bien(fin)); }
         const nueva = completarMision(id, id, +puntos, origen);
         retro(id, true, bien(nueva ? fin : fin + ' Ya habías sumado el XP de esta misión.'));
@@ -144,7 +151,7 @@
           opciones: ['Una técnica para memorizar grandes cantidades de datos rápidamente.', 'La capacidad de analizar, evaluar y cuestionar la información y las ideas de manera lógica y razonada.', 'Un método para repetir lo que dice la mayoría sin cuestionarlo.', 'Un estilo de aprendizaje basado únicamente en la intuición.'], correcta: 1,
           bien: 'El pensamiento crítico es la capacidad de analizar, evaluar y cuestionar información e ideas de forma lógica y razonada, no solo memorizar.',
           mal: 'Pensar con criterio es analizar y cuestionar, no repetir.', objetivo: 'o1' },
-        { pregunta: '¿Cuál de las siguientes pares son características del pensamiento crítico?',
+        { pregunta: '¿Cuál de los siguientes pares corresponde a características del pensamiento crítico?',
           opciones: ['Claridad y precisión.', 'Memorización y rapidez.', 'Conformismo y dogmatismo.', 'Pasividad y aceptación.'], correcta: 0,
           bien: 'Claridad y precisión son rasgos del pensamiento crítico: formular ideas comprensibles y basarlas en información exacta.',
           mal: 'Busca rasgos de un buen razonamiento.', objetivo: 'o1' },
@@ -161,7 +168,7 @@
           bien: 'Formular preguntas poderosas (qué, por qué, cómo, qué pasa si...) es una estrategia central para activar el pensamiento crítico.',
           mal: 'Las preguntas activan el pensamiento; repetir, no.', objetivo: 'o1' },
         { pregunta: '¿Qué debes revisar primero para evaluar la credibilidad de una fuente informativa?',
-          opciones: ['El tamaño de la letra del artículo.', 'Si el autor tiene muchos seguidores en redes sociales.', 'Quién es el autor, la fecha y las evidencias citadas.', 'Si el artículo usa colores llamativos.'], correcta: 2,
+          opciones: ['Cuántas veces se ha compartido el artículo.', 'Si el autor tiene muchos seguidores en redes sociales.', 'Quién es el autor, la fecha y las evidencias citadas.', 'Si la página se ve bien diseñada.'], correcta: 2,
           bien: 'Evaluar la credibilidad de las fuentes (autor, fecha, evidencia) es una práctica de pensamiento crítico esencial para evitar información incorrecta.',
           mal: 'Lo que importa es quién lo dice, cuándo y con qué pruebas.', objetivo: 'o1' },
         { pregunta: '¿Cuál es un beneficio directo del pensamiento crítico en el aprendizaje autónomo?',

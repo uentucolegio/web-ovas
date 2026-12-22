@@ -12,33 +12,85 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, retro, registrar } = ova;
+    const { $, $$, I, descubrir, estado, mezclar, retro, registrar } = ova;
+
+    /* ---------- Comprobación breve: el descubrimiento se gana al responder bien ---------- */
+    const COMPRUEBA = {
+        estructura: {
+            pregunta: 'En la app de citas, ¿cuál de estos elementos es un producto de trabajo?',
+            correcta: 'El mapa del proceso', otras: ['La norma de privacidad', 'La necesidad de la clínica'],
+            bien: 'Correcto: el mapa es una evidencia que deja el trabajo. La norma y la necesidad son entradas del proceso.',
+            mal: 'Un producto de trabajo es algo que el equipo elabora. ¿Cuáles de estos elementos ya existían antes de empezar?'
+        },
+        piezas: {
+            pregunta: '«Probar el formulario de homologación con tres estudiantes el martes». ¿Qué pieza es?',
+            correcta: 'Tarea', otras: ['Proceso', 'Producto de trabajo'],
+            bien: 'Correcto: es una acción concreta que se le puede asignar a una persona.',
+            mal: '¿Es todo el trabajo coordinado, un resultado que se guarda o una acción concreta?'
+        },
+        contexto: {
+            pregunta: 'Un emprendimiento de Montería prueba una idea nueva con diez usuarios cada semana. ¿Qué proceso le conviene?',
+            correcta: 'Ciclos cortos y validación frecuente', otras: ['Comité formal para cada cambio', 'Evidencias auditables en cada hito'],
+            bien: 'Correcto: con alta incertidumbre, usuarios disponibles y poca regulación conviene aprender rápido.',
+            mal: 'Compara con los dos escenarios: ¿se parece más al hospital regulado o a la app experimental?'
+        },
+        levantamiento: {
+            pregunta: 'Los coordinadores dicen que el trámite tarda dos días y los estudiantes dicen que dos semanas. ¿Qué haces?',
+            correcta: 'Contrastar con observación y registros', otras: ['Promediar las dos respuestas', 'Aceptar la versión de los coordinadores'],
+            bien: 'Correcto: triangular es cruzar varias fuentes antes de convertir una opinión en requisito.',
+            mal: 'Ninguna de las dos versiones está comprobada. ¿Cómo consigues otra evidencia?'
+        }
+    };
+
+    /** Muestra la pregunta en [data-comprueba="id"] después de explorar la lámina. */
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (!caja || caja.childElementCount || estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>${I('circle-help')} Comprueba:</b> ${q.pregunta}</p><div></div><p class="retro"></p>`;
+        const aviso = $('.retro', caja);
+        mezclar([q.correcta, ...q.otras]).forEach(texto => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = texto;
+            b.addEventListener('click', () => {
+                if (caja.classList.contains('resuelto')) return;
+                const ok = texto === q.correcta;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                b.classList.add(ok ? 'ok' : 'mal');
+                caja.classList.toggle('resuelto', ok);
+                aviso.className = 'retro ' + (ok ? 'ok' : 'mal');
+                aviso.innerHTML = `${I(ok ? 'circle-check' : 'triangle-alert')} ${ok ? q.bien : q.mal}`;
+                if (ok) descubrir(id, b);
+            });
+            $('div', caja).append(b);
+        });
+        caja.closest('section').classList.add('con-comprueba');
+    }
 
     /* ---------- 3.1 Estructura del proceso (recorrido paso a paso) ---------- */
     const PASOS_EST = [
         {
-            etq: 'Paso 1 de 4 · Caso: app de citas en una clínica local',
+            etq: 'Paso 1 de 4 · Caso: app de citas en una clínica de Montería',
             ico: 'flag',
             titulo: 'Entradas y contexto',
             texto: 'La clínica pierde citas por llamadas sin responder y maneja datos de pacientes con normas de privacidad. Ese contexto define el rigor del proceso.',
             clave: 'El objetivo del proceso no es crear burocracia, sino hacer visible y controlable el trabajo.'
         },
         {
-            etq: 'Paso 2 de 4 · Caso: app de citas en una clínica local',
+            etq: 'Paso 2 de 4 · Caso: app de citas en una clínica de Montería',
             ico: 'users',
             titulo: 'Personas, métodos y herramientas',
             texto: 'Analistas, desarrolladores, recepcionistas y médicos coordinan el trabajo apoyados en técnicas de entrevista, prototipos, control de versiones y pruebas.',
             clave: 'Las decisiones dependen tanto de la cultura y comunicación del equipo como de las herramientas.'
         },
         {
-            etq: 'Paso 3 de 4 · Caso: app de citas en una clínica local',
+            etq: 'Paso 3 de 4 · Caso: app de citas en una clínica de Montería',
             ico: 'sliders-horizontal',
             titulo: 'Controles y gestión del cambio',
             texto: 'Antes de pasar a la siguiente etapa se revisan criterios de aceptación, seguridad de datos y se evalúa el impacto de cualquier cambio en las reglas de citas.',
             clave: 'El nivel de formalidad debe ser coherente con el riesgo, la criticidad y los stakeholders.'
         },
         {
-            etq: 'Paso 4 de 4 · Caso: app de citas en una clínica local',
+            etq: 'Paso 4 de 4 · Caso: app de citas en una clínica de Montería',
             ico: 'package',
             titulo: 'Productos de trabajo y valor',
             texto: 'Se entregan evidencias verificables: mapa de proceso, historias de usuario, código probado y una app operando que podrá evolucionar con nuevas especialidades.',
@@ -98,7 +150,7 @@
         $('[data-pz-capa]').textContent = `${d.capa} · ${piezasVistas.size} de 5 inspeccionadas`;
         $('[data-pz-nombre]').textContent = d.nombre;
         $('[data-pz-texto]').innerHTML = d.texto;
-        if (piezasVistas.size === 5) descubrir('piezas', boton);
+        if (piezasVistas.size === 5) comprobar('piezas');
     }
 
     /* ---------- 3.3 Las cuatro actividades fundamentales ---------- */
@@ -200,7 +252,7 @@
                 '<b>Tecnología:</b> integración obligatoria con sistemas legados.',
                 '<b>Cultura:</b> aprobación formal por comités antes de pasar a producción.'
             ],
-            m1: ['Alto (90%)', 90], m2: ['Baja (25%)', 25], m3: ['Crítica (95%)', 95],
+            m1: ['Alto', 90], m2: ['Baja', 25], m3: ['Crítica', 95],
             concl: 'requiere verificación formal, control de versiones estricto y evidencias auditables en cada hito.'
         },
         experimental: {
@@ -211,7 +263,7 @@
                 '<b>Tecnología:</b> servicios en la nube flexibles y prototipos rápidos.',
                 '<b>Cultura:</b> equipo pequeño, decisiones ágiles y aprendizaje continuo.'
             ],
-            m1: ['Ligero (30%)', 30], m2: ['Alta (85%)', 85], m3: ['Moderada (45%)', 45],
+            m1: ['Ligero', 30], m2: ['Alta', 85], m3: ['Moderada', 45],
             concl: 'favorece iteraciones cortas, entregas frecuentes y validación temprana con usuarios reales.'
         }
     };
@@ -227,7 +279,7 @@
         $('[data-ctx-m2]').textContent = e.m2[0]; $('[data-ctx-b2]').style.width = `${e.m2[1]}%`;
         $('[data-ctx-m3]').textContent = e.m3[0]; $('[data-ctx-b3]').style.width = `${e.m3[1]}%`;
         $('[data-ctx-concl]').innerHTML = `${I('compass')} <b>Efecto en el proceso:</b> ${e.concl}`;
-        if (escVistos.size === 2) descubrir('contexto', btn);
+        if (escVistos.size === 2) comprobar('contexto');
     }
 
     /* ---------- 3.6 Levantamiento y triangulación ---------- */
@@ -281,7 +333,7 @@
         const tri = $('[data-triangulo]');
         if (tecUsadas.size >= 3) {
             tri.innerHTML = `${I('circle-check')} <b>¡Evidencia triangulada (${tecUsadas.size}/6 fuentes)!</b> Al cruzar fuentes confirmas duplicidad de datos, variaciones por programa y necesidad de trazabilidad antes de elegir un modelo.`;
-            descubrir('levantamiento', btn);
+            comprobar('levantamiento');
         } else {
             tri.innerHTML = `${I('route')} <b>Triangulación (${tecUsadas.size}/3 fuentes):</b> aplica al menos 3 técnicas para contrastar hallazgos y evitar requisitos basados en opiniones aisladas.`;
         }
@@ -302,10 +354,10 @@
         {
             pregunta: '¿Cuál es la diferencia fundamental entre un proceso de software y un modelo de ciclo de vida?',
             opciones: [
-                'El proceso define qué trabajo debe realizarse y cómo se gobierna; el modelo de ciclo de vida define cómo se organiza ese trabajo en el tiempo',
-                'El proceso solo aplica a proyectos ágiles y el modelo de ciclo de vida solo a proyectos en cascada',
-                'El proceso se limita a programar y el modelo de ciclo de vida se limita a probar',
-                'Son sinónimos exactos y se usan de manera intercambiable en ingeniería de software'
+                'El proceso dice qué trabajo se hace; el ciclo de vida, cómo se ordena en el tiempo',
+                'El proceso dice cómo se ordena el trabajo en el tiempo; el ciclo de vida, qué se hace',
+                'El proceso es propio de lo ágil; el ciclo de vida, de los proyectos en cascada',
+                'El proceso termina al programar; el ciclo de vida empieza cuando se prueba'
             ],
             correcta: 0,
             bien: 'Correcto: esta distinción te permitirá comparar luego cómo cascada, incremental, espiral o RUP organizan el mismo núcleo de actividades.',
@@ -315,10 +367,10 @@
         {
             pregunta: 'Durante el desarrollo de un módulo de pagos, el equipo descubre una restricción técnica que obliga a ajustar un requisito acordado. ¿Qué demuestra esta situación?',
             opciones: [
-                'Que las cuatro actividades fundamentales se retroalimentan y no son cajas rígidas',
-                'Que la actividad de especificación no debería realizarse antes de programar',
-                'Que el proyecto debe cancelar la validación para ahorrar tiempo',
-                'Que la evolución solo ocurre antes de escribir código'
+                'Que las actividades fundamentales se retroalimentan entre sí',
+                'Que la especificación debió hacerse después de programar',
+                'Que un requisito acordado no puede cambiar durante el desarrollo',
+                'Que la evolución del software empezó antes de tiempo'
             ],
             correcta: 0,
             bien: 'Así es: en proyectos reales, especificación, desarrollo, validación y evolución se superponen y retroalimentan de forma continua.',
@@ -328,10 +380,10 @@
         {
             pregunta: '¿Por qué la validación del software no debe reducirse a «probar al final» antes de entregar?',
             opciones: [
-                'Porque validar desde etapas tempranas (requisitos, prototipos, componentes) aporta evidencia continua y reduce el riesgo de fallas costosas',
-                'Porque las pruebas finales no sirven para verificar la aceptación del usuario',
-                'Porque la validación reemplaza completamente la gestión de configuración y cambios',
-                'Porque solo se validan los documentos y no el código ejecutable'
+                'Porque validar desde el inicio detecta errores cuando corregirlos cuesta menos',
+                'Porque al final del proyecto ya no es posible probar con los usuarios',
+                'Porque las pruebas tempranas hacen innecesaria la prueba de aceptación',
+                'Porque la validación revisa los documentos, y el código se verifica de otra manera'
             ],
             correcta: 0,
             bien: 'Correcto: definir criterios de aceptación verificables desde el inicio convierte la validación en un mecanismo proactivo de calidad.',
@@ -341,10 +393,10 @@
         {
             pregunta: 'Dos áreas de la universidad describen de manera contradictoria cómo se aprueba una práctica empresarial. ¿Qué debes hacer primero?',
             opciones: [
-                'Triangular la información combinando técnicas (por ejemplo, observación, análisis documental y un taller) antes de comprometer una solución',
-                'Elegir la versión del área con mayor jerarquía y empezar a programar los formularios',
-                'Crear dos sistemas separados sin consultar los formatos institucionales',
-                'Definir el modelo de ciclo de vida por preferencia del equipo técnico'
+                'Contrastar las dos versiones con observación, documentos y un taller',
+                'Tomar la versión del área con mayor jerarquía y empezar a construir',
+                'Programar un flujo para cada área y dejar que cada una use el suyo',
+                'Elegir el modelo de ciclo de vida y resolver la contradicción más adelante'
             ],
             correcta: 0,
             bien: 'Excelente: el problema es de comprensión del contexto, no de programación; triangular evidencia evita requisitos basados en opiniones aisladas.',
@@ -354,10 +406,10 @@
         {
             pregunta: 'Un proyecto maneja datos regulados con alta criticidad y exigencia de auditoría, mientras otro es un prototipo experimental con alta incertidumbre. ¿Qué implica esto para el proceso?',
             opciones: [
-                'El primero requiere mayores controles formales y trazabilidad; el segundo favorece iteraciones cortas con retroalimentación continua',
-                'Ambos deben usar exactamente el mismo nivel de documentación y formalidad',
-                'El contexto organizacional no influye en el proceso, solo el lenguaje de programación elegido',
-                'El proyecto regulado debe evitar actividades transversales para avanzar más rápido'
+                'El primero exige más control y trazas; el segundo, ciclos cortos',
+                'El primero exige ciclos cortos; el segundo, más control y trazas',
+                'Los dos exigen la misma formalidad, porque ambos producen software',
+                'Los dos pueden omitir las actividades de soporte si el equipo es experto'
             ],
             correcta: 0,
             bien: 'Exacto: el contexto organizacional (regulación, criticidad, incertidumbre y disponibilidad de usuarios) condiciona la formalidad y la organización del proceso.',
@@ -381,7 +433,7 @@
             'est-sig': b => {
                 const sig = (estIdx + 1) % PASOS_EST.length;
                 pintarEstructura(sig);
-                if (sig === PASOS_EST.length - 1) descubrir('estructura', b);
+                if (sig === PASOS_EST.length - 1) comprobar('estructura');
             },
             'est-reiniciar': () => pintarEstructura(0),
             'ciclo-retro': b => {
@@ -406,7 +458,7 @@
                 li.addEventListener('click', () => {
                     const idx = Number(li.dataset.est);
                     pintarEstructura(idx);
-                    if (idx === PASOS_EST.length - 1) descubrir('estructura', li);
+                    if (idx === PASOS_EST.length - 1) comprobar('estructura');
                 });
             });
         },

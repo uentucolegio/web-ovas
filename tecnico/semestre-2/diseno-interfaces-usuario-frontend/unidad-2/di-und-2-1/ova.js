@@ -19,6 +19,45 @@
     const { MOVIMIENTO, $, $$, I, descubrir, registrar } = ova;
 
     /* =====================================================
+       DESCUBRIMIENTOS: al terminar de explorar aparece una pregunta
+       breve en la misma lámina; el XP llega al responderla bien.
+       La primera opción es la correcta (se mezclan al mostrarlas).
+       ===================================================== */
+    const COMPRUEBA = {
+        brief: { p: '«La app mostrará el menú, recibirá pedidos y avisará cuando estén listos». ¿A qué fila del brief pertenece?', ops: [
+            ['¿Qué funcionalidades tiene?', 'Mostrar, recibir y avisar son funciones de la app.'],
+            ['¿Para quién?', 'La frase no dice qué personas la usarán, sino qué hará la app.'],
+            ['¿Qué problema soluciona?', 'La frase no cuenta la dificultad del usuario, sino qué hará la app.']] },
+        reqs: { p: '«La app debe funcionar bien con poca señal de internet». ¿Qué tipo de requerimiento es?', ops: [
+            ['No funcional', 'Describe cómo debe comportarse la app, no una acción.'],
+            ['Funcional', 'Un requerimiento funcional es una acción, como «pagar» o «registrarse». Aquí se pide una cualidad.']] },
+        preguntas: { p: 'Un cliente te dice: «Quiero una app llamativa». ¿Qué respondes primero?', ops: [
+            ['«¿Qué apps te parecen llamativas y por qué?»', 'Con ejemplos concretos entiendes qué significa «llamativa» para ese cliente.'],
+            ['«Listo, le pongo colores fuertes»', 'Estás asumiendo. «Llamativa» puede significar otra cosa para el cliente.'],
+            ['«Mejor que sea sencilla»', 'Estás cambiando su idea sin saber qué necesita. Primero pregunta.']] },
+        persona: { p: '¿Qué dato de Daniel justifica agregar recordatorios a la app?', ops: [
+            ['Olvida fechas de entrega', 'El problema del User Persona dice qué debe resolver el diseño.'],
+            ['Tiene 17 años', 'La edad orienta el estilo, pero no explica por qué necesita recordatorios.'],
+            ['Le gusta el gaming', 'Sus intereses orientan el tono, pero no explican por qué necesita recordatorios.']] }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`);
+        if (caja.dataset.lista) return;
+        caja.dataset.lista = 'si';
+        const ops = ova.mezclar(COMPRUEBA[id].ops.map((o, n) => `<button type="button" class="btn btn-suave" data-resp="${n}">${o[0]}</button>`));
+        caja.innerHTML = `<p class="comprueba-p">${COMPRUEBA[id].p}</p><div class="comprueba-ops">${ops.join('')}</div><p class="comprueba-r"></p>`;
+    }
+    function responder(boton) {
+        const caja = boton.closest('[data-comprueba]'), id = caja.dataset.comprueba;
+        if (caja.dataset.lista === 'resuelta') return;
+        const n = +boton.dataset.resp, bien = n === 0;
+        $$('[data-resp]', caja).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(bien ? 'ok' : 'mal');
+        $('.comprueba-r', caja).innerHTML = `${I(bien ? 'circle-check' : 'circle-help')} <b>${bien ? 'Correcto.' : 'Todavía no.'}</b> ${COMPRUEBA[id].ops[n][1]}`;
+        if (bien) { caja.dataset.lista = 'resuelta'; descubrir(id, boton); }
+    }
+
+    /* =====================================================
        Grupo tocable genérico: abre todas las fichas y descubre
        ===================================================== */
     function tocables(atributo, total, clave) {
@@ -30,7 +69,7 @@
                 const p = $('p', boton) || $('.dice-pregunta', boton) || $('span:last-child', boton);
                 if (p) registrar(gsap.from(p, { opacity: 0, y: 8, duration: .35 }));
             }
-            if (abiertos.size === total) descubrir(clave, boton);
+            if (abiertos.size === total) preguntar(clave);
         };
     }
     const tocarBrief = tocables('b', 4, 'brief');
@@ -52,7 +91,7 @@
         panel.innerHTML = REQS[+boton.dataset.req].txt;
         if (MOVIMIENTO) registrar(gsap.from(panel, { opacity: 0, y: 8, duration: .3 }));
         abiertosR.add(+boton.dataset.req);
-        if (abiertosR.size === REQS.length) descubrir('reqs', boton);
+        if (abiertosR.size === REQS.length) preguntar('reqs');
     }
 
     /* Las misiones por casos las resuelve el motor; aquí se explica cada respuesta. */
@@ -97,6 +136,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.resp !== undefined) return responder(b);
         if (b.closest('[data-brief]')) return tocarBrief(b);
         if (b.dataset.req !== undefined) return verReq(b);
         if (b.closest('[data-dices]')) return tocarDice(b);

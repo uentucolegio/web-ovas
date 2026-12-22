@@ -30,8 +30,63 @@
             $('[data-' + prefijo + '-texto]').textContent = d.x;
             const cod = $('[data-' + prefijo + '-codigo]');
             if (cod && d.c) cod.textContent = d.c;
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) abrirPregunta(descId);
         };
+    }
+
+    /* ---------- Preguntas de comprobación ----------
+       Al terminar de explorar una lámina aparece su pregunta; el
+       descubrimiento se gana al acertar. Las que traen «practica» no dan XP. */
+    const PREGUNTAS = {
+        comparacion: { p: '<code>Email</code> extiende <code>Notificacion</code> y vuelve a escribir <code>enviar(String texto)</code> con la misma firma. ¿Qué es?',
+          ops: ['Sobrecarga', 'Sobreescritura', 'Error de compilación'], ok: 1,
+          bien: 'Es la misma firma en una subclase: en ejecución responde el objeto real.',
+          mal: 'Mira la firma: ¿cambió la lista de parámetros o es la misma de la superclase?' },
+        tecnicas: { p: 'Ya existe <code>int calcularFlete(int kilos)</code>. ¿Qué línea añade una sobrecarga válida?',
+          ops: ['<code>double calcularFlete(int kilos)</code>', '<code>int calcularFlete(int peso)</code>', '<code>int calcularFlete(int kilos, String municipio)</code>'], ok: 2,
+          bien: 'Cambió la lista de parámetros, así que la firma es otra.',
+          mal: 'Ni el tipo de retorno ni el nombre del parámetro hacen distinta la firma.' },
+        override: { p: 'Con la pieza <code>super.enviar()</code>, ¿qué devuelve <code>new Email().enviar("Hola")</code>?',
+          ops: ['<code>Registro: Hola | Email enviado</code>', '<code>Hola | Email enviado</code>', '<code>Registro: Hola</code>'], ok: 0,
+          bien: 'Primero se obtiene el texto de la base y luego se añade el detalle propio.',
+          mal: 'Sigue el orden: ¿qué devuelve super.enviar(t) y qué se le suma después?' },
+        equivalencia: { p: '<code>a</code> y <code>b</code> son dos objetos <code>Punto</code> creados con <code>new Punto(3, 4)</code>. La clase sobrescribe <code>equals()</code> y <code>hashCode()</code> según su contenido. ¿Qué es cierto?',
+          ops: ['<code>a == b</code> es true', '<code>a.equals(b)</code> es true y <code>a == b</code> es false', 'Las dos comparaciones son false'], ok: 1,
+          bien: 'Tienen el mismo contenido, pero son dos objetos distintos.',
+          mal: 'Una comparación mira si es el mismo objeto; la otra, si tienen el mismo contenido.' },
+        uml: { p: '<code>Perro</code> sobrescribe <code>hablar()</code> y además ofrece <code>hablar(veces: int)</code>. ¿Qué escribes en su caja?',
+          ops: ['Solo <code>+ hablar(veces: int): String</code>', 'Nada: ya está en <code>Animal</code>', '<code>+ hablar(): String</code> y <code>+ hablar(veces: int): String</code>'], ok: 2,
+          bien: 'La primera línea representa la sobreescritura; la segunda, con otra firma, la sobrecarga.',
+          mal: 'La caja de la subclase muestra lo que redefine y también lo que añade.', practica: true },
+        radar: { p: '<code>Animal</code> solo tiene <code>hablar()</code>. En <code>Perro</code> escribes <code>@Override String hablar(int veces)</code>. ¿Qué pasa?',
+          ops: ['Compila como sobreescritura', 'Compila: @Override elige la sobrecarga', 'No compila: no sobrescribe ningún método'], ok: 2,
+          bien: 'La firma es otra; sin @Override sería una sobrecarga válida.',
+          mal: '@Override pide verificar que la firma exista en la superclase. ¿Existe hablar(int)?' }
+    };
+    function pintarPreguntas() {
+        $$('[data-comprueba]').forEach(c => {
+            const q = PREGUNTAS[c.dataset.comprueba];
+            c.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div>${q.ops.map((o, k) =>
+                `<button type="button" data-comp="${k}">${o}</button>`).join('')}</div><p class="retro" aria-live="polite"></p>`;
+        });
+    }
+    function abrirPregunta(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c.hidden) return;
+        c.hidden = false;
+        if (MOVIMIENTO) gsap.from(c, { y: 12, opacity: 0, duration: .4 });
+    }
+    function responderPregunta(b) {
+        const c = b.closest('[data-comprueba]'), id = c.dataset.comprueba, q = PREGUNTAS[id];
+        if (c.classList.contains('resuelto')) return;
+        const ok = +b.dataset.comp === q.ok, r = $('.retro', c);
+        $$('button', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.innerHTML = ok ? 'Correcto. ' + q.bien : 'Todavía no. ' + q.mal + ' Inténtalo otra vez.';
+        if (!ok) return;
+        c.classList.add('resuelto');
+        if (!q.practica) descubrir(id, b);
     }
 
     /* =====================================================
@@ -40,8 +95,8 @@
     const PISTAS = [
         { t: 'Qué varía', x: 'Sobrecarga: los argumentos o tipos. Sobreescritura: el objeto concreto que responde.',
           c: 'sumar(2,3) / sumar(2,3,4)\nPerro.hablar() / Gato.hablar()' },
-        { t: 'Dónde vive', x: 'Sobrecarga: misma clase u operación. Sobreescritura: superclase y subclase.',
-          c: 'class A { m(…) m(…) }\nclass B extends A { m(…) }' },
+        { t: 'Dónde vive', x: 'Sobrecarga: en la misma clase, o en una subclase que añade otra firma. Sobreescritura: superclase y subclase.',
+          c: 'class A { m(int) m(String) }\nclass B extends A {\n  m(int)     // sobreescritura\n  m(double)  // sobrecarga\n}' },
         { t: 'Cuándo se decide', x: 'Sobrecarga: en compilación (despacho estático). Sobreescritura: en ejecución (despacho dinámico).',
           c: 'compilación → firma\nejecución → objeto real' },
         { t: 'Cómo se escribe', x: 'Sobrecarga: firmas con listas de parámetros distintas. Sobreescritura: misma firma + @Override.',
@@ -50,8 +105,8 @@
     const verPis = grupoTocable('pis', PISTAS, 'comparacion');
 
     const SOB = [
-        { t: 'Con delegación', x: 'Una firma llama a la otra con un valor habitual: la intención es una.',
-          c: 'String saludar(String n) {\n  return saludar(n, "👋");\n}\nString saludar(String n,\n        String e) {\n  return "Hola " + n + " " + e;\n}' },
+        { t: 'Con delegación', x: 'Envías ñame desde San Andrés de Sotavento. Si no indicas el municipio, la firma corta llama a la larga con el destino habitual.',
+          c: 'int calcularFlete(int kilos) {\n  return calcularFlete(kilos,\n      "Montería");\n}\nint calcularFlete(int kilos,\n        String municipio) {\n  return kilos\n      * tarifa(municipio);\n}' },
         { t: 'Con varargs', x: 'int... valores acepta cualquier cantidad; valida cuando el contrato exige datos.',
           c: 'int sumar(int... valores) {\n  if (valores.length == 0)\n    throw new\n      IllegalArgumentException();\n  // suma todos…\n}' },
         { t: 'Por firma', x: 'Tipos o cantidad distintos crean firmas válidas; solo el retorno no alcanza.',
@@ -180,13 +235,14 @@
     document.addEventListener('input', e => { if (e.target.hasAttribute('data-coro')) pintarM2(); });
 
     /* =====================================================
-       EVALUACIÓN: las 10 preguntas del original
+       EVALUACIÓN: 9 preguntas del original y una de UML (o5).
+       La de nombres diferentes se practica en la misión 3.
        ===================================================== */
     const QUIZ = [
         { pregunta: '¿Qué ocurre con dos métodos calcular() de igual firma en una clase Java?',
           opciones: ['Se crea sobrecarga', 'Error de compilación', 'Se elige por orden', 'Se genera UML'],
           correcta: 1, bien: 'Correcto. La firma debe ser distinta; cambiar solo el retorno no basta.', mal: 'La firma debe ser distinta; cambiar solo el retorno no basta.', objetivo: 'o3' },
-        { pregunta: '¿Qué permite ofrecer saludar(nombre) y saludar(nombre, emoji)?',
+        { pregunta: '¿Qué permite ofrecer calcularFlete(kilos) y calcularFlete(kilos, municipio)?',
           opciones: ['Sobrecarga con delegación', 'Una subclase obligatoria', 'equals()', 'Una variable global'],
           correcta: 0, bien: 'Correcto. Una sobrecarga puede delegar en la otra con un valor habitual.', mal: 'Una sobrecarga puede delegar en la otra con un valor habitual.', objetivo: 'o3' },
         { pregunta: '¿Qué hace @Override?',
@@ -210,12 +266,13 @@
         { pregunta: '¿Qué aporta super.enviar(texto) dentro de un override?',
           opciones: ['Copia toda la clase', 'Invoca la implementación heredada de enviar', 'Elimina la herencia', 'Crea un operador'],
           correcta: 1, bien: 'Correcto. Reutiliza el comportamiento base antes de especializarlo.', mal: 'Reutiliza el comportamiento base antes de especializarlo.', objetivo: 'o4' },
-        { pregunta: 'Una operación «enviar recordatorio» y otra «eliminar cuenta» comparten cero intención. ¿Conviene el mismo nombre sobrecargado?',
-          opciones: ['Sí, siempre', 'No; nombres diferentes comunican mejor', 'Solo con varargs', 'Solo en UML'],
-          correcta: 1, bien: 'Correcto. La sobrecarga debe conservar una intención común y predecible.', mal: 'La sobrecarga debe conservar una intención común y predecible.', objetivo: 'o5' }
+        { pregunta: 'En un diagrama UML, la caja de Perro repite + hablar(): String, que ya está en Animal, su superclase. ¿Qué representa?',
+          opciones: ['Sobrecarga', 'Sobreescritura', 'Composición', 'Una operación duplicada por error'],
+          correcta: 1, bien: 'Correcto. La misma operación aparece de nuevo en la subclase porque esta la redefine.', mal: 'Compara la firma en las dos cajas: es la misma y Perro hereda de Animal.', objetivo: 'o5' }
     ];
 
     function alClic(b) {
+        if (b.dataset.comp !== undefined) return responderPregunta(b);
         if (b.dataset.pis !== undefined) return verPis(b);
         if (b.dataset.sob !== undefined) return verSob(b);
         if (b.dataset.ove !== undefined) return verOve(b);
@@ -233,6 +290,7 @@
             'revisar-m1': revisarM1,
             'revisar-m2': revisarM2
         },
+        alIniciar: pintarPreguntas,
         alClic,
         quiz: {
             preguntas: QUIZ,

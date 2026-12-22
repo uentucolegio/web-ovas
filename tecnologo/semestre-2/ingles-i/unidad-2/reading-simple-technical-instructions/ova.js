@@ -45,12 +45,35 @@
         fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
         return true;
     }
+    /* Pregunta de comprobación: aparece al terminar de explorar la lámina y el
+       descubrimiento llega al responderla bien (con reintento). */
+    function pintarComprueba() {
+        Object.entries(COMPRUEBA).forEach(([id, q]) => { $(`[data-comprueba="${id}"]`).innerHTML = `<span><b>Quick question:</b> ${q.p}</span><div>${q.ops.map((o, k) => `<button type="button" data-comp-op="${k}">${o}</button>`).join('')}</div>`; });
+    }
+    function abrirComprueba(id) {
+        const f = $(`[data-comprueba="${id}"]`);
+        if (!f.hidden) return;
+        f.hidden = false;
+        retro(id, true, '¡Bien explorado! Responde la pregunta para ganar los puntos.');
+    }
+    function responderComprueba(boton) {
+        const f = boton.closest('[data-comprueba]'), id = f.dataset.comprueba, q = COMPRUEBA[id], ok = +boton.dataset.compOp === q.c;
+        if (!elegirFila(boton, f, ok)) return;
+        retro(id, ok, ok ? q.bien : q.mal);
+        if (ok) descubrir(id, boton);
+    }
+    const COMPRUEBA = {
+        verbos: { p: 'you finished your document and you don\'t want to lose it. What do you do?', ops: ['Delete it', 'Exit the program', 'Save it'], c: 2,
+            bien: 'Correct! Save = guardar: así no pierdes tu trabajo.', mal: 'Busca el verbo que significa «guardar».' },
+        reunion: { p: 'there is a lot of noise in your house. What do you click?', ops: ['Camera', 'Microphone', 'Cancel'], c: 1,
+            bien: 'Correct! Mute your microphone: así nadie oye el ruido.', mal: 'El ruido se oye: ¿qué parte controla tu audio?' }
+    };
 
     /* =====================================================
        3.1 COMMON ACTION VERBS (figura 2 de la guía)
        ===================================================== */
     const VERBOS = [
-        ['open', 'folder', 'Open the file.', 'abrir'], ['click', 'mouse-pointer-click', 'Click the button.', 'hacer clic'],
+        ['open', 'folder', 'Open the website of the University of Córdoba.', 'abrir'], ['click', 'mouse-pointer-click', 'Click the button.', 'hacer clic'],
         ['select', 'mouse-pointer-2', 'Select your language.', 'seleccionar, elegir'], ['type', 'keyboard', 'Type your password.', 'escribir con el teclado'],
         ['enter', 'pen-line', 'Enter your username.', 'ingresar un dato'], ['save', 'hard-drive', 'Save your work.', 'guardar'],
         ['download', 'cloud', 'Download the file.', 'descargar'], ['upload', 'arrow-up', 'Upload your homework.', 'subir un archivo'],
@@ -71,7 +94,7 @@
         $('[data-verbo-oracion]').innerHTML = `<span>${o.replace(new RegExp(v, 'i'), m => `<b class="marca">${m}</b>`)} <small>(${v} = ${es})</small></span>`;
         animar($('[data-verbo-oracion]'), { scale: .94 }, { scale: 1, duration: .3, ease: 'back.out(3)' });
         voz.hablar(o, boton);
-        if (verbosOidos.size >= 12) descubrir('verbos', boton);
+        if (verbosOidos.size >= 12) abrirComprueba('verbos');
     }
 
     /* =====================================================
@@ -192,7 +215,7 @@
         animar($('[data-info-reunion]'), { scale: .94 }, { scale: 1, duration: .3, ease: 'back.out(3)' });
         voz.hablar(`${n}. ${t}`, null);
         $('[data-reunion-cuenta]').textContent = `${partesVistas.size} de ${PARTES.length} partes`;
-        if (partesVistas.size === PARTES.length) descubrir('reunion', boton);
+        if (partesVistas.size === PARTES.length) abrirComprueba('reunion');
     }
 
     /* =====================================================
@@ -337,9 +360,20 @@
         'close', 'choose', 'write', 'find', 'go', 'press', 'turn', 'join', 'mute', 'unmute', 'use', 'wait', 'create', 'log', 'sign', 'copy', 'paste', 'drag', 'scroll', 'read', 'follow', 'add', 'tap', 'share', 'send', 'refresh', 'remember', 'look', 'put', 'start', 'run', 'login', 'accept', 'allow', 'keep', 'listen', 'speak', 'ask', 'answer', 'raise', 'leave'];
     const ES_VERBO = new RegExp(`^(${VERBOS_ACC.join('|')})$`);
     const oraciones = v => v.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 2);
-    const sinInicio = s => s.replace(/^(first|second|third|next|then|after that|finally|last)\s*,?\s*/, '').replace(/^please\s+/, '');
+    const sinInicio = s => s.replace(/^(?:(?:and|but|so|also|now|first of all|first|second|third|next|then|after that|finally|lastly|last|please)(?:\s*,\s*|\s+))+/, '');
+    /* ¿Hay otro verbo de acción más adelante? («To open the app click the icon») */
+    const otroVerbo = s => s.split(/[\s,]+/).slice(2).some(w => ES_VERBO.test(w));
+    /* «Updates are…», «The Downloads folder…»: ahí la palabra es un sustantivo */
+    const ES_NOMBRE = /^(is|are|was|were|will|can|may|must|need|take|have|folder|menu|button|page)$/;
+    /* Cada renglón cuenta como una oración aunque no termine en punto; se quitan
+       la numeración («1)», «-») y los puntos de a.m. / p.m. */
+    const porRenglones = t => t.split(/\n+/)
+        .map(s => s.replace(/^\s*(?:step\s+\d+\s*[.):-]*|\d+\s*[.):-]+(?!\d)|[-*•])\s*/i, '').trim()).filter(Boolean)
+        .map(s => /[.!?:;,]$/.test(s) ? s : s + '.').join(' ')
+        .replace(/\b([ap])\.\s?m\.(?=\s+[A-Z]|\s*$)/gi, (m, l, i, todo) => /^\s+[a-z]/.test(todo.slice(i + m.length)) ? l + 'm' : l + 'm.')
+        .replace(/\b([ap])\.\s?m\./gi, '$1m');
     function medirTexto() {
-        const v = normalizar($('[data-rutina]').value);
+        const v = normalizar(porRenglones($('[data-rutina]').value));
         const sec = new Set(v.match(SEC_RE) || []).size;
         const verbos = new Set((v.match(/[a-z']+/g) || []).filter(w => ES_VERBO.test(w))).size;
         const neg = /\b(don't|do not|dont) [a-z]+/.test(v) ? 1 : 0;
@@ -352,22 +386,22 @@
     }
     function errorTexto(v) {
         for (const o of oraciones(v)) {
-            const s = sinInicio(o), [w1, w2] = s.split(/\s+/);
+            const s = sinInicio(o), [w1, w2] = s.split(/[\s,]+/);
             if (/^you$/.test(w1) && w2 && ES_VERBO.test(w2.replace(/s$/, ''))) return `Las instrucciones no llevan sujeto: «${w2.replace(/s$/, '')}…», no «you ${w2}…».`;
-            if (w1 === 'to' && w2 && ES_VERBO.test(w2) && !s.includes(',')) return `Empieza con el verbo, sin «to»: «${w2}…», no «to ${w2}…».`;
+            if (w1 === 'to' && w2 && ES_VERBO.test(w2) && !s.includes(',') && !otroVerbo(s)) return `Empieza con el verbo, sin «to»: «${w2}…», no «to ${w2}…».`;
             if (/^(no|not)$/.test(w1) && w2 && ES_VERBO.test(w2)) return `Para prohibir usa Don't: «Don't ${w2}…», no «${w1} ${w2}…».`;
             if (/^(don't|dont|do)$/.test(w1) && (w2 === 'to' || (w1 === 'do' && s.split(/\s+/)[2] === 'to'))) return 'Después de Don\'t va el verbo sin «to»: «Don\'t close…».';
-            if (w1 && !ES_VERBO.test(w1)) {
+            if (w1 && !ES_VERBO.test(w1) && !ES_NOMBRE.test(w2)) {
                 const base = w1.replace(/ies$/, 'y').replace(/(sh|ch|x)es$/, '$1').replace(/s$/, '');
                 if (base !== w1 && ES_VERBO.test(base)) return `Usa el verbo en forma base: «${base}…», no «${w1}…».`;
                 const ing = w1.replace(/ing$/, ''), ing2 = ing.replace(/(.)\1$/, '$1');
-                if (/ing$/.test(w1) && (ES_VERBO.test(ing) || ES_VERBO.test(ing2) || ES_VERBO.test(ing + 'e'))) return `Usa el verbo en forma base: «${ES_VERBO.test(ing) ? ing : ES_VERBO.test(ing2) ? ing2 : ing + 'e'}…», no «${w1}…».`;
+                if (/ing$/.test(w1) && !s.includes(',') && !/\b(is|are|takes?|helps?|can)\b/.test(s) && (ES_VERBO.test(ing) || ES_VERBO.test(ing2) || ES_VERBO.test(ing + 'e'))) return `Usa el verbo en forma base: «${ES_VERBO.test(ing) ? ing : ES_VERBO.test(ing2) ? ing2 : ing + 'e'}…», no «${w1}…».`;
             }
         }
         return '';
     }
     function revisarTexto(boton) {
-        const r = medirTexto(), v = normalizar($('[data-rutina]').value);
+        const r = medirTexto(), v = normalizar(porRenglones($('[data-rutina]').value));
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, 'Primero completa el paso 1: la tarea del documento (lámina anterior).'); return; }
         const falta = Object.entries(r).filter(([, [n, meta]]) => n < meta).map(([k]) => k);
         if (falta.length) {
@@ -404,9 +438,9 @@
             bien: 'Correcto: verbo base y sin sujeto.', mal: 'El imperativo no lleva sujeto: Open the file.', objetivo: 'o1' },
         { pregunta: 'Which sentence is a negative instruction?', opciones: ['Don\'t refresh the page.', 'Click the button.', 'Enter your password.', 'Save the document.'], correcta: 0,
             bien: 'Correcto: Don\'t + verbo.', mal: 'Las instrucciones negativas empiezan con Don\'t o Do not.', objetivo: 'o1' },
-        { pregunta: 'Which verb means «to move an item from one place to another with the mouse»?', opciones: ['drag', 'type', 'select', 'print'], correcta: 0,
-            bien: 'Correcto: drag = arrastrar.', mal: 'Piensa en la acción del mouse: drag.', objetivo: 'o1' },
-        { pregunta: 'What is the ordinal number for «5»?', opciones: ['fifth', 'five', '5th', '5nd'], correcta: 0,
+        { pregunta: 'Which verb means «to send a file from your computer to a website»?', opciones: ['upload', 'download', 'type', 'print'], correcta: 0,
+            bien: 'Correcto: upload = subir un archivo.', mal: 'Download baja el archivo a tu computador; para subirlo a internet se usa otro verbo.', objetivo: 'o1' },
+        { pregunta: 'How do you write the ordinal number for «5» in words?', opciones: ['fifth', 'five', 'fiveth', 'fiveteenth'], correcta: 0,
             bien: 'Correcto: 5th = fifth.', mal: 'La forma escrita de 5th es fifth.', objetivo: 'o1' },
         { pregunta: 'You see the message «Invalid password». What should you do?', opciones: ['Enter the password again correctly', 'Close the app immediately', 'Restart the computer', 'Ignore the message'], correcta: 0,
             bien: 'Correcto: invalid = no válida, inténtalo de nuevo.', mal: 'Invalid password significa que la contraseña no es correcta.', objetivo: 'o1' },
@@ -419,6 +453,7 @@
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.compOp !== undefined) return responderComprueba(b);
         if (b.dataset.verbo !== undefined) return oirVerbo(b);
         if (b.dataset.regla !== undefined) return verRegla(b);
         if (b.dataset.tipoImp !== undefined) return elegirTipoImp(b);
@@ -440,7 +475,7 @@
         alClic,
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
         alIniciar: () => {
-            pintarVerbos(); pintarImperativo(); pintarSecuencia(); pintarReunion(); pintarMensajes();
+            pintarComprueba(); pintarVerbos(); pintarImperativo(); pintarSecuencia(); pintarReunion(); pintarMensajes();
             pintarOrden();
             const p1 = paso1Hecho() || !!estado.misiones.m3;
             pintarTarea(p1);

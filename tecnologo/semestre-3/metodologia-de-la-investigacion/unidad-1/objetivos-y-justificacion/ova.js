@@ -28,14 +28,23 @@
     const FIN = '(?=[\\s,.:;]|$)';
     const INFINITIVO = new RegExp('^[a-záéíóúñ]+(ar|er|ir)' + FIN, 'i');
     const PROHIBIDOS = new RegExp('^(conocer|entender|saber|mejorar|optimizar|hacer|realizar)' + FIN, 'i');
-    const DOS_METAS = new RegExp('\\s(y|e)\\s+[a-záéíóúñ]+(ar|er|ir)' + FIN, 'i');
+    // Dos metas: un segundo verbo de objetivo unido con «y». «…surtir y rotar los productos» o «hombre y mujer» no lo son.
+    const VERBO_META = '(identificar|describir|caracterizar|determinar|establecer|analizar|comparar|relacionar|explicar|evaluar|validar|valorar|cuantificar|medir|calcular|clasificar|diagnosticar|diseñar|proponer|desarrollar|crear|construir|elaborar|implementar|capacitar|mejorar|optimizar|reducir|aumentar|conocer|entender|realizar|hacer)';
+    const DOS_METAS = new RegExp('^(.*?)\\s(y|e)\\s+' + VERBO_META + FIN, 'i');
+    // Si antes hay «para medir…», «forma de calcular…», el segundo verbo puede depender de ese: solo se sugiere revisar.
+    const DEPENDIENTE = new RegExp('\\s(de|para|al|a|en|por|sin)\\s+[a-záéíóúñ]+(ar|er|ir)' + FIN, 'i');
+    function dosMetas(t) {
+        const m = DOS_METAS.exec(String(t || '').trim());
+        return !m ? 'no' : DEPENDIENTE.test(m[1]) ? 'quizá' : 'sí';
+    }
+    const SUGERENCIA_METAS = 'Revisa si tienes dos metas unidas con «y». Si es una sola, déjalo así.';
     function revisarObjetivo(t, general) {
         t = String(t || '').trim();
         if (palabras(t) < 5) return 'Escribe el objetivo completo (5 palabras o más).';
         if (!INFINITIVO.test(t)) return 'Debe empezar con un verbo en infinitivo (terminado en -ar, -er o -ir).';
         if (PROHIBIDOS.test(t)) return `«${t.split(/\s+/)[0]}» no es observable o es una actividad: usa identificar, describir, analizar, proponer…`;
         if (general && /^implementar/i.test(t)) return '«Implementar» es una tarea de desarrollo: para el objetivo general usa proponer, diseñar o validar.';
-        if (DOS_METAS.test(t)) return 'Parece tener dos metas unidas con «y»: deja un solo verbo principal.';
+        if (dosMetas(t) === 'sí') return 'Parece tener dos metas unidas con «y»: deja un solo verbo principal.';
         return '';
     }
 
@@ -51,13 +60,49 @@
     }
 
     /* =====================================================
+       COMPROBACIÓN BREVE: aparece al terminar de explorar una
+       lámina y da el descubrimiento cuando se responde bien.
+       p: pregunta · o: opciones · ok: posición de la correcta
+       ===================================================== */
+    const COMPRUEBA = {
+        convertir: { p: '«¿Cómo registran las ventas en la tienda?» ¿Qué objetivo le corresponde?',
+            o: ['Cuantificar las ventas del mes.', 'Describir la forma en que se registran las ventas.', 'Mejorar el registro de las ventas.'], ok: 1,
+            bien: '¡Exacto! «¿Cómo?» pide caracterizar, y describir es un verbo que se puede comprobar.', mal: 'Pista: «¿cómo?» no pide una cantidad ni una mejora.' },
+        voltear: { p: 'una causa es «No se capacita al vendedor». ¿Qué medio le corresponde en el árbol de objetivos?',
+            o: ['Se capacita al vendedor', 'Se vende más cada mes', 'El vendedor tiene la culpa'], ok: 0,
+            bien: '¡Exacto! La causa se escribe en positivo y se vuelve un medio.', mal: 'Pista: escribe la misma causa, pero en positivo. Los resultados van en los fines.' },
+        bloom: { p: '¿cuál de estos verbos está en el escalón más alto?',
+            o: ['Listar', 'Comparar', 'Diseñar'], ok: 2,
+            bien: '¡Exacto! Diseñar está en el nivel 6, Crear. Listar está en el 1 y comparar, en el 4.', mal: 'Pista: el nivel más alto produce algo nuevo.' },
+        justificar: { p: '«Otras tiendas podrán usar la encuesta que diseñamos.» ¿Qué criterio usa este argumento?',
+            o: ['Valor teórico', 'Utilidad metodológica', 'Viabilidad'], ok: 1,
+            bien: '¡Exacto! El estudio deja un instrumento que otros pueden usar.', mal: 'Pista: la encuesta es un instrumento. ¿Qué criterio pregunta por métodos o instrumentos?' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (caja.childElementCount) return;               // ya está en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p>${I('circle-help')} <b>Compruébalo:</b> ${c.p}</p><div>${c.o.map((t, i) =>
+            `<button type="button" data-cp="${i}">${t}</button>`).join('')}</div><p class="retro" data-retro="cp-${id}" aria-live="polite"></p></div>`;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const id = b.closest('[data-comprueba]').dataset.comprueba, c = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.cp === c.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal'); caso.classList.toggle('resuelto', ok);
+        retro(`cp-${id}`, ok, ok ? c.bien : c.mal);
+        if (ok) descubrir(id, b);
+    }
+
+    /* =====================================================
        CONTENIDO · 3.1 De la pregunta al objetivo
        ===================================================== */
     const PARES = [
         { capa: 'Objetivo general', o: '<b>Determinar</b> los factores del manejo del inventario que generan productos vencidos en la tienda El Progreso durante 2027.', n: 'La pregunta general se vuelve el objetivo general: mismo fenómeno, mismo contexto, mismo tiempo.' },
-        { capa: 'Objetivo específico 1', o: '<b>Cuantificar</b> los productos vencidos por tipo durante el trimestre.', n: '«¿Cuántos?» pide medir: el verbo es cuantificar.' },
+        { capa: 'Objetivo específico 1', o: '<b>Cuantificar</b> los productos vencidos por tipo durante 2027.', n: '«¿Cuántos?» pide medir: el verbo es cuantificar.' },
         { capa: 'Objetivo específico 2', o: '<b>Describir</b> la forma en que se surten y rotan los productos en la estantería.', n: '«¿Cómo?» pide caracterizar: el verbo es describir.' },
-        { capa: 'Objetivo específico 3', o: '<b>Proponer</b> los requisitos de un control de inventario por fechas.', n: '«¿Qué necesita?» pide crear: el verbo es proponer. Aquí aparece el software.' }
+        { capa: 'Objetivo específico 3', o: '<b>Proponer</b> los requisitos de un control de inventario por fechas.', n: '«¿Qué necesita?» pide crear: el verbo es proponer. Aunque es un verbo más alto que el del general, es coherente: los requisitos salen de los factores que determinaste.' }
     ];
     const paresVistos = new Set();
     function verPar(b) {
@@ -68,7 +113,7 @@
         registrar(gsap.fromTo(t, { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: .4 }));
         const n = $('[data-par-nota]'); n.hidden = false; n.innerHTML = `${I('lightbulb')} ${p.n}`;
         paresVistos.add(b.dataset.par);
-        if (paresVistos.size === PARES.length) descubrir('convertir', b);
+        if (paresVistos.size === PARES.length) preguntar('convertir');
     }
 
     /* =====================================================
@@ -89,7 +134,7 @@
         registrar(tl);
         $('[data-volteo-nota]').textContent = positivo ? 'Árbol de objetivos' : 'Árbol de problemas';
         b.innerHTML = `${I('refresh-cw')} ${positivo ? 'Volver al problema' : 'Voltear al positivo'}`;
-        if (positivo) descubrir('voltear', b);
+        if (positivo) preguntar('voltear');
     }
 
     /* =====================================================
@@ -112,7 +157,7 @@
         $('[data-nivel-verbos]').textContent = n.v;
         $('[data-nivel-ejemplo]').innerHTML = `${I('pen-line')} Ejemplo: ${n.e}`;
         nivelesVistos.add(k);
-        if (nivelesVistos.size === NIVELES.length) descubrir('bloom', b);
+        if (nivelesVistos.size === NIVELES.length) preguntar('bloom');
     }
 
     /* =====================================================
@@ -120,7 +165,7 @@
        ===================================================== */
     const SMART = [
         { cumple: [false, false, false, false, false],
-          v: '«Mejorar la tienda» no dice qué ni dónde, no se puede comprobar, no tiene tiempo y «mejorar» es demasiado vago.' },
+          v: '«Mejorar la tienda» no dice qué ni dónde, no se puede comprobar, no tiene tiempo y «mejorar» es demasiado vago. Por eso tampoco se puede saber si es alcanzable ni si responde al problema de los productos vencidos.' },
         { cumple: [true, true, true, true, true],
           v: 'Dice qué (los factores), dónde (la tienda El Progreso) y cuándo (el primer semestre de 2027); se puede comprobar, es alcanzable y responde al problema.' }
     ];
@@ -174,7 +219,7 @@
         $('[data-just-pregunta]').textContent = j.p;
         $('[data-just-texto]').textContent = j.t;
         justVistos.add(b.dataset.just);
-        if (justVistos.size === JUST.length) descubrir('justificar', b);
+        if (justVistos.size === JUST.length) preguntar('justificar');
     }
 
     /* =====================================================
@@ -198,7 +243,7 @@
                 ['Cada pregunta específica tiene signos de interrogación', llenas.length > 0 && llenas.every(f => /\?\s*$/.test(valor('mq' + f)))],
                 ['Cada objetivo empieza con un solo verbo en infinitivo observable', llenas.length >= 3 && !objetivosMal.length]
             ],
-            pista: objetivosMal[0] || ''
+            pista: objetivosMal[0] || (llenas.some(f => dosMetas(valor('mo' + f)) === 'quizá') ? SUGERENCIA_METAS : '')
         };
     }
     function pintarM2(origen) {
@@ -243,8 +288,9 @@
         $('[data-detectados]').innerHTML = CRITERIOS_JUST.map(([n, r]) => `<li class="${r.test(j) ? 'ok' : ''}">${I(r.test(j) ? 'circle-check' : 'minus')} ${n}</li>`).join('')
             + `<li class="${BENEFICIARIOS.test(j) ? 'ok' : ''}">${I(BENEFICIARIOS.test(j) ? 'circle-check' : 'minus')} Beneficiarios concretos</li>`;
         const { lista, pistaOg } = revisarBitacora();
+        const avisoOg = pistaOg || (dosMetas(valor('og')) === 'quizá' ? SUGERENCIA_METAS : '');
         $('[data-chequeo]').innerHTML = lista.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${I(ok ? 'circle-check' : 'minus')} ${t}</li>`).join('')
-            + (pistaOg && valor('og') ? `<li class="pista-obj">${I('lightbulb')} Objetivo general: ${pistaOg}</li>` : '');
+            + (avisoOg && valor('og') ? `<li class="pista-obj">${I('lightbulb')} Objetivo general: ${avisoOg}</li>` : '');
         if (lista.every(([, ok]) => ok) && completarMision('m3', 'unidad1', 50, origen || $('[data-chequeo]')))
             retro('m3', true, '¡Unidad 1 completa! Copia el Avance 4 y únelo con tus Avances 1 a 3 para entregar el documento de planteamiento del problema.');
     }
@@ -302,6 +348,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.cp !== undefined) return responder(b);
         if (b.dataset.par !== undefined) return verPar(b);
         if (b.dataset.nivel !== undefined) return verNivel(b);
         if (b.dataset.fila !== undefined) return verFila(b);

@@ -21,6 +21,7 @@
     /* Botones «lente» → ficha con código */
     function grupoTocable(prefijo, datos, descId) {
         const vistos = new Set();
+        $(`[data-${prefijo}]`).closest('.lente-grid').insertAdjacentHTML('afterend', `<div class="comprueba" data-comprueba="${descId}" aria-live="polite"></div>`);
         return b => {
             const d = datos[+b.dataset[prefijo]];
             $$(`[data-${prefijo}]`).forEach(x => x.classList.toggle('activa', x === b));
@@ -31,18 +32,62 @@
             $('[data-' + prefijo + '-texto]').textContent = d.x;
             const cod = $('[data-' + prefijo + '-codigo]');
             if (cod && d.c) cod.textContent = d.c;
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) preguntar(descId);
         };
+    }
+
+    /* Comprobación breve: al explorar todo el grupo aparece una pregunta.
+       El descubrimiento (y sus XP) llega al acertarla. */
+    const COMPRUEBA = {
+        movimientos: { p: 'Notas que Enfermero y Medico comparten nombre y turno, y creas la clase PersonalSalud. ¿Qué hiciste?',
+            ops: ['Generalizar', 'Especializar', 'Sustituir'], ok: 0,
+            bien: 'Sí: subiste en el árbol y reuniste lo común.',
+            mal: 'Pasaste de dos clases concretas a una más general. ¿Subiste o bajaste?' },
+        filtro: { p: 'Una lancha tiene un motor que se puede cambiar. ¿Qué código escribes?',
+            ops: ['<code>class Lancha extends Motor</code>', '<code>class Motor extends Lancha</code>', '<code>private Motor motor;</code> dentro de Lancha'], ok: 2,
+            bien: 'Sí: la lancha tiene un motor y le delega el trabajo.',
+            mal: 'Haz la prueba: ¿una lancha «es un» motor?' },
+        super: { p: 'Escribes <code>presentarce()</code>, con error de tecleo, y le pones <code>@Override</code>. ¿Qué pasa?',
+            ops: ['Se ejecuta como <code>presentarse()</code>', 'El código no compila y ves el error', 'Queda un método nuevo, sin aviso'], ok: 1,
+            bien: 'Sí: el compilador no encuentra un método heredado con ese nombre.',
+            mal: 'Eso pasaría sin <code>@Override</code>, o si Java adivinara nombres. ¿Qué revisa la anotación?' },
+        abstractas: { p: '¿Qué permite Java?',
+            ops: ['Extender dos clases a la vez', 'Crear objetos de una clase abstracta', 'Extender una clase e implementar dos interfaces'], ok: 2,
+            bien: 'Sí: una sola superclase y varias interfaces.',
+            mal: 'Recuerda: <code>extends</code> admite una sola clase, y a una clase abstracta le faltan cuerpos.' },
+        alarmas: { p: 'ImpresoraBasica hereda de Multifuncional y su <code>escanear()</code> lanza «no soportado». ¿Cuál es el problema?',
+            ops: ['No cumple lo que la superclase promete', 'Ninguno: lanzar un error es válido', 'El árbol tiene demasiados niveles'], ok: 0,
+            bien: 'Sí: rompe la sustitución; quien espera una Multifuncional se lleva una sorpresa.',
+            mal: 'Piensa en quien recibe una Multifuncional y llama <code>escanear()</code>.' }
+    };
+    function preguntar(id) {
+        const q = COMPRUEBA[id], caja = $(`[data-comprueba="${id}"]`);
+        if (caja.childElementCount) return;
+        caja.previousElementSibling.classList.add('explorada');   // tarjetas más compactas: la pregunta cabe en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.p}</p>
+            <div>${q.ops.map((o, i) => `<button type="button" data-comprobar="${id}" data-i="${i}">${o}</button>`).join('')}</div>
+            <p class="retro" data-retro="c-${id}"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function comprobar(b) {
+        const id = b.dataset.comprobar, q = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.i === q.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        retro('c-' + id, ok, ok ? q.bien : q.mal);
+        if (ok) descubrir(id, b);
     }
 
     /* =====================================================
        CONTENIDO
        ===================================================== */
     const MOV = [
-        { t: 'Generalizar', x: 'Sube en el árbol: descubre un concepto común. Bicicleta y patineta pueden generalizarse como Vehículo.',
-          c: 'Bicicleta ─┐\nPatineta  ─┴─▷ Vehiculo' },
-        { t: 'Especializar', x: 'Baja en el árbol: conserva el contrato y agrega detalles. Bicicleta incorpora cambios.',
-          c: 'class Bicicleta\n    extends Vehiculo {\n  int cambios;\n}' },
+        { t: 'Generalizar', x: 'Sube en el árbol: descubre un concepto común. La lancha y el mototaxi que llevan pasajeros en Lorica pueden generalizarse como Vehículo.',
+          c: 'Lancha   ─┐\nMototaxi ─┴─▷ Vehiculo' },
+        { t: 'Especializar', x: 'Baja en el árbol: conserva el contrato y agrega detalles. Lancha agrega los chalecos salvavidas.',
+          c: 'class Lancha\n    extends Vehiculo {\n  int chalecos;\n}' },
         { t: 'Sustituir', x: 'Una subclase debe funcionar donde se espera la superclase, sin sorpresas ni reglas rotas.',
           c: 'Persona p = new Estudiante();\n// ¿es un? ✔' }
     ];
@@ -115,7 +160,7 @@
     function medirM2() {
         const t = $('[data-nomina]').value, n = norm(t);
         const subs = (n.match(/class\s+[a-z][a-z0-9_]*\s+extends\s+empleado/g) || []);
-        const sup = (n.match(/super\s*\(\s*nombre\s*\)/g) || []).length;
+        const sup = (n.match(/\bsuper\s*\(\s*[a-z_]\w*/g) || []).length;
         return [
             { req: 'sub1', ok: subs.length >= 1, em: subs.length >= 1 ? 'sí' : '—', falta: 'una subclase «class X extends Empleado»' },
             { req: 'sub2', ok: subs.length >= 2, em: `${Math.min(subs.length, 2)}/2`, falta: 'una segunda subclase con extends Empleado' },
@@ -179,6 +224,7 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.comprobar !== undefined) return comprobar(b);
         if (b.dataset.mov !== undefined) return verMov(b);
         if (b.dataset.fil !== undefined) return verFil(b);
         if (b.dataset.sup !== undefined) return verSup(b);

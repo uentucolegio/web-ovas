@@ -24,11 +24,11 @@
     const palabras = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
     const valor = k => String(textos[k] || '').trim();
     const lineas = k => valor(k).split('\n').filter(l => palabras(l) >= 2);
-    /* Una cita con autor y año entre paréntesis: (Autor, 2021) o (Autor A, 2021; Autor B, 2023) */
-    const CITA = /\([^()]*[A-Za-zÁÉÍÓÚáéíóúÑñ][^()]*\b(19|20)\d{2}[a-z]?\)/g;
-    /* Y una cita narrativa: Pérez (2022), Gómez et al. (2021) */
-    const NARRATIVA = /[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúÑñ-]+(?: et al\.)? \((19|20)\d{2}[a-z]?\)/g;
-    const citas = s => ((String(s).match(CITA) || []).join(" ").match(/(19|20)\d{2}/g) || []).length + (String(s).match(NARRATIVA) || []).length;   // estudios citados
+    /* Una cita con autor y año entre paréntesis: (Autor, 2021), (Autor, 2021, p. 4) o (Autor A, 2021; Autor B, 2023) */
+    const CITA = /\([^()]*[A-Za-zÁÉÍÓÚáéíóúÑñ][^()]*\b(19|20)\d{2}[a-z]?(?:,\s*(?:pp?|párrs?)\.\s*\d[\d\s,–-]*)?\)/g;
+    /* Y una cita narrativa: Pérez (2022), Gómez et al. (2021, p. 4) */
+    const NARRATIVA = /[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúÑñ-]+(?: et al\.)? \((19|20)\d{2}[a-z]?(?:,\s*(?:pp?|párrs?)\.\s*\d[\d\s,–-]*)?\)/g;
+    const citas = s => ((String(s).match(CITA) || []).join(" ").replace(/(?:pp?|párrs?)\.\s*\d+(?:\s*[–-]\s*\d+)?/g, "").match(/(19|20)\d{2}/g) || []).length + (String(s).match(NARRATIVA) || []).length;   // estudios citados
 
     async function copiar(texto, idRetro, msg) {
         try { await navigator.clipboard.writeText(texto); }
@@ -59,13 +59,17 @@
         b.classList.add('vista');
         $('[data-fase-capa]').textContent = f.c; $('[data-fase-titulo]').textContent = f.t; $('[data-fase-texto]').textContent = f.x;
         fasesVistas.add(k);
-        if (fasesVistas.size === FASES.length) descubrir('fases', b);
+        if (fasesVistas.size === FASES.length) comprobar('fases');
     }
 
     /* =====================================================
        CONTENIDO · grupos de casos (criterios, lectura, síntesis, marco)
        ===================================================== */
     const GRUPOS = {
+        fases: {
+            bien: { ext: '¡Exacto! Extraer: pasas a la matriz los datos clave de cada estudio ya seleccionado.', pla: '¡Exacto! Planificar: la pregunta y los criterios se definen antes de buscar.' },
+            pista: 'Pista: ¿qué ya está hecho y qué falta? Vuelve a tocar las fases si lo necesitas.'
+        },
         criterios: {
             bien: { a: '¡Bien! Es claro: cualquiera tomaría la misma decisión.', b: '¡Bien! Es ambiguo: «bueno», «reciente» o «interesante» significan algo distinto para cada persona.' },
             pista: 'Pista: ¿dos personas distintas decidirían lo mismo con ese criterio?'
@@ -83,7 +87,12 @@
             pista: 'Pista: ¿es un estudio sobre tu problema o un concepto o teoría general?'
         }
     };
-    const DESC_GRUPO = { criterios: 'criterios', lectura: 'lectura', sintesis: 'sintesis', marco: 'marco' };
+    const DESC_GRUPO = { fases: 'fases', criterios: 'criterios', lectura: 'lectura', sintesis: 'sintesis', marco: 'marco' };
+    /* Tras explorar aparece una pregunta breve: el descubrimiento se gana al responderla bien */
+    function comprobar(g) {
+        const c = $(`[data-grupo="${g}"]`);
+        if (c.hidden) { c.hidden = false; gsap.from(c, { y: 10, opacity: 0, duration: .35 }); }
+    }
     function elegir(b) {
         const caso = b.closest('.m3-caso'), grupo = b.closest('[data-grupo]'), g = grupo.dataset.grupo;
         if (caso.classList.contains('resuelto')) return;
@@ -145,7 +154,7 @@
        ACTIVIDADES · Misión 2: párrafo de síntesis
        ===================================================== */
     const CONTRASTE = /(sin embargo|en contraste|a diferencia|no obstante|por el contrario|aunque|mientras que|pero)/i;
-    const VACIO = /(aún no|todavía no|se desconoce|no se ha|no se han|pocos estudios|escasos estudios|falta|vac[ií]o|no existen|no hay estudios)/i;
+    const VACIO = /(a[uú]n no|todav[ií]a no|se desconoce|no se conoce|no se ha|no se han|(?:poc|escas)[oa]s (?:estudios|investigaciones|trabajos)|falta|vac[ií]o|no existen?|no hay (?:\p{L}+ )?(?:estudios|investigaciones|trabajos|evidencia|datos)|ning[uú]n (?:estudio|trabajo|art[ií]culo|autor)|ninguna investigaci[oó]n|quedan? por|se (?:necesitan?|requieren?) (?:m[aá]s |nuev[oa]s |otr[oa]s )?(?:estudi|investiga|trabajos|evidencia|datos))/iu;
     function parrafo() { return [valor('s_co'), valor('s_ct'), valor('s_va')].filter(Boolean).join(' '); }
     function revisarM2() {
         const co = valor('s_co'), ct = valor('s_ct'), va = valor('s_va');
