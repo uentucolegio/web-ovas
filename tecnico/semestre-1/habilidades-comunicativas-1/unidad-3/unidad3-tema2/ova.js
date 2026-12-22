@@ -24,6 +24,29 @@
         if (e.target.closest('select') || (e.key === ' ' && e.target.closest('button'))) e.stopPropagation();
     });
 
+    /* ---------- Pregunta de comprobación ----------
+       Al terminar de explorar aparece una pregunta en la misma lámina; el
+       descubrimiento se gana al responderla bien. */
+    function preguntar(id) {
+        const c = $(`[data-comprueba="${id}"]`); if (!c || !c.hidden) return;
+        c.hidden = false;
+        if (!MOVIL) c.closest('section').classList.add('con-pregunta');   // deja sitio a la pregunta
+        gsap.fromTo(c, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+        if (MOVIL) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    CLICS.push(b => {
+        if (b.dataset.resp === undefined) return false;
+        const c = b.closest('[data-comprueba]'), id = c.dataset.comprueba;
+        if (c.classList.contains('resuelto')) return true;
+        const ok = b.dataset.resp === 'si';
+        $$('[data-resp]', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        c.classList.toggle('resuelto', ok);
+        retro('p-' + id, ok, b.dataset.por);
+        if (ok) descubrir(id, b);
+        return true;
+    });
+
     /* ---------- Botones que muestran su ficha ---------- */
     CLICS.push(b => {
         if (b.dataset.ver === undefined) return false;
@@ -34,7 +57,7 @@
         $$('[data-panel]', grupo).forEach(p => p.classList.toggle('visible', p === panel));
         gsap.fromTo(panel, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
         if (MOVIL) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        if (!$('[data-ver]:not(.vista)', grupo)) descubrir(grupo.dataset.explora, b);
+        if (!$('[data-ver]:not(.vista)', grupo)) preguntar(grupo.dataset.explora);
         return true;
     });
 
@@ -64,14 +87,14 @@
     /* ---------- Evaluación ---------- */
     const PREGUNTAS = [
         {
-            pregunta: 'En la frase «Haz lo que quieras, da igual», el estilo de comunicación que predomina es:',
+            pregunta: 'No estás de acuerdo con el plan, pero dices en voz baja: «Bueno… lo que ustedes decidan está bien». ¿Qué estilo es?',
             opciones: ['Asertivo.', 'Agresivo.', 'Pasivo.', 'Pasivo-agresivo.'], correcta: 2,
             bien: 'Es pasivo: deja de lado su preferencia y cede sin decir lo que necesita.',
-            mal: 'Fíjate en que la persona no expresa lo que quiere.', objetivo: 'o1'
+            mal: 'No hay ataque ni ironía: la persona cede y no dice que está en desacuerdo.', objetivo: 'o1'
         },
         {
             pregunta: '¿Cuál frase es más asertiva para pedir que bajen el tono en una discusión?',
-            opciones: ['«¡Cállate y escucha!»', '«Bueno, sigue hablando como quieras…»', '«Me hace sentir incómodo cuando me hablas así; hablemos con calma, por favor.»', '«Si sigues así, no te volveré a hablar.»'], correcta: 2,
+            opciones: ['«¡Cállate y escucha!»', '«Bueno, sigue hablando como quieras…»', '«Me siento incómodo cuando me hablas así; hablemos con calma, por favor.»', '«Si sigues así, no te volveré a hablar.»'], correcta: 2,
             bien: 'Dice cómo lo afecta, pide un cambio concreto y mantiene el respeto.',
             mal: 'La respuesta asertiva expresa lo que siente y pide calma con respeto.', objetivo: 'o2'
         },
@@ -82,10 +105,10 @@
             mal: 'El pasivo-agresivo usa la ironía en lugar de decir las cosas de frente.', objetivo: 'o1'
         },
         {
-            pregunta: 'Estas son cuatro acciones para resolver un conflicto: 1) Proponer una solución, 2) Escuchar, 3) Reconocer, 4) Expresar mi punto. ¿Cuál es la mejor secuencia?',
-            opciones: ['2 → 3 → 4 → 1', '4 → 3 → 2 → 1', '3 → 2 → 4 → 1', '2 → 4 → 1 → 3'], correcta: 0,
-            bien: 'Primero escuchar, luego reconocer, después expresar tu punto y al final proponer.',
-            mal: 'Empieza por escuchar y termina proponiendo una solución.', objetivo: 'o3'
+            pregunta: 'Estas son cuatro acciones para resolver un conflicto: 1) Proponer una solución, 2) Escuchar, 3) Identificar el problema, 4) Expresar mi punto. ¿Cuál es la mejor secuencia?',
+            opciones: ['2 → 3 → 4 → 1', '4 → 3 → 2 → 1', '3 → 2 → 4 → 1', '2 → 4 → 1 → 3'], correcta: 2,
+            bien: 'Primero identificar, luego escuchar, después expresar tu punto y al final proponer.',
+            mal: 'Antes de escuchar hay que tener claro cuál es el problema. La solución se propone al final.', objetivo: 'o3'
         },
         {
             pregunta: '¿Cuál reacción tiende a empeorar un conflicto?',
@@ -118,7 +141,7 @@
             mal: 'Las otras opciones sí son escucha activa.', objetivo: 'o3'
         },
         {
-            pregunta: 'Elige la mejor forma de decirlo:',
+            pregunta: 'En una reunión te interrumpen varias veces. ¿Cuál es la mejor forma de pedir respeto?',
             opciones: ['«Si no haces caso, verás.»', '«Siempre haces lo mismo.»', '«Necesito que respetes los turnos para hablar; termino mi idea y te escucho.»', '«Como quieras, total da igual.»'], correcta: 2,
             bien: 'Pide una conducta concreta y propone un marco de respeto.',
             mal: 'La mejor forma pide algo concreto sin amenazar ni rendirse.', objetivo: 'o2'
