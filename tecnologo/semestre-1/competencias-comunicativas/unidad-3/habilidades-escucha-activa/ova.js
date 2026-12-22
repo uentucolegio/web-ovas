@@ -15,7 +15,64 @@
         descubrimientos: ['proceso', 'oir-escuchar', 'elementos', 'barreras', 'tecnicas', 'contextos'],
         colores: ['#fef08a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe', '#7c3aed']
     });
-    const { $, $$, I, descubrir, completarMision, retro, registrar, estado } = ova;
+    const { $, $$, descubrir, completarMision, retro, registrar, estado, MOVIL } = ova;
+
+    /* =====================================================
+       PREGUNTA BREVE: aparece al terminar de explorar una lámina;
+       el XP llega al acertar, con pista y reintento si se falla
+       ===================================================== */
+    function pregunta(ancla, q, alAcertar) {
+        const caja = document.createElement('div');
+        caja.className = 'm3-caso comprueba';
+        caja.setAttribute('role', 'group');
+        caja.setAttribute('aria-label', 'Pregunta breve');
+        caja.setAttribute('aria-live', 'polite');
+        ancla.after(caja);
+        caja.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div>${q.o.map(t => `<button type="button">${t}</button>`).join('')}</div><p class="retro"></p>`;
+        const botones = $$('button', caja), r = $('.retro', caja);
+        botones.forEach((b, i) => b.addEventListener('click', () => {
+            if (caja.classList.contains('resuelto')) return;
+            const ok = i === q.c;
+            botones.forEach(x => x.classList.remove('mal'));
+            b.classList.add(ok ? 'ok' : 'mal');
+            r.className = 'retro ' + (ok ? 'ok' : 'mal');
+            r.textContent = ok ? q.bien : q.mal;
+            if (ok) { caja.classList.add('resuelto'); alAcertar(b); }
+        }));
+        if (MOVIL) caja.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    }
+    const COMPROBAR = {
+        'proceso': { p: '«Entonces, necesitas el informe el viernes, ¿cierto?» ¿Qué fase de la escucha es?',
+          o: ['Atender', 'Interpretar', 'Verificar'], c: 2,
+          bien: 'Correcto: compruebas si entendiste bien antes de actuar.',
+          mal: 'Pista: ya pusiste atención y le diste sentido al mensaje. Ahora compruebas si acertaste.' },
+        'oir-escuchar': { p: 'Un compañero dice: «Otra vez me tocó a mí la documentación». ¿Qué respuesta muestra que escuchaste?',
+          o: ['«Ajá, la documentación»', '«¿Sientes que las tareas no están bien repartidas?»', '«Sí, siempre hay documentación»'], c: 1,
+          bien: 'Correcto: captas la molestia que hay detrás de las palabras y la confirmas.',
+          mal: 'Pista: repetir la palabra solo muestra que oíste. Busca la respuesta que atiende lo que siente.' },
+        'elementos': { p: 'Antes de la reunión dejas a un lado la prisa y los prejuicios. ¿Qué elemento preparas?',
+          o: ['Señales verbales', 'Disposición psicológica', 'Observación integral'], c: 1,
+          bien: 'Correcto: te preparas por dentro para escuchar.',
+          mal: 'Pista: la otra persona aún no habla, así que no hay señales que dar ni que observar.' },
+        'barreras': { p: 'Alguien te cuenta un error y respondes: «Eso no es nada, a mí me fue peor». ¿Qué barrera aparece?',
+          o: ['Invalidar y contar tu historia', 'Distracción e interrupción', 'Contraargumentar'], c: 0,
+          bien: 'Correcto: minimizas lo que siente y llevas la atención hacia ti.',
+          mal: 'Pista: no te distrajiste ni discutiste su idea. Mira hacia quién llevaste la atención.' },
+        'tecnicas': { p: '«Ya veo, sigue contándome.» ¿Qué técnica usas?',
+          o: ['Parafrasear', 'Resumir y aclarar', 'Refuerzo verbal'], c: 2,
+          bien: 'Correcto: es una expresión breve que anima a continuar.',
+          mal: 'Pista: no repites el contenido con tus palabras ni lo resumes. Animas a seguir hablando.' },
+        'contextos': { p: 'Una usuaria reporta que «el sistema no sirve». Al escucharla, notas que no encontraba el botón. ¿Qué contexto es?',
+          o: ['Reuniones de equipo', 'Soporte y mejora continua', 'Levantamiento de requerimientos'], c: 1,
+          bien: 'Correcto: escuchar permitió distinguir un problema de uso de una falla técnica.',
+          mal: 'Pista: el sistema ya existe y alguien reporta un problema al usarlo.' }
+    };
+    function comprobar(id, pieza) {
+        const lamina = pieza.closest('section');
+        if (estado.descubrimientos[id] || $('.comprueba', lamina)) return;
+        pregunta($('.usos-grid', lamina), COMPROBAR[id], b => descubrir(id, b));
+    }
+
 
     /* Fábrica de descubrimiento: notas tocables → ficha */
     function descubrimiento(prefijo, datos, descId) {
@@ -30,7 +87,7 @@
             const lista = $('[data-' + prefijo + '-items]');
             if (lista) lista.innerHTML = (d.items || []).map(i => `<li>${i}</li>`).join('');
             vistos.add(b.dataset[prefijo]);
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) comprobar(descId, b);
         };
     }
 
@@ -102,23 +159,38 @@
         },
         necesidad: {
             inventario: 'Lo central ahora es saber con claridad qué productos tienes disponibles.',
-            ventas: 'También necesitas identificar cuáles productos se venden más para tomar mejores decisiones.',
+            ventas: 'Necesitas identificar cuáles productos se venden más para tomar mejores decisiones.',
             alcance: 'Todavía estás definiendo qué tipo de sistema se ajusta mejor a tu necesidad.'
         },
         paso: {
             ejemplo: '¿Podrías contarme un caso reciente en el que no encontraste la información a tiempo?',
             prioridad: 'Si resolvemos primero una sola necesidad, ¿cuál te genera hoy más dificultad?',
-            confirmacion: 'Entonces, hasta aquí entiendo que debemos priorizar visibilidad del inventario y claridad sobre la solución, ¿correcto?'
+            // La confirmación repite la necesidad que eligió el estudiante
+            confirmacion: {
+                inventario: 'Entonces, lo primero es saber qué productos tienes disponibles, ¿correcto?',
+                ventas: 'Entonces, lo primero es saber qué productos se venden más, ¿correcto?',
+                alcance: 'Entonces, lo primero es aclarar qué tipo de sistema necesitas, ¿correcto?'
+            }
         }
     };
+    /* El XP de la misión llega al responder bien esta pregunta */
+    const PREGUNTA_M3 = { p: 'El cliente dice: «A veces vendo algo y luego veo que ya no quedaba». ¿Qué frase lo parafrasea bien?',
+        o: ['«Entonces necesitas una tienda virtual con pagos en línea»', '«A veces vendes algo y luego ves que ya no quedaba»', '«Entonces, al vender no sabes si todavía tienes el producto, ¿es así?»'], c: 2,
+        bien: 'Correcto: lo dice con otras palabras y pide confirmación.',
+        mal: 'Pista: parafrasear no es repetir lo mismo ni ofrecer una solución. Es decirlo con tus palabras y confirmar.' };
     function generarParafrasis() {
         const e = $('[data-par="emocion"]').value, n = $('[data-par="necesidad"]').value, p = $('[data-par="paso"]').value;
         if (!e || !n || !p) return retro('m3', false, 'Faltan datos: selecciona la emoción, la necesidad y el paso siguiente.');
-        $('[data-par-vista]').innerHTML = `${PARAFRASIS.emocion[e]} ${PARAFRASIS.necesidad[n]}<br><br>${PARAFRASIS.paso[p]}`;
+        $('[data-par-vista]').innerHTML = `${PARAFRASIS.emocion[e]} ${PARAFRASIS.necesidad[n]}<br><br>${p === 'confirmacion' ? PARAFRASIS.paso.confirmacion[n] : PARAFRASIS.paso[p]}`;
         registrar(gsap.fromTo('[data-par-vista]', { opacity: .3 }, { opacity: 1, duration: .4 }));
         if (!estado.misiones.m3) {
-            completarMision('m3', 'espejo', 30, $('[data-par-vista]'));
-            retro('m3', true, '¡Misión completada! Emoción reconocida + necesidad parafraseada + paso aclarado: eso es escuchar con intención.');
+            const grilla = $('[data-par-vista]').closest('.pitch-grid');
+            if ($('.comprueba', grilla.parentElement)) return;
+            retro('m3', true, 'Respuesta lista. Ahora contesta la pregunta para ganar la misión.');
+            pregunta(grilla, PREGUNTA_M3, b => {
+                completarMision('m3', 'espejo', 30, b);
+                retro('m3', true, '¡Misión completada! Emoción reconocida + necesidad parafraseada + paso aclarado: eso es escuchar con intención.');
+            });
         }
     }
     function limpiarParafrasis() {
