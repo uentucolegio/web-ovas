@@ -23,7 +23,43 @@
     const latido = el => el && gsap.fromTo(el, { scale: 1.12 }, { scale: 1, duration: .35, ease: 'back.out(2)' });
     const sacudir = el => el && gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
 
-    // Tarjetas que se voltean: ver todas las de un grupo es un descubrimiento
+    // Comprobación breve: explorar no da XP. Al terminar de explorar aparece en la misma lámina
+    // la pregunta PREGUNTAS[id]; responderla bien da el descubrimiento (se puede reintentar).
+    function comprobar(id, origen) {
+        const q = PREGUNTAS[id], lamina = origen && origen.closest('section');
+        if (!q || !lamina || ova.estado.descubrimientos[id] || $(`[data-comprueba="${id}"]`)) return;
+        const caja = document.createElement('div');
+        caja.className = 'comprueba'; caja.dataset.comprueba = id;
+        caja.innerHTML = `<button type="button" class="btn btn-alerta comprueba-abrir" aria-expanded="${MOVIL}" aria-controls="comprueba-${id}">${I('search')} Responde y gana 10 XP</button>
+            <div class="comprueba-panel" id="comprueba-${id}" role="group" aria-label="Pregunta de comprobación"${MOVIL ? '' : ' hidden'}>
+                <p class="comprueba-pregunta">${q.pregunta}</p>
+                <div class="comprueba-opciones"></div>
+                <p class="retro" aria-live="polite"></p>
+            </div>
+            <span class="comprueba-aviso" role="status"></span>`;
+        const abrir = $('.comprueba-abrir', caja), panel = $('.comprueba-panel', caja), r = $('.retro', caja), ops = $('.comprueba-opciones', caja);
+        abrir.addEventListener('click', () => { panel.hidden = !panel.hidden; abrir.setAttribute('aria-expanded', String(!panel.hidden)); });
+        ova.mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 }))).forEach(o => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                $$('button', ops).forEach(x => x.classList.remove('mal'));
+                b.classList.add(o.ok ? 'ok' : 'mal');
+                r.className = 'retro ' + (o.ok ? 'ok' : 'mal'); r.innerHTML = o.ok ? q.bien : q.mal + ' Inténtalo de nuevo.';
+                if (!o.ok) return;
+                descubrir(id, b);
+                const listo = document.createElement('button'); listo.type = 'button'; listo.className = 'btn'; listo.textContent = 'Listo';
+                listo.addEventListener('click', () => caja.remove());
+                $$('button', ops).forEach(x => { x.disabled = true; }); abrir.hidden = true;
+                panel.appendChild(listo); listo.focus({ preventScroll: true });
+            });
+            ops.appendChild(b);
+        });
+        lamina.appendChild(caja);
+        gsap.from(abrir, { scale: .7, duration: .5, ease: 'back.out(2.5)', clearProps: 'transform' });
+        setTimeout(() => { $('.comprueba-aviso', caja).textContent = 'Ya puedes responder la pregunta de esta lámina para ganar 10 XP.'; }, 100);
+    }
+
+    // Tarjetas que se voltean: al ver todas las de un grupo aparece su pregunta
     function voltear(b) {
         gsap.to(b, { scaleX: 0, duration: .16, ease: 'power2.in', onComplete: () => {
             b.classList.toggle('volteada');
@@ -31,7 +67,7 @@
         } });
         b.dataset.vista = '1';
         const g = b.dataset.grupo;
-        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) descubrir(g, b);
+        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) comprobar(g, b);
     }
 
     // Clasificar: cada fila trae data-correcta; terminar todas es un descubrimiento
@@ -59,7 +95,7 @@
     }
     function viajeFin(caja) {
         $$('[data-paso]', caja).forEach(li => { li.classList.remove('actual'); li.classList.add('hecho'); });
-        descubrir(caja.dataset.viaje, $('[data-viaje-valor]', caja) || caja);
+        comprobar(caja.dataset.viaje, caja);
     }
     function viajePaso(b) {
         const caja = b.closest('[data-viaje]'), id = caja.dataset.viaje, n = $$('[data-paso]', caja).length;
@@ -103,10 +139,10 @@
         const fin = document.createElement('div'); fin.className = 'prompt'; fin.textContent = ses.fin; t.appendChild(fin);
         t.scrollTop = t.scrollHeight;
         delete caja.dataset.corriendo; b.disabled = false; b.innerHTML = `${I('rotate-ccw')} Ejecutar de nuevo`;
-        descubrir(caja.dataset.terminal, b);
+        comprobar(caja.dataset.terminal, b);
     }
 
-    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; ver todas es un descubrimiento
+    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; al ver todas aparece su pregunta
     function elegir(b) {
         const [g, k] = b.dataset.elige.split(':'), d = FICHAS[g][k], caja = $(`[data-ficha="${g}"]`), grupo = $$(`[data-elige^="${g}:"]`);
         grupo.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -118,7 +154,7 @@
         caja.classList.add('activa');
         gsap.fromTo(caja, { x: 18, opacity: .4 }, { x: 0, opacity: 1, duration: .4, ease: 'power2.out' });
         if (ELEGIR_EXTRA[g]) ELEGIR_EXTRA[g](k, b);
-        if (grupo.every(x => x.dataset.vista)) descubrir(g, b);
+        if (grupo.every(x => x.dataset.vista)) comprobar(g, b);
     }
 
     // Misión de ordenar (ORDENAR[id] = [ [icono, texto], ... ] en el orden correcto)
@@ -164,6 +200,14 @@
     /* =====================================================
        LO PROPIO DE ESTE OVA
        ===================================================== */
+    // Preguntas de comprobación de los descubrimientos: la primera opción es la correcta (se mezclan al mostrarlas)
+    const PREGUNTAS = {
+        alerta: { pregunta: 'Tu sitio se cayó a las 3 a. m. ¿Cómo te enteras sin esperar la queja de un usuario?', opciones: ['El monitor nota que no responde y te envía un aviso', 'Los logs guardan el error hasta que los leas', 'Las métricas quedan guardadas para otro día'], bien: 'El monitor visita tu URL cada pocos minutos y avisa cuando no contesta.', mal: 'Mira qué pasa después de «No responde».' },
+        escalado: { pregunta: 'Tu único servidor se daña y la app se cae. ¿Qué estrategia lo habría evitado?', opciones: ['Horizontal, con varios servidores y un balanceador', 'Vertical, con más CPU en el mismo servidor', 'Vertical, con más memoria en el mismo servidor'], bien: 'Con varios servidores, si uno falla los demás siguen. Un servidor más grande sigue siendo un único punto de fallo.', mal: 'Piensa en cuántos servidores quedan si se daña uno.' },
+        pico: { pregunta: '¿Por qué el costo por hora volvió a bajar cuando pasó el pico?', opciones: ['Porque el autoescalado retiró los servidores que ya no hacían falta', 'Porque la capa gratuita cubrió los servidores extra', 'Porque los servidores se volvieron más lentos'], bien: 'Con menos servidores activos pagas menos: capacidad justa en cada momento.', mal: 'Compara cuántos servidores había en el pico y cuántos después.' },
+        factura: { pregunta: 'Terminaste una práctica y dejaste un servidor encendido sin usarlo. ¿Qué pasa con la factura?', opciones: ['Sigue creciendo cada hora hasta que lo apagues', 'Se detiene, porque nadie lo usa', 'Se cobra solo cuando alguien entra'], bien: 'Un servidor cobra por estar encendido, no por recibir visitas. Apágalo y activa una alerta.', mal: 'Voltea de nuevo la tarjeta «Apaga lo que no usas».' },
+        glosario: { pregunta: 'Lees: «We had 20 minutes of downtime after the deployment». ¿Qué pasó?', opciones: ['La app no estuvo disponible 20 minutos tras el despliegue', 'El despliegue tardó 20 minutos y todo funcionó', 'La app escaló 20 veces tras el despliegue'], bien: '<i>Downtime</i> es tiempo de inactividad y <i>deployment</i> es despliegue.', mal: 'Busca «downtime» en el glosario.' }
+    };
     const TERMINALES = {};
     const FICHAS = {
         escalado: {
@@ -240,7 +284,7 @@
         gsap.from($$('.srv', fila), { scale: .4, opacity: 0, duration: .3, stagger: .05 });
         const t = $('[data-fase-texto]'); t.textContent = f.texto; latido(t);
         fasesVistas.add(b.dataset.fase);
-        if (fasesVistas.size === FASES.length) descubrir('pico', b);
+        if (fasesVistas.size === FASES.length) comprobar('pico', b);
     }
 
     /* =====================================================

@@ -23,7 +23,43 @@
     const latido = el => el && gsap.fromTo(el, { scale: 1.12 }, { scale: 1, duration: .35, ease: 'back.out(2)' });
     const sacudir = el => el && gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
 
-    // Tarjetas que se voltean: ver todas las de un grupo es un descubrimiento
+    // Comprobación breve: explorar no da XP. Al terminar de explorar aparece en la misma lámina
+    // la pregunta PREGUNTAS[id]; responderla bien da el descubrimiento (se puede reintentar).
+    function comprobar(id, origen) {
+        const q = PREGUNTAS[id], lamina = origen && origen.closest('section');
+        if (!q || !lamina || ova.estado.descubrimientos[id] || $(`[data-comprueba="${id}"]`)) return;
+        const caja = document.createElement('div');
+        caja.className = 'comprueba'; caja.dataset.comprueba = id;
+        caja.innerHTML = `<button type="button" class="btn btn-alerta comprueba-abrir" aria-expanded="${MOVIL}" aria-controls="comprueba-${id}">${I('search')} Responde y gana 10 XP</button>
+            <div class="comprueba-panel" id="comprueba-${id}" role="group" aria-label="Pregunta de comprobación"${MOVIL ? '' : ' hidden'}>
+                <p class="comprueba-pregunta">${q.pregunta}</p>
+                <div class="comprueba-opciones"></div>
+                <p class="retro" aria-live="polite"></p>
+            </div>
+            <span class="comprueba-aviso" role="status"></span>`;
+        const abrir = $('.comprueba-abrir', caja), panel = $('.comprueba-panel', caja), r = $('.retro', caja), ops = $('.comprueba-opciones', caja);
+        abrir.addEventListener('click', () => { panel.hidden = !panel.hidden; abrir.setAttribute('aria-expanded', String(!panel.hidden)); });
+        ova.mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 }))).forEach(o => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                $$('button', ops).forEach(x => x.classList.remove('mal'));
+                b.classList.add(o.ok ? 'ok' : 'mal');
+                r.className = 'retro ' + (o.ok ? 'ok' : 'mal'); r.innerHTML = o.ok ? q.bien : q.mal + ' Inténtalo de nuevo.';
+                if (!o.ok) return;
+                descubrir(id, b);
+                const listo = document.createElement('button'); listo.type = 'button'; listo.className = 'btn'; listo.textContent = 'Listo';
+                listo.addEventListener('click', () => caja.remove());
+                $$('button', ops).forEach(x => { x.disabled = true; }); abrir.hidden = true;
+                panel.appendChild(listo); listo.focus({ preventScroll: true });
+            });
+            ops.appendChild(b);
+        });
+        lamina.appendChild(caja);
+        gsap.from(abrir, { scale: .7, duration: .5, ease: 'back.out(2.5)', clearProps: 'transform' });
+        setTimeout(() => { $('.comprueba-aviso', caja).textContent = 'Ya puedes responder la pregunta de esta lámina para ganar 10 XP.'; }, 100);
+    }
+
+    // Tarjetas que se voltean: al ver todas las de un grupo aparece su pregunta
     function voltear(b) {
         gsap.to(b, { scaleX: 0, duration: .16, ease: 'power2.in', onComplete: () => {
             b.classList.toggle('volteada');
@@ -31,7 +67,7 @@
         } });
         b.dataset.vista = '1';
         const g = b.dataset.grupo;
-        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) descubrir(g, b);
+        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) comprobar(g, b);
     }
 
     // Clasificar: cada fila trae data-correcta; terminar todas es un descubrimiento
@@ -59,7 +95,7 @@
     }
     function viajeFin(caja) {
         $$('[data-paso]', caja).forEach(li => { li.classList.remove('actual'); li.classList.add('hecho'); });
-        descubrir(caja.dataset.viaje, $('[data-viaje-valor]', caja) || caja);
+        comprobar(caja.dataset.viaje, caja);
     }
     function viajePaso(b) {
         const caja = b.closest('[data-viaje]'), id = caja.dataset.viaje, n = $$('[data-paso]', caja).length;
@@ -103,10 +139,10 @@
         const fin = document.createElement('div'); fin.className = 'prompt'; fin.textContent = ses.fin; t.appendChild(fin);
         t.scrollTop = t.scrollHeight;
         delete caja.dataset.corriendo; b.disabled = false; b.innerHTML = `${I('rotate-ccw')} Ejecutar de nuevo`;
-        descubrir(caja.dataset.terminal, b);
+        comprobar(caja.dataset.terminal, b);
     }
 
-    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; ver todas es un descubrimiento
+    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; al ver todas aparece su pregunta
     function elegir(b) {
         const [g, k] = b.dataset.elige.split(':'), d = FICHAS[g][k], caja = $(`[data-ficha="${g}"]`), grupo = $$(`[data-elige^="${g}:"]`);
         grupo.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -118,7 +154,7 @@
         caja.classList.add('activa');
         gsap.fromTo(caja, { x: 18, opacity: .4 }, { x: 0, opacity: 1, duration: .4, ease: 'power2.out' });
         if (ELEGIR_EXTRA[g]) ELEGIR_EXTRA[g](k, b);
-        if (grupo.every(x => x.dataset.vista)) descubrir(g, b);
+        if (grupo.every(x => x.dataset.vista)) comprobar(g, b);
     }
 
     // Misión de ordenar (ORDENAR[id] = [ [icono, texto], ... ] en el orden correcto)
@@ -164,6 +200,15 @@
     /* =====================================================
        LO PROPIO DE ESTE OVA
        ===================================================== */
+    // Preguntas de comprobación de los descubrimientos: la primera opción es la correcta (se mezclan al mostrarlas)
+    const PREGUNTAS = {
+        entornos: { pregunta: 'Vas a mostrarle una función nueva al equipo antes de que la usen los clientes. ¿En qué entorno la publicas?', opciones: ['Staging', 'Producción', 'Desarrollo, en tu localhost'], bien: 'Staging es una copia de producción para revisar antes de publicar, y el equipo puede entrar.', mal: 'Busca el entorno que es igual a producción, pero sin usuarios reales.' },
+        ci: { pregunta: 'Hiciste <code>git push</code> y la plataforma detectó el commit. ¿Qué hace antes de publicar?', opciones: ['Instala las dependencias y construye la app', 'Te pide subir los archivos a mano', 'Publica primero y construye después'], bien: 'Ese paso es el build. Si falla, la versión nueva no se publica.', mal: 'Mira el paso que está entre «Detección» y «Publicación».' },
+        capas: { pregunta: '¿Por qué el backend del restaurante no puede ir en un hosting estático?', opciones: ['Porque es un programa que debe estar encendido para responder', 'Porque sus archivos pesan demasiado', 'Porque el hosting estático no usa HTTPS'], bien: 'El hosting estático solo entrega archivos; no ejecuta un servidor que atienda pedidos.', mal: 'Piensa en la diferencia entre entregar un archivo y ejecutar un programa.' },
+        cors: { pregunta: 'El navegador bloqueó el <code>fetch</code>. ¿Dónde se arregla?', opciones: ['En el backend, que debe permitir el origen del frontend', 'En el frontend, escribiendo la URL con http', 'En la base de datos, creando otra tabla'], bien: 'El permiso lo da el backend con el encabezado <code>Access-Control-Allow-Origin</code>.', mal: 'Lee la respuesta «Con CORS»: ¿quién envía el encabezado de permiso?' },
+        terminal: { pregunta: '¿De dónde saca el código la contraseña de la base de datos?', opciones: ['De la variable de entorno <code>DATABASE_URL</code>', 'Del archivo <code>index.js</code>, donde está escrita', 'Del repositorio de GitHub'], bien: 'El código solo nombra la variable; el valor se configura en el panel de la plataforma.', mal: 'Mira el primer comando: ¿qué lee <code>process.env</code>?' },
+        plataformas: { pregunta: 'Tienes una API en Node.js que debe quedar encendida. ¿Cuál de estas plataformas la despliega como servidor?', opciones: ['Render', 'Netlify', 'GitHub'], bien: 'Render ejecuta servidores Node.js. Netlify se usa aquí para sitios estáticos y GitHub guarda el código.', mal: 'Voltea de nuevo las tarjetas y busca la que dice «Backend».' }
+    };
     const TERMINALES = {
         terminal: {
             prompt: '~/mi-api$ ',
@@ -203,7 +248,7 @@
             : '<span class="salida error">Access to fetch from origin \'https://mi-app.vercel.app\' has been blocked by CORS policy: No \'Access-Control-Allow-Origin\' header is present.</span>');
         if (si) latido(con); else sacudir(con);
         corsVistos.add(b.dataset.cors);
-        if (corsVistos.size === 2) descubrir('cors', b);
+        if (corsVistos.size === 2) comprobar('cors', b);
     }
 
     /* =====================================================

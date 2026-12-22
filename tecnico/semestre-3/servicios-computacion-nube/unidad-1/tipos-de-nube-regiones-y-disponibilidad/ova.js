@@ -23,7 +23,43 @@
     const latido = el => el && gsap.fromTo(el, { scale: 1.12 }, { scale: 1, duration: .35, ease: 'back.out(2)' });
     const sacudir = el => el && gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
 
-    // Tarjetas que se voltean: ver todas las de un grupo es un descubrimiento
+    // Comprobación breve: explorar no da XP. Al terminar de explorar aparece en la misma lámina
+    // la pregunta PREGUNTAS[id]; responderla bien da el descubrimiento (se puede reintentar).
+    function comprobar(id, origen) {
+        const q = PREGUNTAS[id], lamina = origen && origen.closest('section');
+        if (!q || !lamina || ova.estado.descubrimientos[id] || $(`[data-comprueba="${id}"]`)) return;
+        const caja = document.createElement('div');
+        caja.className = 'comprueba'; caja.dataset.comprueba = id;
+        caja.innerHTML = `<button type="button" class="btn btn-alerta comprueba-abrir" aria-expanded="${MOVIL}" aria-controls="comprueba-${id}">${I('search')} Responde y gana 10 XP</button>
+            <div class="comprueba-panel" id="comprueba-${id}" role="group" aria-label="Pregunta de comprobación"${MOVIL ? '' : ' hidden'}>
+                <p class="comprueba-pregunta">${q.pregunta}</p>
+                <div class="comprueba-opciones"></div>
+                <p class="retro" aria-live="polite"></p>
+            </div>
+            <span class="comprueba-aviso" role="status"></span>`;
+        const abrir = $('.comprueba-abrir', caja), panel = $('.comprueba-panel', caja), r = $('.retro', caja), ops = $('.comprueba-opciones', caja);
+        abrir.addEventListener('click', () => { panel.hidden = !panel.hidden; abrir.setAttribute('aria-expanded', String(!panel.hidden)); });
+        ova.mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 }))).forEach(o => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                $$('button', ops).forEach(x => x.classList.remove('mal'));
+                b.classList.add(o.ok ? 'ok' : 'mal');
+                r.className = 'retro ' + (o.ok ? 'ok' : 'mal'); r.innerHTML = o.ok ? q.bien : q.mal + ' Inténtalo de nuevo.';
+                if (!o.ok) return;
+                descubrir(id, b);
+                const listo = document.createElement('button'); listo.type = 'button'; listo.className = 'btn'; listo.textContent = 'Listo';
+                listo.addEventListener('click', () => caja.remove());
+                $$('button', ops).forEach(x => { x.disabled = true; }); abrir.hidden = true;
+                panel.appendChild(listo); listo.focus({ preventScroll: true });
+            });
+            ops.appendChild(b);
+        });
+        lamina.appendChild(caja);
+        gsap.from(abrir, { scale: .7, duration: .5, ease: 'back.out(2.5)', clearProps: 'transform' });
+        setTimeout(() => { $('.comprueba-aviso', caja).textContent = 'Ya puedes responder la pregunta de esta lámina para ganar 10 XP.'; }, 100);
+    }
+
+    // Tarjetas que se voltean: al ver todas las de un grupo aparece su pregunta
     function voltear(b) {
         gsap.to(b, { scaleX: 0, duration: .16, ease: 'power2.in', onComplete: () => {
             b.classList.toggle('volteada');
@@ -31,7 +67,7 @@
         } });
         b.dataset.vista = '1';
         const g = b.dataset.grupo;
-        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) descubrir(g, b);
+        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) comprobar(g, b);
     }
 
     // Clasificar: cada fila trae data-correcta; terminar todas es un descubrimiento
@@ -59,7 +95,7 @@
     }
     function viajeFin(caja) {
         $$('[data-paso]', caja).forEach(li => { li.classList.remove('actual'); li.classList.add('hecho'); });
-        descubrir(caja.dataset.viaje, $('[data-viaje-valor]', caja) || caja);
+        comprobar(caja.dataset.viaje, caja);
     }
     function viajePaso(b) {
         const caja = b.closest('[data-viaje]'), id = caja.dataset.viaje, n = $$('[data-paso]', caja).length;
@@ -103,10 +139,10 @@
         const fin = document.createElement('div'); fin.className = 'prompt'; fin.textContent = ses.fin; t.appendChild(fin);
         t.scrollTop = t.scrollHeight;
         delete caja.dataset.corriendo; b.disabled = false; b.innerHTML = `${I('rotate-ccw')} Ejecutar de nuevo`;
-        descubrir(caja.dataset.terminal, b);
+        comprobar(caja.dataset.terminal, b);
     }
 
-    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; ver todas es un descubrimiento
+    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; al ver todas aparece su pregunta
     function elegir(b) {
         const [g, k] = b.dataset.elige.split(':'), d = FICHAS[g][k], caja = $(`[data-ficha="${g}"]`), grupo = $$(`[data-elige^="${g}:"]`);
         grupo.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -118,7 +154,7 @@
         caja.classList.add('activa');
         gsap.fromTo(caja, { x: 18, opacity: .4 }, { x: 0, opacity: 1, duration: .4, ease: 'power2.out' });
         if (ELEGIR_EXTRA[g]) ELEGIR_EXTRA[g](k, b);
-        if (grupo.every(x => x.dataset.vista)) descubrir(g, b);
+        if (grupo.every(x => x.dataset.vista)) comprobar(g, b);
     }
 
     // Misión de ordenar (ORDENAR[id] = [ [icono, texto], ... ] en el orden correcto)
@@ -164,6 +200,14 @@
     /* =====================================================
        LO PROPIO DE ESTE OVA
        ===================================================== */
+    // Preguntas de comprobación de los descubrimientos: la primera opción es la correcta (se mezclan al mostrarlas)
+    const PREGUNTAS = {
+        modelos: { pregunta: 'Una universidad guarda las notas en sus propios servidores y pone la página de inscripciones, que tiene picos de visitas, en AWS. ¿Qué modelo usa?', opciones: ['Nube híbrida', 'Multicloud', 'Nube privada'], bien: 'Combina servidores propios con una nube pública. Multicloud sería usar varios proveedores públicos.', mal: 'Fíjate en que usa dos tipos de nube: una propia y una pública.' },
+        latencia: { pregunta: 'Tus usuarios están en Montería. Según la calculadora, ¿por qué Singapur da la latencia más alta?', opciones: ['Porque está más lejos y la luz en la fibra tarda más en ir y volver', 'Porque sus servidores son más lentos', 'Porque allí hay más usuarios conectados'], bien: 'La distancia fija un mínimo que no se puede evitar: a más kilómetros, más milisegundos.', mal: 'La calculadora solo usa un dato de cada región. ¿Cuál?' },
+        cdn: { pregunta: '¿Por qué la imagen con CDN llega más rápido?', opciones: ['Porque sale de una copia cercana al usuario', 'Porque el CDN reduce la distancia al servidor original', 'Porque el CDN aumenta la velocidad de la luz en la fibra'], bien: 'El servidor original sigue igual de lejos: lo que cambia es que hay una copia cerca.', mal: 'Mira de dónde sale la imagen en el dibujo «Con CDN».' },
+        apagon: { pregunta: 'Tu app está en tres zonas de una misma región y se cae la región completa. ¿Qué la habría mantenido en línea?', opciones: ['Un respaldo en otra región', 'Una cuarta zona en la misma región', 'Más memoria en cada servidor'], bien: 'Las zonas protegen si falla un centro de datos; si cae toda la región, hace falta otra región.', mal: 'Si cae la región, caen todas sus zonas. ¿Dónde tendría que estar la copia?' },
+        soberania: { pregunta: 'Una tienda de Montería vende también a personas que viven en España. ¿Qué normas de datos debe revisar?', opciones: ['La Ley 1581 de 2012 y el RGPD', 'Solo la Ley 1581 de 2012', 'Ninguna, si el servidor está en Estados Unidos'], bien: 'La ley colombiana aplica a la tienda, y el RGPD puede aplicarle por tener usuarios en Europa.', mal: 'Piensa en dónde está la tienda y también en dónde están sus clientes.' }
+    };
     const TERMINALES = {};
     const FICHAS = {};
     const ORDENAR = {};
@@ -171,7 +215,7 @@
     const ELEGIR_EXTRA = {};
 
     // Calculadora de latencia (fórmula del OVA original)
-    const REGIONES = [4000, 3200, 8500, 18000];
+    const REGIONES = [4800, 3200, 8500, 18000];
     const probadas = new Set();
     function latencia(b) {
         const rtt = Math.round(REGIONES[+b.dataset.region] / 200000 * 2 * 1000 * 1.4), v = $('[data-lat]');
@@ -182,13 +226,13 @@
             : rtt < 150 ? '<b>Aceptable:</b> se percibe un poco, pero es usable.'
             : '<b>Alto:</b> el usuario siente que la app va lenta. Mejor una región más cercana.';
         probadas.add(b.dataset.region);
-        if (probadas.size === REGIONES.length) descubrir('latencia', b);
+        if (probadas.size === REGIONES.length) comprobar('latencia', b);
     }
 
     // CDN: la misma imagen viaja desde lejos o desde una copia cercana
     function cdn(b) {
         b.disabled = true;
-        setTimeout(() => { b.disabled = false; descubrir('cdn', b); }, MOVIMIENTO ? 1600 : 0);
+        setTimeout(() => { b.disabled = false; comprobar('cdn', b); }, MOVIMIENTO ? 1600 : 0);
         const tl = gsap.timeline();
         $$('[data-punto]').forEach(p => {
             const [x1, y1, x2, y2] = p.dataset.punto.split(',').map(Number);

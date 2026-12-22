@@ -23,7 +23,43 @@
     const latido = el => el && gsap.fromTo(el, { scale: 1.12 }, { scale: 1, duration: .35, ease: 'back.out(2)' });
     const sacudir = el => el && gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
 
-    // Tarjetas que se voltean: ver todas las de un grupo es un descubrimiento
+    // Comprobación breve: explorar no da XP. Al terminar de explorar aparece en la misma lámina
+    // la pregunta PREGUNTAS[id]; responderla bien da el descubrimiento (se puede reintentar).
+    function comprobar(id, origen) {
+        const q = PREGUNTAS[id], lamina = origen && origen.closest('section');
+        if (!q || !lamina || ova.estado.descubrimientos[id] || $(`[data-comprueba="${id}"]`)) return;
+        const caja = document.createElement('div');
+        caja.className = 'comprueba'; caja.dataset.comprueba = id;
+        caja.innerHTML = `<button type="button" class="btn btn-alerta comprueba-abrir" aria-expanded="${MOVIL}" aria-controls="comprueba-${id}">${I('search')} Responde y gana 10 XP</button>
+            <div class="comprueba-panel" id="comprueba-${id}" role="group" aria-label="Pregunta de comprobación"${MOVIL ? '' : ' hidden'}>
+                <p class="comprueba-pregunta">${q.pregunta}</p>
+                <div class="comprueba-opciones"></div>
+                <p class="retro" aria-live="polite"></p>
+            </div>
+            <span class="comprueba-aviso" role="status"></span>`;
+        const abrir = $('.comprueba-abrir', caja), panel = $('.comprueba-panel', caja), r = $('.retro', caja), ops = $('.comprueba-opciones', caja);
+        abrir.addEventListener('click', () => { panel.hidden = !panel.hidden; abrir.setAttribute('aria-expanded', String(!panel.hidden)); });
+        ova.mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 }))).forEach(o => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opcion'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                $$('button', ops).forEach(x => x.classList.remove('mal'));
+                b.classList.add(o.ok ? 'ok' : 'mal');
+                r.className = 'retro ' + (o.ok ? 'ok' : 'mal'); r.innerHTML = o.ok ? q.bien : q.mal + ' Inténtalo de nuevo.';
+                if (!o.ok) return;
+                descubrir(id, b);
+                const listo = document.createElement('button'); listo.type = 'button'; listo.className = 'btn'; listo.textContent = 'Listo';
+                listo.addEventListener('click', () => caja.remove());
+                $$('button', ops).forEach(x => { x.disabled = true; }); abrir.hidden = true;
+                panel.appendChild(listo); listo.focus({ preventScroll: true });
+            });
+            ops.appendChild(b);
+        });
+        lamina.appendChild(caja);
+        gsap.from(abrir, { scale: .7, duration: .5, ease: 'back.out(2.5)', clearProps: 'transform' });
+        setTimeout(() => { $('.comprueba-aviso', caja).textContent = 'Ya puedes responder la pregunta de esta lámina para ganar 10 XP.'; }, 100);
+    }
+
+    // Tarjetas que se voltean: al ver todas las de un grupo aparece su pregunta
     function voltear(b) {
         gsap.to(b, { scaleX: 0, duration: .16, ease: 'power2.in', onComplete: () => {
             b.classList.toggle('volteada');
@@ -31,7 +67,7 @@
         } });
         b.dataset.vista = '1';
         const g = b.dataset.grupo;
-        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) descubrir(g, b);
+        if (g && $$(`[data-grupo="${g}"]`).every(a => a.dataset.vista)) comprobar(g, b);
     }
 
     // Clasificar: cada fila trae data-correcta; terminar todas es un descubrimiento
@@ -59,7 +95,7 @@
     }
     function viajeFin(caja) {
         $$('[data-paso]', caja).forEach(li => { li.classList.remove('actual'); li.classList.add('hecho'); });
-        descubrir(caja.dataset.viaje, $('[data-viaje-valor]', caja) || caja);
+        comprobar(caja.dataset.viaje, caja);
     }
     function viajePaso(b) {
         const caja = b.closest('[data-viaje]'), id = caja.dataset.viaje, n = $$('[data-paso]', caja).length;
@@ -103,10 +139,10 @@
         const fin = document.createElement('div'); fin.className = 'prompt'; fin.textContent = ses.fin; t.appendChild(fin);
         t.scrollTop = t.scrollHeight;
         delete caja.dataset.corriendo; b.disabled = false; b.innerHTML = `${I('rotate-ccw')} Ejecutar de nuevo`;
-        descubrir(caja.dataset.terminal, b);
+        comprobar(caja.dataset.terminal, b);
     }
 
-    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; ver todas es un descubrimiento
+    // Elige y lee: [data-elige="grupo:clave"] llena la ficha [data-ficha="grupo"]; al ver todas aparece su pregunta
     function elegir(b) {
         const [g, k] = b.dataset.elige.split(':'), d = FICHAS[g][k], caja = $(`[data-ficha="${g}"]`), grupo = $$(`[data-elige^="${g}:"]`);
         grupo.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -118,7 +154,7 @@
         caja.classList.add('activa');
         gsap.fromTo(caja, { x: 18, opacity: .4 }, { x: 0, opacity: 1, duration: .4, ease: 'power2.out' });
         if (ELEGIR_EXTRA[g]) ELEGIR_EXTRA[g](k, b);
-        if (grupo.every(x => x.dataset.vista)) descubrir(g, b);
+        if (grupo.every(x => x.dataset.vista)) comprobar(g, b);
     }
 
     // Misión de ordenar (ORDENAR[id] = [ [icono, texto], ... ] en el orden correcto)
@@ -164,6 +200,15 @@
     /* =====================================================
        LO PROPIO DE ESTE OVA
        ===================================================== */
+    // Preguntas de comprobación de los descubrimientos: la primera opción es la correcta (se mezclan al mostrarlas)
+    const PREGUNTAS = {
+        fuga: { pregunta: 'Descubres que tus claves quedaron en un repositorio público. ¿Qué haces primero?', opciones: ['Revocar las claves en la consola', 'Borrar el archivo del repositorio', 'Volver privado el repositorio'], bien: 'Al revocarlas dejan de servir, aunque un bot ya las haya copiado. Después limpias el repositorio.', mal: 'Eso no inutiliza la copia que ya tienen los bots.' },
+        iam: { pregunta: 'Una función Lambda debe leer archivos de S3 sin guardar claves fijas. ¿Qué le asignas?', opciones: ['Un rol con una política de lectura', 'Un usuario con contraseña', 'La cuenta raíz'], bien: 'El servicio asume el rol y recibe permisos temporales; la política dice qué puede hacer.', mal: 'Busca la pieza que asumen los servicios para tener permisos temporales.' },
+        politica: { pregunta: 'Con esta política, ¿qué pasa si la función intenta borrar una imagen de <code>imagenes-app</code>?', opciones: ['Se niega, porque solo permite <code>s3:GetObject</code>', 'Se permite, porque el bucket es el correcto', 'Se permite, porque dice <code>Allow</code>'], bien: '<code>Allow</code> solo vale para la acción escrita: leer. Lo que no se permite queda negado.', mal: 'Revisa la línea <code>Action</code>: ¿qué acción aparece?' },
+        radio: { pregunta: '¿Por qué con la llave del casillero el robo causó menos daño?', opciones: ['Porque esa credencial solo podía leer un bucket', 'Porque esa credencial tenía una contraseña más larga', 'Porque el atacante no pudo usar la credencial'], bien: 'El atacante sí la usó, pero solo alcanzó lo que ella permitía: ese es el mínimo privilegio.', mal: 'Compara qué recursos quedaron expuestos en cada lado.' },
+        practicas: { pregunta: 'Alguien adivinó tu contraseña de AWS, pero no pudo entrar. ¿Qué práctica te protegió?', opciones: ['El MFA', 'Rotar las claves', 'Guardar los secretos en variables de entorno'], bien: 'Sin el código de tu teléfono, la contraseña sola no basta.', mal: 'Busca la práctica que pide algo más que la contraseña.' },
+        terminal: { pregunta: '¿Por qué falló la creación del bucket?', opciones: ['Porque la política del usuario solo permite leer S3', 'Porque el nombre del bucket estaba mal escrito', 'Porque CloudShell no puede crear buckets'], bien: '<code>AccessDenied</code> indica falta de permiso: <code>AmazonS3ReadOnlyAccess</code> es solo de lectura.', mal: 'Lee el error de la terminal: dice <code>AccessDenied</code>.' }
+    };
     const TERMINALES = {
         terminal: {
             prompt: '[cloudshell-user ~]$ ',
@@ -194,7 +239,7 @@
         $$('[data-casillero]').forEach(c => c.classList.toggle('expuesto', c.dataset.casillero === '0'));
         $$('[data-maestra]').forEach((c, k) => setTimeout(() => { c.classList.add('expuesto'); latido(c); }, MOVIMIENTO ? k * 120 : 0));
         latido($('[data-casillero="0"]'));
-        descubrir('radio', b);
+        comprobar('radio', b);
     }
 
     /* =====================================================
@@ -202,7 +247,7 @@
        La respuesta correcta va primero; el motor mezcla las opciones.
        ===================================================== */
     const QUIZ = [
-        { pregunta: 'En el incidente de la fuga de credenciales, ¿por qué borrar el archivo del repositorio NO es suficiente?', opciones: ['Porque las claves ya fueron copiadas por bots; hay que revocarlas de inmediato', 'Porque GitHub no permite borrar archivos', 'Porque el archivo se borra solo', 'Porque no pasa nada al exponer claves'], correcta: 0, bien: 'Exacto: la copia ya existe; solo revocar las claves la inutiliza.', mal: 'Recorre otra vez la fuga minuto a minuto.', objetivo: 'o3' },
+        { pregunta: 'En el caso de la fuga de credenciales, ¿por qué borrar el archivo del repositorio NO es suficiente?', opciones: ['Porque las claves ya fueron copiadas por bots; hay que revocarlas de inmediato', 'Porque GitHub no permite borrar archivos', 'Porque el archivo se borra solo', 'Porque no pasa nada al exponer claves'], correcta: 0, bien: 'Exacto: la copia ya existe; solo revocar las claves la inutiliza.', mal: 'Recorre otra vez la fuga minuto a minuto.', objetivo: 'o3' },
         { pregunta: '¿Qué es un usuario IAM?', opciones: ['Una identidad con credenciales propias a la que se asignan permisos dentro de la cuenta', 'Un servidor físico', 'Un tipo de base de datos', 'Una región de AWS'], correcta: 0, bien: 'Correcto: es una identidad con sus propias credenciales.', mal: 'Voltea la tarjeta «Usuario».', objetivo: 'o1' },
         { pregunta: '¿Cuándo usarías un ROL IAM en lugar de un usuario?', opciones: ['Para que un servicio o aplicación (como una Lambda) asuma permisos temporalmente sin credenciales guardadas', 'Para que una persona inicie sesión en la consola', 'Nunca, los roles no existen', 'Solo para la facturación'], correcta: 0, bien: 'Así es: los servicios usan roles con permisos temporales.', mal: 'Voltea la tarjeta «Rol».', objetivo: 'o1' },
         { pregunta: 'En una política IAM, ¿qué tres elementos se declaran?', opciones: ['Un efecto, una acción y un recurso', 'Un usuario, una contraseña y una región', 'Un servidor, un puerto y una IP', 'Un precio, una fecha y un límite'], correcta: 0, bien: 'Correcto: permitir o negar, qué acción y sobre qué recurso.', mal: 'Vuelve a la lámina «Así se lee una política».', objetivo: 'o1' },
