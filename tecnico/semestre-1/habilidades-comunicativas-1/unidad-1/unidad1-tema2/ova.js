@@ -25,6 +25,64 @@
         if (e.target.closest('select') || (e.key === ' ' && e.target.closest('button'))) e.stopPropagation();
     });
 
+    /* ---------- Comprobación: el descubrimiento llega al responder bien ----------
+       Al terminar de explorar aparece una pregunta en [data-comprueba="id"].
+       La primera opción de cada lista es la correcta; en pantalla salen mezcladas. */
+    const COMPRUEBA = {
+        'informe': {
+            p: 'Necesitas explicar cómo instalar y mantener una red wifi. ¿Qué escribes?',
+            o: ['Un documento técnico', 'Un informe', 'Una carta'],
+            bien: 'Sirve para usar o mantener algo: explica cómo es y cómo funciona.',
+            mal: 'Piensa: ¿quien lo lee va a decidir con unos resultados o va a hacer algo paso a paso?'
+        },
+        'tipos': {
+            p: 'Anotas durante una semana cuántas motos parquean en la entrada del colegio. ¿Qué informe haces?',
+            o: ['De observación', 'De laboratorio', 'Administrativo'],
+            bien: 'Registras lo que ves directamente, sin hacer un experimento.',
+            mal: 'No hay experimento ni se evalúa una oficina: solo registras lo que ves.'
+        },
+        'caracteristicas': {
+            p: '¿Cuál frase es objetiva?',
+            o: ['La app falló en 3 de 20 pruebas.', 'La app es malísima.', 'La app casi siempre falla, creo.'],
+            bien: 'Da un dato que otra persona puede comprobar.',
+            mal: 'Busca la que da un dato comprobable, sin opinión ni duda.'
+        },
+        'porDentro': {
+            p: '«Se recomienda capacitar a los docentes, según lo encontrado.» ¿De qué parte es?',
+            o: ['Conclusiones', 'Introducción', 'Portada'],
+            bien: 'Recomienda algo a partir de los hallazgos.',
+            mal: 'Fíjate en «según lo encontrado»: ya se mostraron los resultados.'
+        }
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (caja.childElementCount || ova.estado.descubrimientos[id]) return;
+        caja.classList.add('m3-caso');
+        caja.closest('section').classList.add('comprobando');
+        caja.innerHTML = `<p><b>Comprueba:</b> ${c.p}</p><div></div><p class="retro" aria-live="polite"></p>`;
+        const aviso = $('.retro', caja);
+        ova.mezclar(c.o).forEach(texto => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = texto;
+            b.addEventListener('keydown', e => { if (e.key === ' ') e.stopPropagation(); });
+            b.addEventListener('click', () => {
+                if (caja.classList.contains('resuelto')) return;
+                const ok = texto === c.o[0];
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                b.classList.add(ok ? 'ok' : 'mal');
+                aviso.className = 'retro ' + (ok ? 'ok' : 'mal');
+                aviso.textContent = ok ? `¡Correcto! ${texto.replace(/\.$/, '')}. ${c.bien}` : `Todavía no. ${c.mal} Inténtalo otra vez.`;
+                if (!ok) return;
+                descubrir(id, b);
+                caja.classList.add('resuelto');
+                caja.closest('section').classList.remove('comprobando');
+                aviso.tabIndex = -1; aviso.focus({ preventScroll: true });
+            });
+            $('div', caja).appendChild(b);
+        });
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .45, clearProps: 'transform,opacity' });
+    }
+
     /* ---------- Botones que muestran su ficha ---------- */
     CLICS.push(b => {
         if (b.dataset.ver === undefined) return false;
@@ -35,7 +93,7 @@
         $$('[data-panel]', grupo).forEach(p => p.classList.toggle('visible', p === panel));
         gsap.fromTo(panel, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
         if (MOVIL) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        if (!$('[data-ver]:not(.vista)', grupo)) descubrir(grupo.dataset.explora, b);
+        if (!$('[data-ver]:not(.vista)', grupo)) comprobar(grupo.dataset.explora);
         return true;
     });
 
@@ -114,7 +172,7 @@
         const nombre = $('span', b).textContent, toca = documento.children.length + 1;
         if (+b.dataset.parte !== toca) {
             gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
-            const pistas = ['', 'lo que identifica el documento', 'lo que da el contexto y el objetivo', 'el cuerpo con los datos y el análisis', 'lo que resume los hallazgos', 'el material de apoyo'];
+            const pistas = ['', 'lo que identifica el documento', 'lo que da el contexto y el objetivo', 'el cuerpo con los datos y el análisis', 'lo que resume los hallazgos', 'la lista de fuentes consultadas', 'el material de apoyo'];
             retro('partes', false, `«${nombre}» va después. Ahora busca ${pistas[toca]}.`);
             return true;
         }
@@ -138,13 +196,13 @@
         {
             pregunta: '¿Cuál de las siguientes opciones NO es una parte esencial de la estructura básica de un informe?',
             opciones: ['Portada', 'Desarrollo', 'Conclusiones', 'Índice de jergas técnicas'], correcta: 3,
-            bien: 'Las partes son portada, introducción, desarrollo, conclusiones y anexos.',
-            mal: 'Recuerda las cinco partes: portada, introducción, desarrollo, conclusiones y anexos.', objetivo: 'o3'
+            bien: 'Las partes son portada, introducción, desarrollo, conclusiones y referencias. Los anexos van si hacen falta.',
+            mal: 'Recuerda las partes: portada, introducción, desarrollo, conclusiones, referencias y, si hacen falta, anexos.', objetivo: 'o3'
         },
         {
             pregunta: 'Si estás realizando una investigación experimental y necesitas presentar resultados y análisis detallados, ¿qué tipo de documento sería más adecuado?',
-            opciones: ['Informe técnico o científico', 'Cuento narrativo', 'Manual de usuario', 'Currículum vitae'], correcta: 0,
-            bien: 'El informe técnico o científico presenta resultados y análisis detallados.',
+            opciones: ['Informe de laboratorio o de investigación', 'Cuento narrativo', 'Manual de usuario', 'Hoja de vida'], correcta: 0,
+            bien: 'Los informes de laboratorio y de investigación presentan resultados y su análisis.',
             mal: 'Necesitas un documento que muestre resultados y los analice.', objetivo: 'o2'
         },
         {

@@ -25,6 +25,64 @@
         if (e.target.closest('select') || (e.key === ' ' && e.target.closest('button'))) e.stopPropagation();
     });
 
+    /* ---------- Comprobación: el descubrimiento llega al responder bien ----------
+       Al terminar de explorar aparece una pregunta en [data-comprueba="id"].
+       La primera opción de cada lista es la correcta; en pantalla salen mezcladas. */
+    const COMPRUEBA = {
+        'pulido': {
+            p: '¿Qué se hace en el último paso, el del texto pulido?',
+            o: ['Quitar repeticiones y conectar ideas', 'Poner las tildes que faltan', 'Buscar los errores'],
+            bien: 'Las tildes y los puntos ya se corrigieron: al final se mejora el estilo.',
+            mal: 'Mira de nuevo los pasos 3 y 4: ¿qué cambió entre los dos?'
+        },
+        'etapas': {
+            p: 'Un párrafo mezcla tres temas distintos. ¿En qué etapa lo notas?',
+            o: ['Estructura', 'Gramática y ortografía', 'Externa'],
+            bien: 'Ahí revisas que cada párrafo desarrolle una idea.',
+            mal: 'No es un problema de tildes ni necesitas a otra persona: es la organización del texto.'
+        },
+        'tipos': {
+            p: '«Las casa son blancas.» ¿Qué tipo de error es?',
+            o: ['Gramatical', 'Ortográfico', 'De estilo'],
+            bien: 'Falla la concordancia: «las casas son blancas».',
+            mal: 'Cada palabra está bien escrita. Mira si concuerdan entre sí.'
+        },
+        'signo': {
+            p: 'Quieres pedirle a Ana que llame. ¿Cómo lo escribes?',
+            o: ['Llama, Ana.', 'Llama Ana.', 'Llama Ana,'],
+            bien: 'La coma separa el nombre de la persona a la que le hablas.',
+            mal: 'Sin esa coma, parece que es Ana quien llama. ¿Dónde va?'
+        }
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (caja.childElementCount || ova.estado.descubrimientos[id]) return;
+        caja.classList.add('m3-caso');
+        caja.closest('section').classList.add('comprobando');
+        caja.innerHTML = `<p><b>Comprueba:</b> ${c.p}</p><div></div><p class="retro" aria-live="polite"></p>`;
+        const aviso = $('.retro', caja);
+        ova.mezclar(c.o).forEach(texto => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = texto;
+            b.addEventListener('keydown', e => { if (e.key === ' ') e.stopPropagation(); });
+            b.addEventListener('click', () => {
+                if (caja.classList.contains('resuelto')) return;
+                const ok = texto === c.o[0];
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                b.classList.add(ok ? 'ok' : 'mal');
+                aviso.className = 'retro ' + (ok ? 'ok' : 'mal');
+                aviso.textContent = ok ? `¡Correcto! ${texto.replace(/\.$/, '')}. ${c.bien}` : `Todavía no. ${c.mal} Inténtalo otra vez.`;
+                if (!ok) return;
+                descubrir(id, b);
+                caja.classList.add('resuelto');
+                caja.closest('section').classList.remove('comprobando');
+                aviso.tabIndex = -1; aviso.focus({ preventScroll: true });
+            });
+            $('div', caja).appendChild(b);
+        });
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .45, clearProps: 'transform,opacity' });
+    }
+
     /* ---------- Botones que muestran su ficha ---------- */
     CLICS.push(b => {
         if (b.dataset.ver === undefined) return false;
@@ -35,7 +93,7 @@
         $$('[data-panel]', grupo).forEach(p => p.classList.toggle('visible', p === panel));
         gsap.fromTo(panel, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
         if (MOVIL) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        if (!$('[data-ver]:not(.vista)', grupo)) descubrir(grupo.dataset.explora, b);
+        if (!$('[data-ver]:not(.vista)', grupo)) comprobar(grupo.dataset.explora);
         return true;
     });
 
@@ -72,7 +130,7 @@
         const faltan = $$('[data-signo]:not(.vista)').length;
         if (faltan) return retro('signo', true, `Te ${faltan === 1 ? 'falta 1 frase' : `faltan ${faltan} frases`}.`);
         retro('signo', true, '¡Un signo pequeño cambia todo el mensaje!');
-        descubrir('signo', b);
+        comprobar('signo');
     };
 
     /* ---------- Misión 2: tocar los errores ---------- */
@@ -139,7 +197,7 @@
         },
         {
             pregunta: '«El evento fue un evento bonito, porque en el evento hicieron cosas.» ¿Qué cambio mejora más su claridad?',
-            opciones: ['El evento bonito fue un evento con cosas.', 'El evento fue un evento muy, muy bonito, porque hicieron muchas cosas.', 'El evento gustó porque hubo música, danza y teatro.', 'El evento fue bonito porque sí.'], correcta: 2,
+            opciones: ['El evento bonito fue un evento con cosas.', 'El evento fue un evento muy, muy bonito, porque hicieron muchas cosas.', 'El evento gustó porque hubo porro, danza y comida típica.', 'El evento fue bonito porque sí.'], correcta: 2,
             bien: 'No repite «evento» y cambia «cosas» por datos precisos.',
             mal: 'Busca la versión sin repeticiones y con palabras precisas en lugar de «cosas».', objetivo: 'o4'
         }
