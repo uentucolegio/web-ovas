@@ -13,7 +13,7 @@
         iconoDescubrimientos: 'search',
         colores: ['#22c55e', '#fbbf24', '#16a34a', '#f59e0b', '#86efac']
     });
-    const { $, $$, descubrir, completarMision, retro } = ova;
+    const { $, $$, completarMision, retro } = ova;
 
     /* ---- inicio piezas comunes (las mismas en los OVAs de Introducción a la programación web) ---- */
     // Piezas de laboratorio: colorear código, traza paso a paso con navegador simulado,
@@ -23,7 +23,7 @@
         const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const sacudir = el => gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
         const latir = el => gsap.fromTo(el, { scale: 1.04 }, { scale: 1, duration: .4 });
-        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '').toLowerCase();
+        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '');
 
         /* ---------- Colorear código (html, css, js) ---------- */
         const REGLAS = {
@@ -183,12 +183,13 @@
             completar[id] = {
                 listo: false,
                 revisar(b) {
-                    let bien = 0;
+                    let bien = 0, letras = false;
                     inputs.forEach((inp, i) => {
                         const ok = (cfg.respuestas[i] || []).some(r => norm(r) === norm(inp.value));
                         inp.classList.toggle('ok', ok); inp.classList.toggle('mal', !ok); if (ok) bien++;
+                        else if ((cfg.respuestas[i] || []).some(r => norm(r).toLowerCase() === norm(inp.value).toLowerCase())) letras = true;
                     });
-                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
+                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${letras ? 'Ojo con las mayúsculas y minúsculas: JavaScript las distingue. ' : ''}${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
                     this.listo = true;
                     retro(id, true, cfg.listo || '¡Código correcto! Ahora pruébalo.');
                     if (cfg.alAcertar) cfg.alAcertar(b);
@@ -296,7 +297,48 @@
     }
     /* ---- fin piezas comunes ---- */
 
-    const P = Piezas(ova);
+    /* ---------- Preguntas que abren los descubrimientos de exploración ---------- */
+    const PREGUNTAS = {
+        funcion: { p: 'En <code>function doble(n) { return n * 2; }</code>, ¿qué es <code>n</code>?',
+            ops: [ ['El parámetro'], ['El retorno', 'Lo que se devuelve es el resultado de <code>n * 2</code>.'], ['La llamada', 'La llamada sería <code>doble(4)</code>.']],
+            bien: 'Es la caja que recibe el dato: con <code>doble(4)</code>, <code>n</code> vale 4.' },
+        formas: { p: '¿Cuál es la forma de flecha de <code>function doble(n) { return n * 2; }</code>?',
+            ops: [ ['<code>const doble = (n) =&gt; n * 2;</code>'], ['<code>const doble = function (n) { return n * 2; };</code>', 'Esa es la expresión: todavía usa <code>function</code>.'], ['<code>const doble =&gt; return n * 2;</code>', 'Falta el parámetro <code>n</code> y sobra el <code>return</code>.']],
+            bien: 'Como el cuerpo es una sola expresión, sobran las llaves y el <code>return</code>.' }
+    };
+
+    /* ---------- Comprobación tras explorar ----------
+       Abrir o tocar no da XP: al explorarlo todo aparece una pregunta corta en la misma lámina
+       y el descubrimiento se gana al responder bien. En el HTML va un
+       <div class="comprueba" data-comprueba="id" aria-live="polite" hidden></div>.
+       PREGUNTAS[id] = { p, ops: [[correcta], [otra, pista], …], bien } */
+    const descubrir = (id, origen) => {
+        const q = PREGUNTAS[id], caja = $(`[data-comprueba="${id}"]`);
+        if (!q || !caja) return ova.descubrir(id, origen);
+        if (ova.estado.descubrimientos[id] || !caja.hidden) return;
+        caja.innerHTML = `<p><b>Compruébalo:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="retro"></p>`;
+        const r = $('.retro', caja);
+        let listo = false;
+        ova.mezclar(q.ops.map(([texto, pista]) => ({ texto, pista }))).forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'chip-btn'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                if (listo) return;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                listo = !o.pista;
+                b.classList.add(listo ? 'ok' : 'mal');
+                r.className = 'retro ' + (listo ? 'ok' : 'mal');
+                r.innerHTML = listo ? `¡Correcto! ${q.bien}` : `Todavía no. ${o.pista} Intenta otra vez.`;
+                if (listo) { $$('button', caja).forEach(x => x.setAttribute('aria-disabled', 'true')); ova.descubrir(id, b); }
+            });
+            $('.comprueba-ops', caja).appendChild(b);
+        });
+        caja.hidden = false;
+        gsap.fromTo(caja, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .35 });
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+    };
+
+    const P = Piezas(Object.assign({}, ova, { descubrir }));
     const consolas = {};
     const con = id => consolas[id] || (consolas[id] = P.consola($(`[data-consola="${id}"]`)));
     const resaltar = el => { el.classList.remove('brilla'); void el.offsetWidth; el.classList.add('brilla'); };
@@ -425,7 +467,7 @@ btnCero.addEventListener("click", resetear);`;
         const n = $('[data-m1-nombre]').value.trim();
         if (!n) { retro('m1', false, 'Escribe tu nombre en la caja y pulsa «Ingresar».'); return; }
         const m = $('[data-m1-mensaje]');
-        m.textContent = `¡Hola, ${n}, bienvenido a la librería en línea!`; resaltar(m);
+        m.textContent = `¡Hola, ${n}, te damos la bienvenida a la librería en línea!`; resaltar(m);
         if (completarMision('m1', 'm1', 30, b)) retro('m1', true, '¡Funciona! El clic disparó el evento y la función leyó el <code>value</code> del campo.');
     }
     function porciones(b) {
@@ -438,7 +480,7 @@ btnCero.addEventListener("click", resetear);`;
 
     /* ---------- Evaluación ---------- */
     const QUIZ = [
-        { pregunta: '¿Qué es un evento en JavaScript?', opciones: ['Una función que se ejecuta automáticamente', 'Una acción que realiza el usuario en la página', 'Un tipo de variable', 'Un método para modificar el DOM'], correcta: 1, objetivo: 'o1', bien: '¡Correcto! Un clic, una tecla o mover el cursor son eventos.' },
+        { pregunta: '¿Qué es un evento en JavaScript?', opciones: ['Una función que se ejecuta automáticamente', 'Algo que pasa en la página, como un clic o una tecla, a lo que el código puede responder', 'Un tipo de variable', 'Un método para modificar el DOM'], correcta: 1, objetivo: 'o1', bien: '¡Correcto! Un clic, una tecla o que la página termine de cargar son eventos.' },
         { pregunta: '¿Qué es una función en JavaScript?', opciones: ['Un bloque de código que se ejecuta cuando es llamado', 'Un tipo de evento', 'Una propiedad del DOM', 'Un operador matemático'], correcta: 0, objetivo: 'o1', bien: '¡Correcto! Una función se escribe una vez y se ejecuta cada vez que la llamas.' },
         { pregunta: '¿Para qué sirve combinar eventos y funciones?', opciones: ['Para crear variables', 'Para hacer que la página responda a las acciones del usuario', 'Para dar estilo a la página', 'Para estructurar el HTML'], correcta: 1, objetivo: 'o1', bien: '¡Correcto! El evento avisa y la función responde.' },
         { pregunta: '¿Cuál es la sintaxis correcta para declarar una función?', opciones: ['function miFuncion() {}', 'func miFuncion() {}', 'def miFuncion() {}', 'create function miFuncion() {}'], correcta: 0, objetivo: 'o2', bien: '¡Correcto! Se usa la palabra function, el nombre, los paréntesis y las llaves.' },

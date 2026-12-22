@@ -7,7 +7,7 @@
     'use strict';
 
     const ova = OVA.crear({
-        clave: 'ova-diseno-responsivo-con-css-v1',
+        clave: 'ova-diseno-responsivo-con-css-v2',
         xpMax: 160,
         descubrimientos: ['pantallas', 'tecnicas', 'viewport', 'media', 'laura'],
         iconoDescubrimientos: 'search',
@@ -23,7 +23,7 @@
         const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const sacudir = el => gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
         const latir = el => gsap.fromTo(el, { scale: 1.04 }, { scale: 1, duration: .4 });
-        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '').toLowerCase();
+        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '');
 
         /* ---------- Colorear código (html, css, js) ---------- */
         const REGLAS = {
@@ -183,12 +183,13 @@
             completar[id] = {
                 listo: false,
                 revisar(b) {
-                    let bien = 0;
+                    let bien = 0, letras = false;
                     inputs.forEach((inp, i) => {
                         const ok = (cfg.respuestas[i] || []).some(r => norm(r) === norm(inp.value));
                         inp.classList.toggle('ok', ok); inp.classList.toggle('mal', !ok); if (ok) bien++;
+                        else if ((cfg.respuestas[i] || []).some(r => norm(r).toLowerCase() === norm(inp.value).toLowerCase())) letras = true;
                     });
-                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
+                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${letras ? 'Ojo con las mayúsculas y minúsculas: JavaScript las distingue. ' : ''}${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
                     this.listo = true;
                     retro(id, true, cfg.listo || '¡Código correcto! Ahora pruébalo.');
                     if (cfg.alAcertar) cfg.alAcertar(b);
@@ -296,7 +297,48 @@
     }
     /* ---- fin piezas comunes ---- */
 
-    const P = Piezas(ova);
+    /* ---------- Preguntas que abren los descubrimientos de exploración ---------- */
+    const PREGUNTAS = {
+        pantallas: { p: 'Las tarjetas de Laura pasaron de dos columnas a una. ¿Por qué?',
+            ops: [ ['Cambió el ancho de la pantalla'], ['Se abrió otra página hecha para celular', 'Es el mismo archivo en los tres dispositivos.'], ['Se borró una tarjeta', 'Las dos siguen ahí, una debajo de la otra.']],
+            bien: 'Es la misma página: con 768 px o menos se reacomoda sola.' },
+        tecnicas: { p: 'Una foto de 900 px se sale por el borde del celular. ¿Qué técnica lo arregla?',
+            ops: [ ['Imágenes flexibles'], ['Consultas de medios', 'Aplican reglas según el ancho, pero la foto necesita un límite propio.'], ['Grillas fluidas', 'Reparten las columnas, pero no limitan la foto.']],
+            bien: 'Con <code>max-width: 100%</code> la foto nunca es más ancha que su contenedor.' }
+    };
+
+    /* ---------- Comprobación tras explorar ----------
+       Abrir o tocar no da XP: al explorarlo todo aparece una pregunta corta en la misma lámina
+       y el descubrimiento se gana al responder bien. En el HTML va un
+       <div class="comprueba" data-comprueba="id" aria-live="polite" hidden></div>.
+       PREGUNTAS[id] = { p, ops: [[correcta], [otra, pista], …], bien } */
+    const descubrir = (id, origen) => {
+        const q = PREGUNTAS[id], caja = $(`[data-comprueba="${id}"]`);
+        if (!q || !caja) return ova.descubrir(id, origen);
+        if (ova.estado.descubrimientos[id] || !caja.hidden) return;
+        caja.innerHTML = `<p><b>Compruébalo:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="retro"></p>`;
+        const r = $('.retro', caja);
+        let listo = false;
+        ova.mezclar(q.ops.map(([texto, pista]) => ({ texto, pista }))).forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'chip-btn'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                if (listo) return;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                listo = !o.pista;
+                b.classList.add(listo ? 'ok' : 'mal');
+                r.className = 'retro ' + (listo ? 'ok' : 'mal');
+                r.innerHTML = listo ? `¡Correcto! ${q.bien}` : `Todavía no. ${o.pista} Intenta otra vez.`;
+                if (listo) { $$('button', caja).forEach(x => x.setAttribute('aria-disabled', 'true')); ova.descubrir(id, b); }
+            });
+            $('.comprueba-ops', caja).appendChild(b);
+        });
+        caja.hidden = false;
+        gsap.fromTo(caja, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .35 });
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+    };
+
+    const P = Piezas(Object.assign({}, ova, { descubrir }));
 
     /* ---------- Un navegador de cualquier ancho ----------
        El iframe mide de verdad el ancho elegido (así se activan las consultas de medios)
@@ -441,16 +483,42 @@ body {
         video: doc => [...doc.querySelectorAll('a')].some(a => enlace(a) && !a.closest('ol')),
         img: doc => { const im = [...doc.querySelectorAll('img')]; return im.length > 0 && im.every(i => (i.getAttribute('src') || '').trim() && (i.getAttribute('alt') || '').trim()); }
     };
-    const HTML_M2 = '<h1>Menú del día</h1><ol><li>Sancocho</li><li>Mote de queso</li><li>Arroz con coco</li><li>Bocachico frito</li><li>Limonada de panela</li></ol>';
+    // Foto ancha a propósito: sin max-width se sale de la pantalla del celular
+    const PLATO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300"><rect width="900" height="300" fill="#fde68a"/><ellipse cx="450" cy="165" rx="260" ry="90" fill="#fff"/><ellipse cx="450" cy="155" rx="190" ry="58" fill="#f59e0b"/><circle cx="390" cy="150" r="24" fill="#fef3c7"/><circle cx="470" cy="165" r="28" fill="#fef3c7"/><circle cx="535" cy="145" r="20" fill="#16a34a"/></svg>');
+    const HTML_M2 = '<h1>Menú del día</h1><img src="' + PLATO + '" width="900" height="300" alt="Plato de mote de queso"><ol><li>Sancocho</li><li>Mote de queso</li><li>Arroz con coco</li><li>Bocachico frito</li><li>Limonada de panela</li></ol>';
     const fondo = doc => {
         const b = getComputedStyle(doc.body).backgroundColor, h = getComputedStyle(doc.documentElement).backgroundColor;
         return P.hsl(b) ? b : h;
     };
+    /* Mide la página de la vista previa con otro ancho y la deja como estaba */
+    function conAncho(win, ancho, medir) {
+        const marco = win.frameElement, antes = marco.style.width;
+        marco.style.width = ancho + 'px';
+        try { return win.innerWidth ? medir() : null; } finally { marco.style.width = antes; }
+    }
+    const PROPS = ['display', 'flexDirection', 'textAlign', 'color', 'backgroundColor', 'columnCount', 'fontSize', 'paddingTop', 'paddingLeft', 'marginTop', 'marginBottom', 'marginLeft', 'borderTopWidth', 'borderBottomWidth'];
+    const foto = doc => [doc.body, ...doc.querySelectorAll('h1, img, ol, li')].map(el => {
+        const s = getComputedStyle(el);
+        return PROPS.map(p => s[p]).concat(s.gridTemplateColumns.split(' ').length);
+    });
+    // Lo fluido (%, vw) casi no varía entre 769 y 767 px; una regla @media sí da un salto
+    const salto = (a, b) => {
+        const x = parseFloat(a), y = parseFloat(b);
+        return /px$/.test(a) && /px$/.test(b) ? Math.abs(x - y) > 1.2 : a !== b;
+    };
     const REQ_M2 = {
+        foto: (doc, css, win) => conAncho(win, 375, () => {
+            const i = doc.querySelector('img'), c = i.getBoundingClientRect();
+            return getComputedStyle(i).maxWidth === '100%' && c.width > 40 && c.width <= doc.documentElement.clientWidth && Math.abs(c.width / c.height - 3) < .2;
+        }),
+        media: (doc, css, win) => {
+            const grande = conAncho(win, 769, () => foto(doc)), chico = conAncho(win, 767, () => foto(doc));
+            return grande.some((fila, i) => fila.some((v, j) => salto(String(v), String(chico[i][j]))));
+        },
         pizarra: doc => { const c = P.hsl(fondo(doc)); return !!c && c.l < .35; },
         crema: doc => lis(doc).every(li => { const c = P.hsl(getComputedStyle(li).color); return !!c && c.l > .75; }),
         margen: doc => lis(doc).every(li => { const s = getComputedStyle(li); return ['marginTop', 'marginBottom', 'marginLeft'].some(k => parseFloat(s[k]) > 0); }),
-        borde: doc => lis(doc).every(li => { const s = getComputedStyle(li); return parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none'; })
+        borde: doc => lis(doc).every(li => { const s = getComputedStyle(li); return ['Top', 'Right', 'Bottom', 'Left'].some(l => parseFloat(s[`border${l}Width`]) > 0 && s[`border${l}Style`] !== 'none'); })
     };
 
     /* ---------- Evaluación ---------- */
@@ -475,6 +543,10 @@ body {
             if (P.alClic(b)) return;
             if (b.dataset.pantalla) pantalla(b);
             else if (b.dataset.viewport) viewport(b);
+            else if (b.dataset.anchoM2) {
+                $$('[data-ancho-m2]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+                ajustar($('[data-editor="m2"] iframe'), Number(b.dataset.anchoM2));
+            }
         },
         alIniciar: () => {
             P.iniciar();
@@ -498,7 +570,8 @@ body {
                 }
             });
             P.editor('m1', { armar: html => P.PAGINA(html), requisitos: REQ_M1, xp: 40, insignia: 'm1', fin: '¡Menú listo! Copia el código y guárdalo como <code>menu.html</code>.' });
-            P.editor('m2', { armar: css => DOC(HTML_M2, css), requisitos: REQ_M2, xp: 40, insignia: 'm2', fin: '¡Qué menú tan provocativo! Copia el CSS para entregarlo.' });
+            P.editor('m2', { armar: css => DOC(HTML_M2, css), requisitos: REQ_M2, xp: 40, insignia: 'm2', fin: '¡Qué menú tan provocativo! Y se adapta a cualquier pantalla. Copia el CSS para entregarlo.' });
+            ajustar($('[data-editor="m2"] iframe'), 1000);
         },
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Ya sabes hacer páginas que se adaptan a cualquier pantalla.' } }
     });

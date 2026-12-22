@@ -13,7 +13,7 @@
         iconoDescubrimientos: 'search',
         colores: ['#22c55e', '#fbbf24', '#16a34a', '#f59e0b', '#86efac']
     });
-    const { $, $$, descubrir, completarMision, retro } = ova;
+    const { $, $$, completarMision, retro } = ova;
 
     /* ---- inicio piezas comunes (las mismas en los OVAs de Introducción a la programación web) ---- */
     // Piezas de laboratorio: colorear código, traza paso a paso con navegador simulado,
@@ -23,7 +23,7 @@
         const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const sacudir = el => gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
         const latir = el => gsap.fromTo(el, { scale: 1.04 }, { scale: 1, duration: .4 });
-        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '').toLowerCase();
+        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '');
 
         /* ---------- Colorear código (html, css, js) ---------- */
         const REGLAS = {
@@ -183,12 +183,13 @@
             completar[id] = {
                 listo: false,
                 revisar(b) {
-                    let bien = 0;
+                    let bien = 0, letras = false;
                     inputs.forEach((inp, i) => {
                         const ok = (cfg.respuestas[i] || []).some(r => norm(r) === norm(inp.value));
                         inp.classList.toggle('ok', ok); inp.classList.toggle('mal', !ok); if (ok) bien++;
+                        else if ((cfg.respuestas[i] || []).some(r => norm(r).toLowerCase() === norm(inp.value).toLowerCase())) letras = true;
                     });
-                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
+                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${letras ? 'Ojo con las mayúsculas y minúsculas: JavaScript las distingue. ' : ''}${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
                     this.listo = true;
                     retro(id, true, cfg.listo || '¡Código correcto! Ahora pruébalo.');
                     if (cfg.alAcertar) cfg.alAcertar(b);
@@ -296,7 +297,48 @@
     }
     /* ---- fin piezas comunes ---- */
 
-    const P = Piezas(ova);
+    /* ---------- Preguntas que abren los descubrimientos de exploración ---------- */
+    const PREGUNTAS = {
+        hola: { p: '¿Qué hace <code>console.log("Hola, Montería");</code>?',
+            ops: [ ['Muestra Hola, Montería en la consola'], ['Pone un título en la página', '<code>console.log</code> escribe en la consola, no en la página.'], ['Guarda el texto en una variable', 'Para guardar un dato se usan variables; esto solo lo muestra.']],
+            bien: 'Lo que va entre comillas es el texto que sale en la consola.' },
+        tipos: { p: '¿Qué responde <code>typeof "42"</code>?',
+            ops: [ ['<code>"string"</code>'], ['<code>"number"</code>', 'Fíjate en las comillas.'], ['<code>"object"</code>', 'Ese es el tipo de las listas, los objetos y <code>null</code>.']],
+            bien: 'Las comillas lo vuelven texto, aunque parezca un número.' }
+    };
+
+    /* ---------- Comprobación tras explorar ----------
+       Abrir o tocar no da XP: al explorarlo todo aparece una pregunta corta en la misma lámina
+       y el descubrimiento se gana al responder bien. En el HTML va un
+       <div class="comprueba" data-comprueba="id" aria-live="polite" hidden></div>.
+       PREGUNTAS[id] = { p, ops: [[correcta], [otra, pista], …], bien } */
+    const descubrir = (id, origen) => {
+        const q = PREGUNTAS[id], caja = $(`[data-comprueba="${id}"]`);
+        if (!q || !caja) return ova.descubrir(id, origen);
+        if (ova.estado.descubrimientos[id] || !caja.hidden) return;
+        caja.innerHTML = `<p><b>Compruébalo:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="retro"></p>`;
+        const r = $('.retro', caja);
+        let listo = false;
+        ova.mezclar(q.ops.map(([texto, pista]) => ({ texto, pista }))).forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'chip-btn'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                if (listo) return;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                listo = !o.pista;
+                b.classList.add(listo ? 'ok' : 'mal');
+                r.className = 'retro ' + (listo ? 'ok' : 'mal');
+                r.innerHTML = listo ? `¡Correcto! ${q.bien}` : `Todavía no. ${o.pista} Intenta otra vez.`;
+                if (listo) { $$('button', caja).forEach(x => x.setAttribute('aria-disabled', 'true')); ova.descubrir(id, b); }
+            });
+            $('.comprueba-ops', caja).appendChild(b);
+        });
+        caja.hidden = false;
+        gsap.fromTo(caja, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .35 });
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+    };
+
+    const P = Piezas(Object.assign({}, ova, { descubrir }));
     const consolas = {};
     const con = id => consolas[id] || (consolas[id] = P.consola($(`[data-consola="${id}"]`)));
 
@@ -378,7 +420,7 @@
     const ver = v => typeof v === 'string' ? `'${v}'` : String(v);
     const OPS = {
         '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b, '%': (a, b) => a % b,
-        '==': (a, b) => a == b, '===': (a, b) => a === b, '!=': (a, b) => a != b, '>': (a, b) => a > b, '<': (a, b) => a < b, '>=': (a, b) => a >= b // eslint-disable-line eqeqeq
+        '==': (a, b) => a == b, '===': (a, b) => a === b, '!=': (a, b) => a != b, '!==': (a, b) => a !== b, '>': (a, b) => a > b, '<': (a, b) => a < b, '>=': (a, b) => a >= b, '<=': (a, b) => a <= b // eslint-disable-line eqeqeq
     };
     function calcular(b) {
         const ta = $('[data-calc="a"]').value, tb = $('[data-calc="b"]').value, op = $('[data-calc="op"]').value;
@@ -391,6 +433,8 @@
         else if (op === '+' && (typeof a === 'string' || typeof c === 'string')) { clave = 'concatenar'; nota.innerHTML = 'Si uno de los dos es texto, <code>+</code> <b>une</b> en vez de sumar: <code>10 + \'5\'</code> da <code>\'105\'</code>.'; }
         else if (op === '===') { clave = 'estricto'; nota.innerHTML = '<code>===</code> compara el valor <b>y el tipo</b>: un número contra un texto da <code>false</code>. Úsalo siempre.'; }
         else if (op === '==' && typeof a !== typeof c) nota.innerHTML = '<code>==</code> convierte los tipos antes de comparar: por eso <code>5 == \'5\'</code> es <code>true</code>. Ahora prueba con <code>===</code>.';
+        else if (op === '!==') nota.innerHTML = '<code>!==</code> da <code>true</code> cuando son distintos en valor <b>o en tipo</b>. Sirve para repetir «mientras no sea igual».';
+        else if (op === '<=') nota.innerHTML = '<code>&lt;=</code> es «menor o igual»: también da <code>true</code> cuando los dos valores son iguales.';
         if (clave) P.ver('operadores', clave, 3, b);
     }
 

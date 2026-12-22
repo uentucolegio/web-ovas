@@ -23,7 +23,7 @@
         const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const sacudir = el => gsap.fromTo(el, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
         const latir = el => gsap.fromTo(el, { scale: 1.04 }, { scale: 1, duration: .4 });
-        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '').toLowerCase();
+        const norm = s => String(s).replace(/[“”]/g, '"').replace(/'/g, '"').replace(/\s+/g, '');
 
         /* ---------- Colorear código (html, css, js) ---------- */
         const REGLAS = {
@@ -183,12 +183,13 @@
             completar[id] = {
                 listo: false,
                 revisar(b) {
-                    let bien = 0;
+                    let bien = 0, letras = false;
                     inputs.forEach((inp, i) => {
                         const ok = (cfg.respuestas[i] || []).some(r => norm(r) === norm(inp.value));
                         inp.classList.toggle('ok', ok); inp.classList.toggle('mal', !ok); if (ok) bien++;
+                        else if ((cfg.respuestas[i] || []).some(r => norm(r).toLowerCase() === norm(inp.value).toLowerCase())) letras = true;
                     });
-                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
+                    if (bien < inputs.length) { retro(id, false, `${bien} de ${inputs.length} espacios correctos. ${letras ? 'Ojo con las mayúsculas y minúsculas: JavaScript las distingue. ' : ''}${cfg.pista || 'Revisa los que están en rojo.'}`); sacudir(raiz); return; }
                     this.listo = true;
                     retro(id, true, cfg.listo || '¡Código correcto! Ahora pruébalo.');
                     if (cfg.alAcertar) cfg.alAcertar(b);
@@ -296,7 +297,51 @@
     }
     /* ---- fin piezas comunes ---- */
 
-    const P = Piezas(ova);
+    /* ---------- Preguntas que abren los descubrimientos de exploración ---------- */
+    const PREGUNTAS = {
+        arbol: { p: '¿Cuál nodo es el padre de <code>head</code> y de <code>body</code>?',
+            ops: [ ['<code>html</code>'], ['<code>document</code>', '<code>document</code> está un nivel más arriba.'], ['<code>main</code>', '<code>main</code> es hijo de <code>body</code>.']],
+            bien: '<code>head</code> y <code>body</code> son hermanos: los dos cuelgan de <code>html</code>.' },
+        partes: { p: 'En <code>&lt;a href="inicio.html"&gt;Inicio&lt;/a&gt;</code>, ¿qué es la palabra «Inicio»?',
+            ops: [ ['Un nodo de texto'], ['Un atributo', 'El atributo es <code>href="inicio.html"</code>.'], ['Una etiqueta', 'Las etiquetas van entre los signos <code>&lt;</code> y <code>&gt;</code>.']],
+            bien: 'Es un nodo de texto, hijo del elemento <code>a</code>.' },
+        estilos: { p: 'Un botón debe poner y quitar la clase <code>oculto</code>. ¿Qué instrucción usas?',
+            ops: [ ['<code>classList.toggle("oculto")</code>'], ['<code>style.color = "red"</code>', '<code>style</code> cambia una sola propiedad de CSS, no la clase.'], ['<code>setAttribute("href", "#")</code>', 'Eso cambia la dirección de un enlace.']],
+            bien: '<code>toggle</code> pone la clase si no está y la quita si está.' }
+    };
+
+    /* ---------- Comprobación tras explorar ----------
+       Abrir o tocar no da XP: al explorarlo todo aparece una pregunta corta en la misma lámina
+       y el descubrimiento se gana al responder bien. En el HTML va un
+       <div class="comprueba" data-comprueba="id" aria-live="polite" hidden></div>.
+       PREGUNTAS[id] = { p, ops: [[correcta], [otra, pista], …], bien } */
+    const descubrir = (id, origen) => {
+        const q = PREGUNTAS[id], caja = $(`[data-comprueba="${id}"]`);
+        if (!q || !caja) return ova.descubrir(id, origen);
+        if (ova.estado.descubrimientos[id] || !caja.hidden) return;
+        caja.innerHTML = `<p><b>Compruébalo:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="retro"></p>`;
+        const r = $('.retro', caja);
+        let listo = false;
+        ova.mezclar(q.ops.map(([texto, pista]) => ({ texto, pista }))).forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'chip-btn'; b.innerHTML = o.texto;
+            b.addEventListener('click', () => {
+                if (listo) return;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                listo = !o.pista;
+                b.classList.add(listo ? 'ok' : 'mal');
+                r.className = 'retro ' + (listo ? 'ok' : 'mal');
+                r.innerHTML = listo ? `¡Correcto! ${q.bien}` : `Todavía no. ${o.pista} Intenta otra vez.`;
+                if (listo) { $$('button', caja).forEach(x => x.setAttribute('aria-disabled', 'true')); ova.descubrir(id, b); }
+            });
+            $('.comprueba-ops', caja).appendChild(b);
+        });
+        caja.hidden = false;
+        gsap.fromTo(caja, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .35 });
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+    };
+
+    const P = Piezas(Object.assign({}, ova, { descubrir }));
     const consolas = {};
     const con = id => consolas[id] || (consolas[id] = P.consola($(`[data-consola="${id}"]`)));
     const resaltar = (el, cls = 'brilla') => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
@@ -304,7 +349,7 @@
     /* ---------- Árbol del DOM ---------- */
     const NOTAS_ARBOL = {
         document: '<code>document</code> es la raíz: desde él JavaScript llega a cualquier parte de la página.',
-        html: '<code>html</code> es el único hijo de <code>document</code> y el padre de todo lo demás.',
+        html: '<code>html</code> es el único <b>elemento</b> hijo de <code>document</code> y el padre de todo lo demás.',
         head: '<code>head</code> guarda lo que no se ve: el título de la pestaña, los metadatos y los estilos.',
         body: '<code>body</code> guarda lo visible: encabezado, contenido principal y pie. Cada rama es un nodo que puedes cambiar.'
     };
@@ -447,7 +492,7 @@
         { pregunta: '¿Qué significa DOM?', opciones: ['Document Object Model', 'Data Object Management', 'Digital Online Method', 'Dynamic Object Module'], correcta: 0, objetivo: 'o1', bien: '¡Correcto! DOM es Document Object Model: el modelo de objetos del documento.' },
         { pregunta: '¿Cómo se representa el DOM?', opciones: ['Como una lista lineal', 'Como un árbol jerárquico', 'Como una tabla de datos', 'Como un archivo JSON'], correcta: 1, objetivo: 'o1', bien: '¡Correcto! El DOM es un árbol: document → html → head y body → los demás elementos.' },
         { pregunta: '¿Para qué sirve la manipulación del DOM?', opciones: ['Solo para leer contenido', 'Para modificar dinámicamente el contenido y los estilos de una página', 'Para crear bases de datos', 'Para diseñar páginas estáticas'], correcta: 1, objetivo: 'o1', bien: '¡Correcto! Con el DOM la página cambia mientras la usas.' },
-        { pregunta: '¿Qué método se usa para seleccionar un elemento por su id?', opciones: ['document.querySelector()', 'document.getElementByClass()', 'document.getElementById()', 'document.selectById()'], correcta: 2, objetivo: 'o2', bien: '¡Correcto! getElementById busca el elemento cuyo id coincide.' },
+        { pregunta: '¿Qué método busca un elemento por su id y recibe ese id sin el signo #?', opciones: ['document.querySelector()', 'document.getElementByClass()', 'document.getElementById()', 'document.selectById()'], correcta: 2, objetivo: 'o2', bien: '¡Correcto! Se escribe getElementById("titulo"). Con querySelector también se puede, pero lleva #: querySelector("#titulo").' },
         { pregunta: '¿Cuál es la diferencia entre innerHTML y textContent?', opciones: ['No hay diferencia', 'innerHTML interpreta las etiquetas HTML; textContent pone solo texto plano', 'textContent siempre es más lento', 'innerHTML ya no se puede usar'], correcta: 1, objetivo: 'o2', bien: '¡Correcto! innerHTML interpreta las etiquetas; textContent las muestra como texto.' },
         { pregunta: '¿Cuáles dos formas sirven para acceder al body de una página?', opciones: ['document.body y document.querySelector("body")', 'document.getBody() y document.body', 'document.querySelector("body") y document.getBody()', 'document.page y document.body'], correcta: 0, objetivo: 'o2', bien: '¡Correcto! document.body es el atajo; querySelector("body") también lo encuentra. getBody() no existe.' },
         { pregunta: '¿Cómo se cambia el color de fondo de un elemento usando el DOM?', opciones: ['elemento.backgroundColor = "red"', 'elemento.style.backgroundColor = "red"', 'elemento.color.background = "red"', 'elemento.css.backgroundColor = "red"'], correcta: 1, objetivo: 'o2', bien: '¡Correcto! Los estilos se cambian con style y la propiedad en camelCase.' },
@@ -480,7 +525,7 @@
             pintarCodigoLista(COD_LISTA.inicio);
             $('[data-selector-libre]').addEventListener('keydown', e => { if (e.key === 'Enter') probarSelector(); });
             P.completarCodigo('m1', {
-                respuestas: [ ['getElementById'], ['body'], ['backgroundColor']],
+                respuestas: [ ['getElementById'], ['body'], ['backgroundColor', 'background']],
                 pista: 'Pista: busca por id, el fondo es del body y la propiedad de estilo va en camelCase.',
                 listo: '¡Código correcto! Ahora prueba los tres botones de la página.',
                 alAcertar: () => $$('[data-animo]').forEach(x => { x.disabled = false; })
