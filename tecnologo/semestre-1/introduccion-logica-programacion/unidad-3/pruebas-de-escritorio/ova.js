@@ -18,7 +18,7 @@
     const { MOVIMIENTO, $, $$, I, descubrir, completarMision, retro, registrar, estado } = ova;
 
     /* =====================================================
-       BLOQUES TOCABLES: marcar todas las piezas del grupo es un descubrimiento
+       BLOQUES TOCABLES: al tocar todas las piezas aparece una pregunta; acertarla es el descubrimiento
        ===================================================== */
     const vistos = { permite: new Set(), errores: new Set(), fases: new Set(), ejemplo: new Set() };
     const NOTAS = {
@@ -39,10 +39,10 @@
         },
         fases: {
             variables: '<b>1 · Identificación de variables:</b> listar nombre, tipo de dato, rol dentro del algoritmo y valor inicial. Ninguna variable sin seguimiento.',
-            traza: '<b>2 · Construcción de la tabla de traza:</b> el instrumento de documentación — columnas: paso, instrucción evaluada, variables, condición (V/F), ruta, salida y observación.',
-            casos: '<b>3 · Selección de casos de prueba:</b> caso normal (valores comunes), caso borde o límite (valores extremos) y caso error (entradas inválidas).',
-            ejecucion: '<b>4 · Ejecución paso a paso:</b> recorrer en orden estricto: evaluar condición, actualizar variables, registrar en la tabla y generar la salida. Aquí se cazan los errores off-by-one (Joyanes, 2021).',
-            analisis: '<b>5 · Análisis de resultados:</b> ¿coinciden con lo esperado?, ¿se cubrieron todos los escenarios? Si hay fallas se refactoriza el pseudocódigo o diagrama.'
+            traza: '<b>2 · Construcción de la tabla de traza:</b> sus columnas son: paso, instrucción evaluada, variables, condición (V/F), ruta, salida y observación.',
+            casos: '<b>3 · Selección de casos de prueba:</b> caso normal (valores comunes), caso borde o límite (valores justo en el límite de una condición o pegados a él) y caso error (entradas inválidas).',
+            ejecucion: '<b>4 · Ejecución paso a paso:</b> recorrer en orden estricto: evaluar condición, actualizar variables, registrar en la tabla y generar la salida. Aquí se detectan los errores por una unidad, llamados <i>off-by-one</i> (Joyanes, 2020).',
+            analisis: '<b>5 · Análisis de resultados:</b> ¿coinciden con lo esperado?, ¿se cubrieron todos los escenarios? Si hay fallas, se corrige el pseudocódigo o el diagrama y se repite la prueba.'
         }
     };
     // Tablas de traza del ejemplo (del formato anterior)
@@ -51,9 +51,10 @@
             <tbody><tr><td>1</td><td>Leer num</td><td>5</td><td>—</td><td>—</td><td>Entrada válida</td></tr>
             <tr><td>2</td><td>num &gt; 0</td><td>5</td><td>V</td><td>"Positivo"</td><td>No continúa a otros casos</td></tr></tbody></table>`,
         borde: `<table><thead><tr><th>Paso</th><th>Instrucción</th><th>num</th><th>Condición</th><th>Salida</th></tr></thead>
-            <tbody><tr><td>1</td><td>num &gt; 0</td><td>0</td><td>F</td><td>—</td></tr>
-            <tr><td>2</td><td>num &lt; 0</td><td>0</td><td>F</td><td>—</td></tr>
-            <tr><td>3</td><td>—</td><td>0</td><td>—</td><td>"Cero"</td></tr></tbody></table>`,
+            <tbody><tr><td>1</td><td>Leer num</td><td>0</td><td>—</td><td>—</td></tr>
+            <tr><td>2</td><td>num &gt; 0</td><td>0</td><td>F</td><td>—</td></tr>
+            <tr><td>3</td><td>num &lt; 0</td><td>0</td><td>F</td><td>—</td></tr>
+            <tr><td>4</td><td>Escribir "Cero"</td><td>0</td><td>—</td><td>"Cero"</td></tr></tbody></table>`,
         error: `<table><thead><tr><th>Paso</th><th>Entrada</th><th>Resultado</th><th>Observación</th></tr></thead>
             <tbody><tr><td>1</td><td>"hola"</td><td>Error</td><td>No existe validación de tipo</td></tr></tbody></table>
             <p class="traza-nota">El algoritmo no valida el tipo de dato: la simulación deja ver que falta una validación de entrada.</p>`
@@ -77,7 +78,32 @@
                 if (MOVIMIENTO) gsap.fromTo(nota, { y: 8, opacity: .4 }, { y: 0, opacity: 1, duration: .35 });
             }
         }
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, boton);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) preguntar(id);
+    }
+    const PREGUNTAS = {
+        permite: { p: 'La tabla muestra que, con num = 12, el flujo entró por el Sino y no por el Entonces. ¿Qué verificaste?', o: ['La ruta lógica', 'El costo de depuración', 'La velocidad del programa'], ok: 0,
+            bien: 'Seguiste el camino que tomó el flujo en la condición: esa es la ruta lógica.', mal: 'Entonces y Sino son caminos. ¿Qué se comprueba al seguirlos?' },
+        errores: { p: 'Si nota &gt; 3 escribe «Aprobó»; si nota &lt; 3 escribe «Reprobó». Con nota = 3 no escribe nada. ¿Qué error es?', o: ['Ciclo infinito', 'Condiciones incompletas', 'Variable sin inicializar'], ok: 1,
+            bien: 'Ninguna de las dos condiciones cubre el valor 3: ese caso quedó sin salida.', mal: 'No hay ciclos y nota sí tiene valor. ¿Qué pasa con el 3 en las dos condiciones?' },
+        fases: { p: 'Ya tienes la lista de variables y la tabla de traza vacía. ¿Qué haces ahora?', o: ['Analizar los resultados', 'Ejecutar paso a paso', 'Elegir los casos de prueba'], ok: 2,
+            bien: 'Es la fase 3: sin valores de entrada no puedes ejecutar ni analizar.', mal: 'Para llenar la tabla necesitas algo antes: ¿con qué valores vas a probar?' },
+        ejemplo: { p: 'Ahora con num = −4: ¿qué da num &gt; 0 y qué se escribe al final?', o: ['V · "Positivo"', 'F · "Negativo"', 'F · "Cero"'], ok: 1,
+            bien: 'num &gt; 0 da F, luego num &lt; 0 da V y se escribe "Negativo".', mal: 'Evalúa primero num &gt; 0 y, si da F, evalúa num &lt; 0.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = PREGUNTAS[id];
+        if (!caja || !caja.hidden || estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div class="botones">${q.o.map((t, i) => `<button type="button" class="btn btn-suave" data-resp="${i}">${t}</button>`).join('')}</div><p class="retro"></p>`;
+        caja.hidden = false;
+    }
+    function responder(boton) {
+        const caja = boton.closest('[data-comprueba]'), id = caja.dataset.comprueba, q = PREGUNTAS[id];
+        const ok = +boton.dataset.resp === q.ok, r = $('.retro', caja);
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.innerHTML = `${I(ok ? 'circle-check' : 'circle-help')} ${ok ? q.bien : q.mal}`;
+        if (!ok) return;
+        $$('button', caja).forEach(b => { b.disabled = true; });
+        descubrir(id, boton);
     }
 
     /* =====================================================
@@ -85,16 +111,23 @@
        ===================================================== */
     const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     function medirM3() {
-        const n = norm($('[data-algo]').value);
-        const variable = /num/.test(n) && /(10|entrada|leer)/.test(n);
-        const pasos = /(paso|instruccion|leer|evaluar|escribir|sino)/.test(n) && /1/.test(n);
-        const condicion = /(>|mayor)/.test(n) && /(falso|false|verdadero|v\b|f\b|no cumple|sino)/.test(n);
-        const salida = /(escribir|mostrar|imprimir|salida|mensaje)/.test(n) && /(menor|igual)/.test(n);
+        const n = norm($('[data-algo]').value)
+            .replace(/\b(v|verdadero)\s*[\/o]\s*(f|falso)\b/g, ' ')            // «V/F» no es una respuesta
+            .replace(/\bno es (verdadero|verdadera|cierto)\b/g, 'falso').replace(/\bno es (falso|falsa)\b/g, 'verdadero');
+        const variable = /\bnum\b/.test(n) && /\b10\b/.test(n);
+        const lineas = n.split(/\n|;/).filter(l => /[a-z]/.test(l)).length;
+        const pasos = (/paso\s*1\b/.test(n) && /paso\s*2\b/.test(n)) || lineas >= 2;
+        // Con num = 10, num > 10 es Falso: no se acepta Verdadero
+        const verdadera = /\b(verdader[oa]|true|v|si (se )?cumple)\b/.test(n);
+        const falsa = /\b(fals[oa]|false|f|no (se )?cumple|no es mayor)\b/.test(n);
+        const condicion = /(>|mayor (que|a))\s*10/.test(n) && falsa && !verdadera;
+        const escribeMayor = /(escribir|escribe|mostrar|muestra|imprimir|imprime|salida|mensaje)[^\n.;]{0,25}(?<!no )\bes mayor/.test(n) || /mayor (o|u) igual/.test(n);
+        const salida = /(escribir|escribe|mostrar|muestra|imprimir|imprime|salida|mensaje)/.test(n) && /menor (o|u) igual/.test(n) && !escribeMayor;
         return [
             { req: 'variable', ok: variable, em: variable ? 'sí' : '—', falta: 'identificar la variable («num = 10», «Leer num»)' },
-            { req: 'pasos', ok: pasos, em: pasos ? 'sí' : '—', falta: 'registrar los pasos («Paso 1…», «Paso 2…»)' },
-            { req: 'condicion', ok: condicion, em: condicion ? 'sí' : '—', falta: 'evaluar la condición («num > 10 → Falso»)' },
-            { req: 'salida', ok: salida, em: salida ? 'sí' : '—', falta: 'la salida del Sino («menor o igual que 10»)' }
+            { req: 'pasos', ok: pasos, em: pasos ? 'sí' : '—', falta: 'registrar al menos dos pasos («Paso 1…», «Paso 2…»)' },
+            { req: 'condicion', ok: condicion, em: condicion ? 'sí' : '—', falta: 'evaluar num > 10 con num = 10 y decir si da V o F (¿10 es mayor que 10?)' },
+            { req: 'salida', ok: salida, em: salida ? 'sí' : '—', falta: 'escribir solo la salida que muestra el algoritmo con num = 10' }
         ];
     }
     function pintarControl() {
@@ -151,7 +184,7 @@
         let ex = $('.explica', caso);
         if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; caso.appendChild(ex); }
         const pista = caso.closest('[data-mision-casos="m1"]')
-            ? 'Pista: normal = valor común · borde = extremo o justo en el umbral · error = entrada inválida.'
+            ? 'Pista: normal = valor común · borde = justo en el límite o pegado a él · error = entrada inválida.'
             : 'Pista: en la traza se registra cada paso: instrucción, variables, condición V/F y salida.';
         ex.innerHTML = caso.classList.contains('resuelto') ? `${I('circle-check')} ${caso.dataset.explica}` : `${I('circle-help')} ${pista}`;
     }
@@ -206,6 +239,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.resp !== undefined) return responder(b);
         if (b.closest('[data-pieza]')) return tocar(b);
     }
 

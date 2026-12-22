@@ -75,7 +75,8 @@
     };
     const PATRONES = {
         acumulacion: '<span class="kw">SubProceso</span> CalcularSuma()\n    suma ← 0\n    <span class="kw">Para</span> i ← 1 <span class="kw">Hasta</span> 5 <span class="kw">Hacer</span>\n        <span class="kw">Leer</span> numero\n        suma ← suma + numero\n    <span class="kw">FinPara</span>\n    <span class="kw">Escribir</span> "La suma es:", suma\n<span class="kw">FinSubProceso</span>',
-        maxmin: '<span class="kw">SubProceso</span> DeterminarMaxMin()\n    <span class="kw">Leer</span> num\n    max ← num\n    min ← num\n    <span class="kw">Para</span> i ← 2 <span class="kw">Hasta</span> 5 <span class="kw">Hacer</span>\n        <span class="kw">Leer</span> num\n        <span class="kw">Si</span> num &gt; max <span class="kw">Entonces</span> max ← num\n        <span class="kw">Si</span> num &lt; min <span class="kw">Entonces</span> min ← num\n    <span class="kw">FinPara</span>\n    <span class="kw">Escribir</span> "Máximo:", max\n    <span class="kw">Escribir</span> "Mínimo:", min\n<span class="kw">FinSubProceso</span>',
+        contador: '<span class="kw">SubProceso</span> ContarAprobados()\n    contador ← 0\n    <span class="kw">Para</span> i ← 1 <span class="kw">Hasta</span> 5 <span class="kw">Hacer</span>\n        <span class="kw">Leer</span> nota\n        <span class="kw">Si</span> nota &gt;= 3 <span class="kw">Entonces</span>\n            contador ← contador + 1\n        <span class="kw">FinSi</span>\n    <span class="kw">FinPara</span>\n    <span class="kw">Escribir</span> "Aprobados:", contador\n<span class="kw">FinSubProceso</span>',
+        maxmin: '<span class="kw">SubProceso</span> DeterminarMaxMin()\n    <span class="kw">Leer</span> num\n    max ← num\n    min ← num\n    <span class="kw">Para</span> i ← 2 <span class="kw">Hasta</span> 5 <span class="kw">Hacer</span>\n        <span class="kw">Leer</span> num\n        <span class="kw">Si</span> num &gt; max <span class="kw">Entonces</span>\n            max ← num\n        <span class="kw">FinSi</span>\n        <span class="kw">Si</span> num &lt; min <span class="kw">Entonces</span>\n            min ← num\n        <span class="kw">FinSi</span>\n    <span class="kw">FinPara</span>\n    <span class="kw">Escribir</span> "Máximo:", max\n    <span class="kw">Escribir</span> "Mínimo:", min\n<span class="kw">FinSubProceso</span>',
         busqueda: '<span class="kw">SubProceso</span> BuscarElemento(lista, buscado)\n    encontrado ← Falso\n    <span class="kw">Para</span> i ← 1 <span class="kw">Hasta</span> longitud(lista) <span class="kw">Hacer</span>\n        <span class="kw">Si</span> lista[i] = buscado <span class="kw">Entonces</span>\n            encontrado ← Verdadero\n        <span class="kw">FinSi</span>\n    <span class="kw">FinPara</span>\n    <span class="kw">Si</span> encontrado <span class="kw">Entonces</span>\n        <span class="kw">Escribir</span> "Elemento encontrado."\n    <span class="kw">SiNo</span>\n        <span class="kw">Escribir</span> "Elemento NO está en la lista."\n    <span class="kw">FinSi</span>\n<span class="kw">FinSubProceso</span>',
         menu: '<span class="kw">SubProceso</span> MostrarMenu()\n    <span class="kw">Escribir</span> "1. Calcular Suma"\n    <span class="kw">Escribir</span> "2. Determinar Máximo y Mínimo"\n    <span class="kw">Escribir</span> "3. Buscar un Elemento"\n    <span class="kw">Escribir</span> "4. Salir"\n<span class="kw">FinSubProceso</span>'
     };
@@ -98,7 +99,59 @@
                 if (MOVIMIENTO) gsap.fromTo(nota, { y: 8, opacity: .4 }, { y: 0, opacity: 1, duration: .35 });
             }
         }
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, boton);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) comprobar(id);
+    }
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: después de explorar una lámina aparece una pregunta
+       en ella. El descubrimiento se gana al responder bien, no por tocar.
+       COMPROBAR[id] = [{ p, ops: [[texto, pista]…], bien }]; la opción sin pista es la correcta.
+       ===================================================== */
+    const COMPROBAR = {
+        caracteristicas: [
+            { p: 'Corriges un error en <code>CalcularPromedio()</code> sin revisar los demás módulos. ¿Qué característica aprovechas?', ops: [['Reutilización', 'Reutilizar es usar el mismo módulo en otro algoritmo.'], ['Mantenibilidad'], ['Abstracción', 'Abstraer es usar un módulo sin conocer cómo funciona por dentro.']], bien: 'El error está localizado: solo revisas el módulo afectado.' }
+        ],
+        proposito: [
+            { p: 'Ana programa <code>LeerVentas()</code> y Luis, <code>GenerarInforme()</code>, al mismo tiempo. ¿Qué propósito se cumple?', ops: [['Trabajo colaborativo'], ['Escalabilidad', 'Escalar es agregar funciones nuevas sin dañar las que ya sirven.'], ['Sin repetir código', 'Cada uno hace una tarea distinta: no se está evitando una copia.']], bien: 'Cada persona avanza en su módulo sin interferir con la otra.' }
+        ],
+        patrones: [
+            { p: 'Hallar el precio más alto y el más bajo de la yuca en la semana.', ops: [['Contador', 'No se pregunta cuántas veces ocurre algo.'], ['Máximo–Mínimo'], ['Búsqueda', 'No hay un valor conocido que buscar.']], bien: 'Compara cada precio con el mayor y el menor encontrados.' },
+            { p: 'Saber cuántos días la yuca costó más de $3.000 el kilo.', ops: [['Contador'], ['Acumulación', 'Acumular sería sumar los precios.'], ['Máximo–Mínimo', 'No se pide el precio más alto, sino cuántos días.']], bien: 'Suma 1 cada vez que se cumple la condición.' },
+            { p: 'Sumar los kilos de yuca vendidos en la semana.', ops: [['Contador', 'Contar aumenta de uno en uno; aquí se suman kilos.'], ['Búsqueda', 'No hay un valor conocido que buscar.'], ['Acumulación']], bien: 'Cada día suma sus kilos al total.' }
+        ]
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lista = COMPROBAR[id];
+        if (!caja || !caja.hidden) return;
+        const mostrar = (k, enfocar) => {
+            const q = lista[k];
+            let resuelta = false;
+            caja.innerHTML = `<p><b>${I('circle-help')} Comprueba${lista.length > 1 ? ` (${k + 1} de ${lista.length})` : ''}:</b> ${q.p}</p><div class="comprueba-ops"></div><p class="comprueba-r"></p>`;
+            const ops = $('.comprueba-ops', caja), r = $('.comprueba-r', caja);
+            q.ops.forEach(([texto, pista]) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn btn-suave'; b.innerHTML = texto;
+                b.addEventListener('click', () => {
+                    if (resuelta) return;
+                    $$('.btn', ops).forEach(x => x.classList.remove('mal'));
+                    resuelta = !pista;
+                    b.classList.add(pista ? 'mal' : 'ok');
+                    r.className = 'comprueba-r ' + (pista ? 'mal' : 'ok');
+                    r.innerHTML = pista ? `${I('lightbulb')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${q.bien}`;
+                    if (pista) return;
+                    if (k === lista.length - 1) { descubrir(id, b); return; }
+                    const sig = document.createElement('button');
+                    sig.type = 'button'; sig.className = 'btn'; sig.textContent = 'Siguiente →';
+                    sig.addEventListener('click', () => mostrar(k + 1, true));
+                    ops.appendChild(sig);
+                });
+                ops.appendChild(b);
+            });
+            if (enfocar) $('.btn', ops).focus();
+        };
+        caja.hidden = false;
+        mostrar(0, false);
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
     }
 
     /* =====================================================
