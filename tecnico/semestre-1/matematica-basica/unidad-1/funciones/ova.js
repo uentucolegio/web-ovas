@@ -18,7 +18,7 @@
         // Polvo de tiza de colores
         colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
     });
-    const { MOVIMIENTO, $, $$, I, descubrir, completarMision, retro, registrar } = ova;
+    const { MOVIMIENTO, $, $$, I, mezclar, descubrir, completarMision, retro, registrar } = ova;
     // Números con coma decimal, como se escriben en Colombia
     const num = (v, dec = 2) => (Number.isInteger(v) ? String(v) : v.toFixed(dec).replace(/\.?0+$/, '')).replace('.', ',');
 
@@ -124,6 +124,34 @@
         });
     }
 
+    /* =====================================================
+       COMPROBACIONES: al terminar de explorar aparece una pregunta breve.
+       El descubrimiento se gana al responderla bien, no por mover o tocar.
+       ===================================================== */
+    const RETOS = {
+        maquina: { q: "Con la regla 10x, ¿la entrada 3 puede dar 30 una vez y 40 otra?", ops: [["No: cada entrada tiene una sola salida", 1, "¡Bien! Eso es lo que hace que la regla sea una función."], ["Sí, si la metes dos veces", 0, "Pruébalo en la máquina: 3 siempre da 30."], ["Sí, porque 40 es múltiplo de 10", 0, "40 sale con la entrada 4, no con la 3."]] },
+        lineal: { q: "Con <b>m = 15</b> y <b>b = 40</b>, ¿cuánto tienes al vender 2 huevos?", ops: [["70", 1, "¡Bien! 15 × 2 + 40 = 70."], ["110", 0, "Sumaste antes de multiplicar. Primero va 15 × 2."], ["55", 0, "Eso es con 1 huevo: 15 × 1 + 40."]] },
+        exponencial: { q: "En la hora 6 hay 64 bacterias. ¿Cuántas habrá en la hora 7?", ops: [["128", 1, "¡Bien! Cada hora se multiplica por 2: 64 × 2 = 128."], ["66", 0, "No se suman 2: se multiplica por 2."], ["70", 0, "No crece de a 6: cada hora se duplica."]] },
+        logaritmica: { q: "¿Cuántos días necesitas para pasar de 1 a <b>128</b> gallinas?", ops: [["7", 1, "¡Bien! 2⁷ = 128, así que log₂(128) = 7."], ["64", 0, "128 ÷ 2 es 64, pero la pregunta es cuántas veces duplicas."], ["8", 0, "2⁸ = 256: te pasaste un día."]] },
+        carrera: { q: "¿Quién iba ganando en <b>x = 8</b>?", ops: [["Exponencial", 1, "¡Bien! 2⁸ = 256. La lineal iba en 80 y la logarítmica en 79,2."], ["Lineal", 0, "La lineal iba en 80. Calcula 2⁸."], ["Logarítmica", 0, "Ganaba al comienzo, pero en x = 8 iba en 79,2. Calcula 2⁸."]] }
+    };
+    function pedirComprobacion(id) {
+        const c = $(`[data-reto="${id}"]`); if (!c || !c.hidden) return;
+        const r = RETOS[id];
+        c.innerHTML = `<p class="reto-q">${r.q}</p><div class="reto-ops">${mezclar(r.ops.map((o, i) => ({ t: o[0], i }))).map(o => `<button type="button" class="reto-op" data-reto-op="${id}|${o.i}">${o.t}</button>`).join('')}</div><p class="retro" data-reto-retro="${id}" aria-live="polite"></p>`;
+        c.hidden = false;
+        registrar(gsap.fromTo(c, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4 }));
+    }
+    function responderReto(b) {
+        const [id, i] = b.dataset.retoOp.split('|'), o = RETOS[id].ops[+i], ok = !!o[1];
+        const botones = $$(`[data-reto-op^="${id}|"]`), rr = $(`[data-reto-retro="${id}"]`);
+        botones.forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        rr.className = 'retro ' + (ok ? 'ok' : 'mal'); rr.innerHTML = o[2];
+        if (ok) { botones.forEach(x => { x.disabled = true; }); descubrir(id, b); }
+        else gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+    }
+
     /* ---------- 3.1 Máquina de funciones ---------- */
     const REGLAS = {
         suma: { txt: 'f(x) = x + 1', corta: 'x+1', f: x => x + 1, como: (x, y) => `f(${x}) = ${x} + 1 = ${num(y)}` },
@@ -157,7 +185,7 @@
           })
           .fromTo(sale, { y: -30, opacity: 0, scale: .6 }, { y: 0, opacity: 1, scale: 1, duration: .45, ease: 'back.out(2.4)' });
         maquina.usos++; maquina.reglas.add(maquina.regla);
-        if (maquina.usos >= 4 && maquina.reglas.size >= 2) descubrir('maquina', boton);
+        if (maquina.usos >= 4 && maquina.reglas.size >= 2) pedirComprobacion('maquina');
     }
     function elegirRegla(boton) {
         maquina.regla = boton.dataset.regla;
@@ -196,6 +224,26 @@
         if (b > 0) $('[data-nota-lineal]').innerHTML = `Con <b>b = ${b}</b> la recta corta el eje vertical en ${b}: es tu punto de partida, aunque hoy no vendas nada.`;
     }
 
+    /* ---------- Cuadrática: área de un corral cuadrado ---------- */
+    const cuad = { x: 3, plano: null };
+    function cuadratica(slide, animar) {
+        if (!cuad.plano) {
+            const p = cuad.plano = new Plano($('[data-plano="cuadratica"]'), { x0: 0, x1: 10, y0: 0, y1: 100, dx: 1, dy: 20, ex: 'lado (m)', ey: 'área (m²)' });
+            cuad.curva = p.curva(x => x * x, 'verde');
+            cuad.guias = p.guias();
+            cuad.punto = p.punto(3, 9, 'verde', 8);
+        }
+        pintarCuad();
+        if (animar) registrar(dibujar(cuad.curva, 1.3));
+    }
+    function pintarCuad() {
+        const { x, plano: p } = cuad, y = x * x;
+        p.mover(cuad.punto, x, y); p.moverGuias(cuad.guias, x, y);
+        $('[data-out="lado"]').textContent = x;
+        $('[data-resultado-cuad]').innerHTML = `área(${x}) = ${x}<sup>2</sup> = ${y} m²`;
+        $('[data-nota-cuad]').innerHTML = `Si el lado crece 1 metro más, el área sube ${2 * x + 1} m²: el aumento <b>no es constante</b>, como sí pasa en la lineal.`;
+    }
+
     /* ---------- 3.3 Exponencial: bacterias / medicina ---------- */
     const expo = { modo: 'crece', h: 0, plano: null };
     function exponencial(slide, animar) {
@@ -231,7 +279,7 @@
             placa.innerHTML = Array.from({ length: 64 }, (_, i) => `<span style="opacity:${i < quedan ? 1 : .15}"></span>`).join('');
             $('[data-resultado-exp]').innerHTML = `f(${h}) = (½)<sup>${h}</sup> = ${num(y, 4)} de la dosis`;
         }
-        if (crece && h === 6) descubrir('exponencial', $('[data-resultado-exp]'));
+        if (crece && h === 6) pedirComprobacion('exponencial');
     }
     function cambiarExpo(boton) {
         expo.modo = boton.dataset.exp;
@@ -243,7 +291,7 @@
             : 'Una medicina se reduce a la mitad cada hora en tu cuerpo. Con base menor que 1, la exponencial <b>decrece</b>: cada hora queda la mitad de lo que había.';
         escribir($('[data-formula-exp]'), .6);
         exponencial(null, true);
-        if (!crece) descubrir('exponencial', boton);
+        if (!crece) pedirComprobacion('exponencial');
     }
 
     /* ---------- 3.4 Logarítmica: gallinas y el reflejo de 2^x ---------- */
@@ -297,7 +345,7 @@
             return d;
         };
         const estado = { t: 0 };
-        const tl = gsap.timeline({ onComplete: () => { loga.animando = false; descubrir('logaritmica', boton); } });
+        const tl = gsap.timeline({ onComplete: () => { loga.animando = false; pedirComprobacion('logaritmica'); } });
         tl.add(dibujar(diag, .6) || gsap.to({}, { duration: 0 }))
           .add(escribir(rDiag, .4), '<.2')
           .add(dibujar(expC, 1) || gsap.to({}, { duration: 0 }))
@@ -350,7 +398,7 @@
                 carrera.corriendo = false; boton.disabled = false;
                 boton.innerHTML = `${I('rotate-ccw')} Repetir la carrera`;
                 const c = $('[data-carrera-conclusion]'); c.hidden = false; gsap.from(c, { y: 16, opacity: 0, duration: .5 });
-                descubrir('carrera', c);
+                pedirComprobacion('carrera');
             }
         }));
     }
@@ -388,11 +436,13 @@
        ===================================================== */
 
     // Misión 2: los retos del OVA original
-    const RESPUESTAS_M2 = ['70', '32', '4'];
+    const RESPUESTAS_M2 = [70, 32, 4];
+    // Acepta «70», «$ 70» y «70,0»; la coma es decimal, así que «3,2» no es 32
+    const leerNumero = v => { const t = v.replace(/[$\s]/g, '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(t) ? +t : NaN; };
     function mision2(boton) {
         let bien = 0;
         $$('[data-m2]').forEach(inp => {
-            const ok = inp.value.trim().replace(/[.,\s]/g, '') === RESPUESTAS_M2[+inp.dataset.m2];
+            const ok = leerNumero(inp.value) === RESPUESTAS_M2[+inp.dataset.m2];
             inp.classList.toggle('ok', ok); inp.classList.toggle('mal', !ok);
             if (ok) bien++; else gsap.fromTo(inp, { x: -6 }, { x: 0, duration: .4, ease: 'elastic.out(1, .3)' });
         });
@@ -428,7 +478,7 @@
         {"pregunta": "¿Cuál es el resultado de la función polinómica ganancia(x) = 8x si vendes 6 huevos?", "opciones": ["14", "48", "42", "36"], "correcta": 1, "bien": "¡Correcto! 8 × 6 = 48, así calculas la ganancia polinómica.", "mal": "Recuerda que la ganancia es 8 × 6 = 48.", "objetivo": "o4"},
         {"pregunta": "¿Cuál de las siguientes funciones representa un crecimiento exponencial?", "opciones": ["f(x) = 2x + 1", "f(x) = 2^x", "f(x) = x^2", "f(x) = log(x)"], "correcta": 1, "bien": "¡Bien! f(x) = 2^x es exponencial porque la variable está en el exponente.", "mal": "Solo f(x) = 2^x es exponencial: la variable está en el exponente.", "objetivo": "o2"},
         {"pregunta": "Si tienes una función logarítmica f(x) = log2(x), ¿cuál es el valor de f(16)?", "opciones": ["4", "8", "2", "16"], "correcta": 0, "bien": "¡Exacto! log2(16) = 4 porque 2 × 2 × 2 × 2 = 16.", "mal": "log2(16) = 4, porque 2 elevado a 4 es 16.", "objetivo": "o4"},
-        {"pregunta": "¿Qué representa la gráfica de una función logarítmica?", "opciones": ["Un crecimiento muy rápido al principio y luego lento", "Una línea recta", "Un crecimiento lento que se acelera mucho", "Una curva que nunca baja"], "correcta": 0, "bien": "¡Muy bien! La gráfica logarítmica crece rápido al principio y luego más lento.", "mal": "La gráfica logarítmica crece rápido y luego se aplana, como viste en la carrera.", "objetivo": "o2"},
+        {"pregunta": "¿Qué representa la gráfica de una función logarítmica?", "opciones": ["Un crecimiento muy rápido al principio y luego lento", "Una línea recta", "Un crecimiento lento que se acelera mucho", "Una curva que baja cada vez más rápido"], "correcta": 0, "bien": "¡Muy bien! La gráfica logarítmica crece rápido al principio y luego más lento.", "mal": "La gráfica logarítmica crece rápido y luego se aplana, como viste en la carrera.", "objetivo": "o2"},
         {"pregunta": "¿Cuál es la principal diferencia entre una función exponencial y una logarítmica?", "opciones": ["La exponencial muestra el tiempo necesario para alcanzar una cantidad y la logarítmica el crecimiento", "La logarítmica muestra el tiempo necesario para alcanzar una cantidad y la exponencial el crecimiento", "Ambas muestran lo mismo", "Ninguna de las anteriores"], "correcta": 1, "bien": "¡Perfecto! La logarítmica responde «cuánto tiempo»; la exponencial, «cuánto crece».", "mal": "La logarítmica indica «cuánto tiempo»; la exponencial, «cuánto crece».", "objetivo": "o2"},
         {"pregunta": "¿Qué condición debe cumplir una regla para ser una función?", "opciones": ["A cada entrada le corresponde exactamente una salida", "Cada salida debe ser mayor que su entrada", "Debe tener una x en el exponente", "Debe dar siempre el mismo resultado"], "correcta": 0, "bien": "¡Correcto! Como en la máquina: entra un número y sale uno solo.", "mal": "Recuerda la máquina de funciones: cada entrada produce exactamente una salida.", "objetivo": "o1"},
         {"pregunta": "Los usuarios de una app se duplican cada mes a partir de 100. ¿Qué función describe el crecimiento y cuántos usuarios habrá a los 3 meses?", "opciones": ["Exponencial, f(x) = 100 · 2^x: 800 usuarios", "Lineal, f(x) = 100 + 2x: 106 usuarios", "Logarítmica, f(x) = log2(x): 1,58 usuarios", "Lineal, f(x) = 200x: 600 usuarios"], "correcta": 0, "bien": "¡Bien! 100 · 2³ = 800: duplicar cada mes es crecer de forma exponencial.", "mal": "Duplicar cada mes es multiplicar por 2 una y otra vez: 100 · 2 · 2 · 2.", "objetivo": "o3"},
@@ -439,6 +489,7 @@
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.retoOp) return responderReto(b);
         if (b.dataset.x !== undefined) return usarMaquina(+b.dataset.x, b);
         if (b.dataset.regla) return elegirRegla(b);
         if (b.dataset.exp) return cambiarExpo(b);
@@ -446,7 +497,8 @@
     }
     document.addEventListener('input', e => {
         const t = e.target;
-        if (t.dataset.lineal) { lin[t.dataset.lineal] = +t.value; if (lin.plano) pintarLineal(); if (lin.b > 0) descubrir('lineal', $('[data-nota-lineal]')); }
+        if (t.dataset.lineal) { lin[t.dataset.lineal] = +t.value; if (lin.plano) pintarLineal(); if (lin.b > 0) pedirComprobacion('lineal'); }
+        if (t.hasAttribute('data-cuad-x')) { cuad.x = +t.value; if (cuad.plano) pintarCuad(); }
         if (t.hasAttribute('data-exp-x')) { expo.h = +t.value; if (expo.plano) pintarExpo(true); }
         if (t.hasAttribute('data-log-n')) { loga.n = +t.value; if (loga.plano && !loga.reflejado) pintarLog(); else if (loga.plano) logaritmica(null, false); }
         if (t.dataset.m1) { m1[t.dataset.m1] = +t.value; if (m1.plano) pintarM1(); }
@@ -459,6 +511,7 @@
         animaciones: {
             portada: animPortada,
             lineal: s => lineal(s, true),
+            cuadratica: s => cuadratica(s, true),
             exponencial: s => exponencial(s, true),
             logaritmica: s => logaritmica(s, true),
             carrera: () => { if (!carrera.corriendo) prepararCarrera(); },
