@@ -13,10 +13,39 @@
         descubrimientos: ['empirica', 'ley', 'modulos', 'pruebas', 'sistema', 'complemento', 'retencion', 'distribucion'],
         colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
     });
-    const { $, $$, descubrir, completarMision, retro } = ova;
+    const { $, $$, descubrir, completarMision, retro, estado, mezclar } = ova;
     const fmt = (n, d = 2) => n.toFixed(d).replace('.', ',');
     const NS = 'http://www.w3.org/2000/svg';
     const o = k => $(`[data-o="${k}"]`);
+
+    /* ---------- Comprobación breve ----------
+       Al terminar de explorar una lámina aparece una pregunta en su [data-comprueba];
+       el descubrimiento se gana al responderla bien. La primera opción es la correcta. */
+    const PREGUNTAS = {
+        empirica: { pregunta: 'De 800 visitas a una página, 40 terminaron en compra. ¿Qué es 40/800 = 0,05?', opciones: ['Una probabilidad empírica', 'Una probabilidad teórica', 'Un espacio muestral'], bien: 'Sale de contar lo que ocurrió en visitas reales.', mal: 'Fíjate de dónde salen los números: ¿de razonar o de observar?' },
+        modulos: { pregunta: 'De los 64 fallos, ¿qué parte viene de Pagos?', opciones: ['40/64 = 62,5 %', '40/200 = 20 %', '64/500 = 12,8 %'], bien: 'Ahora la condición es «falló»: se divide entre los 64 fallos.', mal: 'La pregunta es sobre los fallos: mira solo la columna Fallaron.' },
+        pruebas: { pregunta: 'Si cada prueba, independiente de la otra, se pasa con probabilidad 0,90, ¿cuál es la de pasar ambas?', opciones: ['0,81', '0,90', '1,80'], bien: '0,90 × 0,90 = 0,81.', mal: 'Son independientes y deben ocurrir las dos: multiplica.' },
+        sistema: { pregunta: 'Tienes dos servidores con confiabilidad 0,90 cada uno. ¿Cómo logras la mayor confiabilidad?', opciones: ['En paralelo: 0,99', 'En serie: 0,81', 'Da igual: 0,90'], bien: 'En paralelo solo se cae si fallan los dos: 1 − 0,10 × 0,10 = 0,99.', mal: 'Piensa en cuál de las dos conexiones basta con que funcione uno.' },
+        complemento: { pregunta: 'Dos servicios independientes funcionan con probabilidad 0,90 cada uno. ¿Cuál es P(al menos uno falla)?', opciones: ['0,19', '0,81', '0,20'], bien: '1 − 0,90² = 1 − 0,81 = 0,19.', mal: 'Calcula primero P(ninguno falla) = 0,90 × 0,90 y réstalo de 1.' },
+        retencion: { pregunta: '¿Qué permite concluir la tabla?', opciones: ['Hay relación, pero no prueba la causa', 'El tutorial causa la retención', 'Son eventos independientes'], bien: 'Para saber si mejorar el tutorial sube la retención hace falta una prueba A/B.', mal: '70 % y 20 % son distintos, pero quizá quienes completan el tutorial ya estaban más interesados.' },
+        distribucion: { pregunta: 'Con dos dados, ¿qué es más probable: sumar 6 o sumar 9?', opciones: ['Sumar 6', 'Sumar 9', 'Son igual de probables'], bien: 'Hay 5 parejas que suman 6 y 4 que suman 9.', mal: 'Toca las barras del 6 y del 9 y cuenta sus parejas.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = PREGUNTAS[id];
+        if (estado.descubrimientos[id] || caja.children.length) return;
+        const opciones = mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 })));
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.pregunta}</p><div>${opciones.map(op => `<button type="button" data-responde="${op.ok ? 'si' : 'no'}">${op.texto}</button>`).join('')}</div><p class="retro"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const caja = b.closest('[data-comprueba]'), id = caja.dataset.comprueba, q = PREGUNTAS[id], r = $('.retro', caja), ok = b.dataset.responde === 'si';
+        if ($('.resuelto', caja)) return;
+        $$('button', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.textContent = ok ? `¡Correcto! ${q.bien}` : `Todavía no. ${q.mal} Inténtalo otra vez.`;
+        if (ok) { $('.m3-caso', caja).classList.add('resuelto'); descubrir(id, b); }
+    }
 
     /* ---------- Ayudas comunes de los OVAs de Estadística ---------- */
     function ver(b) {
@@ -26,7 +55,7 @@
         const f = $(`[data-ficha="${b.dataset.ver}"]`, g);
         if (f) gsap.fromTo(f, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35 });
         b.classList.add('visto');
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(g.dataset.explora, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) preguntar(g.dataset.explora);
         return true;
     }
     function paso(b) {
@@ -34,7 +63,7 @@
         const siguiente = $$('.paso', g).find(p => p.hidden); if (!siguiente) return;
         siguiente.hidden = false;
         gsap.fromTo(siguiente, { x: -14, opacity: 0 }, { x: 0, opacity: 1, duration: .4 });
-        if (!$$('.paso', g).some(p => p.hidden)) { b.disabled = true; descubrir(g.dataset.pasos, b); }
+        if (!$$('.paso', g).some(p => p.hidden)) { b.disabled = true; preguntar(g.dataset.pasos); }
     }
     const leerNumero = s => { const t = String(s).trim().replace('%', '').replace(',', '.'); return t === '' || isNaN(+t) ? null : +t; };
     function comprobarRetos(b) {
@@ -87,12 +116,13 @@
     }
 
     /* ---------- ¿Pasan las dos pruebas? ---------- */
+    const valoresPruebas = new Set();
     function pintarPruebas(e) {
         const a = +$('[data-p-seg]').value, b = +$('[data-p-ren]').value, p = a * b;
         o('seg').textContent = fmt(a); o('ren').textContent = fmt(b);
         o('ambas').textContent = `P(pasa ambas) = ${fmt(a)} × ${fmt(b)} = ${fmt(p, 3)}`;
         o('ambas-texto').textContent = `${fmt(p * 100, 1)} %: ${p < Math.min(a, b) ? 'menos que cualquiera de las dos por separado.' : 'igual a la menor, porque la otra nunca falla.'}`;
-        if (e) descubrir('pruebas', e.target);
+        if (e) { valoresPruebas.add(p); if (valoresPruebas.size >= 3) preguntar('pruebas'); };
     }
 
     /* ---------- En serie o en paralelo ---------- */
@@ -122,7 +152,7 @@
         $$('[data-sistema]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         modo = b.dataset.sistema; modos.add(modo); pintarSistema();
         gsap.from($('[data-svg-sistema]').children, { opacity: 0, duration: .4, stagger: .03 });
-        if (modos.size === 2) descubrir('sistema', b);
+        if (modos.size === 2) preguntar('sistema');
     }
 
     /* ---------- El truco del complemento ---------- */
@@ -130,7 +160,7 @@
         const n = +$('[data-n-micro]').value, ninguno = .99 ** n;
         o('n').textContent = n; o('exp').textContent = n;
         o('ninguno').textContent = fmt(ninguno, 3); o('alguno').textContent = `${fmt((1 - ninguno) * 100, 1)} %`;
-        if (e && n >= 20) descubrir('complemento', e.target);
+        if (e && n >= 20) preguntar('complemento');
     }
 
     /* ---------- La suma de dos dados ---------- */
@@ -152,7 +182,7 @@
         o('suma').textContent = `P(suma = ${s}) = ${c.length}/36 ≈ ${fmt(c.length / 36, 3)}`;
         o('combos').textContent = `${c.length === 1 ? 'Una sola forma' : c.length + ' formas'}: ${c.join(' ')}.${s === 7 ? ' Es la suma más probable.' : ''}`;
         sumasVistas.add(s);
-        if (sumasVistas.size >= 3 && sumasVistas.has(7)) descubrir('distribucion', b);
+        if (sumasVistas.size >= 3 && sumasVistas.has(7)) preguntar('distribucion');
     }
 
     /* =====================================================
@@ -172,6 +202,7 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.responde) return responder(b);
         if (b.dataset.sistema) return cambiarSistema(b);
         if (b.dataset.suma) return verSuma(b);
         if (b.dataset.ver) ver(b);

@@ -13,9 +13,36 @@
         descubrimientos: ['ciclo', 'simbolos', 'metodos', 'cuando', 'sesgo', 'error'],
         colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
     });
-    const { $, $$, descubrir, completarMision, retro } = ova;
+    const { $, $$, descubrir, completarMision, retro, estado, mezclar } = ova;
     const fmt = (n, d = 1) => n.toFixed(d).replace('.', ',');
     const NS = 'http://www.w3.org/2000/svg';
+
+    /* ---------- Comprobación breve ----------
+       Al terminar de explorar una lámina aparece una pregunta en su [data-comprueba];
+       el descubrimiento se gana al responderla bien. La primera opción es la correcta. */
+    const PREGUNTAS = {
+        ciclo: { pregunta: 'Encuestas a 200 estudiantes para conocer la opinión de los 9000 de su sede. ¿Cuál es la muestra?', opciones: ['Los 200 encuestados', 'Los 9000 estudiantes', 'La opinión promedio'], bien: 'La población son los 9000 y de ellos habla la conclusión.', mal: 'La muestra es la parte que sí se mide.' },
+        simbolos: { pregunta: 'De 300 usuarios encuestados, el 62 % usa el modo oscuro. ¿Qué es ese 62 %?', opciones: ['p̂, un estadístico', 'P, un parámetro', 'x̄, una media'], bien: 'Se calculó con la muestra y sirve para estimar P.', mal: '¿Se calculó con la muestra o con toda la población? ¿Es un promedio o una proporción?' },
+        metodos: { pregunta: '¿Qué método deja siempre cinco ciudades sin ningún elegido?', opciones: ['Por conglomerados', 'Estratificado', 'Sistemático'], bien: 'Se sortea una ciudad completa y las demás quedan fuera.', mal: 'Vuelve a tocar cada método y mira cómo se reparten los puntos amarillos.' },
+        cuando: { pregunta: 'Una app tiene 80 % de usuarios gratuitos y 20 % de pago, con hábitos muy distintos. ¿Qué método conviene?', opciones: ['Estratificado', 'Aleatorio simple', 'Por conglomerados'], bien: 'Así la muestra respeta la proporción 80/20 de los dos grupos.', mal: 'Son grupos muy diferentes y quieres que ambos queden bien representados.' },
+        sesgo: { pregunta: 'Una encuesta solo llega a quienes tienen la última versión de la app. ¿Se corrige con más respuestas?', opciones: ['No: los demás siguen por fuera', 'Sí: con más datos desaparece', 'Sí, si responden más de 1000'], bien: 'Es cobertura incompleta: hay que cambiar a quién se le pregunta.', mal: 'Pregúntate si las respuestas nuevas vendrían de los usuarios que faltan.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = PREGUNTAS[id];
+        if (estado.descubrimientos[id] || caja.children.length) return;
+        const opciones = mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 })));
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.pregunta}</p><div>${opciones.map(op => `<button type="button" data-responde="${op.ok ? 'si' : 'no'}">${op.texto}</button>`).join('')}</div><p class="retro"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const caja = b.closest('[data-comprueba]'), id = caja.dataset.comprueba, q = PREGUNTAS[id], r = $('.retro', caja), ok = b.dataset.responde === 'si';
+        if ($('.resuelto', caja)) return;
+        $$('button', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.textContent = ok ? `¡Correcto! ${q.bien}` : `Todavía no. ${q.mal} Inténtalo otra vez.`;
+        if (ok) { $('.m3-caso', caja).classList.add('resuelto'); descubrir(id, b); }
+    }
 
     /* ---------- Ayudas comunes de los OVAs de Estadística ---------- */
     function ver(b) {
@@ -25,7 +52,7 @@
         const f = $(`[data-ficha="${b.dataset.ver}"]`, g);
         if (f) gsap.fromTo(f, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35 });
         b.classList.add('visto');
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(g.dataset.explora, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) preguntar(g.dataset.explora);
         return true;
     }
     const leerNumero = s => { const t = String(s).trim().replace('%', '').replace(',', '.'); return t === '' || isNaN(+t) ? null : +t; };
@@ -76,7 +103,7 @@
         piezas.forEach(p => s.append(p));
         gsap.from(piezas, { opacity: 0, duration: .5, stagger: .08 });
         $('[data-ciclo-texto]').textContent = e.texto;
-        if (++etapaCiclo === CICLO.length) { b.disabled = true; descubrir('ciclo', b); }
+        if (++etapaCiclo === CICLO.length) { b.disabled = true; preguntar('ciclo'); }
     }
 
     /* ---------- Cuatro métodos de muestreo ---------- */
@@ -89,7 +116,7 @@
         });
     }
     const METODOS = {
-        simple: { elegir: () => { const s = new Set(); while (s.size < 10) s.add(azar(60)); return [...s]; }, texto: 'Aleatorio simple: los 10 salen al azar de los 60; todos tenían la misma probabilidad. Como un sorteo.' },
+        simple: { elegir: () => { const s = new Set(); while (s.size < 10) s.add(azar(60)); return [...s]; }, texto: 'Aleatorio simple: los 10 salen al azar de los 60; cualquier grupo de 10 podía salir con la misma probabilidad. Como un sorteo.' },
         sistematico: { elegir: () => { const r = azar(6); return Array.from({ length: 10 }, (_, i) => r + 6 * i); }, texto: 'Sistemático: 60 ÷ 10 = 6, así que se toma uno de cada 6, empezando en un punto al azar. Ideal para logs.' },
         estratificado: { elegir: () => { const and = [], ios = []; for (let i = 0; i < 60; i++) (i % 10 >= 7 ? ios : and).push(i); const tomar = (l, k) => l.sort(() => Math.random() - .5).slice(0, k); return [...tomar(and, 7), ...tomar(ios, 3)]; }, texto: 'Estratificado: 7 de Android y 3 de iPhone, la misma proporción 70/30 de la población.' },
         conglomerados: { elegir: () => { const c = azar(6); return Array.from({ length: 10 }, (_, i) => c * 10 + i); }, texto: 'Por conglomerados: se sortea una ciudad completa y se estudia a todos sus usuarios. Barato si la población está dispersa.' }
@@ -102,7 +129,7 @@
         gsap.from(puntos.filter((_, i) => elegidos.has(i)), { scale: 0, duration: .35, stagger: .04 });
         $('[data-metodo-texto]').textContent = m.texto;
         metodosVistos.add(b.dataset.metodo);
-        if (metodosVistos.size === 4) descubrir('metodos', b);
+        if (metodosVistos.size === 4) preguntar('metodos');
     }
 
     /* ---------- Error de muestreo ---------- */
@@ -137,7 +164,7 @@
     const QUIZ = [
         { pregunta: 'La inferencia estadística consiste en:', opciones: ['Obtener conclusiones sobre una población a partir de una muestra', 'Calcular probabilidades con la regla de Laplace', 'Construir tablas de frecuencia', 'Diseñar experimentos deterministas'], correcta: 0, bien: 'Correcto: de la parte al todo.', mal: 'Recuerda el ciclo: población → muestra → conclusión.', objetivo: 'o1' },
         { pregunta: 'En la inferencia estadística, un parámetro (como μ) es:', opciones: ['Un valor de la población, casi siempre desconocido', 'Un valor calculado con los datos de la muestra', 'Siempre igual al estadístico', 'Un tipo de muestreo'], correcta: 0, bien: 'Sí: es lo que queremos estimar.', mal: 'Lo que se calcula con la muestra es el estadístico.', objetivo: 'o1' },
-        { pregunta: 'Si todos los elementos de la población tienen la misma probabilidad de ser elegidos, el muestreo es:', opciones: ['Aleatorio simple', 'Sistemático', 'Estratificado', 'Por conglomerados'], correcta: 0, bien: 'Correcto: como un sorteo.', mal: 'Piensa en sacar nombres de un sombrero.', objetivo: 'o2' },
+        { pregunta: 'Si se numeran todos los elementos y se sortean directamente, de modo que cualquier grupo de tamaño n puede salir con la misma probabilidad, el muestreo es:', opciones: ['Aleatorio simple', 'Sistemático', 'Estratificado', 'Por conglomerados'], correcta: 0, bien: 'Correcto: como un sorteo.', mal: 'Piensa en sacar nombres de un sombrero.', objetivo: 'o2' },
         { pregunta: 'Cuando la población se divide en grupos homogéneos y se toma una muestra proporcional de cada uno, el muestreo es:', opciones: ['Estratificado', 'Aleatorio simple', 'Sistemático', 'Por conglomerados'], correcta: 0, bien: 'Sí, como respetar el 70/30 de Android y iPhone.', mal: 'En conglomerados se toman grupos completos, no una parte de cada uno.', objetivo: 'o2' },
         { pregunta: 'Elegir 3 ciudades al azar de las 8 donde opera una app y estudiar a todos sus usuarios es un ejemplo de muestreo:', opciones: ['Por conglomerados', 'Aleatorio simple', 'Sistemático', 'Estratificado'], correcta: 0, bien: 'Correcto: grupos completos elegidos al azar.', mal: '¿Se estudia a todos los usuarios de cada ciudad elegida?', objetivo: 'o2' },
         { pregunta: 'Una muestra tiene sesgo cuando:', opciones: ['No representa correctamente a la población', 'Es muy grande', 'Se toma de forma aleatoria', 'Incluye a toda la población'], correcta: 0, bien: 'Sí, y el tamaño no lo corrige.', mal: 'El tamaño no es el problema: lo es a quién se elige.', objetivo: 'o3' },
@@ -148,6 +175,7 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.responde) return responder(b);
         if (b.dataset.metodo) return muestrear(b);
         if (b.dataset.ver) ver(b);
     }

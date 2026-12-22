@@ -13,11 +13,41 @@
         descubrimientos: ['conceptos', 'simbolos', 'situaciones', 'juego', 'trampa', 'escalas'],
         colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
     });
-    const { $, $$, descubrir, completarMision, retro } = ova;
+    const { $, $$, mezclar, descubrir, completarMision, retro } = ova;
+
+    /* ---------- Preguntas de comprobación del contenido: [opción, ¿correcta?, retroalimentación] ---------- */
+    const COMPRUEBA = {
+        conceptos: { q: 'Una alcaldía de Córdoba tiene 2000 equipos y revisa 150 elegidos al azar. ¿Cuál es la muestra?', ops: [['Los 150 equipos revisados', true, '¡Bien! Es la parte de la población que se estudia.'], ['Los 2000 equipos', false, 'Esa es la población: todo lo que se quiere estudiar.'], ['Cada equipo revisado', false, 'Cada equipo es un individuo. La muestra es el grupo.']] },
+        simbolos: { q: 'Promedias el tiempo de 100 peticiones elegidas al azar entre un millón. ¿Con qué símbolo lo escribes?', ops: [['x̄', true, '¡Bien! Es la media de una muestra: un estadístico.'], ['μ', false, 'μ es la media de la población completa, y aquí solo mediste 100 peticiones.'], ['s', false, 's es la desviación estándar de la muestra, no su media.']] },
+        situaciones: { q: '¿En cuál caso conviene más una muestra que un censo?', ops: [['Un millón de registros diarios', true, '¡Bien! Revisarlos todos sería muy costoso: se eligen algunos al azar.'], ['Los 12 servidores de una oficina', false, 'Son pocos: puedes revisarlos todos y hacer un censo.'], ['Las notas de tu curso de 25 estudiantes', false, 'Es un grupo pequeño y ya tienes todos los datos: haces un censo.']] },
+        trampa: { q: '¿Con cuál de estos datos sí tiene sentido calcular un promedio?', ops: [['Minutos de uso de una app', true, '¡Bien! Son cantidades: se pueden sumar y dividir.'], ['Números de cédula', false, 'Son etiquetas que identifican personas, no cantidades.'], ['Códigos postales', false, 'Son etiquetas de lugares, no cantidades.']] },
+        escalas: { q: 'Un CPU pasó de 20 °C a 40 °C. ¿Qué puedes afirmar?', ops: [['Subió 20 grados', true, '¡Bien! En la escala de intervalo las distancias sí tienen sentido.'], ['Está el doble de caliente', false, 'El cero de los °C es convencional: las proporciones no son válidas.'], ['Solo que el orden cambió', false, 'Eso pasa en la ordinal. La de intervalo también mide distancias.']] }
+    };
 
     /* ---------- Ayudas comunes de los OVAs de Estadística ---------- */
+    // Al terminar de explorar aparece la pregunta de la lámina ([data-comprueba]):
+    // el descubrimiento se gana al acertarla, no por abrir las fichas.
+    function explorado(id, b) {
+        const c = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (!c || !q) return descubrir(id, b);
+        if (!c.hidden) return;
+        c.hidden = false;
+        c.innerHTML = `<p><b>${q.q}</b></p><div>${mezclar(q.ops.map((o, i) => [o[0], i])).map(([t, i]) => `<button type="button" data-comprueba-op="${i}">${t}</button>`).join('')}</div><p class="retro" aria-live="polite" hidden></p>`;
+        gsap.fromTo(c, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4 });
+        if (ova.MOVIL) c.scrollIntoView({ behavior: ova.MOVIMIENTO ? 'smooth' : 'auto', block: 'nearest' });
+    }
+    function responderComprueba(b) {
+        const c = b.closest('[data-comprueba]'), id = c.dataset.comprueba, [, ok, texto] = COMPRUEBA[id].ops[+b.dataset.compruebaOp];
+        const r = $('.retro', c), botones = $$('button', c);
+        botones.forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.hidden = false; r.className = 'retro ' + (ok ? 'ok' : 'mal'); r.textContent = texto;
+        if (!ok) return gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+        c.classList.add('resuelto'); botones.forEach(x => { x.disabled = true; });
+        descubrir(id, b);
+    }
     // Explorar: los botones [data-ver] de un [data-explora] muestran su [data-ficha].
-    // Al ver todas las fichas se gana el descubrimiento que nombra data-explora.
+    // Al ver todas las fichas aparece la pregunta del descubrimiento que nombra data-explora.
     function ver(b) {
         const g = b.closest('[data-explora]'); if (!g) return false;
         $$('[data-ver]', g).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -25,7 +55,7 @@
         const f = $(`[data-ficha="${b.dataset.ver}"]`, g);
         if (f) gsap.fromTo(f, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35 });
         b.classList.add('visto');
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(g.dataset.explora, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) explorado(g.dataset.explora, b);
         return true;
     }
 
@@ -42,7 +72,7 @@
             const e = $(`[data-simbolo="${k}"]`); e.textContent = s[k];
             gsap.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .4 });
         });
-        if (b.dataset.modo === 'muestra') descubrir('simbolos', b);
+        if (b.dataset.modo === 'muestra') explorado('simbolos', b);
     }
 
     /* ---------- Juego: clasifica la variable ---------- */
@@ -118,6 +148,7 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.compruebaOp) return responderComprueba(b);
         if (b.dataset.juego) return responderJuego(b);
         if (b.dataset.modo) return cambiarSimbolos(b);
         if (b.dataset.ver && ver(b) && NIVEL[b.dataset.ver]) pintarPropiedades(b);
@@ -130,7 +161,7 @@
         acciones: {
             trampa: b => {
                 $$('[data-trampa]').forEach(e => { e.hidden = false; gsap.fromTo(e, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .45 }); });
-                descubrir('trampa', b);
+                explorado('trampa', b);
             }
         },
         alClic,

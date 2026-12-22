@@ -13,10 +13,35 @@
         descubrimientos: ['juicio', 'hipotesis', 'semaforo', 'reto', 'pasos', 'errores'],
         colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
     });
-    const { $, $$, descubrir } = ova;
+    const { $, $$, descubrir, estado, mezclar } = ova;
     const fmt = (n, d = 2) => n.toFixed(d).replace('.', ',');
     const NS = 'http://www.w3.org/2000/svg';
     const pon = (clave, texto) => $$(`[data-o="${clave}"]`).forEach(e => { e.textContent = texto; });
+
+    /* ---------- Comprobación breve ----------
+       Al terminar de explorar una lámina aparece una pregunta en su [data-comprueba];
+       el descubrimiento se gana al responderla bien. La primera opción es la correcta. */
+    const PREGUNTAS = {
+        semaforo: { pregunta: 'Con un valor p = 0,03, ¿qué decides?', opciones: ['Rechazar H0 si α = 0,05, pero no si α = 0,01', 'Rechazar H0 con los dos valores de α', 'No rechazar H0 con ninguno'], bien: '0,03 ≤ 0,05, pero 0,03 > 0,01. Por eso α se fija antes.', mal: 'Lleva p a 0,03 y cambia α: compara en cada caso.' },
+        pasos: { pregunta: 'Si el valor p hubiera sido 0,09, ¿qué concluirías?', opciones: ['No hay evidencia suficiente de mejora', 'Está probado que no hubo mejora', 'La versión nueva es más rápida'], bien: '0,09 > 0,05: no se rechaza H0, y eso no prueba que H0 sea verdadera.', mal: 'Compara 0,09 con α = 0,05 y recuerda que «no culpable» no es «inocente».' },
+        errores: { pregunta: 'H0: «el correo es legítimo». El filtro manda a spam un correo legítimo. ¿Qué error es?', opciones: ['Tipo I', 'Tipo II', 'Ninguno'], bien: 'Rechazó H0 siendo verdadera: un falso positivo.', mal: 'H0 era verdadera y el filtro la rechazó: busca esa celda en la tabla.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = PREGUNTAS[id];
+        if (estado.descubrimientos[id] || caja.children.length) return;
+        const opciones = mezclar(q.opciones.map((texto, i) => ({ texto, ok: i === 0 })));
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.pregunta}</p><div>${opciones.map(op => `<button type="button" data-responde="${op.ok ? 'si' : 'no'}">${op.texto}</button>`).join('')}</div><p class="retro"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const caja = b.closest('[data-comprueba]'), id = caja.dataset.comprueba, q = PREGUNTAS[id], r = $('.retro', caja), ok = b.dataset.responde === 'si';
+        if ($('.resuelto', caja)) return;
+        $$('button', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.textContent = ok ? `¡Correcto! ${q.bien}` : `Todavía no. ${q.mal} Inténtalo otra vez.`;
+        if (ok) { $('.m3-caso', caja).classList.add('resuelto'); descubrir(id, b); }
+    }
 
     /* ---------- Ayudas comunes de los OVAs de Estadística ---------- */
     function ver(b) {
@@ -26,7 +51,7 @@
         const f = $(`[data-ficha="${b.dataset.ver}"]`, g);
         if (f) gsap.fromTo(f, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35 });
         b.classList.add('visto');
-        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) descubrir(g.dataset.explora, b);
+        if ($$('[data-ver]', g).every(x => x.classList.contains('visto'))) preguntar(g.dataset.explora);
         return true;
     }
     function paso(b) {
@@ -34,7 +59,7 @@
         const siguiente = $$('.paso', g).find(p => p.hidden); if (!siguiente) return;
         siguiente.hidden = false;
         gsap.fromTo(siguiente, { x: -14, opacity: 0 }, { x: 0, opacity: 1, duration: .4 });
-        if (!$$('.paso', g).some(p => p.hidden)) { b.disabled = true; descubrir(g.dataset.pasos, b); }
+        if (!$$('.paso', g).some(p => p.hidden)) { b.disabled = true; preguntar(g.dataset.pasos); }
     }
     function svgEl(tag, attrs, texto) {
         const e = document.createElementNS(NS, tag);
@@ -48,7 +73,7 @@
         $$('[data-mini]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         const t = $('[data-mini-texto]');
         if (b.dataset.mini === 'bien') {
-            t.textContent = '¡Exacto! Otra muestra daría otro promedio. La prueba mide si 2,8 s es una diferencia lo bastante fuerte para ser real.';
+            t.textContent = '¡Exacto! Otra muestra daría otro promedio. La prueba mide si 2,8 s es una diferencia difícil de explicar solo por azar.';
             descubrir('juicio', b);
         } else t.textContent = 'No: la prueba trabaja con los datos de una muestra. Lo que hace es medir si la diferencia pudo ser azar.';
     }
@@ -92,7 +117,7 @@
             : 'La evidencia no alcanza: el resultado pudo deberse al azar. Ojo: eso no prueba que H0 sea verdadera.');
         vistos.add(`${alfa}-${rechaza}`);
         const alfas = new Set([...vistos].map(v => v.split('-')[0])), decisiones = new Set([...vistos].map(v => v.split('-')[1]));
-        if (origen && alfas.size === 2 && decisiones.size === 2) descubrir('semaforo', origen);
+        if (origen && alfas.size === 2 && decisiones.size === 2) preguntar('semaforo');
     }
 
     /* ---------- ¿Rechazas o no rechazas? ---------- */
@@ -136,6 +161,7 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.responde) return responder(b);
         if (b.dataset.mini) return miniReto(b);
         if (b.dataset.hip) return elegirHipotesis(b);
         if (b.dataset.decision) return decidir(b);
