@@ -11,7 +11,7 @@
         iconoDescubrimientos: 'search',
         colores: ['#fef08a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe', '#7c3aed']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, retro, registrar } = ova;
 
     const vistos = { filtros: new Set(), orden: new Set() };
     function tocar(pieza) {
@@ -20,7 +20,26 @@
         if (!grupo) return;
         const id = grupo.dataset.tocar;
         vistos[id].add(pieza);
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, pieza);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) mostrarPregunta(id);
+    }
+
+    /* El descubrimiento se gana al responder bien la pregunta que aparece tras explorar */
+    function mostrarPregunta(id) {
+        const caso = $(`[data-comprueba="${id}"]`);
+        if (!caso.hidden) return;
+        caso.hidden = false;
+        const pista = $('.pista', caso.parentElement);
+        if (pista) pista.hidden = true;
+        $(`[data-retro="${id}"]`).textContent = 'Ya exploraste todo. Responde la pregunta para ganar el descubrimiento.';
+    }
+    function comprobar(boton) {
+        const caso = boton.closest('[data-comprueba]'), id = caso.dataset.comprueba;
+        if (caso.classList.contains('resuelto')) return;
+        const ok = boton.dataset.opcion === caso.dataset.correcta;
+        $$('button', caso).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        retro(id, ok, ok ? 'Correcto. ' + caso.dataset.bien : 'Todavía no. ' + caso.dataset.mal);
+        if (ok) { caso.classList.add('resuelto'); descubrir(id, boton); }
     }
 
     /* EVALUACIÓN: preguntas del OVA original */
@@ -37,6 +56,7 @@
     function alClic(b) {
         const pieza = b.closest('[data-pieza]');
         if (pieza) tocar(pieza);
+        else if (b.closest('[data-comprueba]')) comprobar(b);
     }
 
     ova.arrancar({
