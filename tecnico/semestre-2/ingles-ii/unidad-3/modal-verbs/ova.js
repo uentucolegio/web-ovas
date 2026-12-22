@@ -47,9 +47,41 @@
     }
 
     /* =====================================================
+       COMPROBACIÓN CORTA: aparece al terminar de explorar y el
+       descubrimiento llega cuando el estudiante responde bien
+       ===================================================== */
+    const CHEQUEOS = {
+        fuerza: { p: 'Quieres sugerir algo con mucha cortesía: You ___ try another editor.', ops: ['must', 'should', 'could'], r: 2,
+            si: 'could es la sugerencia más suave.', no: 'must obliga y should aconseja. ¿Cuál está en el punto más suave del termómetro?' },
+        ejemplos: { p: 'El líder dice «You must back up the database». ¿Puedes omitirlo?', ops: ['Sí, es solo un consejo', 'No, es obligatorio', 'Sí, es una opción más'], r: 1,
+            si: 'must expresa obligación: no se puede omitir.', no: 'Fíjate en el modal: must es el más fuerte de los cuatro.' }
+    };
+    function abrirChequeo(id) {
+        const caja = $(`[data-chequeo="${id}"]`), c = CHEQUEOS[id];
+        if (caja.firstChild) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${c.p}</span><div>${
+            c.ops.map((o, i) => `<button type="button" data-chequeo-op="${i}">${o}</button>`).join('')}</div><p class="explica">${I('circle-help')} Responde para sumar el descubrimiento.</p></div>`;
+    }
+    function responderChequeo(boton) {
+        const id = boton.closest('[data-chequeo]').dataset.chequeo, c = CHEQUEOS[id], fila = boton.closest('.fila-ej');
+        if (fila.classList.contains('bien')) return;
+        const ok = +boton.dataset.chequeoOp === c.r;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        $('.explica', fila).innerHTML = ok ? `${I('check')} ${c.si}` : `${I('lightbulb')} ${c.no}`;
+        if (ok) descubrir(id, boton);
+    }
+
+    /* =====================================================
        3.1 ¿QUÉ LES FALTA? Las cuatro instrucciones de la guía
        ===================================================== */
-    const FALTA = ['use Python for data analysis.', 'update the library to version 3.0.', 'test the API before going live.', 'deploy the application to the cloud.'];
+    const FALTA = [
+        { f: 'use Python for data analysis.', s: 'Python y R sirven; el equipo elige.', r: 'can' },
+        { f: 'update the library to version 3.0.', s: 'No es obligatorio, pero es lo mejor.', r: 'should' },
+        { f: 'test the API before going live.', s: 'Regla del proyecto: sin pruebas no se publica.', r: 'must' },
+        { f: 'deploy the application to the cloud.', s: 'También funciona en el servidor local; ambas opciones sirven.', r: 'can' }
+    ];
     const NIVEL = {
         can: { txt: 'Posible', ico: 'circle-check', exp: 'Es una opción posible.' },
         should: { txt: 'Recomendado', ico: 'badge-check', exp: 'Es un consejo: lo mejor es hacerlo.' },
@@ -57,15 +89,22 @@
     };
     const may = s => s.charAt(0).toUpperCase() + s.slice(1);
     function pintarFalta() {
-        $('[data-falta]').innerHTML = FALTA.map((f, i) => `<div class="fila-ej" data-fila-falta="${i}"><span data-frase-falta>${may(f)}</span><div>${
+        $('[data-falta]').innerHTML = FALTA.map((f, i) => `<div class="fila-ej" data-fila-falta="${i}"><span><span data-frase-falta>${may(f.f)}</span> <small class="situacion">${f.s}</small></span><div>${
             Object.entries(NIVEL).map(([m, n]) => `<button type="button" data-falta-modal="${m}">${I(n.ico)} ${n.txt}</button>`).join('')}</div></div>`).join('');
     }
     function elegirFalta(boton) {
-        const fila = boton.closest('[data-fila-falta]'), m = boton.dataset.faltaModal, f = FALTA[+fila.dataset.filaFalta];
-        $$('button', fila).forEach(b => b.classList.toggle('ok', b === boton));
-        fila.classList.add('bien');
+        const fila = boton.closest('[data-fila-falta]'), m = boton.dataset.faltaModal, { f, r } = FALTA[+fila.dataset.filaFalta];
+        if (fila.classList.contains('bien')) return;
+        const ok = m === r;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        if (!ok) {
+            explicar(fila, `${I('lightbulb')} «${NIVEL[m].txt}» no encaja. Lee la situación: ¿hay varias opciones, es un consejo o es una regla?`);
+            return retro('falta', false, `${$$('[data-falta] .fila-ej.bien').length} de ${FALTA.length} instrucciones con modal.`);
+        }
         $('[data-frase-falta]', fila).innerHTML = `You <b class="marca">${m}</b> ${f}`;
-        explicar(fila, `${I('lightbulb')} ${NIVEL[m].exp}`);
+        explicar(fila, `${I('check')} ${NIVEL[m].exp}`);
         animar($('[data-frase-falta] .marca', fila), { scale: 1.6 }, { scale: 1, duration: .45, ease: 'back.out(2.5)' });
         voz.hablar(`You ${m} ${f}`, null);
         const n = $$('[data-falta] .fila-ej.bien').length;
@@ -74,11 +113,11 @@
     }
 
     /* =====================================================
-       3.2 TERMÓMETRO DE FUERZA: can → could → should → must
+       3.2 TERMÓMETRO DE FUERZA: could → can → should → must
        ===================================================== */
     const FUERZA = [
-        { m: 'can', es: 'poder', uso: 'Habilidad o posibilidad: lo que es posible o lo que alguien sabe hacer.', f: 'You can use Visual Studio Code for web development.' },
-        { m: 'could', es: 'podría', uso: 'Opción o sugerencia cortés.', f: 'You could try using a different framework.' },
+        { m: 'could', es: 'podría', uso: 'Sugerencia cortés: la opción más suave.', f: 'You could try using a different framework.' },
+        { m: 'can', es: 'puede', uso: 'Opción posible. También expresa habilidad: The server can handle 10,000 users.', f: 'You can use Visual Studio Code for web development.' },
         { m: 'should', es: 'debería', uso: 'Recomendación: lo aconsejable.', f: 'You should always comment your code.' },
         { m: 'must', es: 'debe', uso: 'Obligación o necesidad: no hay opción.', f: 'You must back up the database before making changes.' }
     ];
@@ -92,7 +131,7 @@
         if (!animarlo) return;
         animar('[data-fuerza-frase] .marca', { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'back.out(2)' });
         vistosFuerza.add(i);
-        if (vistosFuerza.size === FUERZA.length) descubrir('fuerza', $('[data-fuerza-regla]'));
+        if (vistosFuerza.size === FUERZA.length) abrirChequeo('fuerza');
     }
 
     /* =====================================================
@@ -155,7 +194,7 @@
        3.5 EJEMPLOS: escuchar las cuatro viñetas
        ===================================================== */
     const oidos = new Set();
-    function oirEjemplo(boton) { oidos.add(boton.dataset.ejemplo); if (oidos.size === 4) descubrir('ejemplos', boton); }
+    function oirEjemplo(boton) { oidos.add(boton.dataset.ejemplo); if (oidos.size === 4) abrirChequeo('ejemplos'); }
 
     /* =====================================================
        MISIÓN 3: texto de 4 a 5 líneas con los cuatro modales
@@ -230,9 +269,9 @@
             bien: 'Correcto: must expresa obligación.', mal: 'Recuerda el termómetro: el modal más fuerte es la obligación.', objetivo: 'o1' },
         { pregunta: 'Elige la oración correctamente escrita:', opciones: ['You should to update the software.', 'You should update the software.', 'You should updating the software.', 'You should updates the software.'], correcta: 1,
             bien: 'Correcto: should + verbo base.', mal: 'Después del modal va el verbo base: sin to, sin -ing y sin -s.', objetivo: 'o2' },
-        { pregunta: '¿Qué verbo modal se usa para expresar una habilidad o posibilidad?', opciones: ['Must', 'Should', 'Can', 'Could'], correcta: 2,
-            bien: 'Correcto: can expresa habilidad o posibilidad.', mal: 'Piensa en «You can use VS Code»: ¿qué expresa?', objetivo: 'o1' },
-        { pregunta: 'Completa la oración correctamente: You ________ always back up your data.', opciones: ['can', 'could', 'should', 'must not'], correcta: 2,
+        { pregunta: '¿Qué verbo modal expresa una habilidad en el presente?', opciones: ['Must', 'Should', 'Can', 'Could'], correcta: 2,
+            bien: 'Correcto: can expresa habilidad en el presente; could, en el pasado.', mal: 'Piensa en «She can write clean code»: ¿qué expresa?', objetivo: 'o1' },
+        { pregunta: 'Completa la oración correctamente: You ________ always back up your data. (it is recommended)', opciones: ['can', 'could', 'should', 'must not'], correcta: 2,
             bien: 'Correcto: es una recomendación: should.', mal: 'Hacer copias de seguridad es un buen consejo. ¿Qué modal recomienda?', objetivo: 'o2' },
         { pregunta: '¿Cuál es la diferencia principal entre «should» y «must»?', opciones: ['No hay diferencia', 'Should es una recomendación, must es una obligación', 'Must es una sugerencia, should es una obligación', 'Ambos expresan posibilidad'], correcta: 1,
             bien: 'Correcto: should aconseja; must obliga.', mal: 'Revisa el termómetro: should está antes que must.', objetivo: 'o1' },
@@ -242,9 +281,9 @@
             bien: 'Correcto: should expresa recomendación.', mal: 'La recomendación se expresa con should.', objetivo: 'o2' },
         { pregunta: '¿Cuál es la forma negativa correcta de «must» para expresar prohibición?', opciones: ['Must don’t', 'Not must', 'Must not / Mustn’t', 'Don’t must'], correcta: 2,
             bien: 'Correcto: must not o mustn’t.', mal: 'El modal no usa do / don’t: se le agrega not.', objetivo: 'o3' },
-        { pregunta: 'Completa correctamente: You ________ try using Linux for better server performance. (it is a suggestion)', opciones: ['must', 'can', 'could', 'should not'], correcta: 2,
-            bien: 'Correcto: una sugerencia cortés: could.', mal: 'La pista dice que es una sugerencia. ¿Qué modal la expresa?', objetivo: 'o2' },
-        { pregunta: 'Elige la opción correcta: Developers ________ write documentation for every project.', opciones: ['could', 'can', 'should', 'might'], correcta: 2,
+        { pregunta: 'Completa correctamente: You ________ try using Linux for better server performance. (it is a soft, polite suggestion)', opciones: ['must', 'can', 'could', 'should not'], correcta: 2,
+            bien: 'Correcto: una sugerencia cortés: could.', mal: 'La pista pide la sugerencia más suave y cortés. ¿Qué modal la expresa?', objetivo: 'o2' },
+        { pregunta: 'Elige la opción correcta: Developers ________ write documentation for every project. (it is recommended)', opciones: ['could', 'can', 'should', 'might'], correcta: 2,
             bien: 'Correcto: es una buena práctica: should.', mal: 'Documentar es una buena práctica: ¿qué modal la recomienda?', objetivo: 'o2' }
     ];
 
@@ -252,6 +291,7 @@
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.chequeoOp !== undefined) return responderChequeo(b);
         if (b.dataset.oir) { voz.hablar(b.dataset.oir, b); if (b.dataset.ejemplo !== undefined) oirEjemplo(b); return; }
         if (b.dataset.faltaModal) return elegirFalta(b);
         if (b.dataset.marca !== undefined) { $('[data-fuerza]').value = b.dataset.marca; return pintarFuerza(true); }
