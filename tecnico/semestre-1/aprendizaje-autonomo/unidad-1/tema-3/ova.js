@@ -24,6 +24,13 @@
     /** Cierra una actividad: si trae data-puntos es una misión; si no, un descubrimiento. */
     function lograr(caja, origen) {
         const { id, puntos, fin } = caja.dataset;
+        /* Explorar no da XP: abre una pregunta corta, y el descubrimiento llega al responderla bien */
+        const pregunta = !puntos && caja.dataset.comprueba === undefined && $(`[data-comprueba="${id}"]`);
+        if (pregunta) {
+            if (!pregunta.hidden) return;
+            pregunta.hidden = false; aparecer(pregunta);
+            return retro(id, true, pista('Responde la pregunta para ganar el descubrimiento.'));
+        }
         if (!puntos) { descubrir(id, origen); return retro(id, true, bien(fin)); }
         const nueva = completarMision(id, id, +puntos, origen);
         retro(id, true, bien(nueva ? fin : fin + ' Ya habías sumado el XP de esta misión.'));
@@ -138,7 +145,7 @@
     /* Evaluación: cada pregunta dice qué objetivo mide */
     const QUIZ = [
         { pregunta: '¿Qué es la planificación del aprendizaje?',
-          opciones: ['Es únicamente la memorización de contenidos.', 'Es el proceso de definir objetivos, estrategias y recursos para aprender de manera autónoma.', 'Es solo una lista de tareas pendientes.', 'Es depender del docente para guiar todo el aprendizaje.'], correcta: 1,
+          opciones: ['Es únicamente la memorización de contenidos.', 'Es el proceso de definir objetivos, estrategias y recursos para aprender de manera autónoma.', 'Es solo una lista de tareas pendientes, escritas en el orden en que van apareciendo en la semana.', 'Es depender del docente para guiar todo el aprendizaje.'], correcta: 1,
           bien: '¡Bien! Planificar es definir objetivos, estrategias y recursos para aprender por tu cuenta.',
           mal: 'Una lista o la memoria no bastan: un plan dice qué, cómo y con qué.', objetivo: 'o1' },
         { pregunta: '¿Qué característica define a los objetivos SMART en la planificación del aprendizaje?',
@@ -150,7 +157,7 @@
           bien: '¡Bien! Saber de dónde partes te dice en qué concentrarte.',
           mal: 'El diagnóstico se hace al comienzo, para conocerte.', objetivo: 'o1' },
         { pregunta: '¿Qué debe incluir un plan individual de aprendizaje?',
-          opciones: ['Solo un cronograma de tareas.', 'Exclusivamente una lista de recursos digitales.', 'Únicamente técnicas de memorización.', 'Objetivos claros, estrategias, recursos, cronograma y criterios de evaluación.'], correcta: 3,
+          opciones: ['Solo un cronograma de tareas con la fecha y la hora de cada entrega del semestre.', 'Exclusivamente una lista de recursos digitales.', 'Únicamente técnicas de memorización.', 'Objetivos claros, estrategias, recursos, cronograma y criterios de evaluación.'], correcta: 3,
           bien: '¡Correcto! Cada parte cumple una función distinta en el plan.',
           mal: 'Busca la opción que reúne todas las piezas.', objetivo: 'o1' },
         { pregunta: '¿Cuál es una estrategia clave para la gestión del tiempo en el aprendizaje?',
@@ -174,7 +181,7 @@
           bien: '¡Bien! Revisar sirve para corregir a tiempo.',
           mal: 'Monitorear es mirar el avance para poder cambiar algo.', objetivo: 'o1' },
         { pregunta: '¿Por qué es importante la planificación del aprendizaje en contextos técnicos como la programación web?',
-          opciones: ['Porque el conocimiento tecnológico no cambia con frecuencia.', 'Porque evita el uso de nuevas herramientas.', 'Porque permite adaptarse a los cambios rápidos en lenguajes y herramientas.', 'Porque elimina la necesidad de planificar proyectos.'], correcta: 2,
+          opciones: ['Porque el conocimiento tecnológico no cambia con frecuencia.', 'Porque permite aprender una sola herramienta y no tener que cambiarla nunca más.', 'Porque permite adaptarse a los cambios rápidos en lenguajes y herramientas.', 'Porque elimina la necesidad de planificar proyectos.'], correcta: 2,
           bien: '¡Correcto! En programación web las herramientas cambian seguido.',
           mal: 'Piensa en la velocidad con que cambia la tecnología.', objetivo: 'o1' }
     ];

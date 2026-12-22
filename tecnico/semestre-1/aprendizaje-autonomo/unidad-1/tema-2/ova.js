@@ -24,6 +24,13 @@
     /** Cierra una actividad: si trae data-puntos es una misión; si no, un descubrimiento. */
     function lograr(caja, origen) {
         const { id, puntos, fin } = caja.dataset;
+        /* Explorar no da XP: abre una pregunta corta, y el descubrimiento llega al responderla bien */
+        const pregunta = !puntos && caja.dataset.comprueba === undefined && $(`[data-comprueba="${id}"]`);
+        if (pregunta) {
+            if (!pregunta.hidden) return;
+            pregunta.hidden = false; aparecer(pregunta);
+            return retro(id, true, pista('Responde la pregunta para ganar el descubrimiento.'));
+        }
         if (!puntos) { descubrir(id, origen); return retro(id, true, bien(fin)); }
         const nueva = completarMision(id, id, +puntos, origen);
         retro(id, true, bien(nueva ? fin : fin + ' Ya habías sumado el XP de esta misión.'));
@@ -163,10 +170,10 @@
           opciones: ['Repetir tareas de memoria sin análisis.', 'Confiar solo en instrucciones externas.', 'Monitorear el progreso y ajustar estrategias.', 'Evitar establecer objetivos.'], correcta: 2,
           bien: 'La autorregulación incluye supervisar y ajustar estrategias mientras se aprende.',
           mal: 'Autorregularse es tomar el control mientras aprendes.', objetivo: 'o1' },
-        { pregunta: '¿Qué se hace en la fase de evaluación de la autorregulación?',
-          opciones: ['Analizar resultados y proponer mejoras.', 'Evitar revisar errores.', 'Iniciar el aprendizaje sin planear.', 'Memorizar únicamente lo visto en clase.'], correcta: 0,
-          bien: 'La fase de evaluación consiste en valorar si las metas se cumplieron y cómo mejorar.',
-          mal: 'Evaluar es mirar el resultado para mejorar.', objetivo: 'o1' },
+        { pregunta: '¿Qué se hace en la fase de autorreflexión de la autorregulación?',
+          opciones: ['Analizar resultados y proponer mejoras.', 'Evitar revisar errores.', 'Definir las metas y escoger las estrategias antes de estudiar.', 'Memorizar únicamente lo visto en clase.'], correcta: 0,
+          bien: 'La autorreflexión consiste en valorar si las metas se cumplieron y cómo mejorar.',
+          mal: 'Ocurre al terminar: se mira el resultado para mejorar.', objetivo: 'o1' },
         { pregunta: '¿Qué ejemplo representa conocimiento declarativo?',
           opciones: ['Saber cuándo aplicar una fórmula.', 'Elegir estrategias según el contexto.', 'Regular la concentración durante el estudio.', 'Recordar la definición de un concepto.'], correcta: 3,
           bien: 'El conocimiento declarativo implica saber qué son las cosas (conceptos, definiciones).',
@@ -176,7 +183,7 @@
           bien: 'La motivación es un factor clave para la autorregulación, pues impulsa a mantener metas.',
           mal: 'Busca la opción que te impulsa a seguir una meta.', objetivo: 'o1' },
         { pregunta: '¿Cuáles son los componentes principales de la metacognición?',
-          opciones: ['Conocimiento y regulación.', 'Memorización y repetición.', 'Atención y esfuerzo físico.', 'Ensayo y error sin reflexión.'], correcta: 0,
+          opciones: ['Conocimiento y regulación.', 'Memorización y repetición.', 'Planificación y buena memoria.', 'Ensayo y error sin reflexión.'], correcta: 0,
           bien: 'La metacognición se divide en conocimiento (saber sobre procesos cognitivos) y regulación (controlarlos).',
           mal: 'Una parte es saber sobre cómo aprendes y la otra es controlarlo.', objetivo: 'o1' }
     ];
