@@ -17,9 +17,55 @@
     const { $, $$, I, descubrir, registrar } = ova;
 
     /* =====================================================
+       COMPROBACIÓN DE LOS DESCUBRIMIENTOS
+       Explorar no da XP: al terminar aparece una pregunta en
+       [data-comprueba="id"] y el descubrimiento se gana al
+       responderla bien. Se puede reintentar.
+       ===================================================== */
+    const COMPROBAR = {
+        conceptos: { pregunta: 'Alguien sin permiso cambia una nota de 2,0 a 4,5. ¿Qué parte de la tríada se rompió?', opciones: [
+            { t: 'Confidencialidad', ok: false, r: 'La confidencialidad se rompe cuando alguien ve lo que no debe. Aquí el dato fue alterado.' },
+            { t: 'Integridad', ok: true, r: 'El dato fue alterado sin autorización.' },
+            { t: 'Disponibilidad', ok: false, r: 'El sistema siguió funcionando: el problema es que el dato ya no es confiable.' }
+        ] },
+        diseno: { pregunta: 'En una ferretería, el cajero puede registrar ventas, pero no borrar productos. ¿Qué principio aplicaste?', opciones: [
+            { t: 'Defensa en profundidad', ok: false, r: 'Eso es tener varias capas de control. Aquí limitaste lo que puede hacer un rol.' },
+            { t: 'Validar toda entrada', ok: false, r: 'Validar es revisar los datos que llegan. Aquí decidiste los permisos de un rol.' },
+            { t: 'Mínimo privilegio', ok: true, r: 'El cajero tiene solo los permisos que necesita para su trabajo.' }
+        ] },
+        flujo: { pregunta: 'Tu token venció y pides ver tu perfil. ¿Qué código responde la API?', opciones: [
+            { t: '401', ok: true, r: 'El token ya no sirve, así que la API no puede comprobar quién eres.' },
+            { t: '403', ok: false, r: 'El 403 aparece cuando la API sabe quién eres, pero tu rol no tiene permiso.' },
+            { t: '200', ok: false, r: 'El 200 indica éxito, y sin un token válido no hay acceso al perfil.' }
+        ] }
+    };
+    function preguntar(id, enfocar) {
+        const zona = $(`[data-comprueba="${id}"]`), q = COMPROBAR[id];
+        if (!zona || !q || zona.childElementCount) return;
+        const pista = $('.pista', zona.closest('section'));
+        if (pista) pista.style.display = 'none';
+        zona.innerHTML = `<div class="m3-caso comprueba" role="group" aria-label="Pregunta de comprobación" tabindex="-1"><p><b>Comprueba:</b> ${q.pregunta}</p><div>`
+            + q.opciones.map((o, i) => `<button type="button" data-respuesta="${i}">${o.t}</button>`).join('')
+            + '</div><p class="retro" role="status"></p></div>';
+        const caja = zona.firstElementChild;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'power2.out', clearProps: 'transform' });
+        if (enfocar) caja.focus({ preventScroll: true });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = b.closest('[data-comprueba]').dataset.comprueba;
+        if (caja.classList.contains('resuelto')) return;
+        const o = COMPROBAR[id].opciones[+b.dataset.respuesta], r = $('.retro', caja);
+        $$('button', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(o.ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (o.ok ? 'ok' : 'mal');
+        r.innerHTML = (o.ok ? I('circle-check') + ' Correcto. ' : 'Todavía no. ') + o.r;
+        if (o.ok) { caja.classList.add('resuelto'); descubrir(id, b); }
+    }
+
+    /* =====================================================
        TARJETAS VOLTEABLES (atajos)
        Tríada CIA + amenaza/vulnerabilidad/riesgo: voltear las
-       6 tarjetas = descubrimiento.
+       6 tarjetas abre la pregunta del descubrimiento.
        ===================================================== */
     const vistos = { conceptos: new Set(), diseno: new Set() };
     function voltear(b) {
@@ -31,13 +77,13 @@
         if (!grupo) return;
         const id = grupo.dataset.atajos;
         vistos[id].add(b);
-        if (vistos[id].size === $$('[data-atajo]', grupo).length) descubrir(id, b);
+        if (vistos[id].size === $$('[data-atajo]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
        ESLABONES TOCABLES (cadena)
-       Los 4 principios de security by design: marcar todos es
-       un descubrimiento.
+       Los 4 principios de security by design: marcar todos
+       abre la pregunta del descubrimiento.
        ===================================================== */
     function tocar(pieza) {
         pieza.classList.add('visto');
@@ -45,7 +91,7 @@
         if (!grupo) return;
         const id = grupo.dataset.tocar;
         vistos[id].add(pieza);
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, pieza);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
@@ -55,8 +101,8 @@
         const nota = $('[data-auth-nota]');
         nota.hidden = false;
         gsap.fromTo(nota, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' });
-        b.disabled = true;
-        descubrir('flujo', b);
+        b.parentElement.style.display = 'none';
+        preguntar('flujo', true);
     }
 
     /* =====================================================
@@ -72,6 +118,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.respuesta !== undefined) return responder(b);
         const atajo = b.closest('[data-atajo]');
         if (atajo) voltear(atajo);
         const pieza = b.closest('[data-pieza]');

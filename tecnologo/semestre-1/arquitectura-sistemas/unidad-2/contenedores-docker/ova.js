@@ -17,9 +17,55 @@
     const { $, $$, I, descubrir, registrar } = ova;
 
     /* =====================================================
+       COMPROBACIÓN DE LOS DESCUBRIMIENTOS
+       Explorar no da XP: al terminar aparece una pregunta en
+       [data-comprueba="id"] y el descubrimiento se gana al
+       responderla bien. Se puede reintentar.
+       ===================================================== */
+    const COMPROBAR = {
+        viaje: { pregunta: 'La API escucha en el 3000 y la ejecutaste con <code>-p 8080:3000</code>. ¿Qué dirección abre el cliente?', opciones: [
+            { t: 'localhost:3000', ok: false, r: 'El 3000 es el puerto interno del contenedor. El cliente entra por el puerto del host.' },
+            { t: 'localhost:8080', ok: true, r: 'El cliente entra por el 8080 del host y Docker lleva la petición al 3000 del contenedor.' },
+            { t: 'localhost:3080', ok: false, r: 'Ese puerto no existe aquí: el orden es host:contenedor, es decir, 8080:3000.' }
+        ] },
+        palabras: { pregunta: 'Borras el contenedor de la base de datos y los datos siguen ahí. ¿Qué habías usado?', opciones: [
+            { t: 'Un volumen', ok: true, r: 'El volumen vive fuera del contenedor y conserva los datos.' },
+            { t: 'Un registro', ok: false, r: 'El registro guarda imágenes para compartirlas, no los datos de tu aplicación.' },
+            { t: 'Un puerto publicado', ok: false, r: 'El puerto deja entrar peticiones; no guarda información.' }
+        ] },
+        comandos: { pregunta: 'Quieres ver qué puertos publica un contenedor en marcha. ¿Qué comando usas?', opciones: [
+            { t: 'docker logs', ok: false, r: 'docker logs muestra lo que imprimió la aplicación, no los puertos.' },
+            { t: 'docker build', ok: false, r: 'docker build construye la imagen a partir del Dockerfile.' },
+            { t: 'docker ps', ok: true, r: 'La columna PORTS muestra el mapeo, por ejemplo 0.0.0.0:8080->3000/tcp.' }
+        ] }
+    };
+    function preguntar(id, enfocar) {
+        const zona = $(`[data-comprueba="${id}"]`), q = COMPROBAR[id];
+        if (!zona || !q || zona.childElementCount) return;
+        const pista = $('.pista', zona.closest('section'));
+        if (pista) pista.style.display = 'none';
+        zona.innerHTML = `<div class="m3-caso comprueba" role="group" aria-label="Pregunta de comprobación" tabindex="-1"><p><b>Comprueba:</b> ${q.pregunta}</p><div>`
+            + q.opciones.map((o, i) => `<button type="button" data-respuesta="${i}">${o.t}</button>`).join('')
+            + '</div><p class="retro" role="status"></p></div>';
+        const caja = zona.firstElementChild;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'power2.out', clearProps: 'transform' });
+        if (enfocar) caja.focus({ preventScroll: true });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = b.closest('[data-comprueba]').dataset.comprueba;
+        if (caja.classList.contains('resuelto')) return;
+        const o = COMPROBAR[id].opciones[+b.dataset.respuesta], r = $('.retro', caja);
+        $$('button', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(o.ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (o.ok ? 'ok' : 'mal');
+        r.innerHTML = (o.ok ? I('circle-check') + ' Correcto. ' : 'Todavía no. ') + o.r;
+        if (o.ok) { caja.classList.add('resuelto'); descubrir(id, b); }
+    }
+
+    /* =====================================================
        ESLABONES TOCABLES (cadena)
-       Los 4 eslabones del viaje HTTP: marcar todos es un
-       descubrimiento.
+       Los 4 eslabones del viaje HTTP: marcar todos abre la
+       pregunta del descubrimiento.
        ===================================================== */
     const vistos = { viaje: new Set(), palabras: new Set() };
     function tocar(pieza) {
@@ -28,12 +74,12 @@
         if (!grupo) return;
         const id = grupo.dataset.tocar;
         vistos[id].add(pieza);
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, pieza);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
        TARJETAS VOLTEABLES (atajos)
-       El vocabulario Docker: voltear todas = descubrimiento.
+       El vocabulario Docker: voltear todas abre su pregunta.
        ===================================================== */
     function voltear(b) {
         gsap.to(b, { scaleX: 0, duration: .16, ease: 'power2.in', onComplete: () => {
@@ -44,13 +90,14 @@
         if (!grupo) return;
         const id = grupo.dataset.atajos;
         vistos[id].add(b);
-        if (vistos[id].size === $$('[data-atajo]', grupo).length) descubrir(id, b);
+        if (vistos[id].size === $$('[data-atajo]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
        TERMINAL SIMULADA: ciclo de vida de un contenedor.
        Cada clic escribe el siguiente comando con su salida;
-       al terminar la secuencia es un descubrimiento.
+       al terminar la secuencia aparece la pregunta del
+       descubrimiento.
        ===================================================== */
     const PASOS = [
         { cmd: 'docker build -t mi-api:v1 .', out: 'Imagen construida: mi-api:v1 (la receta del Dockerfile, empaquetada)' },
@@ -70,9 +117,8 @@
         const ultima = cuerpo.lastElementChild;
         if (ultima) gsap.fromTo(ultima, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .35 });
         if (paso >= PASOS.length) {
-            b.disabled = true;
-            b.innerHTML = I('circle-check') + ' Ciclo completado';
-            descubrir('comandos', b);
+            b.style.display = 'none';
+            preguntar('comandos', true);
         }
     }
 
@@ -91,6 +137,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.respuesta !== undefined) return responder(b);
         const atajo = b.closest('[data-atajo]');
         if (atajo) voltear(atajo);
         const pieza = b.closest('[data-pieza]');

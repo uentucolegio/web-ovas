@@ -17,8 +17,54 @@
     const { $, $$, I, descubrir, registrar } = ova;
 
     /* =====================================================
+       COMPROBACIÓN DE LOS DESCUBRIMIENTOS
+       Explorar no da XP: al terminar aparece una pregunta en
+       [data-comprueba="id"] y el descubrimiento se gana al
+       responderla bien. Se puede reintentar.
+       ===================================================== */
+    const COMPROBAR = {
+        nubes: { pregunta: 'Subes solo el código de tu página y el proveedor maneja el sistema operativo. ¿Qué modelo usas?', opciones: [
+            { t: 'IaaS', ok: false, r: 'En IaaS alquilas la máquina virtual y el sistema operativo lo administras tú.' },
+            { t: 'PaaS', ok: true, r: 'Tú pones el código y la plataforma se encarga del sistema operativo, los parches y el escalado.' },
+            { t: 'SaaS', ok: false, r: 'En SaaS usas un programa ya terminado, como el correo. Aquí el código es tuyo.' }
+        ] },
+        orilla: { pregunta: '¿Cuál de estas tareas conviene procesar en el borde?', opciones: [
+            { t: 'Enviar un boletín mensual', ok: false, r: 'Un boletín puede tardar unos minutos sin problema: no necesita respuesta inmediata.' },
+            { t: 'Guardar el histórico de cinco años', ok: false, r: 'El histórico se guarda mejor en la nube, donde hay espacio y análisis central.' },
+            { t: 'Frenar una máquina si detecta una mano', ok: true, r: 'La respuesta debe ser inmediata y no puede depender de Internet.' }
+        ] },
+        funciones: { pregunta: 'Durante un mes nadie sube archivos y tu función no se ejecuta. ¿Cuánto pagas por ejecuciones?', opciones: [
+            { t: 'Nada', ok: true, r: 'Sin eventos no hay ejecuciones, y en serverless pagas por uso.' },
+            { t: 'Lo mismo que cada mes', ok: false, r: 'Un cobro fijo es propio de un servidor siempre encendido.' },
+            { t: 'El doble, por tenerla quieta', ok: false, r: 'No hay cobro por espera: se paga por ejecución o consumo.' }
+        ] }
+    };
+    function preguntar(id, enfocar) {
+        const zona = $(`[data-comprueba="${id}"]`), q = COMPROBAR[id];
+        if (!zona || !q || zona.childElementCount) return;
+        const pista = $('.pista', zona.closest('section'));
+        if (pista) pista.style.display = 'none';
+        zona.innerHTML = `<div class="m3-caso comprueba" role="group" aria-label="Pregunta de comprobación" tabindex="-1"><p><b>Comprueba:</b> ${q.pregunta}</p><div>`
+            + q.opciones.map((o, i) => `<button type="button" data-respuesta="${i}">${o.t}</button>`).join('')
+            + '</div><p class="retro" role="status"></p></div>';
+        const caja = zona.firstElementChild;
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'power2.out', clearProps: 'transform' });
+        if (enfocar) caja.focus({ preventScroll: true });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = b.closest('[data-comprueba]').dataset.comprueba;
+        if (caja.classList.contains('resuelto')) return;
+        const o = COMPROBAR[id].opciones[+b.dataset.respuesta], r = $('.retro', caja);
+        $$('button', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(o.ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (o.ok ? 'ok' : 'mal');
+        r.innerHTML = (o.ok ? I('circle-check') + ' Correcto. ' : 'Todavía no. ') + o.r;
+        if (o.ok) { caja.classList.add('resuelto'); descubrir(id, b); }
+    }
+
+    /* =====================================================
        ESLABONES TOCABLES (cadena)
-       Los 3 modelos de nube: marcar todos es un descubrimiento.
+       Los 3 modelos de nube: marcar todos abre su pregunta.
        ===================================================== */
     const vistos = { nubes: new Set(), funciones: new Set() };
     function tocar(pieza) {
@@ -27,12 +73,12 @@
         if (!grupo) return;
         const id = grupo.dataset.tocar;
         vistos[id].add(pieza);
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, pieza);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
        TARJETAS VOLTEABLES (atajos)
-       Las 4 piezas de serverless: voltear todas = descubrimiento.
+       Las 4 piezas de serverless: voltear todas abre su pregunta.
        ===================================================== */
     function voltear(b) {
         gsap.to(b, { scaleX: 0, duration: .16, ease: 'power2.in', onComplete: () => {
@@ -43,7 +89,7 @@
         if (!grupo) return;
         const id = grupo.dataset.atajos;
         vistos[id].add(b);
-        if (vistos[id].size === $$('[data-atajo]', grupo).length) descubrir(id, b);
+        if (vistos[id].size === $$('[data-atajo]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
@@ -53,8 +99,8 @@
         const nota = $('[data-edge-nota]');
         nota.hidden = false;
         gsap.fromTo(nota, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power2.out' });
-        b.disabled = true;
-        descubrir('orilla', b);
+        b.parentElement.style.display = 'none';
+        preguntar('orilla', true);
     }
 
     /* =====================================================
@@ -73,6 +119,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.respuesta !== undefined) return responder(b);
         const atajo = b.closest('[data-atajo]');
         if (atajo) voltear(atajo);
         const pieza = b.closest('[data-pieza]');
