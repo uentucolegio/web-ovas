@@ -17,7 +17,7 @@
     const { MOVIMIENTO, $, $$, I, mezclar, descubrir, completarMision, retro, registrar } = ova;
 
     /* Contenido de los componentes y de las misiones */
-    const K = {"revela": {}, "pasos": {"riego": {"pasos": [{"t": "1 · La condición", "x": "El programa de riego de una finca decide así:", "e": "if hay_lluvia == Falso AND humedad < 30:\n    activar_riego()", "c": "La condición"}, {"t": "2 · Nombrar", "x": "Cada parte es una proposición. «hay_lluvia == Falso» es la negación de P.", "e": "P = hay lluvia\nQ = humedad < 30\nCondición: ~P ∧ Q", "c": "Nombrar"}, {"t": "3 · Columna ~P", "x": "Invierte la columna de P.", "e": "P  | ~P\nF  |  V\nF  |  V\nV  |  F\nV  |  F", "c": "Columna ~P"}, {"t": "4 · Resultado", "x": "Aplica ∧ entre ~P y Q: solo da V cuando las dos son V.", "e": "P | Q | ~P | ~P ∧ Q\nF | F |  V |   F\nF | V |  V |   V\nV | F |  F |   F\nV | V |  F |   F", "c": "Resultado"}, {"t": "5 · Leer la tabla", "x": "Solo se riega en una fila: cuando <b>no llueve</b> y la humedad es <b>baja</b>. Si hay_lluvia es Falso y la humedad es 20, el riego se activa.", "c": "Leer la tabla"}], "desc": "riego"}}, "pestanas": {}, "retos": {"filas": {"q": "Con 2 proposiciones (P, Q) la tabla tiene 4 filas. Con <b>3 proposiciones</b> (P, Q, R), ¿cuántas filas necesita?", "ops": [ ["6 filas", false, "Cada proposición nueva duplica las combinaciones: 4 · 2."], ["8 filas", true, "¡Bien! Cada proposición puede ser V o F, así que hay 2 · 2 · 2 = 2³ = 8 combinaciones."], ["9 filas", false, "Cada proposición tiene 2 valores, no 3: son 2 · 2 · 2."] ], "desc": "filas"}}, "alternar": {"operadores": {"estados": [ ["AND · ∧ · y", "<p class=\"panel-texto\">«La vaca tiene alimento <b>y</b> hay agua en el bebedero». Solo es verdadera si <b>ambas</b> partes son verdaderas.</p><table class=\"tv\"><thead><tr><th>Alimento (P)</th><th>Agua (Q)</th><th>P ∧ Q</th></tr></thead><tbody><tr><td class=\"f\">F</td><td class=\"f\">F</td><td class=\"f\">F</td></tr><tr><td class=\"f\">F</td><td class=\"v\">V</td><td class=\"f\">F</td></tr><tr><td class=\"v\">V</td><td class=\"f\">F</td><td class=\"f\">F</td></tr><tr><td class=\"v\">V</td><td class=\"v\">V</td><td class=\"v\">V</td></tr></tbody></table>"], ["OR · ∨ · o", "<p class=\"panel-texto\">«El sistema de alimentación se activa si hay pasto <b>o</b> hay silo». Es verdadera si <b>al menos una</b> es verdadera.</p><table class=\"tv\"><thead><tr><th>Pasto (P)</th><th>Silo (Q)</th><th>P ∨ Q</th></tr></thead><tbody><tr><td class=\"f\">F</td><td class=\"f\">F</td><td class=\"f\">F</td></tr><tr><td class=\"f\">F</td><td class=\"v\">V</td><td class=\"v\">V</td></tr><tr><td class=\"v\">V</td><td class=\"f\">F</td><td class=\"v\">V</td></tr><tr><td class=\"v\">V</td><td class=\"v\">V</td><td class=\"v\">V</td></tr></tbody></table>"], ["NOT · ~ · no", "<p class=\"panel-texto\">«El riego se activa solo si <b>no</b> ha llovido». Niega o invierte el valor: lo verdadero pasa a falso y viceversa.</p><table class=\"tv\"><thead><tr><th>Lluvia (P)</th><th>~P</th></tr></thead><tbody><tr><td class=\"f\">F</td><td class=\"v\">V</td></tr><tr><td class=\"v\">V</td><td class=\"f\">F</td></tr></tbody></table>"] ], "desc": "operadores"}}, "codigo": {}, "terminal": {}, "check": {}, "tabla": {}, "misiones": {"m1": {"tipo": "clasifica", "xp": 30, "insignia": "m1", "fin": "¡Misión cumplida! Dominas AND, OR y NOT.", "cats": [ ["v", "Verdadero"], ["f", "Falso"] ], "filas": [ ["Verdadero ∧ Falso", "f", "Con ∧ hacen falta las dos verdaderas.", "¿Son las dos verdaderas?"], ["Falso ∨ Verdadero", "v", "Con ∨ basta con una verdadera.", "¿Hay al menos una verdadera?"], ["~Verdadero", "f", "NOT invierte el valor.", "Invierte el valor."], ["Falso ∧ Falso", "f", "Ninguna es verdadera.", "¿Son las dos verdaderas?"], ["~Falso ∨ Falso", "v", "~F es V, y V ∨ F es V.", "Resuelve primero la negación."] ]}, "m2": {"tipo": "clasifica", "xp": 30, "insignia": "m2", "fin": "¡Misión cumplida! Aplicas la lógica a problemas reales.", "cats": [ ["si", "Sí"], ["no", "No"] ], "filas": [ ["El tractor enciende si hay gasolina <b>o</b> diésel. No hay gasolina, pero sí diésel. ¿Enciende?", "si", "F ∨ V = V.", "Con «o» basta una."], ["El ganado <b>no</b> se alimenta si ya comió. «Ya comió» es Verdadero. ¿Se activa la alimentación?", "no", "~V = F.", "Invierte el valor de «ya comió»."], ["La app muestra una alerta si <b>no</b> se han recolectado los huevos. «Se recolectaron» es Falso. ¿Muestra la alerta?", "si", "~F = V.", "Invierte el valor de «se recolectaron»."], ["La puerta del corral se abre si hay tarjeta <b>y</b> es de día. Hay tarjeta, pero es de noche. ¿Se abre?", "no", "V ∧ F = F.", "Con «y» hacen falta las dos."], ["El riego se activa si <b>no</b> llueve <b>y</b> la humedad es menor que 30. No llueve y la humedad es 20. ¿Se activa?", "si", "~F ∧ V = V ∧ V = V.", "Revisa las dos partes."] ]}, "m3": {"tipo": "numeros", "xp": 40, "insignia": "m3", "fin": "¡Misión cumplida! Calculas filas de proposiciones compuestas.", "teclado": "text", "retos": [{"q": "<b>~P ∨ Q</b> con P = V y Q = F.", "r": ["f", "falso"], "pista": "~V = F, y F ∨ F = ?"}, {"q": "<b>P ∧ ~Q</b> con P = V y Q = F.", "r": ["v", "verdadero"], "pista": "~F = V, y V ∧ V = ?"}, {"q": "<b>~(P ∨ Q)</b> con P = F y Q = F.", "r": ["v", "verdadero"], "pista": "Primero el paréntesis: F ∨ F = F. Luego niégalo."}], "explica": "F · V · V."}}};
+    const K = {"revela": {}, "pasos": {"riego": {"pasos": [{"t": "1 · La condición", "x": "El programa de riego de una finca decide así:", "e": "if hay_lluvia == Falso AND humedad < 30:\n    activar_riego()", "c": "La condición"}, {"t": "2 · Nombrar", "x": "Cada parte es una proposición. «hay_lluvia == Falso» es la negación de P.", "e": "P = hay lluvia\nQ = humedad < 30\nCondición: ~P ∧ Q", "c": "Nombrar"}, {"t": "3 · Columna ~P", "x": "Invierte la columna de P.", "e": "P  | ~P\nF  |  V\nF  |  V\nV  |  F\nV  |  F", "c": "Columna ~P"}, {"t": "4 · Resultado", "x": "Aplica ∧ entre ~P y Q: solo da V cuando las dos son V.", "e": "P | Q | ~P | ~P ∧ Q\nF | F |  V |   F\nF | V |  V |   V\nV | F |  F |   F\nV | V |  F |   F", "c": "Resultado"}, {"t": "5 · Leer la tabla", "x": "Solo se riega en una fila: cuando <b>no llueve</b> y la humedad es <b>baja</b>. Si hay_lluvia es Falso y la humedad es 20, el riego se activa.", "c": "Leer la tabla"}], "desc": "riego"}}, "pestanas": {}, "retos": {"operadores": {"tras": true, "q": "P es verdadera y Q es falsa. ¿Cuál de estas expresiones es <b>verdadera</b>?", "ops": [["P ∨ Q", true, "¡Bien! V ∨ F = V: con «o» basta una verdadera."], ["P ∧ Q", false, "V ∧ F = F: con «y» hacen falta las dos."], ["~P", false, "~V = F: NOT invierte el valor."]], "desc": "operadores"}, "riego": {"tras": true, "q": "Llueve (P = V) y la humedad es 20 (Q = V). Con ~P ∧ Q, ¿se activa el riego?", "ops": [["No: F ∧ V = F", true, "¡Bien! ~P es F porque está lloviendo, y con ∧ hacen falta las dos."], ["Sí: V ∧ V = V", false, "Falta negar P: si llueve, ~P es F."], ["Sí: basta la humedad baja", false, "Eso pasaría con ∨. Aquí el conector es ∧."]], "desc": "riego"}, "filas": {"q": "Con 2 proposiciones (P, Q) la tabla tiene 4 filas. Con <b>3 proposiciones</b> (P, Q, R), ¿cuántas filas necesita?", "ops": [ ["6 filas", false, "Cada proposición nueva duplica las combinaciones: 4 · 2."], ["8 filas", true, "¡Bien! Cada proposición puede ser V o F, así que hay 2 · 2 · 2 = 2³ = 8 combinaciones."], ["9 filas", false, "Cada proposición tiene 2 valores, no 3: son 2 · 2 · 2."] ], "desc": "filas"}}, "alternar": {"operadores": {"estados": [ ["AND · ∧ · y", "<p class=\"panel-texto\">«La vaca tiene alimento <b>y</b> hay agua en el bebedero». Solo es verdadera si <b>ambas</b> partes son verdaderas.</p><table class=\"tv\"><thead><tr><th>Alimento (P)</th><th>Agua (Q)</th><th>P ∧ Q</th></tr></thead><tbody><tr><td class=\"f\">F</td><td class=\"f\">F</td><td class=\"f\">F</td></tr><tr><td class=\"f\">F</td><td class=\"v\">V</td><td class=\"f\">F</td></tr><tr><td class=\"v\">V</td><td class=\"f\">F</td><td class=\"f\">F</td></tr><tr><td class=\"v\">V</td><td class=\"v\">V</td><td class=\"v\">V</td></tr></tbody></table>"], ["OR · ∨ · o", "<p class=\"panel-texto\">«El sistema de alimentación se activa si hay pasto <b>o</b> hay silo». Es verdadera si <b>al menos una</b> es verdadera.</p><table class=\"tv\"><thead><tr><th>Pasto (P)</th><th>Silo (Q)</th><th>P ∨ Q</th></tr></thead><tbody><tr><td class=\"f\">F</td><td class=\"f\">F</td><td class=\"f\">F</td></tr><tr><td class=\"f\">F</td><td class=\"v\">V</td><td class=\"v\">V</td></tr><tr><td class=\"v\">V</td><td class=\"f\">F</td><td class=\"v\">V</td></tr><tr><td class=\"v\">V</td><td class=\"v\">V</td><td class=\"v\">V</td></tr></tbody></table>"], ["NOT · ~ · no", "<p class=\"panel-texto\">«El riego se activa solo si <b>no</b> ha llovido». Niega o invierte el valor: lo verdadero pasa a falso y viceversa.</p><table class=\"tv\"><thead><tr><th>Lluvia (P)</th><th>~P</th></tr></thead><tbody><tr><td class=\"f\">F</td><td class=\"v\">V</td></tr><tr><td class=\"v\">V</td><td class=\"f\">F</td></tr></tbody></table>"] ], "desc": "operadores"}}, "codigo": {}, "terminal": {}, "check": {}, "tabla": {}, "misiones": {"m1": {"tipo": "clasifica", "xp": 30, "insignia": "m1", "fin": "¡Misión cumplida! Dominas AND, OR y NOT.", "cats": [ ["v", "Verdadero"], ["f", "Falso"] ], "filas": [ ["Verdadero ∧ Falso", "f", "Con ∧ hacen falta las dos verdaderas.", "¿Son las dos verdaderas?"], ["Falso ∨ Verdadero", "v", "Con ∨ basta con una verdadera.", "¿Hay al menos una verdadera?"], ["~Verdadero", "f", "NOT invierte el valor.", "Invierte el valor."], ["Falso ∧ Falso", "f", "Ninguna es verdadera.", "¿Son las dos verdaderas?"], ["~Falso ∨ Falso", "v", "~F es V, y V ∨ F es V.", "Resuelve primero la negación."] ]}, "m2": {"tipo": "clasifica", "xp": 30, "insignia": "m2", "fin": "¡Misión cumplida! Aplicas la lógica a problemas reales.", "cats": [ ["si", "Sí"], ["no", "No"] ], "filas": [ ["El tractor enciende si hay gasolina <b>o</b> diésel. No hay gasolina, pero sí diésel. ¿Enciende?", "si", "F ∨ V = V.", "Con «o» basta una."], ["El ganado <b>no</b> se alimenta si ya comió. «Ya comió» es Verdadero. ¿Se activa la alimentación?", "no", "~V = F.", "Invierte el valor de «ya comió»."], ["La app muestra una alerta si <b>no</b> se han recolectado los huevos. «Se recolectaron» es Falso. ¿Muestra la alerta?", "si", "~F = V.", "Invierte el valor de «se recolectaron»."], ["La puerta del corral se abre si hay tarjeta <b>y</b> es de día. Hay tarjeta, pero es de noche. ¿Se abre?", "no", "V ∧ F = F.", "Con «y» hacen falta las dos."], ["El riego se activa si <b>no</b> llueve <b>y</b> la humedad es menor que 30. No llueve y la humedad es 20. ¿Se activa?", "si", "~F ∧ V = V ∧ V = V.", "Revisa las dos partes."] ]}, "m3": {"tipo": "numeros", "xp": 40, "insignia": "m3", "fin": "¡Misión cumplida! Calculas filas de proposiciones compuestas.", "teclado": "text", "retos": [{"q": "<b>~P ∨ Q</b> con P = V y Q = F.", "r": ["f", "falso"], "pista": "~V = F, y F ∨ F = ?"}, {"q": "<b>P ∧ ~Q</b> con P = V y Q = F.", "r": ["v", "verdadero"], "pista": "~F = V, y V ∧ V = ?"}, {"q": "<b>~(P ∨ Q)</b> con P = F y Q = F.", "r": ["v", "verdadero"], "pista": "Primero el paréntesis: F ∨ F = F. Luego niégalo."}], "explica": "F · V · V."}}};
 
     /* =====================================================
        COMPONENTES DEL OVA (configurados en K)
@@ -31,9 +31,19 @@
     const vistos = {};
     const marcar = (id, k, total, desc, el) => {
         (vistos[id] = vistos[id] || new Set()).add(k);
-        if (desc && vistos[id].size >= total) descubrir(desc, el);
+        if (desc && vistos[id].size >= total) explorado(desc, el);
         return vistos[id].size;
     };
+    /* Al terminar de explorar aparece la pregunta de la lámina (K.retos con tras):
+       el descubrimiento se gana al acertarla, no por abrir las partes. */
+    function explorado(desc, el) {
+        const r = K.retos[desc], c = r && $(`[data-reto="${desc}"]`);
+        if (!c) return descubrir(desc, el);
+        if (c.childElementCount) return;
+        pintarReto(desc, r);
+        animar(c, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .4 });
+        if (ova.MOVIL) c.scrollIntoView({ behavior: MOVIMIENTO ? 'smooth' : 'auto', block: 'nearest' });
+    }
 
     function pintarRevela(id, r) {
         const c = $(`[data-revela="${id}"]`); if (!c) return;
@@ -264,7 +274,7 @@
         Object.entries(K.revela || {}).forEach(([id, r]) => pintarRevela(id, r));
         Object.entries(K.pasos || {}).forEach(([id, p]) => pintarPasos(id, p));
         Object.entries(K.pestanas || {}).forEach(([id, p]) => pintarPestanas(id, p));
-        Object.entries(K.retos || {}).forEach(([id, r]) => pintarReto(id, r));
+        Object.entries(K.retos || {}).forEach(([id, r]) => { if (!r.tras) pintarReto(id, r); });
         Object.entries(K.alternar || {}).forEach(([id, a]) => pintarAlternar(id, a));
         Object.entries(K.codigo || {}).forEach(([id]) => reiniciarCodigo(id));
         Object.entries(K.check || {}).forEach(([id, c]) => pintarCheck(id, c));
@@ -427,7 +437,7 @@
         nand: { cab: ['~P', '~P ∧ Q'], f: (p, q) => [!p, !p && q] },
         nor: { cab: ['P ∨ Q', '~(P ∨ Q)'], f: (p, q) => [p || q, !(p || q)] },
     };
-    const tvs = { e: 'and', val: {} };
+    const tvs = { e: 'and', val: {}, ayuda: false }; // ayuda: ya vio la solución de esta expresión
     const VF = v => v ? 'V' : 'F';
     function pintarTV() {
         const E = EXPR[tvs.e];
@@ -447,13 +457,14 @@
         const res = $('[data-tv-res]');
         if (vacias) res.innerHTML = `Te faltan ${vacias} casilla(s) por llenar.`;
         else if (mal) res.innerHTML = `Hay ${mal} casilla(s) en rojo. Revisa la regla del operador.`;
+        else if (tvs.ayuda) res.innerHTML = 'Esta tabla la llenó la solución. Elige otra expresión y llénala tú para ganar el descubrimiento.';
         else { res.innerHTML = '¡Tabla correcta! Prueba con otra expresión.'; descubrir('constructor', b); }
     }
-    function solucionTV(b) {
+    function solucionTV() {
         const E = EXPR[tvs.e];
         FILAS.forEach(([p, q], r) => E.f(p, q).forEach((v, c) => { tvs.val[`${r}|${c}`] = VF(v); }));
-        pintarTV(); $('[data-tv-res]').innerHTML = 'Así queda la tabla. Compárala con la tuya y prueba otra expresión.';
-        descubrir('constructor', b);
+        tvs.ayuda = true;
+        pintarTV(); $('[data-tv-res]').innerHTML = 'Así queda la tabla. Ahora elige otra expresión y llénala tú para ganar el descubrimiento.';
     }
 
     /* =====================================================
@@ -465,10 +476,10 @@
         if (clicKit(b)) return;
         if (b.dataset.sw) { circ[b.dataset.sw] = !circ[b.dataset.sw]; return pintarCirc(b); }
         if (b.dataset.modo) { circ.modo = b.dataset.modo; return pintarCirc(b); }
-        if (b.dataset.expr) { tvs.e = b.dataset.expr; tvs.val = {}; $("[data-tv-res]").innerHTML = ""; return pintarTV(); }
+        if (b.dataset.expr) { tvs.e = b.dataset.expr; tvs.val = {}; tvs.ayuda = false; $("[data-tv-res]").innerHTML = ""; return pintarTV(); }
         if (b.dataset.celda) { const k = b.dataset.celda; tvs.val[k] = tvs.val[k] === "V" ? "F" : "V"; return pintarTV(); }
         if (b.dataset.tvComprobar !== undefined) return comprobarTV(b);
-        if (b.dataset.tvSolucion !== undefined) return solucionTV(b);
+        if (b.dataset.tvSolucion !== undefined) return solucionTV();
     }
 
     ova.arrancar({
