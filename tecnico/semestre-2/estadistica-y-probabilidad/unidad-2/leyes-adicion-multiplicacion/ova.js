@@ -21,7 +21,7 @@ function value(s){
  const a=s.trim().replace(',','.').match(/^(\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*(\d+)|\s*(%))?$/);
  return a&&(a[2]===undefined||+a[2]>0)?+a[1]/(a[3]?100:a[2]===undefined?1:+a[2]):NaN;
 }
-const eq=(s,v)=>Math.abs(value(s)-v)<(Number.isInteger(v)?1e-9:.000051);
+const eq=(s,v)=>Math.abs(value(s)-v)<(Number.isInteger(v)?1e-9:v<.01?.000051:.00051);
 function stage(n,left,right){
  const alt={4:'Solo A, dos. Ambos, dos. Solo B, dos. Ninguno, cero.',6:'Solo A, tres. Ambos, dos. Solo B, tres. Ninguno, dos.',7:'Los códigos del 1 al 5 aparecen en ambas listas.',9:'Solo A, trece. Ambos, cinco. Solo B, diez. Ninguno, doce.',15:'El 60 % es móvil y el resto de escritorio. Chrome representa el 70 % en móvil y el 50 % en escritorio.'};
  if(alt[n])left='<span class="assist">'+alt[n]+'</span>'+left;
@@ -177,7 +177,7 @@ function pairs(){
  put('calc10',good.map(x=>'CS'[side]+x).join(' · ')+'<p>1/2 × '+good.length+'/6 = '+good.length+'/12 ≈ '+pct(good.length/12)+'</p>');pulse(el('grid10'))
 }
 choices('coin',['Cara','Sello'],i=>{side=i;pairs()});choices('dice',['Par','Impar','Mayor que 4'],i=>{die=i;pairs()});pairs();
-stage(11,svg(480,184,repeat(12,i=>circle(48+i%6*77,51+Math.floor(i/6)*82,32,i<6&&i%2?gold:'#47746c')+txt(48+i%6*77,58+Math.floor(i/6)*82,(i<6?'C':'S')+(i%6+1),i<6&&i%2?dark:'white')))+'P(A ∩ B) = P(A) × P(B)<p>1/2 × 3/6 = 3/12 = 1/4 = 25 %</p>', '<b>1 · Cara ocupa media matriz.</b><p>2 · Dentro de esa fila, 3 de 6 números son pares.</p><p>3 · El producto indica qué parte del total cumple las dos condiciones.</p>'+field('joint','Ahora, sello y mayor que 4. Usa fracción o %.')+btn('Comprobar','id="test11"'));
+stage(11,svg(480,184,repeat(12,i=>circle(48+i%6*77,51+Math.floor(i/6)*82,32,i<6&&i%2?gold:'#47746c')+txt(48+i%6*77,58+Math.floor(i/6)*82,(i<6?'C':'S')+(i%6+1),i<6&&i%2?dark:'white')))+'P(A ∩ B) = P(A) × P(B)<p>1/2 × 3/6 = 3/12 = 1/4 = 25 %</p>', '<b>1 · Cara ocupa media matriz.</b><p>2 · Dentro de esa fila, 3 de 6 números son pares.</p><p>3 · El producto indica qué parte del total cumple las dos condiciones.</p>'+field('joint','Ahora, sello y mayor que 4. Usa fracción o %. Si redondeas, deja un decimal.')+btn('Comprobar','id="test11"'));
 function numeric(n,id,target,yes,no,hint){
  act('test'+n,e=>score(n,eq(el(id).value,target),yes,no,hint,e.currentTarget))
 }
@@ -208,7 +208,7 @@ function tree(m,c,e,selected,results=true){
  return line(172,78+j*150,370,y,col,selected.includes(i)?5:2)+txt(280,i%2?y+27:y-11,(i%2?'Otro ':'Chrome ')+((j?1-m:m)===0?'—':pct(i%2?1-k:k)),col,18)+circle(370,y,6,col)+txt(453,y+7,results?pct(q[i]):'?',col,22)
  }))
 }
-stage(14,box('tree14')+box('leaf14'),range('mobile','Móvil %',100,60)+range('cm','Chrome | móvil %',100,70)+range('ce','Chrome | PC %',100,50)+range('visits','Visitas',1000,100,1)+'<label>Seguir <select id="branch">'+routeNames.map(t=>'<option>'+t+'</option>').join('')+'</select></label>'+box('math14','math')+field('treeAns','Probabilidad del recorrido · % o decimal')+btn('Verificar','id="test14"')+btn('Restaurar','id="base14"'));
+stage(14,box('tree14')+box('leaf14'),range('mobile','Móvil %',100,60)+range('cm','Chrome | móvil %',100,70)+range('ce','Chrome | PC %',100,50)+range('visits','Visitas',1000,100,1)+'<label>Seguir <select id="branch">'+routeNames.map(t=>'<option>'+t+'</option>').join('')+'</select></label>'+box('math14','math')+field('treeAns','Probabilidad del recorrido · % o decimal. Si redondeas, deja un decimal en el %')+btn('Verificar','id="test14"')+btn('Restaurar','id="base14"'));
 const params=()=>['mobile','cm','ce'].map(id=>+el(id).value/100);
 function treeUpdate(){
  const [m,c,e]=params(),n=+el('visits').value,i=el('branch').selectedIndex,q=leaves(m,c,e),a=i<2?m:1-m,k=i<2?c:e;
@@ -345,7 +345,7 @@ function render(m){
  const i=pos[m],t=tasks[m][i];
  if(m===4)put('brief',i<2?boothView()+'<p>100 inscritos · 55 en programación · 40 en diseño · 15 en ambos</p><b>75 credenciales disponibles</b>':tree(.6,.7,.5,i===2?[0]:[0,2],i===4)+'500 visitas · Móvil 60 %, escritorio 40 %. Chrome en cada grupo, 70 % y 50 % respectivamente.');
  const controls=btn('Repetir misión','data-again="'+m+'"')+jump(m<4?'Siguiente misión →':'Evaluación →',m+18);
- put('task'+m,t?`<b>Encargo ${i+1} de ${sizes[m-1]} · ${completed(m)} acreditados</b><p>${t[0]}</p>`+(t[4]?box('options3'):field('answer'+m,t[1]<1?'Fracción, decimal o porcentaje con %':'Cantidad')+btn('Comprobar','id="check'+m+'"')):`<h3>✓ ${badges[m]}</h3><p>Completaste los ${sizes[m-1]} encargos. Puedes repetirlos sin duplicar puntos.</p>`+controls);
+ put('task'+m,t?`<b>Encargo ${i+1} de ${sizes[m-1]} · ${completed(m)} acreditados</b><p>${t[0]}</p>`+(t[4]?box('options3'):field('answer'+m,t[1]<1?'Fracción, decimal o porcentaje con %. Si redondeas, deja tres cifras decimales o un decimal en el %':'Cantidad')+btn('Comprobar','id="check'+m+'"')):`<h3>✓ ${badges[m]}</h3><p>Completaste los ${sizes[m-1]} encargos. Puedes repetirlos sin duplicar puntos.</p>`+controls);
  if(!t)return;
  const grade=(v,b)=>{
   const ok=t[4]?v===t[1]:eq(v,t[1]);
