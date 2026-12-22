@@ -189,8 +189,15 @@
        MISIÓN 3 · PASO 2: escritura con requisitos y revisión de errores
        ===================================================== */
     const paso1Hecho = () => { try { return localStorage.getItem(CLAVE_PASO1) === '1'; } catch { return false; } };
+    /* Cada renglón cuenta como una oración aunque no termine en punto; se quitan
+       la numeración («1)», «-») y los puntos de a.m. / p.m. */
+    const porRenglones = t => t.split(/\n+/)
+        .map(s => s.replace(/^\s*(?:step\s+\d+\s*[.):-]*|\d+\s*[.):-]+(?!\d)|[-*•])\s*/i, '').trim()).filter(Boolean)
+        .map(s => /[.!?:;,]$/.test(s) ? s : s + '.').join(' ')
+        .replace(/\b([ap])\.\s?m\.(?=\s+[A-Z]|\s*$)/gi, (m, l, i, todo) => /^\s+[a-z]/.test(todo.slice(i + m.length)) ? l + 'm' : l + 'm.')
+        .replace(/\b([ap])\.\s?m\./gi, '$1m');
     function medirTexto() {
-        const t = $('[data-rutina]').value, v = normalizar(t);
+        const t = $('[data-rutina]').value, v = normalizar(porRenglones(t));
         const r = {};
         ESCRITURA.requisitos.forEach(([k, meta, contar]) => { r[k] = [contar(v, t), meta]; });
         Object.entries(r).forEach(([k, [n, meta]]) => {
@@ -202,7 +209,7 @@
     const contarOraciones = (t, min = 3) => (t.match(/[^.!?\n]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= min).length;
     const contarDistintos = (v, re) => new Set((v.match(re) || []).map(x => x.trim())).size;
     function revisarTexto(boton) {
-        const r = medirTexto(), v = normalizar($('[data-rutina]').value);
+        const r = medirTexto(), v = normalizar(porRenglones($('[data-rutina]').value));
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, ESCRITURA.antes); return; }
         const falta = Object.entries(r).filter(([, [n, meta]]) => n < meta).map(([k]) => k);
         if (falta.length) { retro('m3', false, `Te falta: ${falta.map(k => ESCRITURA.pistas[k]).join('; ')}.`); return; }
@@ -323,7 +330,7 @@
             filas: [ ['___ the green button to start the download.', ['Click', 'Type', 'Don\'t click'], 0],
                 ['___ your password in the box and press Enter.', ['Drag', 'Type', 'Don\'t type'], 1],
                 ['___ the file before closing the program.', ['Delete', 'Don\'t save', 'Save'], 2],
-                ['___ the folder System32. Windows needs it to work.', ['Delete', 'Don\'t delete', 'Select'], 1, null, 'Windows la necesita: ¿la borras o no?'],
+                ['___ the System32 folder. Windows needs it to work.', ['Delete', 'Don\'t delete', 'Select'], 1, null, 'Windows la necesita: ¿la borras o no?'],
                 ['___ the window while the update is running.', ['Don\'t close', 'Close', 'Open'], 0, null, 'La actualización está en curso: ¿qué no debes hacer?'],
                 ['___ the icon to the desktop to create a shortcut.', ['Save', 'Don\'t drag', 'Drag'], 2],
                 ['___ your computer to finish the installation.', ['Don\'t restart', 'Type', 'Restart'], 2]],
@@ -333,7 +340,7 @@
                 ['«Do not turn off your computer.»', ['Apagar el computador', 'No apagar el computador', 'Reiniciar ahora'], 1],
                 ['«Select a folder and click Next.»', ['Elegir una carpeta y hacer clic en Next', 'Borrar la carpeta', 'Hacer clic en Cancel'], 0],
                 ['«Read the license and click I agree.»', ['Cerrar el instalador', 'Descargar otra versión', 'Leer la licencia y aceptarla'], 2],
-                ['«Type your email and click Continue.»', ['Escribir tu correo y continuar', 'Arrastrar el correo', 'Cancelar la instalación'], 0],
+                ['«Type your University of Córdoba email and click Continue.»', ['Escribir tu correo de la Universidad de Córdoba y continuar', 'Arrastrar el correo', 'Cancelar la instalación'], 0],
                 ['«Installation complete. Restart now?»', ['La instalación falló', 'La instalación terminó: ¿reiniciar ahora?', 'Instala otra vez'], 1]],
             pista: 'Busca el verbo de cada instrucción.', fin: '¡Sigues el instalador sin problemas! Ahora escribe tu mini tutorial.', hecho: 'Paso 1 completo. Sigue con el paso 2: tu mini tutorial.' }
     };
@@ -342,20 +349,24 @@
     const VERBOS_ACC = ['open', 'click', 'select', 'type', 'enter', 'save', 'download', 'upload', 'install', 'connect', 'check', 'search', 'delete', 'update', 'restart', 'close', 'choose', 'write', 'find', 'go', 'press', 'turn', 'accept', 'create', 'drag', 'copy', 'paste', 'run', 'wait', 'read', 'follow', 'add', 'log', 'sign', 'visit', 'unplug', 'share', 'use', 'start', 'verify', 'refresh', 'remember'];
     const ES_VERBO = new RegExp(`^(${VERBOS_ACC.join('|')})$`);
     const oraciones = v => v.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 2);
-    const sinInicio = s => s.replace(/^(first|second|third|next|then|after that|finally|last)\s*,?\s*/, '').replace(/^please\s+/, '');
+    const sinInicio = s => s.replace(/^(?:(?:and|but|so|also|now|first of all|first|second|third|next|then|after that|finally|lastly|last|please)(?:\s*,\s*|\s+))+/, '');
+    /* ¿Hay otro verbo de acción más adelante? («To open the app click the icon») */
+    const otroVerbo = s => s.split(/[\s,]+/).slice(2).some(w => ES_VERBO.test(w));
+    /* «Updates are…», «The Downloads folder…»: ahí la palabra es un sustantivo */
+    const ES_NOMBRE = /^(is|are|was|were|will|can|may|must|need|take|have|folder|menu|button|page)$/;
     function errorInstruccion(v) {
         for (const o of oraciones(v)) {
-            const s = sinInicio(o), [w1, w2, w3] = s.split(/\s+/);
+            const s = sinInicio(o), [w1, w2, w3] = s.split(/[\s,]+/);
             if (w1 === 'you' && w2 && ES_VERBO.test(w2.replace(/s$/, ''))) return `Las instrucciones no llevan sujeto: «${w2.replace(/s$/, '')}…», no «you ${w2}…».`;
-            if (w1 === 'to' && w2 && ES_VERBO.test(w2) && !s.includes(',')) return `Empieza con el verbo, sin «to»: «${w2}…».`;
+            if (w1 === 'to' && w2 && ES_VERBO.test(w2) && !s.includes(',') && !otroVerbo(s)) return `Empieza con el verbo, sin «to»: «${w2}…».`;
             if (/^(no|not)$/.test(w1) && w2 && ES_VERBO.test(w2)) return `Para prohibir usa Don't: «Don't ${w2}…», no «${w1} ${w2}…».`;
             if ((w1 === "don't" && w2 === 'to') || (w1 === 'do' && w2 === 'not' && w3 === 'to')) return 'Después de Don\'t va el verbo sin «to»: «Don\'t close…».';
-            if (w1 && !ES_VERBO.test(w1)) {
+            if (w1 && !ES_VERBO.test(w1) && !ES_NOMBRE.test(w2)) {
                 const base = w1.replace(/(sh|ch|x)es$/, '$1').replace(/s$/, '');
                 if (base !== w1 && ES_VERBO.test(base)) return `Usa el verbo en forma base: «${base}…», no «${w1}…».`;
                 const ing = w1.replace(/ing$/, '');
                 const cand = [ing, ing.replace(/(.)\1$/, '$1'), ing + 'e'].find(x => ES_VERBO.test(x));
-                if (/ing$/.test(w1) && cand) return `Usa el verbo en forma base: «${cand}…», no «${w1}…».`;
+                if (/ing$/.test(w1) && cand && !s.includes(',') && !/\b(is|are|takes?|helps?|can)\b/.test(s)) return `Usa el verbo en forma base: «${cand}…», no «${w1}…».`;
             }
         }
         return null;
@@ -374,7 +385,7 @@
        ===================================================== */
     const QUIZ = [
         { pregunta: '¿Cuál es la estructura del imperativo afirmativo en inglés?', opciones: ['Verbo en forma base + complemento, sin sujeto', 'Sujeto + verbo con -s', 'To + verbo + complemento', 'Verbo con -ing + complemento'], correcta: 0, bien: 'Correcto: verbo base, sin sujeto.', mal: 'El imperativo es el verbo base sin sujeto.', objetivo: 'o1' },
-        { pregunta: 'Completa la advertencia del sistema: «Don\'t ___ the folder System.»', opciones: ['delete', 'deletes', 'deleting', 'deleted'], correcta: 0, bien: 'Correcto: Don\'t + verbo base.', mal: 'Después de Don\'t va el verbo base.', objetivo: 'o1' },
+        { pregunta: 'Completa la advertencia del sistema: «Don\'t ___ the System folder.»', opciones: ['delete', 'deletes', 'deleting', 'deleted'], correcta: 0, bien: 'Correcto: Don\'t + verbo base.', mal: 'Después de Don\'t va el verbo base.', objetivo: 'o1' },
         { pregunta: 'Which instruction is NEGATIVE?', opciones: ['Do not share your password.', 'Save your changes.', 'Click the green button.', 'Please restart the app.'], correcta: 0, bien: 'Correcto: Do not + verbo.', mal: 'La negativa empieza con Do not o Don\'t.', objetivo: 'o1' },
         { pregunta: 'En una interfaz, la instrucción «Type your username» significa:', opciones: ['Escribe tu nombre de usuario', 'Borra tu nombre de usuario', 'Selecciona tu nombre de usuario', 'Descarga tu nombre de usuario'], correcta: 0, bien: 'Correcto: type = escribir.', mal: 'Type = escribir con el teclado.', objetivo: 'o2' },
         { pregunta: 'Which sequence word introduces the FIRST step of a tutorial?', opciones: ['First', 'Finally', 'Then', 'Next'], correcta: 0, bien: 'Correcto: first.', mal: 'El primer paso empieza con first.', objetivo: 'o3' },

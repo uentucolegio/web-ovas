@@ -336,7 +336,7 @@
             ['aviso', 1, v => /\b(do not|don't|dont) [a-z]+/.test(v) ? 1 : 0]],
         pistas: { secciones: 'usa los 4 encabezados, cada uno en su línea: Requirements, Installation, Usage y Warning', pasos: 'escribe 3 pasos numerados, uno por línea (1. Open your terminal.)', comando: 'agrega un comando en una línea que empiece con $', aviso: 'agrega una advertencia con Do not o Don\'t' },
         errores: [ [/\brequeriments?\b/, 'Revisa la ortografía: «Requirements».'], [/\binstalation\b/, 'Revisa la ortografía: «Installation», con doble l.'],
-            [/\b\d+(\.\d+)* or more\b/, 'Para versiones se dice «or higher»: «Python 3.10 or higher».'], [/\b(don't|do not) to\b/, 'Después de Do not va el verbo sin «to»: «Do not delete…».'],
+            [/\b(?:python|node(?:\.js)?|npm|pip|java|php|version|windows|android|chrome) v?\d+(\.\d+)* or more\b/, 'Para versiones se dice «or higher»: «Python 3.10 or higher».'], [/\b(don't|do not) to\b/, 'Después de Do not va el verbo sin «to»: «Do not delete…».'],
             [/\b(you must to|you need install)\b/, m => m[1] === 'you must to' ? 'Después de must no va to: «You must install…».' : 'Need lleva to: «You need to install…».']],
         antes: 'Primero completa el paso 1: el esqueleto del README (lámina anterior).',
         insignia: 'readme', fin: '¡Mini README listo! Cópialo y entrégalo por la plataforma del curso.'

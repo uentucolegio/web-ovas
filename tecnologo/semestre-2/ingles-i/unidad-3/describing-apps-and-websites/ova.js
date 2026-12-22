@@ -189,8 +189,15 @@
        MISIÓN 3 · PASO 2: escritura con requisitos y revisión de errores
        ===================================================== */
     const paso1Hecho = () => { try { return localStorage.getItem(CLAVE_PASO1) === '1'; } catch { return false; } };
+    /* Cada renglón cuenta como una oración aunque no termine en punto; se quitan
+       la numeración («1)», «-») y los puntos de a.m. / p.m. */
+    const porRenglones = t => t.split(/\n+/)
+        .map(s => s.replace(/^\s*(?:step\s+\d+\s*[.):-]*|\d+\s*[.):-]+(?!\d)|[-*•])\s*/i, '').trim()).filter(Boolean)
+        .map(s => /[.!?:;,]$/.test(s) ? s : s + '.').join(' ')
+        .replace(/\b([ap])\.\s?m\.(?=\s+[A-Z]|\s*$)/gi, (m, l, i, todo) => /^\s+[a-z]/.test(todo.slice(i + m.length)) ? l + 'm' : l + 'm.')
+        .replace(/\b([ap])\.\s?m\./gi, '$1m');
     function medirTexto() {
-        const t = $('[data-rutina]').value, v = normalizar(t);
+        const t = $('[data-rutina]').value, v = normalizar(porRenglones(t));
         const r = {};
         ESCRITURA.requisitos.forEach(([k, meta, contar]) => { r[k] = [contar(v, t), meta]; });
         Object.entries(r).forEach(([k, [n, meta]]) => {
@@ -202,7 +209,7 @@
     const contarOraciones = (t, min = 3) => (t.match(/[^.!?\n]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= min).length;
     const contarDistintos = (v, re) => new Set((v.match(re) || []).map(x => x.trim())).size;
     function revisarTexto(boton) {
-        const r = medirTexto(), v = normalizar($('[data-rutina]').value);
+        const r = medirTexto(), v = normalizar(porRenglones($('[data-rutina]').value));
         if (!paso1Hecho() && !estado.misiones.m3) { retro('m3', false, ESCRITURA.antes); return; }
         const falta = Object.entries(r).filter(([, [n, meta]]) => n < meta).map(([k]) => k);
         if (falta.length) { retro('m3', false, `Te falta: ${falta.map(k => ESCRITURA.pistas[k]).join('; ')}.`); return; }
@@ -260,7 +267,7 @@
                 ['layers', 'It has…', 'What does it have?', 'Dice sus características (features).<br>«It has group chats and video calls.»', 'It has group chats and video calls.'],
                 ['target', 'You can use it to…', 'What is it for?', 'Dice para qué sirve; después va el verbo base.<br>«You can use it to send messages.»', 'You can use it to send messages.'],
                 ['user-round', 'Who uses it?', 'Presente simple', 'Quién la usa.<br>«Millions of people use it every day.»', 'Millions of people use it every day.']],
-            juego: { filas: [ ['It is a website for online courses.', 'is'], ['It has a dark mode.', 'has'], ['You can use it to learn English.', 'can'], ['It is a popular browser.', 'is'], ['It has quizzes and forums.', 'has'], ['You can use it to share files.', 'can']],
+            juego: { filas: [ ['It is the website of the University of Córdoba.', 'is'], ['It has a dark mode.', 'has'], ['You can use it to learn English.', 'can'], ['It is a popular browser.', 'is'], ['It has quizzes and forums.', 'has'], ['You can use it to share files.', 'can']],
                 cats: [ ['is', 'What is it?'], ['has', 'What does it have?'], ['can', 'What is it for?']], mal: 'It is = qué es; It has = qué tiene; You can use it to = para qué sirve.' },
             pregunta: ['which sentence tells us what you DO with the app?', ['It is a popular website.', 'You can use it to share files with your team.', 'It has a blue icon.', 'Millions of people use it.'], 1, 'Correct! You can use it to… = para qué sirve.', 'Busca la estructura You can use it to…'],
             fin: '¡Muy bien! Ya conoces las tres frases mágicas.'
@@ -268,7 +275,7 @@
         adjetivos: {
             tarjetas: [ ['circle-dollar-sign', 'free', '', 'gratis: no cuesta dinero<br>«The app is free.»', 'The app is free.'],
                 ['timer', 'fast', '', 'rápido: responde sin demoras<br>«It is a fast browser.»', 'It is a fast browser.'],
-                ['hand', 'easy to use', '', 'fácil de usar<br>«The platform is easy to use.»', 'The platform is easy to use.'],
+                ['hand', 'easy to use', '', 'fácil de usar<br>«The platform is easy to use.» Antes del sustantivo, con guiones: «an easy-to-use app».', 'The platform is easy to use.'],
                 ['shield-check', 'secure', '', 'seguro: protege tus datos<br>«It is a secure app.»', 'It is a secure app.'],
                 ['trending-up', 'popular', '', 'muchas personas lo usan<br>«It is a popular website.»', 'It is a popular website.'],
                 ['wrench', 'useful', '', 'útil<br>«It is a useful tool for developers.»', 'It is a useful tool for developers.'],
@@ -306,7 +313,7 @@
                 ['check', 'The app saves…', 'verbo + s', 'Con it / the app / the website el verbo lleva <b>-s</b>.', 'The app saves your files automatically.'],
                 ['check', 'People use it.', 'sin -s', 'Con un sujeto plural (people, students) el verbo no lleva -s.', 'Students use it every day.'],
                 ['check', 'You can use it to send…', 'verbo base', 'Después de can y de to va el verbo base: no «to sends».', 'You can use it to send messages.']],
-            juego: { filas: [ ['It have a simple interface.', 'm'], ['The website works on phones.', 'b'], ['You can use it to uploads files.', 'm'], ['Teachers use it in class.', 'b'], ['The app save your notes.', 'm'], ['It is an easy to use platform.', 'b']],
+            juego: { filas: [ ['It have a simple interface.', 'm'], ['The website works on phones.', 'b'], ['You can use it to uploads files.', 'm'], ['Teachers use it in class.', 'b'], ['The app save your notes.', 'm'], ['It is an easy-to-use platform.', 'b']],
                 cats: [ ['b', 'Correct'], ['m', 'Wrong']], mal: 'Revisa: it has, the app saves, y verbo base después de to.' },
             fin: '¡Muy bien! Usas el presente simple en tus descripciones.'
         }
@@ -345,19 +352,19 @@
     };
     const ORDEN = {};
 
-    const ADJ = /\b(free|fast|easy to use|secure|popular|useful|simple|user-friendly|modern|safe|cheap|easy|clean|reliable|powerful|fun|interesting|great|good|excellent|light|new|important|practical|beautiful|intuitive|slow|expensive|famous|complete|private)\b/g;
+    const ADJ = /\b(free|fast|easy[- ]to[- ]use|secure|popular|useful|simple|user[- ]friendly|modern|safe|cheap|easy|clean|reliable|powerful|fun|interesting|great|good|excellent|light|new|important|practical|beautiful|intuitive|slow|expensive|famous|complete|private)\b/g;
     const INICIO = '(?:^|[.!?\\n]\\s*)';
     const ESCRITURA = {
         requisitos: [ ['oraciones', 5, v => contarOraciones(v)],
-            ['estructuras', 3, v => [/\b(it|this app|this website|the app|the website|[a-z]+) is (a|an)\b/, /\b(it|the app|the website|the platform) has\b/, /\byou can use it to\b/].filter(r => r.test(v)).length],
+            ['estructuras', 3, v => [/\b(?:[a-z]+ is|it's) (a|an|the|one of)\b/, /\b(?!(?:he|she) )[a-z]+ (?:also )?has\b/, /\byou can (?:also )?use (?:it|(?:this |the )?[a-z]+) to\b/].filter(r => r.test(v)).length],
             ['adjetivos', 3, v => contarDistintos(v, ADJ)],
-            ['quien', 1, v => /\b(people|students|developers|teachers|users|i|my [a-z]+|millions|many|friends|classmates) (use|uses|like|likes|love|loves)\b/.test(v) ? 1 : 0]],
+            ['quien', 1, v => /\b(people|persons|students|developers|programmers|designers|teachers|users|companies|businesses|professionals|workers|children|kids|adults|everyone|everybody|i|we|my [a-z]+|millions|many|friends|classmates|family)(?: [^\s.!?,;]+){0,4} (use|uses|like|likes|love|loves|prefer|prefers)\b|\bused by\b/.test(v) ? 1 : 0]],
         pistas: { oraciones: 'escribe al menos 5 oraciones', estructuras: 'usa las tres estructuras: It is a…, It has… y You can use it to…', adjetivos: 'usa 3 adjetivos distintos (free, fast, secure…)', quien: 'di quién la usa (Millions of people use it)' },
         errores: [ [new RegExp(INICIO + '(it|the app|the website|the platform) (have)\\b'), 'Con it / the app el verbo have cambia: «It has…».'],
             [new RegExp(INICIO + '(it|the app|the website|the platform) (work|help|save|allow|let|show|send|run|need|keep|offer|give|connect)\\b'), m => `Con ${m[1]} el verbo lleva -s: «${m[1]} ${m[2]}s…».`],
-            [v => { const m = [...v.matchAll(/\buse it to ([a-z]+(?:s|ing))\b/g)].find(x => !['access', 'process', 'discuss', 'focus', 'bring'].includes(x[1])); return m ? `Después de «use it to» va el verbo base: no «to ${m[1]}».` : null; }, m => m],
+            [v => { const m = [...v.matchAll(/\buse it to ([a-z]+(?:s|ing))\b/g)].find(x => !/(ss|us)$|^(bring|sing|ring|ping|canvas)$/.test(x[1])); return m ? `Después de «use it to» va el verbo base: no «to ${m[1]}».` : null; }, m => m],
             [/\bcan to\b/, 'Después de can no va to: «You can use it…».'],
-            [new RegExp(INICIO + 'is (a|an|very|free|fast|easy|popular|the)\\b'), 'En inglés la oración necesita sujeto: «It is a…», no «Is a…».'],
+            [new RegExp(INICIO + 'is (a|an|very|free|fast|easy|popular|the)\\b[^.!?]*(?:[.!]|$)'), 'En inglés la oración necesita sujeto: «It is a…», no «Is a…».'],
             [/\ba (app|online|e-learning|easy|amazing|excellent|interesting|open|educational|application)\b/, m => `Antes de vocal usa an: «an ${m[1]}».`]],
         antes: 'Primero completa el paso 1: la ficha de la tienda (lámina anterior).',
         insignia: 'pitch', fin: '¡Descripción lista! Cópiala y entrégala por la plataforma del curso: es tu borrador para la presentación.'
@@ -372,7 +379,7 @@
         { pregunta: 'Complete: «You can use it ___ files to the cloud.»', opciones: ['to upload', 'uploading', 'uploads', 'for upload'], correcta: 0, bien: 'Correcto: to + verbo base.', mal: 'Después de use it va to + verbo base.', objetivo: 'o1' },
         { pregunta: 'Which adjective means that an app costs no money?', opciones: ['Free', 'Fast', 'Popular', 'Secure'], correcta: 0, bien: 'Correcto: free = gratis.', mal: 'Gratis = free.', objetivo: 'o2' },
         { pregunta: '«The app is easy to use» means that…', opciones: ['the app is simple and clear for users.', 'the app is expensive.', 'the app protects your passwords.', 'the app works without internet.'], correcta: 0, bien: 'Correcto: fácil de usar.', mal: 'Easy to use = fácil de usar.', objetivo: 'o3' },
-        { pregunta: 'Which question asks about the PURPOSE of an app or website?', opciones: ['What does it do?', 'Who uses it?', 'What is it?', 'How much is it?'], correcta: 0, bien: 'Correcto: what does it do? = para qué sirve.', mal: 'El propósito: What does it do?', objetivo: 'o3' },
+        { pregunta: 'Which question asks about the PURPOSE of an app or website?', opciones: ['What is it for?', 'Who uses it?', 'What is it?', 'How much is it?'], correcta: 0, bien: 'Correcto: What is it for? = ¿para qué sirve?', mal: 'What is it? pregunta qué es; para el propósito se agrega una palabra al final.', objetivo: 'o3' },
         { pregunta: 'Choose the correct present simple form: «The app ___ your files automatically.»', opciones: ['saves', 'save', 'saving', 'is save'], correcta: 0, bien: 'Correcto: the app saves.', mal: 'Con the app (it) el verbo lleva -s.', objetivo: 'o4' }
     ];
 
