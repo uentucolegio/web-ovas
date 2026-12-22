@@ -21,6 +21,7 @@
     /* Botones «lente» → ficha con código */
     function grupoTocable(prefijo, datos, descId) {
         const vistos = new Set();
+        $(`[data-${prefijo}]`).closest('.lente-grid').insertAdjacentHTML('afterend', `<div class="comprueba" data-comprueba="${descId}" aria-live="polite"></div>`);
         return b => {
             const d = datos[+b.dataset[prefijo]];
             $$(`[data-${prefijo}]`).forEach(x => x.classList.toggle('activa', x === b));
@@ -31,8 +32,52 @@
             $('[data-' + prefijo + '-texto]').textContent = d.x;
             const cod = $('[data-' + prefijo + '-codigo]');
             if (cod && d.c) cod.textContent = d.c;
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) preguntar(descId);
         };
+    }
+
+    /* Comprobación breve: al explorar todo el grupo aparece una pregunta.
+       El descubrimiento (y sus XP) llega al acertarla. */
+    const COMPRUEBA = {
+        tipos: { p: 'Un álbum digital agrupa fotos que siguen en tu galería si lo borras. ¿Qué símbolo dibujas?',
+            ops: ['Línea ──', 'Rombo blanco ◇──', 'Rombo negro ◆──'], ok: 1,
+            bien: 'Sí: hay todo-parte, pero las fotos sobreviven.',
+            mal: 'El álbum sí agrupa partes. ¿Las fotos desaparecen con él?' },
+        comparacion: { p: 'Una banda de porro de San Pelayo agrupa músicos que también pueden tocar en otra banda. ¿Qué relación es?',
+            ops: ['Agregación', 'Composición', 'Asociación'], ok: 0,
+            bien: 'Sí: la banda es el todo y cada músico conserva vida propia.',
+            mal: 'La banda agrupa partes, y cada músico puede irse a otra. ¿Qué pregunta de la izquierda describe eso?' },
+        multiplicidad: { p: 'Lees «Equipo 1 ── 5..* Jugador». ¿Qué regla expresa?',
+            ops: ['Hoy hay cinco jugadores registrados', 'Cada jugador está en cinco equipos', 'Cada equipo necesita mínimo cinco jugadores'], ok: 2,
+            bien: 'Sí: para un equipo, hay cinco o más jugadores al otro lado.',
+            mal: 'Párate en un Equipo y mira el otro extremo: ¿cuántos puede haber allá, como mínimo?' },
+        java: { p: '¿Qué detalle del código muestra que Pedido es dueño de sus líneas?',
+            ops: ['Guarda las líneas en una lista', 'Crea cada <code>Linea</code> dentro de <code>agregar()</code>', 'Recibe las líneas ya creadas'], ok: 1,
+            bien: 'Sí: las líneas nacen dentro del pedido.',
+            mal: 'Equipo también usa una lista. ¿Quién hace el <code>new</code> de cada parte?' },
+        errores: { p: 'La clase Buscador guarda en una lista los libros que encontró. ¿Es agregación?',
+            ops: ['Sí: toda lista es agregación', 'No: toda lista es composición', 'Depende de la regla del dominio'], ok: 2,
+            bien: 'Sí: la lista es solo la forma de guardar; la relación la decide el problema.',
+            mal: 'Una lista por sí sola no demuestra ninguna relación.' }
+    };
+    function preguntar(id) {
+        const q = COMPRUEBA[id], caja = $(`[data-comprueba="${id}"]`);
+        if (caja.childElementCount) return;
+        caja.previousElementSibling.classList.add('explorada');   // tarjetas más compactas: la pregunta cabe en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.p}</p>
+            <div>${q.ops.map((o, i) => `<button type="button" data-comprobar="${id}" data-i="${i}">${o}</button>`).join('')}</div>
+            <p class="retro" data-retro="c-${id}"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function comprobar(b) {
+        const id = b.dataset.comprobar, q = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.i === q.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        retro('c-' + id, ok, ok ? q.bien : q.mal);
+        if (ok) descubrir(id, b);
     }
 
     /* =====================================================
@@ -41,7 +86,7 @@
     const TIPOS = [
         { t: 'Asociación ──', x: 'Los objetos se conocen o colaboran, cada uno con identidad y vida propias. Ejemplo: una persona usa una aplicación.',
           c: 'Usuario ── Reserva\n// línea simple' },
-        { t: 'Agregación ◇──', x: 'Todo-parte débil: las partes son reutilizables y sobreviven por separado. Ejemplo: una playlist agrupa canciones.',
+        { t: 'Agregación ◇──', x: 'Todo-parte débil: las partes son reutilizables y sobreviven por separado. Ejemplos: una playlist y sus canciones; una banda de porro de San Pelayo y sus músicos.',
           c: 'Playlist ◇── Cancion\n// rombo blanco en el todo' },
         { t: 'Composición ◆──', x: 'Todo-parte fuerte y exclusiva: la parte nace para ese todo y pierde sentido sin él. Ejemplo: encuesta y preguntas.',
           c: 'Encuesta ◆── Pregunta\n// rombo negro en el todo' }
@@ -138,7 +183,7 @@
         const asoc = /asociaci/.test(n);
         const agreg = /agregaci/.test(n);
         const comp = /composici/.test(n);
-        const ciclo = /desapare|elimina|borr|destru|sin el todo|pierde sentido|sobreviv|muere|independient/.test(n);
+        const ciclo = /desapare|elimina|borr|destru|sin el todo|pierde sentido|sobreviv|muere|independient|\bsiguen?\b|\bcontinuan?\b|\bconservan?\b|dejan? de (existir|tener sentido)|\bcierr[ae]|\bacaban?\b|\bterminan?\b|ya no (est|exist|tien)/.test(n);
         return [
             { req: 'asociacion', ok: asoc && largo >= 60, em: asoc ? 'sí' : '—', falta: 'un ejemplo de asociación' },
             { req: 'agregacion', ok: agreg && largo >= 60, em: agreg ? 'sí' : '—', falta: 'un ejemplo de agregación' },
@@ -196,6 +241,7 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.comprobar !== undefined) return comprobar(b);
         if (b.dataset.tipo !== undefined) return verTipo(b);
         if (b.dataset.cmp !== undefined) return verCmp(b);
         if (b.dataset.nav !== undefined) return verNav(b);

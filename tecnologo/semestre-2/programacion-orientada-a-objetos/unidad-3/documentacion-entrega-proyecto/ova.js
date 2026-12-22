@@ -3,14 +3,14 @@
    Familia Laboratorio de código (POO, unidad 3). Migrado del
    formato anterior. El motor común (comun/motor.js) se encarga de
    la navegación, el modo celular, el progreso, las insignias, la
-   misión por casos (1) y la evaluación. Aquí va solo lo propio:
+   misión por casos (1 y 3) y la evaluación. Aquí va solo lo propio:
    simulador de cupos, traza paso a paso, rompecabezas y reto.
    ========================================================= */
 (() => {
     'use strict';
 
     const ova = OVA.crear({
-        clave: 'ova-documentacion-entrega-v1',
+        clave: 'ova-documentacion-entrega-v2',
         xpMax: 140,                                  // misiones 30+30+20 y 6 descubrimientos de 10
         descubrimientos: ['documentos', 'contrato', 'entrega', 'simulador', 'traza', 'tarjetas'],
         iconoDescubrimientos: 'search',
@@ -31,8 +31,59 @@
             $('[data-' + prefijo + '-texto]').textContent = d.x;
             const cod = $('[data-' + prefijo + '-codigo]');
             if (cod && d.c) cod.textContent = d.c;
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) abrirPregunta(descId);
         };
+    }
+
+    /* ---------- Preguntas de comprobación ----------
+       Al terminar de explorar una lámina aparece su pregunta; el
+       descubrimiento se gana al acertar. Las que traen «practica» no dan XP. */
+    const PREGUNTAS = {
+        documentos: { p: 'Alguien quiere usar tu clase y necesita saber qué excepción lanza <code>reservar()</code>. ¿Dónde lo busca?',
+          ops: ['En las evidencias', 'En el Javadoc', 'En un comentario dentro del método'], ok: 1,
+          bien: 'El Javadoc describe el contrato para quien usa la API, sin leer el código por dentro.',
+          mal: 'Busca el documento que explica qué garantiza la API a quien la usa.' },
+        contrato: { p: '<code>cupos</code> vale 0 y se llama <code>reservar()</code>. ¿Qué promete el contrato?',
+          ops: ['Lanza IllegalStateException y cupos sigue en 0', 'Devuelve -1', 'Devuelve 0 sin avisar'], ok: 0,
+          bien: 'El rechazo es visible y el estado no cambia.',
+          mal: 'Revisa la precondición: ¿qué pasa cuando no hay disponibilidad?' },
+        entrega: { p: '¿Qué instrucción sirve en el equipo de otra persona?',
+          ops: ['<code>javac C:\\Users\\Luis\\CuposProyecto.java</code>', 'Abrir el proyecto en mi IDE', 'Dentro de <code>java/</code>: <code>javac CuposProyecto.java</code>'], ok: 2,
+          bien: 'Parte de la carpeta entregada y no depende de tu equipo.',
+          mal: 'Descarta lo que solo existe en el equipo de quien escribió el proyecto.' },
+        traza: { p: '¿Cuántos cupos quedan al final de cada escenario?',
+          ops: ['0 en los dos', '0 en el primero y -1 en el segundo', '1 en el primero y 0 en el segundo'], ok: 0,
+          bien: 'En el primero se consumió el único cupo; en el segundo el rechazo conservó el 0.',
+          mal: 'Vuelve al último paso de cada escenario y mira cuánto vale disponibles.' },
+        tarjetas: { p: 'Una tabla une el requisito «sin sobreventa», el método <code>reservar()</code>, el caso D4 y la salida observada. ¿Qué concepto aplica?',
+          ops: ['Precondición', 'Trazabilidad', 'Poscondición'], ok: 1,
+          bien: 'Cada requisito se puede seguir hasta su evidencia.',
+          mal: 'Piensa en la palabra que habla de seguir el rastro entre las piezas.' }
+    };
+    function pintarPreguntas() {
+        $$('[data-comprueba]').forEach(c => {
+            const q = PREGUNTAS[c.dataset.comprueba];
+            c.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div>${q.ops.map((o, k) =>
+                `<button type="button" data-comp="${k}">${o}</button>`).join('')}</div><p class="retro" aria-live="polite"></p>`;
+        });
+    }
+    function abrirPregunta(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c.hidden) return;
+        c.hidden = false;
+        if (MOVIMIENTO) gsap.from(c, { y: 12, opacity: 0, duration: .4 });
+    }
+    function responderPregunta(b) {
+        const c = b.closest('[data-comprueba]'), id = c.dataset.comprueba, q = PREGUNTAS[id];
+        if (c.classList.contains('resuelto')) return;
+        const ok = +b.dataset.comp === q.ok, r = $('.retro', c);
+        $$('button', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.innerHTML = ok ? 'Correcto. ' + q.bien : 'Todavía no. ' + q.mal + ' Inténtalo otra vez.';
+        if (!ok) return;
+        c.classList.add('resuelto');
+        if (!q.practica) descubrir(id, b);
     }
 
     /* =====================================================
@@ -122,7 +173,7 @@
         $('[data-traza-texto]').textContent = p.x;
         $('[data-traza-codigo]').textContent = p.c;
         vistosTraza.add(esc + ':' + paso);
-        if (vistosTraza.size === 8) descubrir('traza', $('[data-accion="traza-next"]'));
+        if (vistosTraza.size === 8) abrirPregunta('traza');
     }
     function trazaNext() { if (paso < TRAZAS[esc].pasos.length - 1) { paso++; pintarTraza(); } }
     function trazaPrev() { if (paso > 0) { paso--; pintarTraza(); } }
@@ -134,7 +185,7 @@
     function verCard(b) {
         b.classList.toggle('abierta');
         vistosCards.add(b.dataset.card);
-        if (vistosCards.size === 6) descubrir('tarjetas', b);
+        if (vistosCards.size === 6) abrirPregunta('tarjetas');
     }
 
     /* ---------- Misión 2: rompecabezas ---------- */
@@ -173,19 +224,10 @@
         pintarPuzzle();
     }
 
-    /* ---------- Misión 3: reto de entrega (autorreporte) ---------- */
+    /* ---------- Reto para entregar: autorrevisión, sin XP ---------- */
     function pintarReto() {
         const n = $$('[data-reto]').filter(c => c.checked).length;
-        $('[data-reto-cuenta]').textContent = `${n}/6 verificado`;
-    }
-    function retoFin(boton) {
-        const n = $$('[data-reto]').filter(c => c.checked).length;
-        if (n === 6) {
-            const nueva = completarMision('m3', 'empaquetador', 20, boton);
-            retro('m3', true, nueva ? '¡Misión completada! La versión final es la versión verificada.' : '¡Reto declarado! Ya habías completado esta misión.');
-        } else {
-            retro('m3', false, `Llevas ${n}/6 criterios verificados. Marca pendiente lo no ejecutado.`);
-        }
+        $('[data-reto-cuenta]').textContent = `${n} de 6 criterios revisados. Esta lista es para tu autorrevisión: no suma XP.`;
     }
     document.addEventListener('change', e => { if (e.target.hasAttribute('data-reto')) pintarReto(); });
     document.addEventListener('click', e => {
@@ -226,6 +268,7 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.comp !== undefined) return responderPregunta(b);
         if (b.dataset.doc !== undefined) return verDoc(b);
         if (b.dataset.con !== undefined) return verCon(b);
         if (b.dataset.ent !== undefined) return verEnt(b);
@@ -236,15 +279,14 @@
         animaciones: {
             portada: slide => registrar(gsap.fromTo($$('.codigo', slide), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .2, clearProps: 'transform' }))
         },
-        alIniciar: () => { pintarPuzzle(); pintarTraza(); },
+        alIniciar: () => { pintarPreguntas(); pintarPuzzle(); pintarTraza(); },
         acciones: {
             'cupos-init': cuposInit,
             'cupos-run': cuposRun,
             'traza-next': trazaNext,
             'traza-prev': trazaPrev,
             'puzzle-check': puzzleCheck,
-            'puzzle-reset': puzzleReset,
-            'reto-fin': retoFin
+            'puzzle-reset': puzzleReset
         },
         alClic,
         quiz: {

@@ -20,6 +20,7 @@
     /* Botones «lente» → ficha con código */
     function grupoTocable(prefijo, datos, descId) {
         const vistos = new Set();
+        $(`[data-${prefijo}]`).closest('.lente-grid').insertAdjacentHTML('afterend', `<div class="comprueba" data-comprueba="${descId}" aria-live="polite"></div>`);
         return b => {
             const d = datos[+b.dataset[prefijo]];
             $$(`[data-${prefijo}]`).forEach(x => x.classList.toggle('activa', x === b));
@@ -30,8 +31,56 @@
             $('[data-' + prefijo + '-texto]').textContent = d.x;
             const cod = $('[data-' + prefijo + '-codigo]');
             if (cod && d.c) cod.textContent = d.c;
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) preguntar(descId);
         };
+    }
+
+    /* Comprobación breve: al explorar todo el grupo aparece una pregunta.
+       El descubrimiento (y sus XP) llega al acertarla. */
+    const COMPRUEBA = {
+        mecanismos: { p: 'Factura y Foto no son de la misma familia, pero las dos se imprimen. ¿Qué usas?',
+            ops: ['Una clase abstracta Papel', 'Una interfaz Imprimible', 'Una copia de <code>imprimir()</code> en cada una, sin contrato'], ok: 1,
+            bien: 'Sí: la interfaz es un contrato entre familias distintas.',
+            mal: 'No comparten familia ni código, solo una capacidad.' },
+        contrato: { p: 'Llamas <code>avisar(new Chat())</code>. ¿Qué <code>enviar()</code> se ejecuta?',
+            ops: ['El de Notificador', 'El de Correo', 'El de Chat'], ok: 2,
+            bien: 'Sí: decide el objeto real que llega.',
+            mal: 'La interfaz solo promete. ¿Qué objeto recibió el método?' },
+        abstracta: { p: 'Agregas <code>Triangulo extends Figura</code>. ¿Qué cambias en <code>total(Figura[])</code>?',
+            ops: ['Nada', 'Agrego un <code>if</code> para el triángulo', 'Creo <code>total(Triangulo[])</code>'], ok: 0,
+            bien: 'Sí: el bucle llama <code>area()</code> y cada figura responde.',
+            mal: 'El bucle no pregunta qué figura es: solo llama <code>area()</code>.' },
+        inyeccion: { p: 'En una prueba no quieres enviar correos de verdad. ¿Qué haces?',
+            ops: ['Borro la línea que envía', 'Creo el Correo dentro de Alerta', 'Uso <code>new Alerta(new CanalFalso())</code>'], ok: 2,
+            bien: 'Sí: cambias la pieza desde afuera y Alerta sigue igual.',
+            mal: 'La idea es no tocar Alerta. ¿Por dónde entra el canal?' },
+        strategy: { p: 'La empresa empieza a enviar en moto. ¿Qué haces?',
+            ops: ['Agrego otro <code>if</code> en Envio', 'Creo <code>Moto implements Costo</code>', 'Copio Envio como EnvioMoto'], ok: 1,
+            bien: 'Sí: una estrategia nueva con el mismo contrato; Envio no cambia.',
+            mal: 'Busca la opción que no obliga a tocar ni a repetir el contexto.' },
+        trampas: { p: 'Reloj tiene un método <code>enviar(String)</code>, pero no declara <code>implements Notificador</code>. ¿Lo acepta <code>avisar()</code>?',
+            ops: ['No: le falta declarar la interfaz', 'Sí: el método se llama igual', 'Sí, si el método es público'], ok: 0,
+            bien: 'Correcto: en Java hay que declarar el contrato; el nombre no basta.',
+            mal: 'Revisa la trampa «Solo coincidir nombres».' }
+    };
+    function preguntar(id) {
+        const q = COMPRUEBA[id], caja = $(`[data-comprueba="${id}"]`);
+        if (caja.childElementCount) return;
+        caja.previousElementSibling.classList.add('explorada');   // tarjetas más compactas: la pregunta cabe en la lámina
+        caja.innerHTML = `<div class="m3-caso"><p><b>Comprueba:</b> ${q.p}</p>
+            <div>${q.ops.map((o, i) => `<button type="button" data-comprobar="${id}" data-i="${i}">${o}</button>`).join('')}</div>
+            <p class="retro" data-retro="c-${id}"></p></div>`;
+        gsap.fromTo(caja, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function comprobar(b) {
+        const id = b.dataset.comprobar, q = COMPRUEBA[id], caso = b.closest('.m3-caso');
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +b.dataset.i === q.ok;
+        $$('button', caso).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        retro('c-' + id, ok, ok ? q.bien : q.mal);
+        if (ok) descubrir(id, b);
     }
 
     /* =====================================================
@@ -43,15 +92,15 @@
         { t: 'Interfaz', x: 'Contrato entre clases de familias distintas; el compilador comprueba el cumplimiento.',
           c: 'interface Notificador {\n  void enviar(String msg);\n}' },
         { t: 'Método default', x: 'Implementación predeterminada dentro de la interfaz; la clase puede heredarla o resolverla.',
-          c: 'interface Canal {\n  default void saludar() {\n    enviar("hola");\n  }\n}' }
+          c: 'interface Canal {\n  void enviar(String msg);\n  default void saludar() {\n    enviar("hola");\n  }\n}' }
     ];
     const verMec = grupoTocable('mec', MEC, 'mecanismos');
 
     const CON = [
-        { t: 'La promesa', x: 'La interfaz declara qué se puede pedir; nada de cómo.',
+        { t: 'La promesa', x: 'Declara qué se puede pedir, no cómo. Precondición: lo que debe cumplirse antes (el mensaje no está vacío). Postcondición: lo que se garantiza al terminar (el mensaje se envió).',
           c: 'interface Notificador {\n  void enviar(String mensaje);\n}' },
         { t: 'El cumplimiento', x: 'La clase declara implements y resuelve cada operación con @Override.',
-          c: 'class Correo implements\n        Notificador {\n  @Override\n  public void enviar(String m) {\n    // Email: + m\n  }\n}' },
+          c: 'class Correo implements Notificador {\n  @Override\n  public void enviar(String m) {\n    // Email: + m\n  }\n}' },
         { t: 'El despacho', x: 'avisar() recibe la interfaz; en ejecución se llama al método del objeto real.',
           c: 'static void avisar(\n        Notificador canal) {\n  canal.enviar("Tu pedido salió");\n}' }
     ];
@@ -69,7 +118,7 @@
 
     const INY = [
         { t: 'El canal entra por el constructor', x: 'Alerta no crea su Notificador: lo recibe desde afuera.',
-          c: 'class Alerta {\n  private final\n      Notificador canal;\n  Alerta(Notificador canal) {\n    this.canal = canal;\n  }\n}' },
+          c: 'class Alerta {\n  private final\n      Notificador canal;\n  Alerta(Notificador canal) {\n    this.canal = canal;\n  }\n  void confirmar() {\n    canal.enviar("Confirmado");\n  }\n}' },
         { t: 'Producción', x: 'En la aplicación real se inyecta la implementación de verdad.',
           c: 'new Alerta(new Correo())\n    .confirmar();' },
         { t: 'Prueba', x: 'Un canal falso captura el mensaje sin enviar nada: pruebas sin efectos.',
@@ -103,12 +152,12 @@
         const t = $('[data-figuras]').value, n = norm(t);
         const interfaz = /interface\s+figura\b/.test(n);
         const impl = (n.match(/implements\s+figura\b/g) || []).length;
-        const areas = (n.match(/double\s+area\s*\(\s*\)/g) || []).length;
+        const areas = (n.match(/double\s+area\s*\(\s*\)\s*\{/g) || []).length;
         const total = /total\s*\(\s*figura\[\]\s*figuras\s*\)/.test(n) && /for\s*\(/.test(n) && /\.area\s*\(\s*\)/.test(n);
         return [
             { req: 'interfaz', ok: interfaz, em: interfaz ? 'sí' : '—', falta: 'declarar «interface Figura»' },
             { req: 'impl', ok: impl >= 2, em: `${Math.min(impl, 2)}/2`, falta: 'dos clases con «implements Figura»' },
-            { req: 'area', ok: areas >= 2, em: `${Math.min(areas, 2)}/2`, falta: 'dos métodos «double area()»' },
+            { req: 'area', ok: areas >= 2, em: `${Math.min(areas, 2)}/2`, falta: 'dos métodos «double area()» con cuerpo, uno por clase' },
             { req: 'total', ok: total, em: total ? 'sí' : '—', falta: 'total(Figura[] figuras) con for y .area()' }
         ];
     }
@@ -201,6 +250,7 @@
     ];
 
     function alClic(b) {
+        if (b.dataset.comprobar !== undefined) return comprobar(b);
         if (b.dataset.mec !== undefined) return verMec(b);
         if (b.dataset.con !== undefined) return verCon(b);
         if (b.dataset.fig !== undefined) return verFig(b);

@@ -22,5 +22,5 @@ La política de alto nivel depende de una abstracción que expresa su necesidad.
 
 ## Redondeo
 
-En centavos enteros, subtotal / 10 trunca el descuento. El contrato debe explicarlo.
+En pesos enteros, subtotal / 10 trunca el descuento. El contrato debe explicarlo.
 

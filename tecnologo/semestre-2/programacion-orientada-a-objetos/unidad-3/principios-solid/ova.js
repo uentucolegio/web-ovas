@@ -3,14 +3,14 @@
    Familia Laboratorio de código (POO, unidad 3). Migrado del
    formato anterior. El motor común (comun/motor.js) se encarga de
    la navegación, el modo celular, el progreso, las insignias, la
-   misión por casos (1) y la evaluación. Aquí va solo lo propio:
+   misión por casos (1 y 3) y la evaluación. Aquí va solo lo propio:
    simulador de políticas, traza paso a paso, rompecabezas y reto.
    ========================================================= */
 (() => {
     'use strict';
 
     const ova = OVA.crear({
-        clave: 'ova-principios-solid-v1',
+        clave: 'ova-principios-solid-v2',
         xpMax: 140,                                  // misiones 30+30+20 y 6 descubrimientos de 10
         descubrimientos: ['principios', 'contrato', 'refactor', 'simulador', 'traza', 'tarjetas'],
         iconoDescubrimientos: 'search',
@@ -31,8 +31,59 @@
             $('[data-' + prefijo + '-texto]').textContent = d.x;
             const cod = $('[data-' + prefijo + '-codigo]');
             if (cod && d.c) cod.textContent = d.c;
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) abrirPregunta(descId);
         };
+    }
+
+    /* ---------- Preguntas de comprobación ----------
+       Al terminar de explorar una lámina aparece su pregunta; el
+       descubrimiento se gana al acertar. Las que traen «practica» no dan XP. */
+    const PREGUNTAS = {
+        principios: { p: 'El módulo de ventas solo envía avisos, pero su interfaz lo obliga a implementar también <code>imprimir()</code> y <code>guardarEnNube()</code>. ¿Qué principio se rompe?',
+          ops: ['OCP', 'ISP', 'LSP'], ok: 1,
+          bien: 'La interfaz debe pedir solo la capacidad que ese cliente usa.',
+          mal: '¿Qué principio habla del tamaño de las interfaces?' },
+        contrato: { p: '¿Cuánto da <code>DiezPorCiento</code> para un subtotal de 1005?',
+          ops: ['904', '904,5', '905'], ok: 2,
+          bien: '1005 / 10 trunca a 100, y 1005 - 100 = 905.',
+          mal: 'Haz primero la división entera 1005 / 10 y después la resta.' },
+        refactor: { p: '¿Qué orden conserva el comportamiento al refactorizar?',
+          ops: ['Registrar lo esperado, cambiar y repetir la comprobación', 'Cambiar y registrar como esperado lo que salga', 'Cambiar a la vez el código y el resultado esperado'], ok: 0,
+          bien: 'El esperado queda fijo antes del cambio y sirve para comparar.',
+          mal: 'Si el esperado se escribe o se cambia después, ¿con qué comparas?' },
+        traza: { p: 'En el escenario defectuoso, ¿quién detecta el total inválido?',
+          ops: ['El compilador, por la firma', '<code>total()</code>, al comprobar el intervalo', 'La propia política'], ok: 1,
+          bien: 'La firma era correcta; falló la promesa, y el consumidor la comprobó.',
+          mal: 'Mira el último paso: ¿qué parte lanza IllegalStateException?' },
+        tarjetas: { p: 'Agregas una política de descuento nueva sin editar <code>total()</code>. ¿Qué principio se nota más?',
+          ops: ['OCP', 'ISP', 'SRP'], ok: 0,
+          bien: 'Extendiste el programa sin reescribir al consumidor.',
+          mal: 'Busca la tarjeta que habla de extender sin reescribir.' }
+    };
+    function pintarPreguntas() {
+        $$('[data-comprueba]').forEach(c => {
+            const q = PREGUNTAS[c.dataset.comprueba];
+            c.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div>${q.ops.map((o, k) =>
+                `<button type="button" data-comp="${k}">${o}</button>`).join('')}</div><p class="retro" aria-live="polite"></p>`;
+        });
+    }
+    function abrirPregunta(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c.hidden) return;
+        c.hidden = false;
+        if (MOVIMIENTO) gsap.from(c, { y: 12, opacity: 0, duration: .4 });
+    }
+    function responderPregunta(b) {
+        const c = b.closest('[data-comprueba]'), id = c.dataset.comprueba, q = PREGUNTAS[id];
+        if (c.classList.contains('resuelto')) return;
+        const ok = +b.dataset.comp === q.ok, r = $('.retro', c);
+        $$('button', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.innerHTML = ok ? 'Correcto. ' + q.bien : 'Todavía no. ' + q.mal + ' Inténtalo otra vez.';
+        if (!ok) return;
+        c.classList.add('resuelto');
+        if (!q.practica) descubrir(id, b);
     }
 
     /* =====================================================
@@ -55,7 +106,7 @@
     const CONTRATO = [
         { t: 'Intervalo 0..subtotal', x: 'Contrato: un subtotal no negativo produce un total entre cero y el subtotal. Un total de -200 lo viola aunque el método compile.',
           c: '0 <= total <= subtotal' },
-        { t: 'Redondeo entero', x: 'El ejemplo representa dinero en centavos enteros: 999 / 10 trunca a 99 antes de restar. Otra política de redondeo sería un cambio del contrato.',
+        { t: 'Redondeo entero', x: 'El ejemplo representa dinero en pesos enteros: 999 / 10 trunca a 99 antes de restar. Otra política de redondeo sería un cambio del contrato.',
           c: '999 - 999/10\n= 999 - 99 = 900' },
         { t: 'Punto de ensamblaje', x: 'La selección de la variante se realiza al ensamblar el programa: el consumidor permanece estable y la configuración elige.',
           c: 'total(10000,\n  new DiezPorCiento())' },
@@ -100,12 +151,12 @@
             { t: 'Cliente', x: 'subtotal = 10000; política = DiezPorCiento. El cliente aporta la variante, no la selecciona dentro del cálculo.', c: 'total(10000, diez)' },
             { t: 'Precondición', x: '10000 >= 0; política != null. Las entradas cumplen el contrato.', c: '10000 ≥ 0 ✓' },
             { t: 'Colaboración', x: 'aplicar(10000) → 9000. La interfaz permite usar una implementación sin consultar su tipo.', c: 'aplicar(10000) = 9000' },
-            { t: 'Poscondición', x: '0 <= 9000 <= 10000. Se devuelve 9000 centavos.', c: '→ 9000' }
+            { t: 'Poscondición', x: '0 <= 9000 <= 10000. Se devuelven 9000 pesos.', c: '→ 9000' }
         ]},
         { nombre: 'Política defectuosa', pasos: [
             { t: 'Cliente', x: 'subtotal = 300; política defectuosa. La firma es compatible, pero falta comprobar el significado.', c: 'total(300, defectuosa)' },
             { t: 'Precondición', x: '300 >= 0; política != null. El argumento es válido.', c: '300 ≥ 0 ✓' },
-            { t: 'Colaboración', x: 'aplicar(300) → -200. La implementación viola la poscondición.', c: 'aplicar(300) = -200' },
+            { t: 'Colaboración', x: 'aplicar(300) → -1. La implementación viola la poscondición.', c: 'aplicar(300) = -1' },
             { t: 'Rechazo', x: 'IllegalStateException. El consumidor detecta el total inválido y no lo devuelve como éxito.', c: '→ IllegalStateException' }
         ]}
     ];
@@ -119,7 +170,7 @@
         $('[data-traza-texto]').textContent = p.x;
         $('[data-traza-codigo]').textContent = p.c;
         vistosTraza.add(esc + ':' + paso);
-        if (vistosTraza.size === 8) descubrir('traza', $('[data-accion="traza-next"]'));
+        if (vistosTraza.size === 8) abrirPregunta('traza');
     }
     function trazaNext() { if (paso < TRAZAS[esc].pasos.length - 1) { paso++; pintarTraza(); } }
     function trazaPrev() { if (paso > 0) { paso--; pintarTraza(); } }
@@ -133,7 +184,7 @@
     function verCard(b) {
         b.classList.toggle('abierta');
         vistosCards.add(b.dataset.card);
-        if (vistosCards.size === 6) descubrir('tarjetas', b);
+        if (vistosCards.size === 6) abrirPregunta('tarjetas');
     }
 
     /* ---------- Misión 2: rompecabezas ---------- */
@@ -172,19 +223,10 @@
         pintarPuzzle();
     }
 
-    /* ---------- Misión 3: reto integrador (autorreporte) ---------- */
+    /* ---------- Reto para entregar: autorrevisión, sin XP ---------- */
     function pintarReto() {
         const n = $$('[data-reto]').filter(c => c.checked).length;
-        $('[data-reto-cuenta]').textContent = `${n}/6 verificado`;
-    }
-    function retoFin(boton) {
-        const n = $$('[data-reto]').filter(c => c.checked).length;
-        if (n === 6) {
-            const nueva = completarMision('m3', 'diseñador', 20, boton);
-            retro('m3', true, nueva ? '¡Misión completada! Las abstracciones resuelven variaciones concretas, no decoran.' : '¡Reto declarado! Ya habías completado esta misión.');
-        } else {
-            retro('m3', false, `Llevas ${n}/6 criterios verificados. Declara qué ocurre si una notificación falla.`);
-        }
+        $('[data-reto-cuenta]').textContent = `${n} de 6 criterios revisados. Esta lista es para tu autorrevisión: no suma XP.`;
     }
     document.addEventListener('click', e => {
         const sub = e.target.closest('[data-pz-subir]');
@@ -194,7 +236,7 @@
     });
 
     /* =====================================================
-       EVALUACIÓN: las 8 preguntas del original
+       EVALUACIÓN: las 8 preguntas del original y una de abstracciones (o4)
        ===================================================== */
     const QUIZ = [
         { pregunta: '¿Qué expresa SRP?',
@@ -220,10 +262,14 @@
           correcta: 0, bien: 'Correcto. Un control de rango no demuestra toda la semántica.', mal: 'Un control de rango no demuestra toda la semántica.', objetivo: 'o3' },
         { pregunta: '¿Qué evidencia aporta un notificador en memoria?',
           opciones: ['La entrega real del correo', 'La disponibilidad del servidor externo', 'El contenido y número de mensajes del servicio'],
-          correcta: 2, bien: 'Correcto. El doble controla el experimento; la integración real se verifica aparte.', mal: 'El doble controla el experimento; la integración real se verifica aparte.', objetivo: 'o4' }
+          correcta: 2, bien: 'Correcto. El doble controla el experimento; la integración real se verifica aparte.', mal: 'El doble controla el experimento; la integración real se verifica aparte.', objetivo: 'o1' },
+        { pregunta: '¿Cuándo se justifica crear una interfaz para calcular el IVA?',
+          opciones: ['Cuando hay varias formas reales de calcularlo que cumplen el mismo contrato', 'Siempre, porque SOLID pide una interfaz por clase', 'Cuando la tarifa es una constante que usa una sola clase'],
+          correcta: 0, bien: 'Correcto. La abstracción protege una variación real; sin ella solo añade archivos y pasos.', mal: 'Pregúntate qué cambio concreto facilitaría esa interfaz.', objetivo: 'o4' }
     ];
 
     function alClic(b) {
+        if (b.dataset.comp !== undefined) return responderPregunta(b);
         if (b.dataset.sol !== undefined) return verSol(b);
         if (b.dataset.pol !== undefined) return verPol(b);
         if (b.dataset.card !== undefined) return verCard(b);
@@ -233,14 +279,13 @@
         animaciones: {
             portada: slide => registrar(gsap.fromTo($$('.codigo', slide), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .2, clearProps: 'transform' }))
         },
-        alIniciar: () => { pintarPuzzle(); pintarTraza(); },
+        alIniciar: () => { pintarPreguntas(); pintarPuzzle(); pintarTraza(); },
         acciones: {
             'pol-run': polRun,
             'traza-next': trazaNext,
             'traza-prev': trazaPrev,
             'puzzle-check': puzzleCheck,
-            'puzzle-reset': puzzleReset,
-            'reto-fin': retoFin
+            'puzzle-reset': puzzleReset
         },
         alClic,
         quiz: {

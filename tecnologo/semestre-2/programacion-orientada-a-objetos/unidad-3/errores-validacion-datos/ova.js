@@ -3,14 +3,14 @@
    Familia Laboratorio de código (POO, unidad 3). Migrado del
    formato anterior. El motor común (comun/motor.js) se encarga de
    la navegación, el modo celular, el progreso, las insignias, la
-   misión por casos (1) y la evaluación. Aquí va solo lo propio:
+   misión por casos (1 y 3) y la evaluación. Aquí va solo lo propio:
    simulador de validación, traza paso a paso, rompecabezas y reto.
    ========================================================= */
 (() => {
     'use strict';
 
     const ova = OVA.crear({
-        clave: 'ova-errores-validacion-v1',
+        clave: 'ova-errores-validacion-v2',
         xpMax: 140,                                  // misiones 30+30+20 y 6 descubrimientos de 10
         descubrimientos: ['etapas', 'excepciones', 'estado', 'simulador', 'traza', 'tarjetas'],
         iconoDescubrimientos: 'search',
@@ -31,8 +31,59 @@
             $('[data-' + prefijo + '-texto]').textContent = d.x;
             const cod = $('[data-' + prefijo + '-codigo]');
             if (cod && d.c) cod.textContent = d.c;
-            if (vistos.size === datos.length) descubrir(descId, b);
+            if (vistos.size === datos.length) abrirPregunta(descId);
         };
+    }
+
+    /* ---------- Preguntas de comprobación ----------
+       Al terminar de explorar una lámina aparece su pregunta; el
+       descubrimiento se gana al acertar. Las que traen «practica» no dan XP. */
+    const PREGUNTAS = {
+        etapas: { p: 'Llega el texto <code>"150"</code>. ¿Qué puerta lo rechaza?',
+          ops: ['Presencia', 'Conversión', 'Rango del dominio'], ok: 2,
+          bien: 'Hay dato y se convierte en el entero 150, pero supera 120.',
+          mal: 'Pasa el dato por cada puerta: ¿existe?, ¿se convierte en int?, ¿está entre 0 y 120?' },
+        excepciones: { p: 'Un método puede fallar con <code>IOException</code> y deja que lo resuelva quien lo llama. ¿Qué escribe en su firma?',
+          ops: ['<code>throws IOException</code>', '<code>throw IOException</code>', '<code>catch (IOException e)</code>'], ok: 0,
+          bien: 'throws declara en la firma que el fallo puede propagarse.',
+          mal: 'Una palabra lanza y otra declara. ¿Cuál va en la firma del método?' },
+        estado: { p: 'Hay 2 registros. El código inserta a Luis, luego falla su edad y un <code>catch</code> atrapa el fallo. ¿Cuántos registros quedan?',
+          ops: ['2: el catch deshace la inserción', '3: el catch no deshace la inserción', '0: la lista se vacía'], ok: 1,
+          bien: 'Por eso se valida todo antes de insertar.',
+          mal: 'Recuerda qué hace catch con lo que ya se cambió antes del fallo.' },
+        traza: { p: '¿En qué paso se separan <code>" 18 "</code> y <code>"2147483648"</code>?',
+          ops: ['En la presencia', 'En el dominio', 'En la conversión'], ok: 2,
+          bien: 'Los dos textos existen, pero solo 18 cabe en int.',
+          mal: 'Compara los dos escenarios paso a paso: ¿cuál es el primero con resultado distinto?' },
+        tarjetas: { p: 'Traduces <code>NumberFormatException</code> a <code>IllegalArgumentException</code>. ¿Qué pasas junto al mensaje?',
+          ops: ['La excepción original', 'El valor 0', 'Nada: el mensaje basta'], ok: 0,
+          bien: 'Así el equipo técnico puede ver el origen del rechazo.',
+          mal: 'Piensa en la tarjeta «Causa».' }
+    };
+    function pintarPreguntas() {
+        $$('[data-comprueba]').forEach(c => {
+            const q = PREGUNTAS[c.dataset.comprueba];
+            c.innerHTML = `<p><b>Comprueba:</b> ${q.p}</p><div>${q.ops.map((o, k) =>
+                `<button type="button" data-comp="${k}">${o}</button>`).join('')}</div><p class="retro" aria-live="polite"></p>`;
+        });
+    }
+    function abrirPregunta(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c.hidden) return;
+        c.hidden = false;
+        if (MOVIMIENTO) gsap.from(c, { y: 12, opacity: 0, duration: .4 });
+    }
+    function responderPregunta(b) {
+        const c = b.closest('[data-comprueba]'), id = c.dataset.comprueba, q = PREGUNTAS[id];
+        if (c.classList.contains('resuelto')) return;
+        const ok = +b.dataset.comp === q.ok, r = $('.retro', c);
+        $$('button', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        r.className = 'retro ' + (ok ? 'ok' : 'mal');
+        r.innerHTML = ok ? 'Correcto. ' + q.bien : 'Todavía no. ' + q.mal + ' Inténtalo otra vez.';
+        if (!ok) return;
+        c.classList.add('resuelto');
+        if (!q.practica) descubrir(id, b);
     }
 
     /* =====================================================
@@ -40,11 +91,11 @@
        ===================================================== */
     const ETAPAS = [
         { t: 'Presencia', x: '¿Hay dato? Comprueba null y vacío antes de llamar cualquier método de la cadena. La edad 0 es válida en el intervalo didáctico.',
-          c: 'if (texto == null ||\n    texto.trim().isEmpty())\n  throw "Edad requerida"' },
+          c: 'if (texto == null ||\n    texto.trim().isEmpty())\n  throw new\n    IllegalArgumentException(\n      "Edad requerida");' },
         { t: 'Conversión', x: '«abc» no es número y «2147483648» desborda int (máximo 2147483647): ambos fallan en Integer.parseInt con NumberFormatException. Normalizar espacios extremos no borra espacios internos.',
           c: 'Integer.parseInt("2147483648")\n→ NumberFormatException' },
         { t: 'Rango del dominio', x: '«-1» es un int representable pero incumple el intervalo de edad 0..120: el rechazo ocurre en el dominio, después de convertir.',
-          c: 'if (edad < 0 || edad > 120)\n  throw "fuera de 0..120"' }
+          c: 'if (edad < 0 || edad > 120)\n  throw new\n    IllegalArgumentException(\n      "Edad fuera de 0..120");' }
     ];
     const verEta = grupoTocable('eta', ETAPAS, 'etapas');
 
@@ -56,7 +107,7 @@
         { t: 'catch ordenado', x: 'NumberFormatException hereda de IllegalArgumentException: el subtipo específico debe anteceder al general.',
           c: 'catch (NumberFormatEx…)\ncatch (IllegalArgumentEx…)' },
         { t: 'Conservar la causa', x: 'Al traducir el fallo, la excepción con causa mantiene el origen técnico del rechazo. Un catch vacío lo borra todo.',
-          c: 'throw new IllegalArgument…\n  ("entero requerido",\n   causa)' }
+          c: 'throw new\n  IllegalArgumentException(\n    "Edad: entero representable"\n    + " requerido", causa);' }
     ];
     const verExc = grupoTocable('exc', EXC, 'excepciones');
 
@@ -85,18 +136,19 @@
     function edadRun(boton) {
         const nulo = $('[data-edad-null]').checked;
         const texto = $('[data-edad-valor]').value;
+        const visto = texto.replace(/&/g, '&amp;').replace(/</g, '&lt;');
         if (nulo || texto.trim() === '') {
-            lineaSim(`&gt; convertirEdad(${nulo ? 'null' : '"' + texto + '"'}) → <b>IllegalArgumentException: Edad requerida</b> <span class="cm">(presencia)</span>`);
-        } else if (!/^\d+$/.test(texto.trim())) {
-            lineaSim(`&gt; convertirEdad("${texto}") → <b>IllegalArgumentException: entero requerido</b> <span class="cm">(conversión, causa: NumberFormatException)</span>`);
+            lineaSim(`&gt; convertirEdad(${nulo ? 'null' : '"' + visto + '"'}) → <b>IllegalArgumentException: Edad requerida</b> <span class="cm">(presencia)</span>`);
+        } else if (!/^[+-]?\d+$/.test(texto.trim())) {
+            lineaSim(`&gt; convertirEdad("${visto}") → <b>IllegalArgumentException: Edad: entero representable requerido</b> <span class="cm">(conversión, causa: NumberFormatException)</span>`);
         } else {
             const n = BigInt(texto.trim());
-            if (n > 2147483647n) {
-                lineaSim(`&gt; convertirEdad("${texto}") → <b>NumberFormatException → IllegalArgumentException</b> <span class="cm">(conversión: desborda int)</span>`);
+            if (n > 2147483647n || n < -2147483648n) {
+                lineaSim(`&gt; convertirEdad("${visto}") → <b>IllegalArgumentException: Edad: entero representable requerido</b> <span class="cm">(conversión: desborda int, causa: NumberFormatException)</span>`);
             } else if (n < 0n || n > 120n) {
-                lineaSim(`&gt; convertirEdad("${texto}") → <b>IllegalArgumentException: Edad fuera de 0..120</b> <span class="cm">(rango)</span>`);
+                lineaSim(`&gt; convertirEdad("${visto}") → <b>IllegalArgumentException: Edad fuera de 0..120</b> <span class="cm">(rango)</span>`);
             } else {
-                lineaSim(`&gt; convertirEdad("${texto}") → <b>OK ${n}</b> <span class="cm">(las tres puertas abiertas)</span>`);
+                lineaSim(`&gt; convertirEdad("${visto}") → <b>OK ${n}</b> <span class="cm">(las tres puertas abiertas)</span>`);
             }
         }
         if (!simCorrio) { simCorrio = true; descubrir('simulador', boton); }
@@ -127,7 +179,7 @@
         $('[data-traza-texto]').textContent = p.x;
         $('[data-traza-codigo]').textContent = p.c;
         vistosTraza.add(esc + ':' + paso);
-        if (vistosTraza.size === 8) descubrir('traza', $('[data-accion="traza-next"]'));
+        if (vistosTraza.size === 8) abrirPregunta('traza');
     }
     function trazaNext() { if (paso < TRAZAS[esc].pasos.length - 1) { paso++; pintarTraza(); } }
     function trazaPrev() { if (paso > 0) { paso--; pintarTraza(); } }
@@ -141,7 +193,7 @@
     function verCard(b) {
         b.classList.toggle('abierta');
         vistosCards.add(b.dataset.card);
-        if (vistosCards.size === 6) descubrir('tarjetas', b);
+        if (vistosCards.size === 6) abrirPregunta('tarjetas');
     }
 
     /* ---------- Misión 2: rompecabezas ---------- */
@@ -180,19 +232,10 @@
         pintarPuzzle();
     }
 
-    /* ---------- Misión 3: reto de registro (autorreporte) ---------- */
+    /* ---------- Reto para entregar: autorrevisión, sin XP ---------- */
     function pintarReto() {
         const n = $$('[data-reto]').filter(c => c.checked).length;
-        $('[data-reto-cuenta]').textContent = `${n}/6 verificado`;
-    }
-    function retoFin(boton) {
-        const n = $$('[data-reto]').filter(c => c.checked).length;
-        if (n === 6) {
-            const nueva = completarMision('m3', 'registrador', 20, boton);
-            retro('m3', true, nueva ? '¡Misión completada! O se completa el cambio visible o se conserva el estado acordado.' : '¡Reto declarado! Ya habías completado esta misión.');
-        } else {
-            retro('m3', false, `Llevas ${n}/6 criterios verificados. Comprueba que el tamaño no cambia al rechazar una entrada.`);
-        }
+        $('[data-reto-cuenta]').textContent = `${n} de 6 criterios revisados. Esta lista es para tu autorrevisión: no suma XP.`;
     }
     document.addEventListener('click', e => {
         const sub = e.target.closest('[data-pz-subir]');
@@ -202,7 +245,7 @@
     });
 
     /* =====================================================
-       EVALUACIÓN: las 8 preguntas del original
+       EVALUACIÓN: las 8 preguntas del original y una de casos límite (o4)
        ===================================================== */
     const QUIZ = [
         { pregunta: '¿Qué debes comprobar antes de llamar trim?',
@@ -228,10 +271,14 @@
           correcta: 0, bien: 'Correcto. La clasificación es una obligación del lenguaje, no una escala de gravedad.', mal: 'La clasificación es una obligación del lenguaje, no una escala de gravedad.', objetivo: 'o3' },
         { pregunta: 'Un registro se inserta y luego falla la validación. ¿Qué garantiza catch?',
           opciones: ['Revierte todos los cambios', 'Elimina el último registro', 'No garantiza revertir la inserción'],
-          correcta: 2, bien: 'Correcto. Hay que diseñar el orden de cambios o una transacción explícita.', mal: 'Hay que diseñar el orden de cambios o una transacción explícita.', objetivo: 'o4' }
+          correcta: 2, bien: 'Correcto. Hay que diseñar el orden de cambios o una transacción explícita.', mal: 'Hay que diseñar el orden de cambios o una transacción explícita.', objetivo: 'o1' },
+        { pregunta: '¿Qué conjunto de edades prueba mejor los límites de 0..120?',
+          opciones: ['18, 35 y 60', '-1, 0, 120 y 121', '0, 1, 2 y 3'],
+          correcta: 1, bien: 'Correcto. Incluye cada extremo válido y su vecino inválido: dos aceptaciones y dos rechazos.', mal: 'Busca cada extremo del intervalo y el valor que está justo afuera.', objetivo: 'o4' }
     ];
 
     function alClic(b) {
+        if (b.dataset.comp !== undefined) return responderPregunta(b);
         if (b.dataset.eta !== undefined) return verEta(b);
         if (b.dataset.exc !== undefined) return verExc(b);
         if (b.dataset.est !== undefined) return verEst(b);
@@ -242,14 +289,13 @@
         animaciones: {
             portada: slide => registrar(gsap.fromTo($$('.codigo', slide), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .2, clearProps: 'transform' }))
         },
-        alIniciar: () => { pintarPuzzle(); pintarTraza(); },
+        alIniciar: () => { pintarPreguntas(); pintarPuzzle(); pintarTraza(); },
         acciones: {
             'edad-run': edadRun,
             'traza-next': trazaNext,
             'traza-prev': trazaPrev,
             'puzzle-check': puzzleCheck,
-            'puzzle-reset': puzzleReset,
-            'reto-fin': retoFin
+            'puzzle-reset': puzzleReset
         },
         alClic,
         quiz: {
