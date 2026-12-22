@@ -37,11 +37,41 @@
         <thead><tr>${columnas.map(c => `<th>${c}</th>`).join('')}</tr></thead>
         <tbody>${filas.map((f, n) => `<tr class="${marca(f, n)}">${f.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
-    /** Explorar: botones [data-ver] que cambian un panel. El descubrimiento llega al ver todas las opciones. */
-    function explorar(id, opciones, descubre) {
+    /** Pregunta de comprobación de un descubrimiento. Al terminar de explorar aparece un botón en «fila» y,
+        con él, una pregunta en el lugar de «zona». Los XP llegan al acertar; si falla, hay pista y otro intento.
+        ops: [texto] es la correcta; [texto, pista] son las demás. */
+    function comprobacion(id, zona, fila, { p, ops, bien }) {
+        const abrir = document.createElement('button'), caja = document.createElement('div');
+        let resuelta = false;
+        abrir.type = 'button'; abrir.className = 'abre-pregunta'; abrir.hidden = true;
+        abrir.innerHTML = `${I('circle-help')} Responde y gana 10 XP`;
+        caja.className = 'panel pregunta'; caja.hidden = true; caja.setAttribute('aria-live', 'polite');
+        caja.innerHTML = `<p>${p}</p><div class="opciones">${mezclar(ops).map(o => `<button type="button" data-op="${ops.indexOf(o)}">${o[0]}</button>`).join('')}</div><p class="retro"></p>`;
+        fila.append(abrir); zona.after(caja);
+        const ver = si => { caja.hidden = !si; zona.hidden = si; abrir.setAttribute('aria-pressed', String(si)); };
+        alPulsar.push(b => {
+            if (b === abrir) { ver(true); return true; }
+            if (!caja.contains(b)) return false;
+            if (resuelta) return true;
+            const pista = ops[+b.dataset.op][1], r = $('.retro', caja);
+            resuelta = !pista;
+            $$('.opciones button', caja).forEach(x => x.classList.remove('mal'));
+            b.classList.add(pista ? 'mal' : 'ok');
+            r.className = `retro ${pista ? 'mal' : 'ok'}`;
+            r.innerHTML = pista ? `${I('circle-help')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${bien}`;
+            if (resuelta) descubrir(id, b);
+            return true;
+        });
+        return { mostrar: () => { abrir.hidden = false; }, cerrar: () => ver(false) };
+    }
+
+    /** Explorar: botones [data-ver] que cambian un panel. Al ver todas las opciones aparece la pregunta del descubrimiento. */
+    function explorar(id, opciones, descubre, pregunta) {
         const caja = $(`[data-explorar="${id}"]`), panel = $('[data-panel]', caja), botones = $$('[data-ver]', caja);
         const vistas = new Set();
+        const prueba = pregunta && comprobacion(descubre, panel, $('.opciones', caja), pregunta);
         const pintar = b => {
+            if (prueba) prueba.cerrar();
             vistas.add(b.dataset.ver);
             botones.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
             panel.innerHTML = opciones[b.dataset.ver];
@@ -50,29 +80,31 @@
             if (!botones.includes(b)) return false;
             pintar(b);
             gsap.fromTo(panel, { opacity: .2, y: 8 }, { opacity: 1, y: 0, duration: .35, clearProps: 'transform,opacity' });
-            if (descubre && vistas.size === botones.length) descubrir(descubre, b);
+            if (prueba && vistas.size === botones.length) prueba.mostrar();
             return true;
         });
         alInicio.push(() => pintar(botones[0]));
     }
 
     /** Pasos: avanza una explicación con «Paso». Cada paso tiene una nota y, si hace falta, una acción.
-        El descubrimiento llega en el último. */
-    function pasos(id, lista, { inicio, limpiar, descubre }) {
+        En el último aparece la pregunta del descubrimiento. */
+    function pasos(id, lista, { inicio, limpiar, descubre, pregunta }) {
         const caja = $(`[data-pasos="${id}"]`), nota = $('[data-pasos-nota]', caja), cuenta = $('[data-pasos-cuenta]', caja);
         const bPaso = $('[data-paso]', caja), bReinicio = $('[data-reinicio]', caja);
+        const prueba = pregunta && comprobacion(descubre, nota, $('.botones', caja), pregunta);
         let k = 0;
         const contar = () => { cuenta.textContent = `Paso ${k} de ${lista.length}`; bPaso.disabled = k === lista.length; };
-        const reiniciar = () => { k = 0; nota.innerHTML = inicio; limpiar(caja); contar(); };
+        const reiniciar = () => { k = 0; if (prueba) prueba.cerrar(); nota.innerHTML = inicio; limpiar(caja); contar(); };
         alPulsar.push(b => {
             if (b === bReinicio) { reiniciar(); return true; }
             if (b !== bPaso) return false;
             const p = lista[k++];
+            if (prueba) prueba.cerrar();
             nota.innerHTML = p.nota;
             if (p.hacer) p.hacer(caja);
             gsap.fromTo(nota, { opacity: .2 }, { opacity: 1, duration: .35 });
             contar();
-            if (k === lista.length && descubre) descubrir(descubre, b);
+            if (k === lista.length && prueba) prueba.mostrar();
             return true;
         });
         alInicio.push(reiniciar);
@@ -179,7 +211,11 @@
         { nota: '<b>2. Escribes los valores en el mismo orden.</b> El primero va a la primera columna, el segundo a la segunda…', hacer: pintarInsert(`<pre class="codigo"><code><span class="linea"><span class="kw">INSERT</span> <span class="kw">INTO</span> usuarios</span><span class="linea">  (nombre, email, estado)</span><span class="linea"><span class="kw">VALUES</span></span><span class="linea activa">  (<span class="str">'Juan Pérez'</span>, <span class="str">'juan@correo.com'</span>,</span><span class="linea activa">   <span class="str">'activo'</span>);</span></code></pre>`, GENTE) },
         { nota: '<b>3. Se ejecuta y aparece la fila.</b> Juan ya existe en la aplicación.', hacer: pintarInsert(`<pre class="codigo"><code><span class="linea"><span class="kw">INSERT</span> <span class="kw">INTO</span> usuarios</span><span class="linea">  (nombre, email, estado)</span><span class="linea"><span class="kw">VALUES</span></span><span class="linea">  (<span class="str">'Juan Pérez'</span>, <span class="str">'juan@correo.com'</span>,</span><span class="linea">   <span class="str">'activo'</span>);</span><span class="linea"><span class="cm">-- 1 fila insertada</span></span></code></pre>`, [...GENTE, NUEVO], (f, n) => (n === 3 ? 'cambio' : '')) },
         { nota: '<b>¿Y si cambias el orden?</b> El correo queda en el nombre y el nombre en el correo. La base de datos no lo nota: son textos.', hacer: pintarInsert(`<pre class="codigo"><code><span class="linea"><span class="kw">INSERT</span> <span class="kw">INTO</span> usuarios</span><span class="linea">  (nombre, email, estado)</span><span class="linea"><span class="kw">VALUES</span></span><span class="linea activa">  (<span class="str">'juan@correo.com'</span>, <span class="str">'Juan Pérez'</span>,</span><span class="linea">   <span class="str">'activo'</span>);</span><span class="linea"><span class="cm">-- 1 fila insertada</span></span></code></pre>`, [...GENTE, ['4', 'juan@correo.com', 'Juan Pérez', 'activo']], (f, n) => (n === 3 ? 'error' : '')) }
-    ], { inicio: 'Vas a registrar a Juan Pérez. Pulsa <b>Paso</b>.', limpiar: pintarInsert(`<pre class="codigo"><code><span class="linea"><span class="cm">-- Aquí se arma la sentencia</span></span></code></pre>`, GENTE), descubre: 'insert' });
+    ], { inicio: 'Una app de domicilios de Montería va a registrar a Juan Pérez. Pulsa <b>Paso</b>.', limpiar: pintarInsert(`<pre class="codigo"><code><span class="linea"><span class="cm">-- Aquí se arma la sentencia</span></span></code></pre>`, GENTE), descubre: 'insert', pregunta: {
+        p: 'Ejecutas INSERT INTO usuarios (nombre, email) VALUES (\'sara@correo.com\', \'Sara\'); ¿Qué pasa?',
+        ops: [['Se guarda con los datos cruzados'], ['La base de datos corrige el orden', 'No lo nota: las dos columnas aceptan textos.'], ['Se rechaza por el orden', 'Las dos columnas aceptan textos, así que no hay error.']],
+        bien: 'Correcto: los valores entran en el orden en que los escribes.'
+    } });
 
     /* SELECT: cuatro formas de preguntar */
     explorar('select', {
@@ -187,13 +223,21 @@
         columnas: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">SELECT</span> nombre, email</span><span class="linea"><span class="kw">FROM</span> usuarios;</span></code></pre>${tabla('resultado', ['nombre', 'email'], GENTE.map(f => [f[1], f[2]]))}</div><p>Pides <b>solo las columnas</b> que vas a mostrar. Es más rápido y no expone datos privados, como contraseñas.</p>`,
         filtro: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">SELECT</span> nombre, email</span><span class="linea"><span class="kw">FROM</span> usuarios</span><span class="linea activa"><span class="kw">WHERE</span> estado = <span class="str">'activo'</span>;</span></code></pre>${tabla('resultado', ['nombre', 'email'], [ [GENTE[0][1], GENTE[0][2]], [GENTE[2][1], GENTE[2][2]]])}</div><p><b>WHERE</b> es el filtro: deja pasar solo las filas que cumplen la condición. Luis está inactivo y no aparece.</p>`,
         orden: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">SELECT</span> nombre, email</span><span class="linea"><span class="kw">FROM</span> usuarios</span><span class="linea"><span class="kw">WHERE</span> estado = <span class="str">'activo'</span></span><span class="linea activa"><span class="kw">ORDER</span> <span class="kw">BY</span> nombre <span class="kw">DESC</span>;</span></code></pre>${tabla('resultado', ['nombre', 'email'], [ [GENTE[2][1], GENTE[2][2]], [GENTE[0][1], GENTE[0][2]]])}</div><p><b>ORDER BY</b> ordena el resultado. Con <b>DESC</b> va de mayor a menor, o de la Z a la A.</p>`
-    }, 'select');
+    }, 'select', {
+        p: '¿Qué línea deja ver solo a los usuarios inactivos?',
+        ops: [['WHERE estado = \'inactivo\''], ['ORDER BY estado', 'Ordena las filas, pero las muestra todas.'], ['SELECT estado', 'Elige una columna, pero trae todas las filas.']],
+        bien: 'Correcto: WHERE deja pasar solo las filas que cumplen la condición.'
+    });
 
     /* UPDATE con y sin WHERE */
     explorar('update', {
         con: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">UPDATE</span> usuarios</span><span class="linea"><span class="kw">SET</span> email = <span class="str">'mora@correo.com'</span></span><span class="linea activa"><span class="kw">WHERE</span> id = <span class="num">2</span>;</span></code></pre>${usuarios([GENTE[0], ['2', 'Luis Mora', '<mark>mora@correo.com</mark>', 'inactivo'], GENTE[2]], (f, n) => (n === 1 ? 'cambio' : ''))}</div><p><b>1 fila cambiada.</b> El WHERE dice exactamente a quién: la persona con id 2.</p>`,
         sin: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">UPDATE</span> usuarios</span><span class="linea"><span class="kw">SET</span> email = <span class="str">'mora@correo.com'</span>;</span></code></pre>${usuarios(GENTE.map(f => [f[0], f[1], '<mark class="mal">mora@correo.com</mark>', f[3]]), () => 'error')}</div><p><b>3 filas cambiadas.</b> Sin WHERE, ahora <b>toda</b> la tabla tiene el correo de Luis. ¡Un desastre!</p>`
-    }, 'update');
+    }, 'update', {
+        p: 'Quieres cambiar solo el correo de Ana Vega, que tiene el id 3. ¿Qué línea no puede faltar?',
+        ops: [['WHERE id = 3'], ['ORDER BY id', 'Ordenar no limita a quién le llega el cambio.'], ['SET id = 3', 'SET dice qué dato cambia, no a quién.']],
+        bien: 'Correcto: así el cambio llega a una sola fila.'
+    });
 
     /* La técnica del espejo */
     const pintarEspejo = (codigo, filas, marca) => caja => {
@@ -201,17 +245,25 @@
         $('[data-tabla]', caja).innerHTML = filas ? tabla('resultado', COLS, filas, marca) : '<div class="vacio">Aquí aparece el resultado</div>';
     };
     pasos('espejo', [
-        { nota: '<b>1. Ensaya con un SELECT.</b> ¿El WHERE elige a la persona correcta?  Salen <b>dos</b> Anas: con ese filtro cambiarías las dos.', hacer: pintarEspejo(`<pre class="codigo"><code><span class="linea"><span class="kw">SELECT</span> * <span class="kw">FROM</span> usuarios</span><span class="linea activa"><span class="kw">WHERE</span> nombre LIKE <span class="str">'Ana%'</span>;</span></code></pre>`, [GENTE[0], GENTE[2]], () => 'error') },
+        { nota: '<b>1. Ensaya con un SELECT.</b> ¿El WHERE elige a la persona correcta?  <b>LIKE \'Ana%\'</b> busca los nombres que empiezan por Ana, y salen <b>dos</b>: cambiarías las dos.', hacer: pintarEspejo(`<pre class="codigo"><code><span class="linea"><span class="kw">SELECT</span> * <span class="kw">FROM</span> usuarios</span><span class="linea activa"><span class="kw">WHERE</span> nombre LIKE <span class="str">'Ana%'</span>;</span></code></pre>`, [GENTE[0], GENTE[2]], () => 'error') },
         { nota: '<b>2. Corrige el filtro.</b> Usa la <b>llave primaria</b>, que es como la cédula: nunca se repite. Ahora sale solo Ana Vega.', hacer: pintarEspejo(`<pre class="codigo"><code><span class="linea"><span class="kw">SELECT</span> * <span class="kw">FROM</span> usuarios</span><span class="linea activa"><span class="kw">WHERE</span> id = <span class="num">3</span>;</span></code></pre>`, [GENTE[2]]) },
         { nota: '<b>3. Haz el cambio con el mismo WHERE.</b> Ya sabes a quién va a tocar.', hacer: pintarEspejo(`<pre class="codigo"><code><span class="linea"><span class="kw">UPDATE</span> usuarios</span><span class="linea"><span class="kw">SET</span> estado = <span class="str">'inactivo'</span></span><span class="linea activa"><span class="kw">WHERE</span> id = <span class="num">3</span>;</span></code></pre>`, [ ['3', 'Ana Vega', 'vega@correo.com', '<mark>inactivo</mark>']], () => 'cambio') }
-    ], { inicio: 'Ana Vega quiere desactivar su cuenta. Antes de cambiar nada, mírate en el espejo. Pulsa <b>Paso</b>.', limpiar: pintarEspejo(`<pre class="codigo"><code><span class="linea"><span class="cm">-- ¿A quién voy a cambiar?</span></span></code></pre>`), descubre: 'espejo' });
+    ], { inicio: 'Ana Vega quiere desactivar su cuenta. Antes de cambiar nada, mírate en el espejo. Pulsa <b>Paso</b>.', limpiar: pintarEspejo(`<pre class="codigo"><code><span class="linea"><span class="cm">-- ¿A quién voy a cambiar?</span></span></code></pre>`), descubre: 'espejo', pregunta: {
+        p: 'Vas a ejecutar DELETE FROM usuarios WHERE id = 8; ¿Qué haces antes?',
+        ops: [['Un SELECT con WHERE id = 8'], ['Un SELECT sin WHERE', 'Verías toda la tabla, no la fila que vas a borrar.'], ['Un DELETE sin WHERE, de prueba', 'Ese borraría todas las filas.']],
+        bien: 'Correcto: ves justo la fila que vas a borrar.'
+    } });
 
     /* DELETE y borrado lógico */
     explorar('delete', {
         fisico: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">DELETE</span> <span class="kw">FROM</span> usuarios</span><span class="linea"><span class="kw">WHERE</span> id = <span class="num">2</span>;</span></code></pre>${usuarios(GENTE, (f, n) => (n === 1 ? 'fuera' : ''))}</div><p><b>Borrado físico.</b> La fila desaparece y no vuelve. Sirve para limpiar datos temporales.</p>`,
         sin: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">DELETE</span> <span class="kw">FROM</span> usuarios;</span></code></pre>${usuarios(GENTE, () => 'fuera')}</div><p><b>Sin WHERE se borran todas las filas.</b> Es uno de los accidentes más graves en una empresa.</p>`,
         logico: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">UPDATE</span> usuarios</span><span class="linea"><span class="kw">SET</span> estado = <span class="str">'inactivo'</span></span><span class="linea"><span class="kw">WHERE</span> id = <span class="num">3</span>;</span></code></pre>${usuarios([GENTE[0], GENTE[1], ['3', 'Ana Vega', 'vega@correo.com', '<mark>inactivo</mark>']], (f, n) => (n === 2 ? 'cambio' : ''))}</div><p><b>Borrado lógico.</b> La fila se queda, pero marcada como inactiva. La aplicación ya no la muestra y puedes recuperarla.</p>`
-    }, 'delete');
+    }, 'delete', {
+        p: '¿Cuál de estas sentencias hace un borrado lógico?',
+        ops: [['UPDATE usuarios SET estado = \'inactivo\' WHERE id = 3;'], ['DELETE FROM usuarios WHERE id = 3;', 'Esa quita la fila de verdad: es un borrado físico.'], ['DELETE FROM usuarios;', 'Esa borra todas las filas.']],
+        bien: 'Correcto: la fila se queda, marcada como inactiva.'
+    });
 
     /* CRUD en una aplicación: cada botón ejecuta una sentencia */
     const IDEAS = ['Repasar SQL', 'Entregar el taller', 'Llamar a la abuela', 'Comprar cuaderno'];
@@ -320,7 +372,7 @@
             opciones: ['Cambia solo el último usuario', 'Cambian los 500 usuarios', 'No cambia nada, porque falta el WHERE', 'Se eliminan los usuarios inactivos'], correcta: 1,
             bien: 'Correcto: sin WHERE, el cambio llega a todas las filas.',
             mal: 'Mira qué le falta a la sentencia y a cuántas filas afecta.', objetivo: 'o2' },
-        { pregunta: 'En una app de domicilios, el cliente toca «Cambiar dirección» en su pedido. ¿Qué sentencia debe ejecutar la app?',
+        { pregunta: 'En una app de domicilios de Montería, el cliente toca «Cambiar dirección» en su pedido. ¿Qué sentencia debe ejecutar la app?',
             opciones: ['INSERT de un pedido nuevo', 'SELECT de todos los pedidos', 'UPDATE del pedido, con WHERE y su id', 'DELETE del pedido'], correcta: 2,
             bien: 'Correcto: el pedido ya existe y solo cambia un dato.',
             mal: 'El pedido ya existe. ¿Hay que crearlo, leerlo, cambiarlo o quitarlo?', objetivo: 'o3' },

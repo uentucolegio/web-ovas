@@ -31,11 +31,41 @@
     /* =====================================================
        COMPONENTES
        ===================================================== */
-    /** Explorar: botones [data-ver] que cambian un panel. El descubrimiento llega al ver todas las opciones. */
-    function explorar(id, opciones, descubre) {
+    /** Pregunta de comprobación de un descubrimiento. Al terminar de explorar aparece un botón en «fila» y,
+        con él, una pregunta en el lugar de «zona». Los XP llegan al acertar; si falla, hay pista y otro intento.
+        ops: [texto] es la correcta; [texto, pista] son las demás. */
+    function comprobacion(id, zona, fila, { p, ops, bien }) {
+        const abrir = document.createElement('button'), caja = document.createElement('div');
+        let resuelta = false;
+        abrir.type = 'button'; abrir.className = 'abre-pregunta'; abrir.hidden = true;
+        abrir.innerHTML = `${I('circle-help')} Responde y gana 10 XP`;
+        caja.className = 'panel pregunta'; caja.hidden = true; caja.setAttribute('aria-live', 'polite');
+        caja.innerHTML = `<p>${p}</p><div class="opciones">${mezclar(ops).map(o => `<button type="button" data-op="${ops.indexOf(o)}">${o[0]}</button>`).join('')}</div><p class="retro"></p>`;
+        fila.append(abrir); zona.after(caja);
+        const ver = si => { caja.hidden = !si; zona.hidden = si; abrir.setAttribute('aria-pressed', String(si)); };
+        alPulsar.push(b => {
+            if (b === abrir) { ver(true); return true; }
+            if (!caja.contains(b)) return false;
+            if (resuelta) return true;
+            const pista = ops[+b.dataset.op][1], r = $('.retro', caja);
+            resuelta = !pista;
+            $$('.opciones button', caja).forEach(x => x.classList.remove('mal'));
+            b.classList.add(pista ? 'mal' : 'ok');
+            r.className = `retro ${pista ? 'mal' : 'ok'}`;
+            r.innerHTML = pista ? `${I('circle-help')} ${pista} Intenta otra vez.` : `${I('circle-check')} ${bien}`;
+            if (resuelta) descubrir(id, b);
+            return true;
+        });
+        return { mostrar: () => { abrir.hidden = false; }, cerrar: () => ver(false) };
+    }
+
+    /** Explorar: botones [data-ver] que cambian un panel. Al ver todas las opciones aparece la pregunta del descubrimiento. */
+    function explorar(id, opciones, descubre, pregunta) {
         const caja = $(`[data-explorar="${id}"]`), panel = $('[data-panel]', caja), botones = $$('[data-ver]', caja);
         const vistas = new Set();
+        const prueba = pregunta && comprobacion(descubre, panel, $('.opciones', caja), pregunta);
         const pintar = b => {
+            if (prueba) prueba.cerrar();
             vistas.add(b.dataset.ver);
             botones.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
             panel.innerHTML = opciones[b.dataset.ver];
@@ -44,29 +74,31 @@
             if (!botones.includes(b)) return false;
             pintar(b);
             gsap.fromTo(panel, { opacity: .2, y: 8 }, { opacity: 1, y: 0, duration: .35, clearProps: 'transform,opacity' });
-            if (descubre && vistas.size === botones.length) descubrir(descubre, b);
+            if (prueba && vistas.size === botones.length) prueba.mostrar();
             return true;
         });
         alInicio.push(() => pintar(botones[0]));
     }
 
     /** Pasos: avanza una explicación con «Paso». Cada paso tiene una nota y, si hace falta, una acción.
-        El descubrimiento llega en el último. */
-    function pasos(id, lista, { inicio, limpiar, descubre }) {
+        En el último aparece la pregunta del descubrimiento. */
+    function pasos(id, lista, { inicio, limpiar, descubre, pregunta }) {
         const caja = $(`[data-pasos="${id}"]`), nota = $('[data-pasos-nota]', caja), cuenta = $('[data-pasos-cuenta]', caja);
         const bPaso = $('[data-paso]', caja), bReinicio = $('[data-reinicio]', caja);
+        const prueba = pregunta && comprobacion(descubre, nota, $('.botones', caja), pregunta);
         let k = 0;
         const contar = () => { cuenta.textContent = `Paso ${k} de ${lista.length}`; bPaso.disabled = k === lista.length; };
-        const reiniciar = () => { k = 0; nota.innerHTML = inicio; limpiar(caja); contar(); };
+        const reiniciar = () => { k = 0; if (prueba) prueba.cerrar(); nota.innerHTML = inicio; limpiar(caja); contar(); };
         alPulsar.push(b => {
             if (b === bReinicio) { reiniciar(); return true; }
             if (b !== bPaso) return false;
             const p = lista[k++];
+            if (prueba) prueba.cerrar();
             nota.innerHTML = p.nota;
             if (p.hacer) p.hacer(caja);
             gsap.fromTo(nota, { opacity: .2 }, { opacity: 1, duration: .35 });
             contar();
-            if (k === lista.length && descubre) descubrir(descubre, b);
+            if (k === lista.length && prueba) prueba.mostrar();
             return true;
         });
         alInicio.push(reiniciar);
@@ -191,30 +223,42 @@
     /* El puente: el recorrido de una petición */
     const activar = (...ids) => caja => $$('[data-estacion]', caja).forEach(x => x.classList.toggle('activa', ids.includes(x.dataset.estacion)));
     pasos('puente', [
-        { nota: 'Una persona abre el catálogo. El <b>navegador</b> le pide los productos a la aplicación.', hacer: activar('navegador') },
+        { nota: 'Una persona abre el catálogo de una tienda de artesanías de Córdoba. El <b>navegador</b> le pide los productos a la aplicación.', hacer: activar('navegador') },
         { nota: 'La <b>aplicación</b> necesita los datos y prepara la consulta: <code>SELECT * FROM productos</code>.', hacer: activar('app') },
         { nota: 'El <b>driver</b> toma esa orden y la traduce al idioma de la base de datos. Aquí está el puente.', hacer: activar('driver') },
         { nota: 'El <b>servidor de base de datos</b> busca los productos y responde con las filas.', hacer: activar('bd') },
         { nota: 'Los datos regresan por el mismo camino y aparecen en pantalla. <b>Si el puente se cae, la aplicación queda vacía.</b>', hacer: activar('navegador', 'app', 'driver', 'bd') }
-    ], { inicio: 'Son dos programas distintos que necesitan hablarse. Pulsa <b>Paso</b> para seguir una petición.', limpiar: activar(), descubre: 'puente' });
+    ], { inicio: 'Son dos programas distintos que necesitan hablarse. Pulsa <b>Paso</b> para seguir una petición.', limpiar: activar(), descubre: 'puente', pregunta: {
+        p: 'La base de datos ya respondió. ¿Por dónde pasan las filas antes de llegar al navegador?',
+        ops: [['Por el driver y la aplicación'], ['Van directo al navegador', 'El navegador nunca habla con la base de datos.'], ['Solo por el driver', 'El driver se las entrega a alguien más.']],
+        bien: 'Correcto: regresan por el mismo camino.'
+    } });
 
     /* La cadena de conexión, pieza por pieza */
     const pieza = (codigo, titulo, texto) => `${codigo}<h3>${titulo}</h3><p>${texto}</p>`;
     explorar('cadena', {
-        protocolo: pieza(`<pre class="codigo cadena"><code><span class="linea"><span class="foco">mysql</span><span class="cm">://</span>root<span class="cm">:</span>secreto123<span class="cm">@<wbr></span>localhost<span class="cm">:</span>3306<span class="cm">/</span>tienda_db</span></code></pre>`, 'Protocolo', 'Dice a qué tipo de base de datos te conectas: <b>mysql</b> o <b>postgresql</b>, por ejemplo.'),
-        usuario: pieza(`<pre class="codigo cadena"><code><span class="linea">mysql<span class="cm">://</span><span class="foco">root</span><span class="cm">:</span>secreto123<span class="cm">@<wbr></span>localhost<span class="cm">:</span>3306<span class="cm">/</span>tienda_db</span></code></pre>`, 'Usuario', 'La cuenta con la que entra la aplicación. Debe tener solo los permisos que necesita.'),
-        clave: pieza(`<pre class="codigo cadena"><code><span class="linea">mysql<span class="cm">://</span>root<span class="cm">:</span><span class="foco">secreto123</span><span class="cm">@<wbr></span>localhost<span class="cm">:</span>3306<span class="cm">/</span>tienda_db</span></code></pre>`, 'Contraseña', 'La llave de esa cuenta. Es el dato más delicado de toda la cadena.'),
-        host: pieza(`<pre class="codigo cadena"><code><span class="linea">mysql<span class="cm">://</span>root<span class="cm">:</span>secreto123<span class="cm">@<wbr></span><span class="foco">localhost</span><span class="cm">:</span>3306<span class="cm">/</span>tienda_db</span></code></pre>`, 'Host', 'El computador donde está la base de datos. <b>localhost</b> significa «en este mismo equipo».'),
-        puerto: pieza(`<pre class="codigo cadena"><code><span class="linea">mysql<span class="cm">://</span>root<span class="cm">:</span>secreto123<span class="cm">@<wbr></span>localhost<span class="cm">:</span><span class="foco">3306</span><span class="cm">/</span>tienda_db</span></code></pre>`, 'Puerto', 'La puerta de entrada al servidor. MySQL usa la <b>3306</b> y PostgreSQL, la <b>5432</b>.'),
-        base: pieza(`<pre class="codigo cadena"><code><span class="linea">mysql<span class="cm">://</span>root<span class="cm">:</span>secreto123<span class="cm">@<wbr></span>localhost<span class="cm">:</span>3306<span class="cm">/</span><span class="foco">tienda_db</span></span></code></pre>`, 'Base de datos', 'El nombre de la base que quieres usar. Un servidor puede tener varias.')
-    }, 'cadena');
+        protocolo: pieza(`<pre class="codigo cadena"><code><span class="linea"><span class="foco">mysql</span><span class="cm">://</span>app_user<span class="cm">:</span>secreto123<span class="cm">@<wbr></span>localhost<span class="cm">:</span>3306<span class="cm">/</span>tienda_db</span></code></pre>`, 'Protocolo', 'Dice a qué tipo de base de datos te conectas: <b>mysql</b> o <b>postgresql</b>, por ejemplo.'),
+        usuario: pieza(`<pre class="codigo cadena"><code><span class="linea">mysql<span class="cm">://</span><span class="foco">app_user</span><span class="cm">:</span>secreto123<span class="cm">@<wbr></span>localhost<span class="cm">:</span>3306<span class="cm">/</span>tienda_db</span></code></pre>`, 'Usuario', 'La cuenta con la que entra la aplicación. Debe tener solo los permisos que necesita: por eso no se usa <b>root</b>, que en MySQL los tiene todos.'),
+        clave: pieza(`<pre class="codigo cadena"><code><span class="linea">mysql<span class="cm">://</span>app_user<span class="cm">:</span><span class="foco">secreto123</span><span class="cm">@<wbr></span>localhost<span class="cm">:</span>3306<span class="cm">/</span>tienda_db</span></code></pre>`, 'Contraseña', 'La llave de esa cuenta. Es el dato más delicado de toda la cadena.'),
+        host: pieza(`<pre class="codigo cadena"><code><span class="linea">mysql<span class="cm">://</span>app_user<span class="cm">:</span>secreto123<span class="cm">@<wbr></span><span class="foco">localhost</span><span class="cm">:</span>3306<span class="cm">/</span>tienda_db</span></code></pre>`, 'Host', 'El computador donde está la base de datos. <b>localhost</b> significa «en este mismo equipo».'),
+        puerto: pieza(`<pre class="codigo cadena"><code><span class="linea">mysql<span class="cm">://</span>app_user<span class="cm">:</span>secreto123<span class="cm">@<wbr></span>localhost<span class="cm">:</span><span class="foco">3306</span><span class="cm">/</span>tienda_db</span></code></pre>`, 'Puerto', 'La puerta de entrada al servidor. MySQL usa la <b>3306</b> y PostgreSQL, la <b>5432</b>.'),
+        base: pieza(`<pre class="codigo cadena"><code><span class="linea">mysql<span class="cm">://</span>app_user<span class="cm">:</span>secreto123<span class="cm">@<wbr></span>localhost<span class="cm">:</span>3306<span class="cm">/</span><span class="foco">tienda_db</span></span></code></pre>`, 'Base de datos', 'El nombre de la base que quieres usar. Un servidor puede tener varias.')
+    }, 'cadena', {
+        p: 'En postgresql://app_user:clave@192.168.1.10:5432/notas, ¿cuál es el host?',
+        ops: [['192.168.1.10'], ['5432', 'Ese es el puerto: la puerta de entrada.'], ['notas', 'Ese es el nombre de la base de datos.']],
+        bien: 'Correcto: es la dirección del equipo donde está la base de datos.'
+    });
 
     /* El archivo .env */
     explorar('env', {
         codigo: `<div class="dos ancha-izq"><pre class="codigo"><code><span class="linea"><span class="cm">// archivo: db.js</span></span><span class="linea"><span class="kw">const</span> pool = mysql.createPool({</span><span class="linea">  host: <span class="str">'localhost'</span>,</span><span class="linea">  user: <span class="str">'root'</span>,</span><span class="linea activa">  password: <span class="str">'secreto123'</span></span><span class="linea">});</span></code></pre><div><h3>Contraseña en el código</h3><p>Funciona, pero quien vea el archivo ve la contraseña. Y el código suele compartirse.</p></div></div>`,
         github: `<div class="dos ancha-izq"><div class="consola"><div>&gt; git push</div><div class="ok">Tu código ya está en GitHub</div><div> </div><div class="mal">Alguien encontró tu contraseña</div><div class="mal">y entró a la base de datos</div></div><div><h3>Subes el proyecto a GitHub</h3><p>Si el repositorio es público, la contraseña también. Hay programas que las buscan todo el día.</p></div></div>`,
         env: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="cm"># archivo: .env (no se sube)</span></span><span class="linea">DB_USER=app_user</span><span class="linea">DB_PASSWORD=secreto123</span></code></pre><pre class="codigo"><code><span class="linea"><span class="cm">// archivo: db.js</span></span><span class="linea">password: process.env.DB_PASSWORD</span></code></pre></div><p>Los secretos viven en el archivo <b>.env</b>, que se anota en <b>.gitignore</b> para que nunca se suba. El código solo lee la variable.</p>`
-    }, 'env');
+    }, 'env', {
+        p: '¿Qué archivo se anota en .gitignore para que nunca se suba?',
+        ops: [['.env'], ['db.js', 'Ese sí se sube: solo lee la variable, no tiene la contraseña.'], ['README', 'Ese explica el proyecto y sí se sube.']],
+        bien: 'Correcto: ahí viven los secretos.'
+    });
 
     /* El pool: tres conexiones que se comparten */
     const pintarPool = (lineas, espera) => caja => {
@@ -228,13 +272,17 @@
         { nota: '<b>Esa es la ventaja: reutilizar.</b> Abrir una conexión por cada visita es lento, y olvidar cerrarla desperdicia recursos del servidor.', hacer: pintarPool(['', '', ''], []) }
     ], {
         inicio: 'Una empresa no contrata a alguien nuevo por cada llamada: tiene un equipo fijo listo para contestar. El <b>pool</b> hace lo mismo con las conexiones.',
-        limpiar: pintarPool(['', '', ''], []), descubre: 'pool'
+        limpiar: pintarPool(['', '', ''], []), descubre: 'pool', pregunta: {
+        p: 'Las tres conexiones están ocupadas y llega otra petición. ¿Qué pasa?',
+        ops: [['Espera a que una se libere'], ['Se abre una cuarta conexión', 'El pool tiene un límite: aquí son tres.'], ['Se le quita la conexión a otra persona', 'Cada petición termina antes de devolver su conexión.']],
+        bien: 'Correcto: cuando una conexión vuelve al pool, la toma quien espera.'
+    }
     });
 
     /* Un pool en Node.js, por partes */
     explorar('node', {
-        crear: `<div class="dos ancha-izq"><pre class="codigo"><code><span class="linea activa"><span class="kw">const</span> mysql = <span class="kw">require</span>(<span class="str">'mysql2/promise'</span>);</span><span class="linea"> </span><span class="linea activa"><span class="kw">const</span> pool = mysql.createPool({</span><span class="linea activa">  host: process.env.DB_HOST,</span><span class="linea activa">  user: process.env.DB_USER,</span><span class="linea activa">  password: process.env.DB_PASSWORD,</span><span class="linea activa">  database: <span class="str">'tienda_db'</span>,</span><span class="linea">  waitForConnections: <span class="kw">true</span>,</span><span class="linea">  connectionLimit: <span class="num">10</span></span><span class="linea">});</span></code></pre><div><h3>1. Traer y configurar</h3><p>Se trae el driver <b>mysql2</b> y se crea el pool con los datos del archivo .env.</p></div></div>`,
-        limite: `<div class="dos ancha-izq"><pre class="codigo"><code><span class="linea"><span class="kw">const</span> mysql = <span class="kw">require</span>(<span class="str">'mysql2/promise'</span>);</span><span class="linea"> </span><span class="linea"><span class="kw">const</span> pool = mysql.createPool({</span><span class="linea">  host: process.env.DB_HOST,</span><span class="linea">  user: process.env.DB_USER,</span><span class="linea">  password: process.env.DB_PASSWORD,</span><span class="linea">  database: <span class="str">'tienda_db'</span>,</span><span class="linea activa">  waitForConnections: <span class="kw">true</span>,</span><span class="linea activa">  connectionLimit: <span class="num">10</span></span><span class="linea">});</span></code></pre><div><h3>2. Poner límites</h3><p>Habrá máximo <b>10 conexiones</b> al mismo tiempo. Si todas están ocupadas, la petición espera.</p></div></div>`,
+        crear: `<div class="dos ancha-izq"><pre class="codigo"><code><span class="linea activa"><span class="kw">const</span> mysql = <span class="kw">require</span>(<span class="str">'mysql2/promise'</span>);</span><span class="linea"> </span><span class="linea activa"><span class="kw">const</span> pool = mysql.createPool({</span><span class="linea activa">  host: process.env.DB_HOST,</span><span class="linea activa">  user: process.env.DB_USER,</span><span class="linea activa">  password: process.env.DB_PASSWORD,</span><span class="linea activa">  database: <span class="str">'tienda_db'</span>,</span><span class="linea activa">  charset: <span class="str">'utf8mb4'</span>,</span><span class="linea">  waitForConnections: <span class="kw">true</span>,</span><span class="linea">  connectionLimit: <span class="num">10</span></span><span class="linea">});</span></code></pre><div><h3>1. Traer y configurar</h3><p>Se trae el driver <b>mysql2</b> y se crea el pool con los datos del archivo .env.</p><p><b>charset</b> es la codificación de los caracteres: con <b>utf8mb4</b> se guardan bien las tildes y la ñ.</p></div></div>`,
+        limite: `<div class="dos ancha-izq"><pre class="codigo"><code><span class="linea"><span class="kw">const</span> mysql = <span class="kw">require</span>(<span class="str">'mysql2/promise'</span>);</span><span class="linea"> </span><span class="linea"><span class="kw">const</span> pool = mysql.createPool({</span><span class="linea">  host: process.env.DB_HOST,</span><span class="linea">  user: process.env.DB_USER,</span><span class="linea">  password: process.env.DB_PASSWORD,</span><span class="linea">  database: <span class="str">'tienda_db'</span>,</span><span class="linea">  charset: <span class="str">'utf8mb4'</span>,</span><span class="linea activa">  waitForConnections: <span class="kw">true</span>,</span><span class="linea activa">  connectionLimit: <span class="num">10</span></span><span class="linea">});</span></code></pre><div><h3>2. Poner límites</h3><p>Habrá máximo <b>10 conexiones</b> al mismo tiempo. Si todas están ocupadas, la petición espera.</p></div></div>`,
         usar: `<div class="dos ancha-izq"><pre class="codigo"><code><span class="linea"><span class="cm">// en otro archivo</span></span><span class="linea"><span class="kw">const</span> pool = <span class="kw">require</span>(<span class="str">'./db'</span>);</span><span class="linea"> </span><span class="linea activa"><span class="kw">const</span> [filas] = <span class="kw">await</span> pool.execute(</span><span class="linea activa">  <span class="str">'SELECT * FROM productos'</span></span><span class="linea activa">);</span><span class="linea"> </span><span class="linea"><span class="cm">// El pool abre, presta y recibe</span></span><span class="linea"><span class="cm">// las conexiones por ti</span></span></code></pre><div><h3>3. Usarlo</h3><p><b>await</b> espera la respuesta sin bloquear la aplicación. Funciona porque mysql2 maneja <b>promesas</b>.</p></div></div>`
     });
 
@@ -242,8 +290,12 @@
     explorar('enfoque', {
         nativo: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">const</span> [filas] = <span class="kw">await</span> pool.execute(</span><span class="linea">  <span class="str">'SELECT * FROM productos'</span></span><span class="linea">);</span></code></pre><div><h3>Driver nativo</h3><p>Escribes <b>SQL directo</b> dentro de tu código.</p><ul class="lista"><li>Es rápido y tienes el control total.</li><li>Debes saber SQL.</li></ul></div></div>`,
         orm: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="kw">const</span> productos =</span><span class="linea">  <span class="kw">await</span> Producto.findAll();</span></code></pre><div><h3>ORM</h3><p>Tratas las tablas como <b>objetos de programación</b>. El ORM escribe el SQL por ti.</p><ul class="lista"><li>Es más fácil de mantener.</li><li>A veces es más lento.</li></ul></div></div>`,
-        cual: `<h3>¿Por dónde empiezo?</h3><p>Empieza con <b>SQL directo</b>, usando <b>mysql2</b> o <b>pg</b>: así entiendes qué pasa con los datos.</p><p>Cuando lo domines, aprender un ORM como <b>Sequelize</b> o <b>Prisma</b> será mucho más fácil.</p>`
-    }, 'enfoque');
+        cual: `<h3>Depende del proyecto</h3><ul class="lista"><li><b>Driver nativo:</b> consultas complejas, como un reporte con varias tablas, o casos donde importa la velocidad.</li><li><b>ORM:</b> aplicaciones con muchas operaciones CRUD sencillas y un equipo que debe mantener el código.</li></ul><p><b>Para aprender,</b> empieza con SQL directo, usando <b>mysql2</b> o <b>pg</b>: así entiendes qué pasa con los datos. Después será más fácil un ORM como <b>Sequelize</b> o <b>Prisma</b>.</p>`
+    }, 'enfoque', {
+        p: 'Un reporte necesita una consulta larga, con varias tablas, y debe responder rápido. ¿Qué conviene?',
+        ops: [['Driver nativo'], ['ORM', 'Es cómodo para operaciones sencillas, pero a veces es más lento.'], ['Guardar los datos en el navegador', 'El reporte necesita los datos de la base.']],
+        bien: 'Correcto: con SQL directo controlas la consulta y su velocidad.'
+    });
 
     /* =====================================================
        MISIONES
@@ -289,8 +341,8 @@
     parejas('m3', {
         pares: [
             ['MySQL', 'Usa el puerto 3306 y, en Node.js, la librería mysql2'],
-            ['PostgreSQL', 'Usa el puerto 5432 y parámetros como $1 y $2'],
-            ['MongoDB', 'Base de datos NoSQL con documentos tipo JSON'],
+            ['PostgreSQL', 'Usa el puerto 5432 y, en Node.js, la librería pg'],
+            ['ORM', 'Herramienta que trata las tablas como objetos'],
             ['Connection String', 'protocolo://usuario:contraseña@host:puerto/base'],
             ['Pool', 'Conjunto de conexiones abiertas y reutilizables'],
             ['Driver', 'Biblioteca que traduce órdenes al lenguaje de la base'],
@@ -308,7 +360,7 @@
         { pregunta: '¿Cuál es el puerto por defecto para PostgreSQL?',
             opciones: ['3306', '5432', '80', '1521'], correcta: 1,
             bien: 'Correcto: el 3306 es de MySQL.',
-            mal: 'El 3306 es de MySQL. ¿Cuál era el otro?', objetivo: 'o1' },
+            mal: 'El 3306 es de MySQL. ¿Cuál era el otro?', objetivo: 'o2' },
         { pregunta: '¿Qué componente traduce órdenes de Node.js al lenguaje de la base de datos?',
             opciones: ['El pool', 'La cadena de conexión', 'El driver', 'El host'], correcta: 2,
             bien: 'Correcto: es el traductor entre los dos.',
@@ -337,10 +389,10 @@
             opciones: ['SQL directo', 'ORM', 'Driver nativo', 'Pool'], correcta: 1,
             bien: 'Correcto: el ORM escribe el SQL por ti.',
             mal: 'Es el camino que usan Sequelize y Prisma.', objetivo: 'o3' },
-        { pregunta: '¿Por qué se recomienda empezar con SQL directo?',
-            opciones: ['Porque es más lento', 'Porque permite entender qué pasa con los datos', 'Porque no requiere instalar nada', 'Porque es más moderno'], correcta: 1,
-            bien: 'Correcto: después, aprender un ORM será más fácil.',
-            mal: 'Piensa en qué aprendes al escribir tú cada consulta.', objetivo: 'o3' },
+        { pregunta: 'Un equipo hará una app con muchas pantallas sencillas para crear, ver, editar y borrar datos. Varias personas van a mantener el código. ¿Qué conviene?',
+            opciones: ['Un driver nativo, con todo el SQL escrito a mano', 'Un ORM, que trata las tablas como objetos', 'Solo un pool, sin driver', 'Escribir las consultas SQL en el navegador'], correcta: 1,
+            bien: 'Correcto: en un CRUD sencillo, el ORM ahorra código y es más fácil de mantener.',
+            mal: 'Son operaciones sencillas y repetidas, y el código debe ser fácil de mantener.', objetivo: 'o3' },
         { pregunta: '¿Qué sucede si no cierras una conexión básica, sin pool?',
             opciones: ['Se convierte en un pool', 'Se desperdician recursos del servidor', 'Se borran los datos', 'La aplicación va más rápido'], correcta: 1,
             bien: 'Correcto: queda ocupada sin que nadie la use.',
