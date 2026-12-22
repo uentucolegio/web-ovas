@@ -25,6 +25,64 @@
         if (e.target.closest('select') || (e.key === ' ' && e.target.closest('button'))) e.stopPropagation();
     });
 
+    /* ---------- Comprobación: el descubrimiento llega al responder bien ----------
+       Al terminar de explorar aparece una pregunta en [data-comprueba="id"].
+       La primera opción de cada lista es la correcta; en pantalla salen mezcladas. */
+    const COMPRUEBA = {
+        'clara': {
+            p: '«Subir para arriba» se entiende, pero repite una idea. ¿Qué le falta?',
+            o: ['Ser concisa', 'Ser clara', 'Tener más palabras'],
+            bien: 'Se entiende, pero le sobra «para arriba».',
+            mal: 'Fíjate: el mensaje se entiende, el problema es que sobran palabras.'
+        },
+        'caracteristicas': {
+            p: '«Se vende cama para niño de madera.» ¿Qué característica falla?',
+            o: ['Sin ambigüedad', 'Buena ortografía', 'Pocas palabras'],
+            bien: 'No se sabe si la cama o el niño es de madera. Mejor: «Se vende cama de madera para niño».',
+            mal: 'Lee la frase dos veces: ¿qué es de madera?'
+        },
+        'tecnicas': {
+            p: '«En la reunión se dijeron varias cosas.» ¿Qué técnica la mejora más?',
+            o: ['Elegir palabras precisas', 'Usar oraciones más cortas', 'Agregar conectores'],
+            bien: '«Varias cosas» no dice nada: hay que nombrar lo que se dijo.',
+            mal: 'La frase ya es corta. Busca la expresión que no dice nada concreto.'
+        },
+        'signos': {
+            p: '¿Cuál oración está bien puntuada?',
+            o: ['Traje tres frutas: mango, piña y patilla.', 'Traje: mango, piña y patilla.', 'Traje mango piña y patilla.'],
+            bien: '«Tres frutas» anticipa la lista, por eso van los dos puntos, y la coma separa los elementos.',
+            mal: 'Los dos puntos necesitan una palabra que anticipe la lista, y los elementos se separan con coma.'
+        }
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (caja.childElementCount || ova.estado.descubrimientos[id]) return;
+        caja.classList.add('m3-caso');
+        caja.closest('section').classList.add('comprobando');
+        caja.innerHTML = `<p><b>Comprueba:</b> ${c.p}</p><div></div><p class="retro" aria-live="polite"></p>`;
+        const aviso = $('.retro', caja);
+        ova.mezclar(c.o).forEach(texto => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = texto;
+            b.addEventListener('keydown', e => { if (e.key === ' ') e.stopPropagation(); });
+            b.addEventListener('click', () => {
+                if (caja.classList.contains('resuelto')) return;
+                const ok = texto === c.o[0];
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                b.classList.add(ok ? 'ok' : 'mal');
+                aviso.className = 'retro ' + (ok ? 'ok' : 'mal');
+                aviso.textContent = ok ? `¡Correcto! ${texto.replace(/\.$/, '')}. ${c.bien}` : `Todavía no. ${c.mal} Inténtalo otra vez.`;
+                if (!ok) return;
+                descubrir(id, b);
+                caja.classList.add('resuelto');
+                caja.closest('section').classList.remove('comprobando');
+                aviso.tabIndex = -1; aviso.focus({ preventScroll: true });
+            });
+            $('div', caja).appendChild(b);
+        });
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .45, clearProps: 'transform,opacity' });
+    }
+
     /* ---------- Botones que muestran su ficha ---------- */
     CLICS.push(b => {
         if (b.dataset.ver === undefined) return false;
@@ -35,7 +93,7 @@
         $$('[data-panel]', grupo).forEach(p => p.classList.toggle('visible', p === panel));
         gsap.fromTo(panel, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, clearProps: 'transform,opacity' });
         if (MOVIL) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        if (!$('[data-ver]:not(.vista)', grupo)) descubrir(grupo.dataset.explora, b);
+        if (!$('[data-ver]:not(.vista)', grupo)) comprobar(grupo.dataset.explora);
         return true;
     });
 
@@ -98,9 +156,9 @@
             sobran: ['En el mundo actual', 'de hoy en día', 'el hecho de que', 'muy importante', 'tengamos en cuenta']
         },
         {
-            original: 'A pesar del hecho de que el estudiante realizó el trabajo, el mismo no fue entregado a tiempo debido a circunstancias imprevistas.',
+            original: 'A pesar del hecho de que el estudiante realizó el trabajo, el mismo no fue entregado a tiempo por parte de él.',
             validas: ['Aunque el estudiante realizó el trabajo, no lo entregó a tiempo'],
-            sobran: ['A pesar del hecho de que', 'el mismo', 'debido a circunstancias imprevistas']
+            sobran: ['A pesar del hecho de que', 'el mismo', 'por parte de él']
         },
         {
             original: 'En mi opinión personal, creo que pienso que la tecnología moderna de hoy en día es muy útil y beneficiosa.',
@@ -199,7 +257,7 @@
             mal: 'La consecuencia («por tanto») debe ir después de lo que la causa.', objetivo: 'o3'
         },
         {
-            pregunta: 'Cambió la hora del ensayo y debes avisar a tu grupo. ¿Qué mensaje es breve y no deja dudas?',
+            pregunta: 'Cambió la hora del ensayo del grupo de porro y debes avisar a tus compañeros. ¿Qué mensaje es breve y no deja dudas?',
             opciones: ['Compañeros, lo del viernes cambió. Estén pendientes.', 'El ensayo del viernes pasa de las 3 p. m. a las 4 p. m., en el mismo salón.', 'Les informo por medio de este mensaje informativo que la hora del ensayo ha sufrido un cambio de hora.', 'El ensayo es más tarde, avísenles a los que no saben.'], correcta: 1,
             bien: 'Dice qué cambió, cuándo y dónde, sin palabras de más.',
             mal: 'Un mensaje breve también debe dar los datos exactos: qué, cuándo y dónde.', objetivo: 'o6'

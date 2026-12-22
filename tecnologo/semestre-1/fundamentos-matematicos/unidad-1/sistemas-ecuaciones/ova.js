@@ -1,1 +1,354 @@
-(()=>{'use strict';const ova=OVA.crear({clave:'ova-fundamentos-matematicos-sistemas-ecuaciones-v1',xpMax:114,descubrimientos:['d1','d2','d3'],xpDescubrimiento:8,iconoDescubrimientos:'sparkles',textoInsignia:'¡Ruta completada!',colores:['#22c55e','#14b8a6','#fde047','#7dd3fc']});const{$,$$,descubrir,completarMision,retro,registrar}=ova;const n=v=>{const x=Number(String(v??'').trim().replace(',','.'));return Number.isFinite(x)?x:NaN};const f=x=>{if(!Number.isFinite(x))return '—';return (Math.abs(x)<1e-9?0:Math.round(x*10000)/10000).toString().replace('-', '−')};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function field(id,label,value){return '<label>'+label+'<input id="'+id+'" type="text" inputmode="decimal" value="'+value+'"></label>'}function controls(){const t='systems';let h='<div class="controls">';if(t==='vector')h+=field('v-x','v₁',3)+field('v-y','v₂',4);else if(t==='matrixOps')h+=field('a11','A₁₁',1)+field('a12','A₁₂',2)+field('a21','A₂₁',3)+field('a22','A₂₂',4)+field('b11','B₁₁',2)+field('b12','B₁₂',0)+field('b21','B₂₁',1)+field('b22','B₂₂',2);else if(t==='systems')h+=field('a11','a₁₁',1)+field('a12','a₁₂',1)+field('a21','a₂₁',1)+field('a22','a₂₂',-1)+field('rhs1','b₁',2)+field('rhs2','b₂',0);else if(t==='determinant')h+=field('a11','a₁₁',2)+field('a12','a₁₂',1)+field('a21','a₂₁',1)+field('a22','a₂₂',1)+field('a13','a₁₃',0)+field('a23','a₂₃',1)+field('a31','a₃₁',3)+field('a32','a₃₂',0)+field('a33','a₃₃',2);else if(t==='transform'||t==='decomp'||t==='eigen')h+=field('a11','a₁₁',2)+field('a12','a₁₂',1)+field('a21','a₂₁',1)+field('a22','a₂₂',1);else if(t==='vector3')h+=field('u1','u₁',1)+field('u2','u₂',0)+field('u3','u₃',0)+field('w1','w₁',0)+field('w2','w₂',1)+field('w3','w₃',0);else if(t==='equation')h+=field('eq-a','a',3)+field('eq-b','b',2)+field('eq-c','c',14)+field('ineq','valor de prueba',-4);else if(t==='functions')h+=field('fx','x',2);else if(t==='logic')h+='<label>p<select id="lp"><option value="1">Verdadera</option><option value="0">Falsa</option></select></label><label>q<select id="lq"><option value="1">Verdadera</option><option value="0">Falsa</option></select></label>';else if(t==='sets')h+=field('set-a','A (separa con comas)','ana,beto,cata')+field('set-b','B (separa con comas)','beto,dani');else if(t==='complex')h+=field('z1r','Re(z₁)',2)+field('z1i','Im(z₁)',3)+field('z2r','Re(z₂)',1)+field('z2i','Im(z₂)',-1);else if(t==='series')h+=field('first','a₁',3)+field('step','d o r',2)+field('terms','n',5);else if(t==='limits')h+='<label>Sucesión<select id="seq"><option value="harmonic">1/n</option><option value="power">2ⁿ</option><option value="osc">(−1)ⁿ</option></select></label>'+field('terms','n',20);h+='</div><button class="btn" type="button" data-accion="calcular">Calcular</button>';return h}function val(id){return n($('#'+id)?.value)}function calculate(){const t='systems';let out='';if(t==='vector'){const x=val('v-x'),y=val('v-y');out='<h3>Resultado</h3><p>v = ('+f(x)+', '+f(y)+') · norma ‖v‖ = <b>'+f(Math.hypot(x,y))+'</b></p><p>Interpretación: longitud del vector en el plano.</p>'}else if(t==='matrixOps'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22'),e=val('b11'),g=val('b12'),h=val('b21'),i=val('b22');out='<h3>Producto A·B</h3>'+mat([[a*e+b*h,a*g+b*i],[c*e+d*h,c*g+d*i]])+'<p>Cada entrada combina una fila de A con una columna de B; solo es válido si las dimensiones son compatibles.</p>'}else if(t==='vector3'){const u=[val('u1'),val('u2'),val('u3')],w=[val('w1'),val('w2'),val('w3')];const dot=u[0]*w[0]+u[1]*w[1]+u[2]*w[2],nu=Math.hypot(...u),nw=Math.hypot(...w),ang=(nu===0||nw===0)?NaN:Math.acos(Math.min(1,Math.max(-1,dot/(nu*nw))))*180/Math.PI;const cross=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];out='<h3>Lectura geométrica</h3><p>u·w = <b>'+f(dot)+'</b> · ángulo ≈ <b>'+f(ang)+'°</b></p><p>u×w = <b>('+cross.map(f).join(', ')+')</b>; su norma representa el área del paralelogramo.</p><p>Si el producto escalar es cero, los vectores son ortogonales.</p>'}else if(t==='systems'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22'),r1=val('rhs1'),r2=val('rhs2'),det=a*d-b*c;let text='';if(Math.abs(det)>1e-9){const x=(r1*d-b*r2)/det,y=(a*r2-r1*c)/det;text='<p>det(A)='+f(det)+' → solución única: <b>x='+f(x)+', y='+f(y)+'</b>.</p><p>Verificación: '+f(a*x+b*y)+'='+f(r1)+' y '+f(c*x+d*y)+'='+f(r2)+'.</p>'}else{const same=Math.abs(a*r2-c*r1)<1e-9&&Math.abs(b*r2-d*r1)<1e-9;text='<p>det(A)=0 → '+(same?'sistema compatible indeterminado (infinitas soluciones posibles).':'sistema incompatible (las restricciones se contradicen).')+'</p>'}out='<h3>Resolución y clasificación</h3>'+text}else if(t==='determinant'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22'),e=val('a13'),g=val('a23'),h=val('a31'),i=val('a32'),j=val('a33'),det2=a*d-b*c,det3=a*(g*j-i*g)+0;const det3c=a*(val('a22')*j-i*val('a32'))-b*(val('a21')*j-i*val('a31'))+e*(val('a21')*val('a32')-val('a22')*val('a31'));out='<h3>Determinantes e inversa</h3><p>Para la submatriz 2×2: det₂=ad−bc=<b>'+f(det2)+'</b></p><p>Para la matriz 3×3: det₃ por cofactores = <b>'+f(det3c)+'</b></p>'+(Math.abs(det2)>1e-9?'<p>La inversa 2×2 existe: A⁻¹=1/det₂·[[d,−b], [−c,a]].</p>':'<p>La submatriz 2×2 no tiene inversa porque su determinante es cero.</p>')}else if(t==='decomp'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22');if(Math.abs(a)<1e-9)out='<p>El pivote a₁₁ es cero: intercambia filas antes de factorizar.</p>';else{const l=c/a,u=d-l*b;out='<h3>Factorización LU</h3><p>L=[[1,0],['+f(l)+',1]] · U=[['+f(a)+','+f(b)+'],[0,'+f(u)+']]</p><p>Comprobación: L·U reconstruye A.</p>'}}else if(t==='eigen'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22'),tr=a+d,det=a*d-b*c,disc=tr*tr-4*det;out='<h3>Lectura espectral</h3><p>tr(A)='+f(tr)+' · det(A)='+f(det)+'</p>'+(disc<0?'<p>El discriminante es negativo: los valores propios no son reales.</p>':'<p>λ₁,₂ = ('+f(tr)+' ± √'+f(disc)+')/2 → <b>'+f((tr+Math.sqrt(disc))/2)+', '+f((tr-Math.sqrt(disc))/2)+'</b></p>')}else if(t==='transform'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22'),det=a*d-b*c;out='<h3>Transformación</h3><p>det(A)=<b>'+f(det)+'</b>: el área se multiplica por '+f(Math.abs(det))+(det<0?' y cambia la orientación.':'.')+'</p><svg viewBox="0 0 260 150" role="img" aria-label="Esquema de transformación"><path d="M30 120L90 120L90 60Z" fill="#bbf7d0" stroke="#166534" stroke-width="3"/><path d="M150 120L'+(150+a*30)+' '+(120+c*30)+'L'+(150+b*30)+' '+(120+d*30)+'Z" fill="#99f6e4" stroke="#0f766e" stroke-width="3"/></svg>'}else if(t==='equation'){const a=val('eq-a'),b=val('eq-b'),c=val('eq-c'),test=val('ineq');const sol=(c-b)/a;out='<h3>Solución y verificación</h3><p>'+f(a)+'x + '+f(b)+' = '+f(c)+' → x = <b>'+f(sol)+'</b></p><p>El valor de prueba '+f(test)+' '+( -2*test>6?'cumple x < −3.':'se evalúa sustituyendo en la desigualdad.')+'</p>'}else if(t==='functions'){const x=val('fx');out='<h3>Comparación en x='+f(x)+'</h3><p>Polinómica x²−2x+3 = <b>'+f(x*x-2*x+3)+'</b>; exponencial 2ˣ = <b>'+f(2**x)+'</b>; log₂(x) = <b>'+f(x>0?Math.log2(x):NaN)+'</b>.</p><p>El dominio de log₂(x) exige x&gt;0.</p>'}else if(t==='logic'){const p=Boolean(Number($('#lp').value)),q=Boolean(Number($('#lq').value));out='<h3>Fila de la tabla</h3><p>p='+p+' · q='+q+' · p∧q=<b>'+ (p&&q)+'</b> · p→q=<b>'+(!p||q)+'</b> · p↔q=<b>'+ (p===q)+'</b></p>'}else if(t==='sets'){const A=new Set($('#set-a').value.split(',').map(s=>s.trim()).filter(Boolean)),B=new Set($('#set-b').value.split(',').map(s=>s.trim()).filter(Boolean));const un=[...new Set([...A,...B])],inter=[...A].filter(x=>B.has(x)),dif=[...A].filter(x=>!B.has(x)),cart=[...A].flatMap(x=>[...B].map(y=>'('+x+','+y+')'));out='<h3>Operaciones</h3><p>A∪B={'+un.join(', ')+'}</p><p>A∩B={'+inter.join(', ')+'} · A−B={'+dif.join(', ')+'}</p><p>A×B tiene '+cart.length+' pares: '+cart.join(' ')+'</p>'}else if(t==='complex'){const r=val('z1r')+val('z2r'),i=val('z1i')+val('z2i');out='<h3>Suma y módulo</h3><p>z₁+z₂ = <b>'+f(r)+' '+(i>=0?'+ ':'− ')+f(Math.abs(i))+'i</b></p><p>Módulo = √('+f(r)+'² + '+f(i)+'²) = <b>'+f(Math.hypot(r,i))+'</b></p>'}else if(t==='series'){const a=val('first'),ratio=val('step'),nT=Math.max(1,Math.round(val('terms')));const ar=a+nT-1*ratio,geo=Math.abs(ratio-1)>1e-9?a*(ratio**nT-1)/(ratio-1):a*nT;out='<h3>Serie acumulada</h3><p>Con a₁='+f(a)+', parámetro='+f(ratio)+' y n='+nT+':</p><p>Aritmética: aₙ='+f(a+(nT-1)*ratio)+' · suma='+f(nT*(2*a+(nT-1)*ratio)/2)+'</p><p>Geométrica: suma='+f(geo)+'</p>'}else if(t==='limits'){const nT=Math.max(1,Math.round(val('terms'))),kind=$('#seq').value;let text=kind==='harmonic'?'1/n = '+f(1/nT)+' y se aproxima a 0.':kind==='power'?'2ⁿ = '+f(2**nT)+' y crece sin límite.':'(−1)ⁿ alterna y no converge.';out='<h3>Observación para n='+nT+'</h3><p>'+text+'</p>'}$('#lab-output').innerHTML=out}function mat(m){return '<table class="matrix" aria-label="matriz"><tbody>'+m.map(r=>'<tr>'+r.map(v=>'<td>'+f(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}function action(b){const a=b.dataset.accion;if(a==='calcular')calculate();if(a==='descubrir'){descubrir(b.dataset.id,b);retro(b.dataset.id,true,'Descubrimiento guardado: relacionaste representación, cálculo e interpretación.')}if(a==='mision'){completarMision(b.dataset.id,b.dataset.id,30,b);retro(b.dataset.id,true,'Misión acreditada: justificaste una acción matemática.')}if(a==='guardar-reflexion'){const t=$('#reflexion').value.trim();retro('reflexion',Boolean(t),t?'Conclusión guardada en este navegador.':'Escribe una conclusión antes de guardar.');if(t)localStorage.setItem('ova-sistemas-ecuaciones-reflexion',t)}}const QUIZ = [{"pregunta":"¿Qué condición es obligatoria para aplicar Cramer y hallar una solución única?","opciones":["det(A)≠0","det(A)=0","A debe ser rectangular","No conocer los términos independientes"],"correcta":0,"bien":"Un determinante no nulo garantiza una única solución en un sistema cuadrado.","mal":"La regla de Cramer divide entre det(A), por lo que no puede ser cero.","objetivo":"o3"},{"pregunta":"Dos rectas con la misma pendiente y diferente intercepto forman un sistema:","opciones":["Compatible determinado","Incompatible","Compatible indeterminado","Con infinitas intersecciones"],"correcta":1,"bien":"Son paralelas distintas y no se intersectan.","mal":"Misma pendiente y diferente intercepto significa ausencia de solución.","objetivo":"o1"},{"pregunta":"Si las dos rectas de un sistema 2×2 son la misma recta, el sistema es:","opciones":["Compatible determinado","Incompatible","Compatible indeterminado","Sin variables"],"correcta":2,"bien":"Todos los puntos de la recta satisfacen ambas ecuaciones.","mal":"Una recta compartida representa infinitas soluciones.","objetivo":"o1"},{"pregunta":"Según Cramer, ¿cómo se calcula x en Ax+By=e, Cx+Dy=f?","opciones":["x=(eB−Df)/(AC−BD)","x=(AD−BC)/(eD−Bf)","x=e+f","x=(eD−Bf)/(AD−BC)"],"correcta":3,"bien":"Se reemplaza la primera columna por los términos independientes y se divide por det(A).","mal":"Forma el determinante de la matriz de x y divide por AD−BC.","objetivo":"o3"},{"pregunta":"¿Cuál es la solución de x+y=5 y x−y=1?","opciones":["(2,3)","(3,2)","(5,1)","(1,4)"],"correcta":1,"bien":"Al sumar las ecuaciones 2x=6, por lo que x=3 y y=2.","mal":"Suma las ecuaciones para eliminar y.","objetivo":"o2"},{"pregunta":"El método de igualación comienza por:","opciones":["Calcular siempre un determinante 3×3","Multiplicar las dos ecuaciones por cero","Despejar la misma variable en ambas ecuaciones","Graficar sin obtener expresiones"],"correcta":2,"bien":"Luego se igualan las dos expresiones de la variable despejada.","mal":"La palabra igualación indica comparar dos expresiones para la misma incógnita.","objetivo":"o2"},{"pregunta":"En Java, ¿qué dato debe calcularse antes de usar Cramer?","opciones":["El nombre del paquete","El color del botón","El número de comentarios","El determinante de la matriz de coeficientes"],"correcta":3,"bien":"El determinante decide si la división de Cramer es válida.","mal":"La condición matemática precede a la implementación.","objetivo":"o3"},{"pregunta":"Si un sistema tiene una única intersección, su clasificación es:","opciones":["Compatible determinado","Compatible indeterminado","Incompatible","No lineal"],"correcta":0,"bien":"Una intersección equivale a una solución única.","mal":"Cuenta los puntos comunes de las rectas.","objetivo":"o1"}];;;$$('[data-accion="calcular"]').forEach(b=>b.addEventListener('click',calculate));const ctrl=$('#lab-controls');ctrl.innerHTML=controls();$$('[data-accion]').forEach(b=>b.addEventListener('click',()=>action(b)));ova.arrancar({animaciones:{portada:s=>registrar(gsap.fromTo($('.pizarra',s),{rotation:-2,opacity:0},{rotation:0,opacity:1,duration:.6}))},alClic:action,quiz:{preguntas:QUIZ,mezclarOpciones: true,mensajes:{alto:'¡Excelente! Puedes explicar el procedimiento.',medio:'Buen avance: revisa los pasos y reintenta.',bajo:'Repasa la representación, el cálculo y la interpretación.'}}});})();
+/* =========================================================
+   OVA «Sistemas de ecuaciones en software» · Familia Pizarra viva
+   El motor común (comun/motor.js) se encarga de la navegación, el
+   modo celular, el progreso, las insignias y la evaluación.
+   Aquí va solo lo propio de este OVA.
+   ========================================================= */
+(() => {
+    'use strict';
+
+    const ova = OVA.crear({
+        clave: 'ova-fundamentos-matematicos-sistemas-ecuaciones-v2',
+        xpMax: 114, // 3 misiones de 30 + 3 descubrimientos de 8
+        descubrimientos: ['d1', 'd2', 'd3'],
+        xpDescubrimiento: 8,
+        iconoDescubrimientos: 'search',
+        colores: ['#fde047', '#f9a8d4', '#7dd3fc', '#86efac', '#f1f5f2']
+    });
+    const { $, $$, I, mezclar, descubrir, completarMision, retro, registrar } = ova;
+
+    /* Contenido de los componentes y de las misiones */
+    const K = {
+        pasos: {
+            reduccion: {"pasos": [{"t": "1 · Plantear", "x": "Una ecuación cuenta los envíos y la otra compara las motos con las camionetas.", "e": "x + y = 10\nx − y = 2", "c": "Plantear"}, {"t": "2 · Sumar", "x": "Al sumar las dos ecuaciones, +y y −y se cancelan.", "e": "(x + y) + (x − y) = 10 + 2\n2x = 12   →   x = 6", "c": "Sumar"}, {"t": "3 · Hallar la otra", "x": "Reemplaza x = 6 en la primera ecuación.", "e": "6 + y = 10   →   y = 4", "c": "Hallar la otra"}, {"t": "4 · Verificar", "x": "Salen 6 pedidos en moto y 4 en camioneta. Comprueba en las dos.", "e": "6 + 4 = 10  ✓\n6 − 4 = 2   ✓", "c": "Verificar"}]},
+            sustitucion: {"pasos": [{"t": "1 · Mirar", "x": "La y ya está sola en la primera ecuación.", "e": "y = 2x\n3x + y = 15", "c": "Mirar"}, {"t": "2 · Sustituir", "x": "En la otra ecuación, cambia la y por 2x. Queda una sola incógnita.", "e": "3x + 2x = 15", "c": "Sustituir"}, {"t": "3 · Resolver", "x": "Suma y divide.", "e": "5x = 15   →   x = 3", "c": "Resolver"}, {"t": "4 · Hallar la otra", "x": "Vuelve a la ecuación despejada.", "e": "y = 2 · 3 = 6", "c": "Hallar la otra"}, {"t": "5 · Verificar", "x": "Comprueba en las dos ecuaciones.", "e": "6 = 2 · 3       ✓\n3 · 3 + 6 = 15  ✓", "c": "Verificar"}]},
+            igualacion: {"pasos": [{"t": "1 · Despejar la misma", "x": "Despeja y en las dos ecuaciones.", "e": "2x + y = 11   →   y = 11 − 2x\nx − y = 1     →   y = x − 1", "c": "Despejar la misma"}, {"t": "2 · Igualar", "x": "Las dos expresiones valen y: son iguales.", "e": "11 − 2x = x − 1", "c": "Igualar"}, {"t": "3 · Resolver", "x": "Lleva las x a un lado y los números al otro.", "e": "12 = 3x   →   x = 4", "c": "Resolver"}, {"t": "4 · Hallar la otra", "x": "Usa cualquiera de los dos despejes.", "e": "y = 4 − 1 = 3", "c": "Hallar la otra"}, {"t": "5 · Verificar", "x": "Comprueba en las dos ecuaciones.", "e": "2 · 4 + 3 = 11  ✓\n4 − 3 = 1       ✓", "c": "Verificar"}]},
+            cramer: {"pasos": [{"t": "1 · Ordenar", "x": "Escribe el sistema como ax + by = e, cx + dy = f y anota los números.", "e": "2x + y = 7     a = 2   b = 1    e = 7\nx − y = 2      c = 1   d = −1   f = 2", "c": "Ordenar"}, {"t": "2 · Determinante", "x": "Multiplica en cruz los coeficientes y resta. Si da 0, Cramer no se puede usar.", "e": "det = a·d − b·c = 2·(−1) − 1·1 = −3", "c": "Determinante"}, {"t": "3 · Hallar x", "x": "Cambia la columna de x (a, c) por los resultados (e, f) y divide entre det.", "e": "x = (e·d − b·f) / det = (7·(−1) − 1·2) / (−3) = −9 / −3 = 3", "c": "Hallar x"}, {"t": "4 · Hallar y", "x": "Cambia la columna de y (b, d) por los resultados (e, f).", "e": "y = (a·f − e·c) / det = (2·2 − 7·1) / (−3) = −3 / −3 = 1", "c": "Hallar y"}, {"t": "5 · Verificar", "x": "Comprueba en las dos ecuaciones.", "e": "2·3 + 1 = 7  ✓\n3 − 1 = 2    ✓", "c": "Verificar"}]}
+        },
+        alternar: {
+            d3: {"desc": "d3", "estados": [["El programa", "<pre class=\"pasos-cmd\"><code>double det = a * d - b * c;\nif (det != 0) {\n    double x = (e * d - b * f) / det;\n    double y = (a * f - e * c) / det;\n    System.out.println(\"x = \" + x + \", y = \" + y);\n} else {\n    System.out.println(\"No hay solución única\");\n}</code></pre>"], ["Si det no es 0", "<pre class=\"pasos-cmd\"><code>a = 2, b = 1, c = 1, d = -1, e = 7, f = 2\n\ndet = 2 * (-1) - 1 * 1  = -3\nx   = (7 * (-1) - 1 * 2) / -3 = 3\ny   = (2 * 2 - 7 * 1) / -3    = 1</code></pre><p>El programa entra en el <b>if</b> e imprime <b>x = 3.0, y = 1.0</b>.</p>"], ["Si det es 0", "<pre class=\"pasos-cmd\"><code>a = 1, b = 1, c = 1, d = 1, e = 4, f = 7\n\ndet = 1 * 1 - 1 * 1 = 0</code></pre><p>Las rectas x + y = 4 y x + y = 7 son paralelas. El programa va al <b>else</b> e imprime <b>No hay solución única</b>. Por eso el determinante se calcula primero.</p>"]]}
+        },
+        retos: {
+            d1: {"q": "¿Cómo son las rectas <b>y = 2x + 1</b> · <b>y = 2x − 3</b>?", "ops": [["Paralelas: el sistema es incompatible", true, "¡Bien! Tienen la misma pendiente (2) y cortan el eje y en puntos distintos."], ["La misma recta: tiene infinitas soluciones", false, "Tienen la misma pendiente, pero cortan el eje y en 1 y en −3."], ["Se cortan: tiene una solución", false, "Para cortarse deben tener pendientes distintas."]], "desc": "d1", "largas": true},
+            d2: {"q": "Si det = 0, ¿qué puedes afirmar con seguridad?", "ops": [["No hay una solución única", true, "¡Bien! Las rectas son paralelas o son la misma. Hay que mirar e y f para saber cuál."], ["Nunca hay solución", false, "Si las dos ecuaciones son la misma recta, hay infinitas."], ["La solución es (0, 0)", false, "El determinante no es la solución: solo dice si es única."]], "desc": "d2", "largas": true},
+            d3: {"q": "¿Para qué sirve <b>if (det != 0)</b> en el programa?", "ops": [["Para no dividir entre 0", true, "¡Bien! Cramer divide entre det: si vale 0, no hay solución única."], ["Para que x e y sean positivos", false, "x e y pueden ser negativos sin problema."], ["Para saber si det es positivo", false, "!= significa «distinto de»: −3 también pasa."]], "desc": "d3"}
+        },
+        misiones: {
+            m1: {"tipo": "preguntas", "xp": 30, "insignia": "m1", "fin": "¡Misión cumplida! Cada condición quedó en su ecuación.", "preguntas": [{"q": "Una tienda de Sahagún vendió 12 artículos entre memorias ($30 mil) y cables ($10 mil), y recibió $240 mil. ¿Qué sistema lo representa?", "ops": [["x + y = 12 · 30x + 10y = 240", "¡Bien! Una cuenta los artículos y la otra el dinero."], ["x + y = 240 · 30x + 10y = 12", "Están cruzados: 12 son los artículos y 240 el dinero."], ["30x + 10y = 12 · x − y = 240", "La primera mezcla precios con cantidades."]]}, {"q": "Dos servidores atienden 100 peticiones. El primero (x) atiende el triple que el segundo (y). ¿Qué sistema lo representa?", "ops": [["x + y = 100 · x = 3y", "¡Bien! x es el mayor: vale 3 veces y."], ["x + y = 100 · y = 3x", "Así el segundo atendería el triple que el primero."], ["x − y = 100 · x = 3y", "Las 100 peticiones son el total: se suman."]]}]},
+            m2: {"tipo": "numeros", "xp": 30, "insignia": "m2", "fin": "¡Misión cumplida!", "explica": "3y + y = 100, y = 25, x = 75 · det = 3·2 − 1·4 = 2 · 2x = 14, x = 7.", "retos": [{"q": "<b>Sustitución.</b> x + y = 100 · x = 3y. ¿Cuánto vale x?", "r": ["75", "x=75"], "pista": "Cambia la x por 3y: 3y + y = 100. Después calcula x."}, {"q": "<b>Determinante.</b> 3x + y = 5 · 4x + 2y = 6. ¿Cuánto vale det?", "r": ["2", "det=2"], "pista": "det = a·d − b·c, con a = 3, b = 1, c = 4 y d = 2."}, {"q": "<b>Reducción.</b> x + y = 9 · x − y = 5. ¿Cuánto vale x?", "r": ["7", "x=7"], "pista": "Suma las dos ecuaciones: la y se cancela."}]},
+            m3: {"tipo": "clasifica", "xp": 30, "insignia": "m3", "fin": "¡Misión cumplida! Anticipas el tipo de solución antes de calcular.", "cats": [["det", "Una solución"], ["ind", "Infinitas"], ["inc", "Ninguna"]], "filas": [["x + 2y = 8 · x − y = 2", "det", "det = −3: se cortan en (4, 2). Compatible determinado.", "Calcula el determinante."], ["y = 3x + 2 · y = 3x − 1", "inc", "Misma pendiente y distinto corte: incompatible.", "Compara pendientes y cortes."], ["3x − y = 6 · 6x − 2y = 12", "ind", "La segunda es la primera por 2. Compatible indeterminado.", "Divide la segunda entre 2."], ["2x + y = 3 · 2x + y = 10", "inc", "2x + y no puede valer 3 y 10 a la vez.", "¿Puede la misma suma dar dos resultados?"], ["y = x · y = −2x", "det", "Se cortan en (0, 0).", "¿Tienen la misma pendiente?"]]}
+        }
+    };
+
+    /* =====================================================
+       COMPONENTES (configurados en K)
+       pasos: recorrido paso a paso · alternar: comparar estados · retos: pregunta rápida
+       Al completar un componente con desc aparece el reto de ese nombre;
+       el descubrimiento se gana al responderlo bien.
+       ===================================================== */
+    const animar = (el, desde, hasta) => { if (el && el.offsetParent) registrar(gsap.fromTo(el, desde, hasta)); };
+    /* El descubrimiento no se da por mirar: al terminar de explorar aparece una pregunta breve (K.retos) */
+    function pedirComprobacion(id) {
+        const c = $(`[data-reto="${id}"]`); if (!c || !c.hidden) return;
+        c.hidden = false;
+        animar(c, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4 });
+    }
+    const vistos = {};
+    const marcar = (id, k, total, desc, el) => {
+        (vistos[id] = vistos[id] || new Set()).add(k);
+        if (desc && vistos[id].size >= total) pedirComprobacion(desc);
+        return vistos[id].size;
+    };
+
+    function pintarPasos(id, p) {
+        const c = $(`[data-pasos="${id}"]`); if (!c) return;
+        c.innerHTML = `<div class="pasos-chips">${p.pasos.map((s, i) => `<button type="button" class="paso-chip" data-paso="${id}|${i}"><span>${i + 1}</span>${s.c || s.t}</button>`).join('')}</div>
+            <div class="pasos-ficha" aria-live="polite"><span class="pasos-n" data-pasos-n="${id}"></span><b data-pasos-t="${id}"></b><p data-pasos-x="${id}"></p><div data-pasos-e="${id}"></div></div>
+            <div class="botones"><button type="button" class="btn btn-suave" data-paso-mover="${id}|-1">${I('arrow-left-right')} Anterior</button><button type="button" class="btn" data-paso-mover="${id}|1">Siguiente ${I('arrow-right')}</button></div>`;
+        verPaso(id, 0, null, true);
+    }
+    const pasoActual = {};
+    function verPaso(id, i, el, inicial) {
+        const p = K.pasos[id], s = p.pasos[i];
+        pasoActual[id] = i;
+        $$(`[data-paso^="${id}|"]`).forEach((b, k) => { b.classList.toggle('activo', k === i); b.classList.toggle('hecho', k < i); });
+        $(`[data-pasos-n="${id}"]`).textContent = `Paso ${i + 1} de ${p.pasos.length}`;
+        $(`[data-pasos-t="${id}"]`).innerHTML = s.t;
+        $(`[data-pasos-x="${id}"]`).innerHTML = s.x || '';
+        $(`[data-pasos-e="${id}"]`).innerHTML = s.e ? `<pre class="pasos-cmd"><code>${s.e}</code></pre>` : '';
+        $$(`[data-paso-de="${id}"]`).forEach(f => { const n = +f.dataset.pasoN; f.classList.toggle('encendido', n <= i); f.classList.toggle('activo', n === i); });
+        $$(`[data-paso-mover^="${id}|"]`).forEach(b => { b.disabled = (b.dataset.pasoMover.endsWith('|-1') && i === 0) || (b.dataset.pasoMover.endsWith('|1') && i === p.pasos.length - 1); });
+        if (!inicial) { animar($(`[data-pasos="${id}"] .pasos-ficha`), { opacity: .3, x: 14 }, { opacity: 1, x: 0, duration: .3 }); marcar(id, i, p.pasos.length, p.desc, el); }
+        else marcar(id, 0, p.pasos.length, null, el);
+    }
+
+    function pintarReto(id, r) {
+        const c = $(`[data-reto="${id}"]`); if (!c) return;
+        c.innerHTML = `<p class="reto-q">${r.q}</p><div class="reto-ops${r.largas ? ' largas' : ''}">${mezclar(r.ops.map((o, i) => ({ t: o[0], i }))).map(o => `<button type="button" class="reto-op" data-reto-op="${id}|${o.i}">${o.t}</button>`).join('')}</div><p class="retro" data-reto-retro="${id}" aria-live="polite"></p>`;
+    }
+    function responderReto(b) {
+        const [id, i] = b.dataset.retoOp.split('|'), r = K.retos[id], o = r.ops[+i], ok = !!o[1];
+        if (b.closest('[data-reto]').classList.contains('resuelto')) return;
+        $$(`[data-reto-op^="${id}|"]`).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        const rr = $(`[data-reto-retro="${id}"]`);
+        rr.className = 'retro ' + (ok ? 'ok' : 'mal'); rr.innerHTML = o[2] || (ok ? '¡Correcto!' : 'Revisa y vuelve a intentarlo.');
+        if (ok) { b.closest('[data-reto]').classList.add('resuelto'); $$(`[data-reto-op^="${id}|"]`).forEach(x => { x.disabled = true; }); if (r.desc) descubrir(r.desc, b); }
+        else gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+    }
+
+    function pintarAlternar(id, a) {
+        const c = $(`[data-alternar="${id}"]`); if (!c) return;
+        c.innerHTML = `<div class="alternar-barra">${a.estados.map((e, i) => `<button type="button" class="alternar-btn" data-alt="${id}|${i}" aria-pressed="false">${e[0]}</button>`).join('')}</div><div class="alternar-panel" data-alt-panel="${id}" aria-live="polite"></div>`;
+        verAlternar(id, 0, null, true);
+    }
+    function verAlternar(id, i, el, inicial) {
+        const a = K.alternar[id];
+        $$(`[data-alt^="${id}|"]`).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+        const panel = $(`[data-alt-panel="${id}"]`);
+        panel.innerHTML = a.estados[i][1];
+        panel.className = 'alternar-panel ' + (a.estados[i][2] || '');
+        if (!inicial) animar(panel, { opacity: 0, scale: .98 }, { opacity: 1, scale: 1, duration: .3 });
+        marcar(id, i, a.estados.length, inicial ? null : a.desc, el);
+    }
+
+    /* =====================================================
+       MISIONES (XP e insignia solo cuando el OVA comprueba)
+       preguntas: la primera opción es la correcta (se mezclan)
+       clasifica: cada fila a su categoría · numeros: respuestas escritas
+       ===================================================== */
+    function pintarMisiones() {
+        Object.entries(K.misiones).forEach(([id, m]) => {
+            const c = $(`[data-mision="${id}"]`); if (!c) return;
+            if (m.tipo === 'preguntas') c.innerHTML = m.preguntas.map((p, k) => `<div class="pregunta-mision" data-pregunta="${k}"><h3>${k + 1}. ${p.q}</h3>
+                ${mezclar(p.ops.map((o, i) => ({ t: o[0], i }))).map(o => `<button type="button" class="pregunta-op" data-op-mision="${o.i}">${o.t}</button>`).join('')}<p class="explica" aria-live="polite"></p></div>`).join('');
+            if (m.tipo === 'clasifica') c.innerHTML = m.filas.map((f, k) => `<div class="fila-k" data-fila-k="${k}"><span>${f[0]}</span><div>${m.cats.map(([v, n]) => `<button type="button" data-cat="${v}">${n}</button>`).join('')}</div></div>`).join('');
+            if (m.tipo === 'numeros') c.innerHTML = `<div class="retos-pizarra">${m.retos.map((r, k) => `<label class="reto-tiza"><span class="reto-num">${k + 1}</span><span>${r.q}</span><input type="text" inputmode="decimal" autocomplete="off" data-num="${id}|${k}" aria-label="Respuesta del reto ${k + 1}"></label>`).join('')}</div>
+                <div class="fila-centro"><button type="button" class="btn" data-num-comprobar="${id}">${I('check')} Comprobar</button></div>`;
+        });
+    }
+    /* Respuestas escritas: acepta coma o punto decimal, espacios y paréntesis */
+    const normal = v => String(v).trim().toLowerCase().replace(/\s+/g, '').replace(/[()]/g, '').replace(/−/g, '-');
+    const comoNumero = v => { const t = normal(v).replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? +t : NaN; };
+    function aceptada(valor, r) {
+        return r.r.some(a => normal(a) === normal(valor) || (Number.isFinite(comoNumero(a)) && Math.abs(comoNumero(a) - comoNumero(valor)) < 1e-6));
+    }
+    function comprobarNumeros(b) {
+        const id = b.dataset.numComprobar, m = K.misiones[id], grupo = $(`[data-mision="${id}"]`);
+        const malos = [];
+        $$('[data-num]', grupo).forEach(inp => {
+            const k = +inp.dataset.num.split('|')[1], ok = aceptada(inp.value, m.retos[k]);
+            inp.classList.toggle('ok', ok); inp.classList.toggle('mal', !ok);
+            if (!ok) malos.push(k);
+        });
+        if (!malos.length) {
+            $$('[data-num]', grupo).forEach(inp => { inp.disabled = true; });
+            cerrarMision(id, b);
+            if (m.explica) retro(id, true, `${m.fin} ${m.explica}`);
+        } else retro(id, false, `${malos.length === 1 ? 'El reto ' + (malos[0] + 1) + ' no está bien' : 'Los retos ' + malos.map(k => k + 1).join(', ') + ' no están bien'}. ${m.retos[malos[0]].pista || ''}`);
+    }
+    function cerrarMision(id, el) {
+        const m = K.misiones[id];
+        const nueva = completarMision(id, m.insignia, m.xp, el);
+        retro(id, true, nueva ? m.fin : '¡Correcto! Ya habías completado esta misión.');
+    }
+    function responderPregunta(b) {
+        const caja = b.closest('[data-pregunta]'), grupo = b.closest('[data-mision]'), id = grupo.dataset.mision, m = K.misiones[id];
+        if (caja.classList.contains('resuelta')) return;
+        const p = m.preguntas[+caja.dataset.pregunta], i = +b.dataset.opMision, ok = i === 0;
+        $$('.pregunta-op', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.explica', caja).innerHTML = p.ops[i][1] || '';
+        if (ok) { caja.classList.add('resuelta'); $$('.pregunta-op', caja).forEach(x => { x.disabled = true; }); animar(caja, { scale: 1.03 }, { scale: 1, duration: .35 }); }
+        else gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+        const bien = $$('.resuelta', grupo).length;
+        if (bien === m.preguntas.length) cerrarMision(id, b);
+        else retro(id, ok, `Aciertos: ${bien} de ${m.preguntas.length}`);
+    }
+    function elegirCategoria(b) {
+        const fila = b.closest('[data-fila-k]'), grupo = b.closest('[data-mision]'), id = grupo.dataset.mision, m = K.misiones[id];
+        if (fila.classList.contains('bien')) return;
+        const f = m.filas[+fila.dataset.filaK], ok = b.dataset.cat === f[1];
+        $$('button', fila).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        if (ok) $$('button', fila).forEach(x => { x.disabled = true; });
+        else gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+        const bien = $$('.fila-k.bien', grupo).length;
+        if (bien === m.filas.length) cerrarMision(id, b);
+        else retro(id, ok, ok ? `${f[2] || '¡Bien!'} <small>(${bien} de ${m.filas.length})</small>` : (f[3] || m.pista || 'Revisa esa fila y vuelve a intentarlo.'));
+    }
+    function pintarKit() {
+        Object.entries(K.pasos).forEach(([id, p]) => pintarPasos(id, p));
+        Object.entries(K.retos).forEach(([id, r]) => pintarReto(id, r));
+        Object.entries(K.alternar).forEach(([id, a]) => pintarAlternar(id, a));
+        pintarMisiones();
+    }
+    function clicKit(b) {
+        if (b.dataset.paso) { const [id, i] = b.dataset.paso.split('|'); verPaso(id, +i, b); return true; }
+        if (b.dataset.pasoMover) { const [id, d] = b.dataset.pasoMover.split('|'); const n = Math.max(0, Math.min(K.pasos[id].pasos.length - 1, pasoActual[id] + +d)); verPaso(id, n, b); return true; }
+        if (b.dataset.retoOp) { responderReto(b); return true; }
+        if (b.dataset.alt) { const [id, i] = b.dataset.alt.split('|'); verAlternar(id, +i, b); return true; }
+        if (b.dataset.opMision !== undefined) { responderPregunta(b); return true; }
+        if (b.dataset.cat) { elegirCategoria(b); return true; }
+        if (b.dataset.numComprobar) { comprobarNumeros(b); return true; }
+        return false;
+    }
+
+    /* =====================================================
+       PIZARRA VIVA: plano cartesiano dibujado con tiza (del piloto de funciones)
+       ===================================================== */
+    // Números con coma decimal, como se escriben en Colombia
+    const numCo = (v, dec = 2) => (Number.isInteger(v) ? String(v) : (+v.toFixed(dec)).toString()).replace('.', ',').replace('-', '−');
+    const NS = 'http://www.w3.org/2000/svg';
+    let idPlano = 0;
+    function svgEl(tag, attrs, padre) {
+        const e = document.createElementNS(NS, tag);
+        Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v));
+        if (padre) padre.appendChild(e);
+        return e;
+    }
+    class Plano {
+        constructor(svg, cfg) { this.svg = svg; this.W = 520; this.H = 380; this.m = { l: 50, r: 22, t: 22, b: 44 }; this.configurar(cfg); }
+        sx(x) { const c = this.cfg; return this.m.l + (x - c.x0) / (c.x1 - c.x0) * (this.W - this.m.l - this.m.r); }
+        sy(y) { const c = this.cfg; return this.H - this.m.b - (y - c.y0) / (c.y1 - c.y0) * (this.H - this.m.t - this.m.b); }
+        configurar(cfg) {
+            this.cfg = cfg;
+            const svg = this.svg; svg.innerHTML = '';
+            const c = cfg, id = 'recorte-' + (++idPlano);
+            const defs = svgEl('defs', {}, svg);
+            const cp = svgEl('clipPath', { id }, defs);
+            svgEl('rect', { x: this.m.l, y: this.m.t - 4, width: this.W - this.m.l - this.m.r + 4, height: this.H - this.m.t - this.m.b + 4 }, cp);
+            const fondo = svgEl('g', {}, svg);
+            const fx = c.fx || numCo, fy = c.fy || numCo;
+            for (let x = Math.ceil(c.x0 / c.dx) * c.dx; x <= c.x1 + 1e-9; x += c.dx) {
+                svgEl('line', { x1: this.sx(x), x2: this.sx(x), y1: this.sy(c.y0), y2: this.sy(c.y1), class: 'cuadricula' }, fondo);
+                if (Math.abs(x) > 1e-9 || c.x0 === 0) svgEl('text', { x: this.sx(x), y: this.sy(Math.max(c.y0, Math.min(0, c.y1))) + 22, 'text-anchor': 'middle', class: 'marca' }, fondo).textContent = fx(+x.toFixed(4));
+            }
+            for (let y = Math.ceil(c.y0 / c.dy) * c.dy; y <= c.y1 + 1e-9; y += c.dy) {
+                svgEl('line', { x1: this.sx(c.x0), x2: this.sx(c.x1), y1: this.sy(y), y2: this.sy(y), class: 'cuadricula' }, fondo);
+                if (Math.abs(y) > 1e-9) svgEl('text', { x: this.sx(Math.max(c.x0, Math.min(0, c.x1))) - 9, y: this.sy(y) + 6, 'text-anchor': 'end', class: 'marca' }, fondo).textContent = fy(+y.toFixed(4));
+            }
+            const ex = this.sy(c.y0 <= 0 && c.y1 >= 0 ? 0 : c.y0), ey = this.sx(c.x0 <= 0 && c.x1 >= 0 ? 0 : c.x0);
+            svgEl('line', { x1: this.sx(c.x0), x2: this.sx(c.x1) + 8, y1: ex, y2: ex, class: 'eje' }, fondo);
+            svgEl('line', { x1: ey, x2: ey, y1: this.sy(c.y0), y2: this.sy(c.y1) - 8, class: 'eje' }, fondo);
+            svgEl('text', { x: this.sx(c.x1) + 4, y: ex - 10, 'text-anchor': 'end', class: 'eje-txt' }, fondo).textContent = c.ex || 'x';
+            svgEl('text', { x: ey + 10, y: this.sy(c.y1) + 4, class: 'eje-txt' }, fondo).textContent = c.ey || 'y';
+            this.gc = svgEl('g', { 'clip-path': `url(#${id})` }, svg);
+            this.gp = svgEl('g', {}, svg);
+        }
+        /** Ruta de una función muestreada; corta el trazo donde no existe o se sale mucho. */
+        ruta(fn, dom, n = 220) {
+            const c = this.cfg, [a, b] = dom || [c.x0, c.x1], alto = c.y1 - c.y0;
+            let d = '', dentro = false;
+            for (let i = 0; i <= n; i++) {
+                const x = a + (b - a) * i / n, y = fn(x);
+                const ok = Number.isFinite(y) && y > c.y0 - alto && y < c.y1 + alto;
+                if (!ok) { dentro = false; continue; }
+                d += (dentro ? 'L' : 'M') + this.sx(x).toFixed(1) + ' ' + this.sy(y).toFixed(1);
+                dentro = true;
+            }
+            return d;
+        }
+        curva(fn, clase, dom) { return svgEl('path', { d: this.ruta(fn, dom), class: 'curva ' + clase }, this.gc); }
+        actualizar(path, fn, dom) { path.setAttribute('d', this.ruta(fn, dom)); }
+        segmento(x1, y1, x2, y2, clase) { return svgEl('path', { d: `M${this.sx(x1)} ${this.sy(y1)}L${this.sx(x2)} ${this.sy(y2)}`, class: 'curva ' + clase }, this.gc); }
+        punto(x, y, clase, r = 7) { return svgEl('circle', { cx: this.sx(x), cy: this.sy(y), r, class: 'punto ' + clase }, this.gp); }
+        mover(p, x, y) { p.setAttribute('cx', this.sx(x)); p.setAttribute('cy', this.sy(y)); }
+        rotulo(texto, x, y, clase, ancla = 'start') { const t = svgEl('text', { x: this.sx(x), y: this.sy(y), class: 'rotulo ' + clase, 'text-anchor': ancla }, this.gp); t.textContent = texto; return t; }
+        moverRotulo(t, x, y, dx = 0, dy = 0) { t.setAttribute('x', this.sx(x) + dx); t.setAttribute('y', this.sy(y) + dy); }
+    }
+
+    /* Conclusión del reto para entregar: solo se guarda en este navegador, no suma XP */
+    const CLAVE_CONCLUSION = 'ova-sistemas-ecuaciones-reflexion';
+    function iniciarConclusion() { try { $('#reflexion').value = localStorage.getItem(CLAVE_CONCLUSION) || ''; } catch (e) { /* sin almacenamiento */ } }
+    function guardarConclusion() {
+        const t = $('#reflexion').value.trim();
+        if (t) { try { localStorage.setItem(CLAVE_CONCLUSION, t); } catch (e) { /* sin almacenamiento */ } }
+        retro('reflexion', Boolean(t), t ? 'Guardado en este navegador. Cópialo para entregarlo en el aula virtual.' : 'Escribe tu respuesta antes de guardar.');
+    }
+
+    /* Lee un número escrito con coma o punto; vacío o texto no valen */
+    const leer = id => { const t = $('#' + id).value.trim().replace(/−/g, '-').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? +t : NaN; };
+    const FALTA = '<p class="retro mal">Escribe un número en cada campo.</p>';
+
+    /* ---------- Los tres casos ---------- */
+    const CASOS = {
+        una: { f: 'x + y = 6 · x − y = 2', r: [x => 6 - x, x => x - 2], t: 'Comparten un solo punto, (4, 2): hay <b>una solución</b>. El sistema es <b>compatible determinado</b>.' },
+        inf: { f: 'x + y = 6 · 2x + 2y = 12', r: [x => 6 - x, x => 6 - x], t: 'La segunda es la primera por 2: es la misma recta. Hay <b>infinitas soluciones</b>: <b>compatible indeterminado</b>.' },
+        nin: { f: 'x + y = 6 · x + y = 3', r: [x => 6 - x, x => 3 - x], t: 'Tienen la misma pendiente y distinto corte: nunca se tocan. <b>No hay solución</b>: es <b>incompatible</b>.' }
+    };
+    const casosVistos = new Set(['una']);
+    let pCasos;
+    function verCaso(k, el) {
+        const cfg = { x0: 0, x1: 7, y0: -2, y1: 7, dx: 1, dy: 1 };
+        if (pCasos) pCasos.configurar(cfg); else pCasos = new Plano($('[data-plano="casos"]'), cfg);
+        const c = CASOS[k];
+        pCasos.curva(c.r[0], 'amarilla');
+        const b = pCasos.curva(c.r[1], k === 'inf' ? 'rosa' : 'celeste');
+        if (k === 'una') pCasos.punto(4, 2, 'rosa', 9);
+        if (k === 'inf') b.style.strokeDasharray = '10 10';
+        $$('[data-caso]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.caso === k)));
+        $('[data-caso-formula]').textContent = c.f; $('[data-caso-texto]').innerHTML = c.t;
+        casosVistos.add(k);
+        if (el && casosVistos.size === 3) pedirComprobacion('d1');
+    }
+
+    /* ---------- Consola: resuelve con Cramer, clasifica y dibuja ---------- */
+    const cfgConsola = { x0: -10, x1: 10, y0: -10, y1: 10, dx: 2, dy: 2 };
+    const tipos = new Set();
+    let pCon;
+    function resolver(a, b, c, d, e, f) {
+        if ((a === 0 && b === 0) || (c === 0 && d === 0)) return { tipo: 'norecta' };
+        const det = a * d - b * c, cero = v => Math.abs(v) < 1e-9;
+        if (!cero(det)) return { tipo: 'unica', det, x: (e * d - b * f) / det, y: (a * f - e * c) / det };
+        return { tipo: cero(a * f - c * e) && cero(b * f - d * e) ? 'infinitas' : 'ninguna', det: 0 };
+    }
+    function dibujarRecta(a, b, e, clase, guion) {
+        const p = b !== 0 ? pCon.curva(x => (e - a * x) / b, clase) : pCon.segmento(e / a, -10, e / a, 10, clase);
+        if (guion) p.style.strokeDasharray = '10 10';
+    }
+    function calcular() {
+        const [a, b, c, d, e, f] = ['s-a', 's-b', 's-c', 's-d', 's-e', 's-f'].map(leer), out = $('#lab-output');
+        if ([a, b, c, d, e, f].some(Number.isNaN)) { out.innerHTML = FALTA; return; }
+        const r = resolver(a, b, c, d, e, f), n = v => numCo(v, 3);
+        pCon.configurar(cfgConsola);
+        if (r.tipo === 'norecta') { out.innerHTML = '<p>Si los dos coeficientes de una ecuación son 0, no representa una recta. Cambia alguno.</p>'; return; }
+        dibujarRecta(a, b, e, 'amarilla'); dibujarRecta(c, d, f, 'celeste', r.tipo === 'infinitas');
+        if (r.tipo === 'unica') {
+            const cabe = Math.abs(r.x) <= 10 && Math.abs(r.y) <= 10;
+            if (cabe) pCon.punto(r.x, r.y, 'rosa', 8);
+            const exacta = [r.x, r.y].every(v => Math.abs(v - +v.toFixed(3)) < 1e-9);
+            out.innerHTML = `<p>det = ${n(r.det)} → <b>compatible determinado</b></p><p>x ${exacta ? '=' : '≈'} <b>${n(r.x)}</b>, y ${exacta ? '=' : '≈'} <b>${n(r.y)}</b></p>${cabe ? '' : '<p>El cruce queda por fuera del dibujo.</p>'}`;
+        } else out.innerHTML = `<p>det = 0 → <b>${r.tipo === 'infinitas' ? 'compatible indeterminado' : 'incompatible'}</b></p><p>${r.tipo === 'infinitas' ? 'Es la misma recta: hay infinitas soluciones.' : 'Las rectas son paralelas: no hay solución.'}</p>`;
+        tipos.add(r.tipo === 'unica');
+        if (tipos.size === 2) pedirComprobacion('d2');
+    }
+    const clicPropio = b => { if (b.dataset.caso) verCaso(b.dataset.caso, b); };
+    function iniciar() { verCaso('una', null); pCon = new Plano($('[data-plano="consola"]'), cfgConsola); }
+
+    /* =====================================================
+       EVALUACIÓN: cada pregunta dice qué objetivo mide (ova.json)
+       ===================================================== */
+    const QUIZ = [
+        { pregunta: "Dos rectas con la misma pendiente y diferente intercepto forman un sistema:", opciones: ["Compatible determinado", "Incompatible", "Compatible indeterminado", "Con dos soluciones"], correcta: 1, bien: "Son paralelas distintas y no se cortan.", mal: "Piensa si esas dos rectas llegan a tocarse.", objetivo: "o1" },
+        { pregunta: "Si las dos rectas de un sistema 2 × 2 son la misma recta, el sistema es:", opciones: ["Compatible determinado", "Incompatible", "Compatible indeterminado", "No lineal"], correcta: 2, bien: "Todos los puntos de la recta satisfacen ambas ecuaciones.", mal: "Una recta compartida representa infinitas soluciones.", objetivo: "o1" },
+        { pregunta: "Si las rectas de un sistema se cortan en un solo punto, su clasificación es:", opciones: ["Compatible determinado", "Compatible indeterminado", "Incompatible", "No lineal"], correcta: 0, bien: "Un punto en común equivale a una solución única.", mal: "Cuenta los puntos comunes de las rectas.", objetivo: "o1" },
+        { pregunta: "¿Cuál es la solución de x + y = 5 y x − y = 1?", opciones: ["(2, 3)", "(3, 2)", "(5, 1)", "(1, 4)"], correcta: 1, bien: "Al sumar las ecuaciones, 2x = 6, por lo que x = 3 e y = 2.", mal: "Suma las ecuaciones para eliminar y.", objetivo: "o2" },
+        { pregunta: "El método de igualación comienza por:", opciones: ["Calcular el determinante del sistema", "Multiplicar una ecuación para cancelar una variable", "Despejar la misma variable en ambas ecuaciones", "Graficar las dos rectas"], correcta: 2, bien: "Luego se igualan las dos expresiones de la variable despejada.", mal: "La palabra igualación indica comparar dos expresiones de la misma incógnita.", objetivo: "o2" },
+        { pregunta: "Si y = 3x y además x + y = 8, ¿qué ecuación queda al sustituir?", opciones: ["3x + y = 8", "x + 3 = 8", "x + 3x = 8", "x − 3x = 8"], correcta: 2, bien: "La y se cambia por 3x: 4x = 8, x = 2, y = 6.", mal: "Reemplaza la y por la expresión completa que la iguala.", objetivo: "o2" },
+        { pregunta: "¿Qué condición es obligatoria para aplicar Cramer y hallar una solución única?", opciones: ["det(A) ≠ 0", "det(A) = 0", "det(A) > 0", "Que los términos independientes sean iguales"], correcta: 0, bien: "Un determinante distinto de 0 garantiza una única solución en un sistema cuadrado.", mal: "La regla de Cramer divide entre det(A).", objetivo: "o3" },
+        { pregunta: "Según Cramer, ¿cómo se calcula x en ax + by = e, cx + dy = f?", opciones: ["x = (eb − df)/(ac − bd)", "x = (ad − bc)/(ed − bf)", "x = (af − ec)/(ad − bc)", "x = (ed − bf)/(ad − bc)"], correcta: 3, bien: "Se reemplaza la primera columna por los términos independientes y se divide entre det(A).", mal: "Forma el determinante de la matriz de x y divide entre ad − bc.", objetivo: "o3" },
+        { pregunta: "En Java, ¿qué dato debe calcularse primero al programar Cramer?", opciones: ["La suma de los términos independientes", "El producto de las incógnitas", "La pendiente de cada recta", "El determinante de los coeficientes"], correcta: 3, bien: "El determinante decide si la división de Cramer es válida.", mal: "¿Entre qué número se divide para hallar x e y?", objetivo: "o3" }
+    ];
+
+    /* =====================================================
+       ARRANQUE
+       ===================================================== */
+    ova.arrancar({
+        acciones: { calcular: calcular, 'guardar-reflexion': guardarConclusion },
+        alClic: b => { if (!clicKit(b)) clicPropio(b); },
+        alIniciar: () => { pintarKit(); iniciarConclusion(); iniciar(); },
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Ya clasificas, resuelves y programas sistemas 2 × 2.', medio: 'Vas bien: repasa las preguntas en las que fallaste.', bajo: 'Repasa el contenido y vuelve a intentarlo.' } }
+    });
+})();

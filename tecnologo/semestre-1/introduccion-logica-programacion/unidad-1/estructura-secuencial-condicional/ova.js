@@ -94,6 +94,26 @@
         }
     };
     const NOTA_SEL = { secuencial: '[data-sec-nota]', condicionales: '[data-cond-nota]', practicas: '[data-prac-nota]' };
+    /* Pregunta de comprobación: aparece al terminar de explorar la lámina
+       y el descubrimiento (con sus XP) llega al responderla bien. */
+    function preguntar(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c || !c.hidden) return;
+        c.hidden = false;
+        gsap.from(c, { y: 12, opacity: 0, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const c = b.closest('[data-comprueba]');
+        if (!c) return false;
+        if (c.classList.contains('resuelto')) return true;
+        const ok = b.dataset.resp === c.dataset.correcta;
+        $$('[data-resp]', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-retro', c).innerHTML = `${I(ok ? 'circle-check' : 'circle-help')} ${ok ? c.dataset.bien : c.dataset.mal}`;
+        if (ok) { c.classList.add('resuelto'); descubrir(c.dataset.comprueba, b); }
+        return true;
+    }
+
     function tocar(boton) {
         const grupo = boton.closest('[data-tocar]');
         if (!grupo) return;
@@ -105,7 +125,7 @@
             nota.innerHTML = NOTAS[id][boton.dataset.pieza];
             if (MOVIMIENTO) gsap.fromTo(nota, { y: 8, opacity: .4 }, { y: 0, opacity: 1, duration: .35 });
         }
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, boton);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
@@ -187,6 +207,9 @@
         { pregunta: '¿Cuál operador representa «diferente de» en pseudocódigo tipo PSeInt?', opciones: ['!=', '<>', '~=', '><'], correcta: 1,
             bien: 'Correcto. En PSeInt, el operador <> significa «diferente de».',
             mal: 'Incorrecto. En PSeInt «diferente» se escribe <> (no !=).', objetivo: 'o2' },
+        { pregunta: 'El envío cuesta 12.000, pero es gratis si la compra llega a 150.000 o más. ¿Qué pseudocódigo lo resuelve?', opciones: ['Si compra > 150000 Entonces envio <- 0 Sino envio <- 12000 FinSi', 'Si compra >= 150000 Entonces envio <- 12000 Sino envio <- 0 FinSi', 'Si compra >= 150000 Entonces envio <- 0 Sino envio <- 12000 FinSi', 'Si compra <= 150000 Entonces envio <- 0 FinSi'], correcta: 2,
+          bien: 'Correcto. Con >= también entra el valor exacto de 150.000, y el Sino cobra los 12.000.',
+          mal: 'Prueba cada opción con compra = 150.000 y con compra = 100.000.', objetivo: 'o2' },
         { pregunta: 'La estructura adecuada cuando hay dos caminos posibles es:', opciones: ['Para', 'Mientras', 'Si-Entonces-Sino', 'Según'], correcta: 2,
             bien: 'Correcto. Si-Entonces-Sino se usa cuando debes elegir entre dos alternativas: se cumple o no se cumple la condición.',
             mal: 'Incorrecto. «Para» y «Mientras» son ciclos, y «Según» es para varios casos.', objetivo: 'o1' },
@@ -200,6 +223,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (responder(b)) return;
         if (b.closest('[data-pieza]')) return tocar(b);
     }
 

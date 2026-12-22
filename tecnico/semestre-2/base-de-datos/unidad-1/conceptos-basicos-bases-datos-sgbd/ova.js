@@ -133,19 +133,19 @@
     const sgbd = { tabla: null, protegida: false, usadas: new Set(), resaltar: null };
     const FUNCIONES = {
         crear: {
-            codigo: '<span class="kw">CREATE TABLE</span> estudiantes (\n  nombre, grado, nota\n);',
-            hacer: () => { sgbd.tabla = []; return 'Tabla «estudiantes» creada. Los datos se guardarán <b>ordenados en filas y columnas</b>.'; }
+            codigo: '<span class="kw">CREATE TABLE</span> estudiantes (\n  nombre VARCHAR(50), grado INT,\n  nota DECIMAL(2,1)\n    <span class="kw">CHECK</span> (nota <span class="kw">BETWEEN</span> 0 <span class="kw">AND</span> 5)\n);',
+            hacer: () => { sgbd.tabla = []; return 'Tabla «estudiantes» creada. Los datos se guardarán <b>ordenados en filas y columnas</b>, y la regla solo acepta notas de 0 a 5.'; }
         },
         guardar: {
-            codigo: '<span class="kw">INSERT INTO</span> estudiantes <span class="kw">VALUES</span>\n  (<span class="str">\'Daniel\'</span>, 11, 4.5),\n  (<span class="str">\'Laura\'</span>, 11, 3.8),\n  (<span class="str">\'Andrés\'</span>, 10, 7.5);',
+            codigo: '<span class="kw">INSERT INTO</span> estudiantes <span class="kw">VALUES</span>\n  (<span class="str">\'Daniel\'</span>, 11, 4.5),\n  (<span class="str">\'Laura\'</span>, 11, 3.8);\n<span class="kw">INSERT INTO</span> estudiantes <span class="kw">VALUES</span>\n  (<span class="str">\'Andrés\'</span>, 10, 7.5);',
             hacer: () => {
                 sgbd.tabla = ['Daniel 11 4.5', 'Laura 11 3.8'].map(f => f.split(' '));
-                return 'Se guardaron 2 filas. La de Andrés se <b>rechazó</b>: 7.5 no es una nota válida (van de 0 a 5). Así el SGBD cuida la <b>integridad</b> de los datos.';
+                return 'La primera instrucción guardó 2 filas. La segunda, con Andrés, se <b>rechazó</b>: 7.5 no cumple la regla de la tabla (notas de 0 a 5). Así el SGBD cuida la <b>integridad</b> de los datos.';
             }
         },
         consultar: {
             codigo: '<span class="kw">SELECT</span> * <span class="kw">FROM</span> estudiantes\n<span class="kw">WHERE</span> nota &gt;= 4.0;',
-            hacer: () => { sgbd.resaltar = 0; return '1 fila encontrada en un instante, aunque la tabla tuviera millones: <b>consultas eficientes</b>.'; }
+            hacer: () => { sgbd.resaltar = 0; return '1 fila encontrada. Si la tabla está bien organizada, el SGBD busca rápido aunque haya muchísimas filas: <b>consultas eficientes</b>.'; }
         },
         modificar: {
             codigo: '<span class="kw">UPDATE</span> estudiantes\n<span class="kw">SET</span> nota = 4.8\n<span class="kw">WHERE</span> nombre = <span class="str">\'Daniel\'</span>;',

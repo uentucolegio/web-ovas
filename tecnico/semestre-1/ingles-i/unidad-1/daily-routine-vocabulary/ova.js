@@ -61,14 +61,14 @@
     function elegirCategoria(boton) {
         cat.i = +boton.dataset.categoria; cat.vistas.add(cat.i);
         pintarCategorias(true);
-        if (cat.vistas.size >= 5) descubrir('categorias', boton);
+        if (cat.vistas.size >= 5) abrirComprobacion('categorias');
     }
 
     /* =====================================================
        3.2 PALABRAS QUE VAN JUNTAS (verbo + complemento)
        ===================================================== */
     const PAREJAS = [
-        { v: 'wake', c: ['up'], f: 'I wake up at 6:00 a.m.', r: 'wake + up: despertarse. Sin «up», el verbo queda incompleto.' },
+        { v: 'wake', c: ['up'], f: 'I wake up at 6:00 a.m.', r: 'wake + up: despertarse. «Wake up» es la forma más usada para contar la rutina.' },
         { v: 'have', c: ['breakfast', 'lunch', 'dinner'], f: 'I have breakfast at 6:30.', r: 'have + comida: have breakfast, have lunch, have dinner. No se dice «take breakfast».' },
         { v: 'go', c: ['to school', 'to bed'], f: 'I go to school by bus.', r: 'go to + lugar: go to school. Ojo: go to bed, sin «the».' },
         { v: 'do', c: ['homework', 'exercise'], f: 'I do homework in the afternoon.', r: 'do + tarea o actividad: do homework, do exercise.' },
@@ -89,7 +89,7 @@
         par.i = +boton.dataset.par; par.vistos.add(par.i);
         pintarParejas(true);
         voz.hablar(PAREJAS[par.i].f, null);
-        if (par.vistos.size >= 5) descubrir('parejas', boton);
+        if (par.vistos.size >= 5) abrirComprobacion('parejas');
     }
 
     /* =====================================================
@@ -113,7 +113,7 @@
         const i = +boton.dataset.paso;
         voz.hablar(PASOS[i].en, boton);
         boton.classList.add('oido'); oidosPasos.add(i);
-        if (oidosPasos.size === PASOS.length) descubrir('pasos', boton);
+        if (oidosPasos.size === PASOS.length) abrirComprobacion('pasos');
     }
 
     /* =====================================================
@@ -125,7 +125,7 @@
         { t: 'I take breakfast at 6:30.', r: 1, exp: 'Las comidas van con have: I have breakfast.' },
         { t: 'I go to the bed at 10:00 p.m.', r: 1, exp: 'Se dice go to bed, sin «the».' },
         { t: 'I brush my teeth after dinner.', r: 0, exp: 'Correcta: brush my teeth.' },
-        { t: 'I wake at 6:00 a.m.', r: 1, exp: 'Falta up: I wake up at 6:00 a.m.' }
+        { t: 'I wake up me at 6:00 a.m.', r: 1, exp: 'Sobra me: en inglés se dice I wake up at 6:00 a.m.' }
     ];
     function pintarConfusiones() {
         $('[data-confusiones]').innerHTML = CONFUSIONES.map((d, i) => `<div class="fila-ej" data-fila-conf="${i}"><span>${d.t}</span><div>
@@ -148,7 +148,7 @@
 
     /* 3.5 Un día de Andrés: escuchar las seis viñetas */
     const oidos = new Set();
-    function oirEjemplo(boton) { oidos.add(boton.dataset.ejemplo); if (oidos.size === 6) descubrir('ejemplos', boton); }
+    function oirEjemplo(boton) { oidos.add(boton.dataset.ejemplo); if (oidos.size === 6) abrirComprobacion('ejemplos'); }
 
     /* =====================================================
        MISIÓN 1: unir inglés ↔ español (Match the words)
@@ -195,14 +195,14 @@
     const ACCIONES = [
         /\bwake up\b/, /\bget up\b/, /\bmake (my|the) bed\b/, /\btake a shower\b/, /\bbrush my teeth\b/, /\bwash my face\b/, /\bget dressed\b/, /\bcomb my hair\b/,
         /\bhave (breakfast|lunch|dinner|a snack)\b/, /\beat (breakfast|lunch|dinner)\b/, /\bdrink (water|coffee)\b/, /\bleave home\b/, /\bpack my backpack\b/,
-        /\bgo to school\b/, /\barrive at school\b/, /\battend (classes|class)\b/, /\btake notes\b/, /\bstudy\b/, /\bdo (my )?homework\b/, /\breview (my )?notes\b/, /\bwork in groups\b/,
-        /\btake a break\b/, /\brest\b/, /\brelax\b/, /\btalk with (my )?friends\b/, /\bplay (sports|soccer|football|games|video games)\b/, /\bexercise\b/, /\bgo for a walk\b/, /\bride a bike\b/, /\btake the bus\b/,
-        /\blisten to music\b/, /\bwatch (tv|series|movies|tutorials|videos)\b/, /\bread (books|a book)\b/, /\bbrowse social media\b/, /\bsurf the internet\b/,
-        /\bwash the dishes\b/, /\bhelp at home\b/, /\bclean my room\b/, /\bgo to bed\b/, /\bsleep\b/,
+        /\bgo to school\b/, /\barrive at school\b/, /\battend (classes|class)\b/, /\btake notes\b/, /\bstudy\b/, /\bdo (my )?homework\b/, /\breview (my )?notes\b/, /\bwork in groups\b/, /\bask questions\b/, /\btake (a|the) test\b/, /\bhand in (my |the )?homework\b/,
+        /\btake a break\b/, /\brest\b/, /\brelax\b/, /\btalk with (my )?friends\b/, /\bchat with (my )?classmates\b/, /\bhang out\b/, /\bplay (sports|soccer|football|games|video games)\b/, /\bexercise\b/, /\bgo for a walk\b/, /\bride a bike\b/, /\btake the bus\b/,
+        /\blisten to music\b/, /\bwatch (tv|series|movies|a tutorial|tutorials|videos)\b/, /\bread (books|a book)\b/, /\bbrowse social media\b/, /\bsurf the internet\b/,
+        /\bwash the dishes\b/, /\bhelp at home\b/, /\bclean my room\b/, /\bprepare for tomorrow\b/, /\bgo to bed\b/, /\bsleep\b/,
         /\bturn (on|off) the computer\b/, /\blog (in|out)\b/, /\bcheck (my )?emails?\b/, /\bsend emails?\b/, /\buse the (computer|internet)\b/, /\b(type|write) code\b/, /\brun (a|the) program\b/,
         /\btest the program\b/, /\bfix (the )?errors\b/, /\bdebug\b/, /\bcreate (a )?projects?\b/, /\bsave (a|the) file\b/, /\bprogram\b/, /\bpractice programming\b/, /\bsearch online\b/, /\bupload (my )?homework\b/
     ];
-    const TECH = /\b(computer|log (in|out)|emails?|internet|code|program|programming|projects?|file|tutorials|debug|online)\b/;
+    const TECH = /\b(computer|log (in|out)|emails?|internet|code|program|programming|projects?|file|tutorials?|debug|online)\b/;
     const claveRutina = 'ova-daily-routine-vocabulary-m3';
     function medirRutina() {
         const t = $('[data-rutina]').value, v = normalizar(t);
@@ -248,35 +248,75 @@
     }
 
     /* =====================================================
-       EVALUACIÓN: las 10 preguntas del OVA anterior (opciones mezcladas)
+       EVALUACIÓN: 10 preguntas de vocabulario, a partir de las del OVA anterior
+       (opciones mezcladas)
        ===================================================== */
     const QUIZ = [
-        { pregunta: 'I usually _____ at 6:30 a.m. before school.', opciones: ['wake up', 'go to bed', 'have dinner', 'play soccer'], correcta: 0,
+        { pregunta: 'I usually _____ at 6:30 a.m. before school.', opciones: ['wake up', 'go to bed', 'have dinner', 'have lunch'], correcta: 0,
             bien: 'Correcto: wake up, despertarse.', mal: 'Repasa el vocabulario de la mañana (Morning).', objetivo: 'o1' },
-        { pregunta: 'My brother always _____ his teeth after breakfast.', opciones: ['brushes', 'brush', 'brushing', 'brushed'], correcta: 0,
-            bien: 'Correcto: my brother (he) + brushes.', mal: 'Con my brother (he) el verbo lleva -es: brushes.', objetivo: 'o5' },
-        { pregunta: 'We _____ to school at 7:00 every weekday.', opciones: ['go', 'goes', 'going', 'gone'], correcta: 0,
-            bien: 'Correcto: we + go.', mal: '«We» va con go, sin -es.', objetivo: 'o5' },
-        { pregunta: 'They _____ lunch at 12:00 in the afternoon.', opciones: ['have', 'has', 'eating', 'eats'], correcta: 0,
-            bien: 'Correcto: have lunch.', mal: 'Las comidas van con have, y «they» va sin -s.', objetivo: 'o3' },
-        { pregunta: 'On Saturdays, I _____ programming in the computer lab.', opciones: ['study', 'studies', 'studying', 'studied'], correcta: 0,
-            bien: 'Correcto: I study programming.', mal: '«I» va con study, sin -s.', objetivo: 'o2' },
-        { pregunta: 'Elige la oración correcta:', opciones: ['I check my email every evening.', 'I checks my email every evening.', 'I checking my email every evening.', 'I checked my email every evening.'], correcta: 0,
-            bien: 'Correcto: I check my email.', mal: 'Con «I» el verbo va en forma base: check.', objetivo: 'o2' },
-        { pregunta: 'My friends _____ their homework in the afternoon.', opciones: ['do', 'does', 'doing', 'did'], correcta: 0,
-            bien: 'Correcto: do homework.', mal: 'La tarea va con do, y «my friends» va sin -es.', objetivo: 'o1' },
-        { pregunta: 'We _____ the computer to search information.', opciones: ['use', 'uses', 'using', 'used'], correcta: 0,
-            bien: 'Correcto: use the computer.', mal: '«We» va con use, sin -s.', objetivo: 'o2' },
-        { pregunta: 'I always _____ at 10:00 p.m. on weekdays.', opciones: ['go to bed', 'wake up', 'have breakfast', 'play games'], correcta: 0,
+        { pregunta: 'I _____ my teeth after breakfast.', opciones: ['brush', 'make', 'do', 'take'], correcta: 0,
+            bien: 'Correcto: brush my teeth, cepillarme los dientes.', mal: 'Repasa «Palabras que van juntas»: ¿qué verbo va con my teeth?', objetivo: 'o5' },
+        { pregunta: 'We _____ to school at 7:00 every weekday.', opciones: ['go', 'do', 'have', 'make'], correcta: 0,
+            bien: 'Correcto: go to + lugar: go to school.', mal: 'Hablas de ir a un lugar: ¿qué verbo va con to school?', objetivo: 'o5' },
+        { pregunta: 'They _____ lunch at noon.', opciones: ['have', 'do', 'go', 'play'], correcta: 0,
+            bien: 'Correcto: have lunch, almorzar.', mal: 'Las comidas van con el mismo verbo: breakfast, lunch, dinner.', objetivo: 'o3' },
+        { pregunta: 'On Saturdays, I _____ programming in the computer lab.', opciones: ['study', 'make', 'go', 'turn on'], correcta: 0,
+            bien: 'Correcto: I study programming, estudio programación.', mal: 'Programming es lo que aprendes los sábados: ¿qué verbo significa «estudiar»?', objetivo: 'o2' },
+        { pregunta: 'Elige la oración correcta:', opciones: ['I check my email every evening.', 'I make my email every evening.', 'I check at my email every evening.', 'I go my email every evening.'], correcta: 0,
+            bien: 'Correcto: check my email, revisar mi correo.', mal: '«Revisar mi correo» usa el verbo check, directo y sin otra palabra en medio.', objetivo: 'o2' },
+        { pregunta: 'My friends _____ their homework in the afternoon.', opciones: ['do', 'make', 'go', 'play'], correcta: 0,
+            bien: 'Correcto: do homework, hacer tareas.', mal: 'En español es «hacer», pero la tarea no va con make.', objetivo: 'o1' },
+        { pregunta: 'We _____ the computer to search for information.', opciones: ['use', 'type', 'go', 'do'], correcta: 0,
+            bien: 'Correcto: use the computer, usar el computador.', mal: 'El computador es la herramienta: ¿qué verbo significa «usar»?', objetivo: 'o2' },
+        { pregunta: 'I always _____ at 10:00 p.m. and sleep for eight hours.', opciones: ['go to bed', 'wake up', 'have breakfast', 'go to school'], correcta: 0,
             bien: 'Correcto: go to bed, ir a la cama.', mal: 'Repasa el vocabulario de la noche (Evening).', objetivo: 'o3' },
-        { pregunta: '¿Cuál oración es correcta?', opciones: ['He goes to school every morning.', 'He go to school every morning.', 'He going to school every morning.', 'He goed to school every morning.'], correcta: 0,
-            bien: 'Correcto: he + goes.', mal: '«He» va con goes (con -es).', objetivo: 'o4' }
+        { pregunta: 'Lee el diálogo en voz alta y complétalo. A: What do you do on Saturdays? B: _____', opciones: ['I study programming.', 'I go to bed at school.', 'Yes, I do homework?', 'At 6:00 a.m.'], correcta: 0,
+            bien: 'Correcto: respondes con una acción de tu sábado, I study programming.', mal: 'Te preguntan qué haces los sábados: responde con una acción que tenga sentido.', objetivo: 'o4' }
     ];
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: al terminar de explorar una lámina aparece una
+       pregunta; el descubrimiento se gana al responderla bien.
+       La primera opción de cada lista es la correcta (se muestran mezcladas).
+       ===================================================== */
+    const COMPROBAR = {
+        categorias: { p: '¿Qué significa <b>get dressed</b>?', o: ['vestirse', 'ducharse', 'levantarse'],
+            exp: 'get dressed: vestirse. Ducharse es take a shower y levantarse, get up.', pista: 'Vuelve a Morning y busca la tarjeta get dressed.' },
+        parejas: { p: 'I _____ a shower every morning.', o: ['take', 'make', 'do'],
+            exp: 'take a shower: ducharse. También take the bus y take notes.', pista: 'Toca los verbos do y take, y mira cuál va con a shower.' },
+        pasos: { p: 'Ya escribiste el código. ¿Qué paso sigue?', o: ['I run the program.', 'I log in.', 'I turn on the computer.'],
+            exp: 'Primero type code y después run the program.', pista: 'Mira los números: ¿qué paso va después de I type code?' },
+        ejemplos: { p: '¿Qué hace Andrés a las 3:00 p.m.?', o: ['do homework', 'take the bus', 'go to bed'],
+            exp: 'A las 3:00 p.m. dice: I do homework and review my notes.', pista: 'Escucha otra vez la viñeta de las 3:00 p.m.' }
+    };
+    function pintarComprobaciones() {
+        $$('[data-comprobar]').forEach(caja => {
+            caja.hidden = !!estado.descubrimientos[caja.dataset.comprobar];
+            caja.innerHTML = `<p class="nota-mini">${I('search')} Explora la lámina: al terminar, aquí aparece una pregunta que suma 10 XP.</p>`;
+        });
+    }
+    function abrirComprobacion(id) {
+        const caja = $(`[data-comprobar="${id}"]`), d = COMPROBAR[id];
+        if (caja.hidden || $('.fila-ej', caja)) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${d.p}</span><div>${mezclar(d.o.map((o, i) => i)).map(i => `<button type="button" data-comp="${i}">${d.o[i]}</button>`).join('')}</div></div>`;
+    }
+    function responderComprobacion(boton) {
+        const caja = boton.closest('[data-comprobar]'), id = caja.dataset.comprobar, d = COMPROBAR[id], fila = $('.fila-ej', caja);
+        const ok = boton.dataset.comp === '0';
+        $$('button', fila).forEach(b => { b.classList.remove('mal'); if (ok) b.disabled = true; });
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${d.exp}` : `${I('lightbulb')} ${d.pista}`;
+        if (ok) descubrir(id, boton);
+    }
 
     /* =====================================================
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.comp !== undefined) return responderComprobacion(b);
         if (b.dataset.oir) { voz.hablar(b.dataset.oir, b); if (b.dataset.ejemplo !== undefined) oirEjemplo(b); return; }
         if (b.dataset.categoria !== undefined) return elegirCategoria(b);
         if (b.dataset.par !== undefined) return elegirPareja(b);
@@ -295,11 +335,19 @@
         acciones: { 'revisar-rutina': revisarRutina, 'copiar-rutina': copiarRutina },
         alClic,
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
-        alIniciar: () => { pintarCategorias(false); pintarParejas(false); pintarPasos(); pintarConfusiones(); pintarUnir(); cargarRutina(); },
+        alIniciar: () => { pintarComprobaciones(); pintarCategorias(false); pintarParejas(false); pintarPasos(); pintarConfusiones(); pintarUnir(); cargarRutina(); },
         quiz: {
             preguntas: QUIZ,
             mezclarOpciones: true,
             mensajes: { alto: 'Great job! Ya tienes el vocabulario para contar tu rutina en inglés.' }
         }
+    });
+
+    /* Misiones por casos: al fallar, la pista del caso reemplaza la cuenta que escribe
+       el motor (este oyente se registra después del suyo). */
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]'), caso = b && b.closest('[data-pista]');
+        if (!caso || !b.classList.contains('mal')) return;
+        $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`).innerHTML = `${I('lightbulb')} ${caso.dataset.pista}`;
     });
 })();

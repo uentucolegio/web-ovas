@@ -71,11 +71,31 @@
             p1: '<b>1 · Comprender el enunciado:</b> ¿qué se pide exactamente? ¿qué significa «resolver» en este caso?',
             p2: '<b>2 · Identificar entradas y salidas:</b> ¿qué datos necesito? ¿qué resultado debo mostrar?',
             p3: '<b>3 · Determinar reglas y condiciones:</b> ¿hay decisiones? ¿existen casos especiales?',
-            p4: '<b>4 · Dividir en sub-tareas:</b> si el problema es grande, se separa en partes pequeñas (leer → validar → calcular → decidir → mostrar).',
+            p4: '<b>4 · Dividir en sub-tareas:</b> si el problema es grande, se separa en partes pequeñas (leer → validar → decidir → calcular → mostrar).',
             p5: '<b>5 · Probar mentalmente:</b> usar valores sencillos para verificar que la idea funciona antes de escribir el algoritmo.'
         }
     };
     const NOTA_SEL = { piezas: '[data-piezas-nota]', requerimientos: '[data-req-nota]', pasos: '[data-pasos-nota]' };
+    /* Pregunta de comprobación: aparece al terminar de explorar la lámina
+       y el descubrimiento (con sus XP) llega al responderla bien. */
+    function preguntar(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c || !c.hidden) return;
+        c.hidden = false;
+        gsap.from(c, { y: 12, opacity: 0, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const c = b.closest('[data-comprueba]');
+        if (!c) return false;
+        if (c.classList.contains('resuelto')) return true;
+        const ok = b.dataset.resp === c.dataset.correcta;
+        $$('[data-resp]', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-retro', c).innerHTML = `${I(ok ? 'circle-check' : 'circle-help')} ${ok ? c.dataset.bien : c.dataset.mal}`;
+        if (ok) { c.classList.add('resuelto'); descubrir(c.dataset.comprueba, b); }
+        return true;
+    }
+
     function tocar(boton) {
         const grupo = boton.closest('[data-tocar]');
         if (!grupo) return;
@@ -87,7 +107,7 @@
             nota.innerHTML = NOTAS[id][boton.dataset.pieza];
             if (MOVIMIENTO) gsap.fromTo(nota, { y: 8, opacity: .4 }, { y: 0, opacity: 1, duration: .35 });
         }
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, boton);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
@@ -99,12 +119,12 @@
         const pide = /(calcular|valor final|pide|objetivo|resolver)/.test(n) && n.trim().length > 40;
         const dato = /(compra|dato|entrada)/.test(n);
         const resultado = /(descuento|total|resultado|salida|mostrar)/.test(n);
-        const pasos = /(leer|validar|calcular|decidir|mostrar)/.test(n) && (n.match(/(leer|validar|calcular|decidir|mostrar)/g) || []).length >= 3;
+        const pasos = (n.match(/\b(leer|lee|leo|validar|valida|valido|calcular|calcula|calculo|decidir|decide|decido|mostrar|muestra|muestro)\b/g) || []).length >= 3;
         return [
             { req: 'pide', ok: pide, em: pide ? 'sí' : '—', falta: 'decir qué pide el problema («calcular el valor final…»)' },
             { req: 'dato', ok: dato, em: dato ? 'sí' : '—', falta: 'identificar el dato necesario (el valor de la compra)' },
             { req: 'resultado', ok: resultado, em: resultado ? 'sí' : '—', falta: 'identificar los resultados esperados (descuento y total a pagar)' },
-            { req: 'pasos', ok: pasos, em: pasos ? 'sí' : '—', falta: 'proponer la secuencia de pasos (leer → validar → calcular → decidir → mostrar)' }
+            { req: 'pasos', ok: pasos, em: pasos ? 'sí' : '—', falta: 'proponer la secuencia de pasos (leer → validar → decidir → calcular → mostrar)' }
         ];
     }
     function pintarControl() {
@@ -176,10 +196,11 @@
             mal: 'Los otros tres ejemplos tienen una condición (aprobar, mínimo, edad): necesitan decidir.', objetivo: 'o2' },
         { pregunta: '¿Qué significa «probar mentalmente» una solución?', opciones: ['Escribir el código en la cabeza', 'Ejecutar el algoritmo con datos de ejemplo para verificar que produce el resultado esperado', 'Memorizar los pasos del algoritmo', 'Cambiar el enunciado por uno más fácil'], correcta: 1,
             bien: 'Correcto. Probar mentalmente es recorrer la lógica con valores de ejemplo para verificar el resultado.',
-            mal: 'No es memorizar ni cambiar el enunciado: es verificar la idea con datos concretos.', objetivo: 'o3' }
+            mal: 'No es memorizar ni cambiar el enunciado: es verificar la idea con datos concretos.', objetivo: 'o2' }
     ];
 
     function alClic(b) {
+        if (responder(b)) return;
         if (b.closest('[data-pieza]')) return tocar(b);
     }
 

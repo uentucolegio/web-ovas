@@ -96,7 +96,7 @@
     };
     const SUJETOS = [{ t: 'I', ter: false }, { t: 'You', ter: false }, { t: 'She', ter: true }, { t: 'He', ter: true }, { t: 'My father', ter: true }, { t: 'We', ter: false }, { t: 'They', ter: false }];
     const VERBOS = [
-        { b: 'work', c: 'in a hospital' }, { b: 'check', c: 'the email every day' }, { b: 'watch', c: 'tutorials at night' },
+        { b: 'work', c: 'in a hospital' }, { b: 'check', c: 'email every day' }, { b: 'watch', c: 'tutorials at night' },
         { b: 'fix', c: 'computers on weekends' }, { b: 'go', c: 'to class every day' }, { b: 'study', c: 'programming on Saturdays' },
         { b: 'play', c: 'soccer after school' }, { b: 'have', c: 'lunch at noon' }
     ];
@@ -114,7 +114,7 @@
             animar('[data-oracion]', { scale: .94 }, { scale: 1, duration: .35, ease: 'back.out(3)' });
             if (s.ter) animar('[data-oracion] .sufijo', { y: -26, scale: 2.4, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .55, ease: 'back.out(2.5)' });
             cons.reglas.add(s.ter ? c.regla : 'base');
-            if (s.ter && cons.reglas.size >= 3 && [...cons.reglas].filter(r => r !== 'base').length >= 3) descubrir('tercera', $('[data-regla-chip]'));
+            if (s.ter && cons.reglas.size >= 3 && [...cons.reglas].filter(r => r !== 'base').length >= 3) abrirComprobacion('tercera');
         }
     }
 
@@ -189,7 +189,7 @@
         pintarAux(true);
         if (aux.modo !== 'afirmativa') {
             aux.vistos[`${aux.modo}-${FRASES[aux.f].ter ? 'does' : 'do'}`] = true;
-            if (aux.vistos['negativa-does'] && aux.vistos['pregunta-does'] && (aux.vistos['negativa-do'] || aux.vistos['pregunta-do'])) descubrir('auxiliar', boton);
+            if (aux.vistos['negativa-does'] && aux.vistos['pregunta-does'] && (aux.vistos['negativa-do'] || aux.vistos['pregunta-do'])) abrirComprobacion('auxiliar');
         }
     }
 
@@ -215,7 +215,7 @@
         boton.classList.add('abierta'); whVistas.add(i);
         voz.hablar(`${w.q} ${w.a}`, boton);
         animar($('.wh-a', boton), { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: .35 });
-        if (whVistas.size >= 4) descubrir('preguntas', boton);
+        if (whVistas.size >= 4) abrirComprobacion('preguntas');
     }
 
     /* =====================================================
@@ -309,11 +309,13 @@
     }
     function errorRutina(v) {
         if (new RegExp(`\\b(doesn't|does not|don't|do not) (${VERBOS_COMUNES.replace(/\|/g, 's|')}s|studies|goes|has|watches|fixes|does|brushes|finishes)\\b`).test(v)) return 'Después de don\'t / doesn\'t va el verbo en forma base: She doesn\'t study.';
-        if (/\bdoes (he|she|it|your [a-z]+|my [a-z]+) [a-z]+(s|es)\b/.test(v) && !/\bdoes (he|she|it|your [a-z]+|my [a-z]+) (use|close|guess|pass|miss|discuss|focus|access|express)\b/.test(v)) return 'En la pregunta con Does el verbo va en base: Does she study…?';
+        const sinAdv = v.replace(/\b(always|usually|often|sometimes|rarely|never|also) /g, ''); // la -s de always no es del verbo
+        if (/\bdoes (he|she|it|your [a-z]+|my [a-z]+) [a-z]+(s|es)\b/.test(sinAdv) && !/\bdoes (he|she|it|your [a-z]+|my [a-z]+) (use|close|guess|pass|miss|discuss|focus|access|express)\b/.test(sinAdv)) return 'En la pregunta con Does el verbo va en base: Does she study…?';
         if (new RegExp(`\\b(i|you|we|they) (${VERBOS_COMUNES.replace(/\|/g, 's|')}s|studies|goes|watches|fixes|does|brushes|finishes)\\b`).test(v)) return 'Con I, you, we, they el verbo va sin -s: I study, they go.';
-        if (/\bdo (he|she|it)\b/.test(v)) return 'Con he / she / it se pregunta con Does: Does she study…?';
+        if (/(^|[.!?]\s*)((what|where|when|why|how|who|what time|how often) )?do (he|she|it)\b/.test(v)) return 'Con he / she / it se pregunta con Does: Does she study…?';
         if (/\b(he|she|it) (don't|do not)\b/.test(v)) return 'Con he / she / it se niega con doesn\'t.';
-        if (/(?<!\b(do|does|doesn't|does not) )\b(he|she|my (mother|father|sister|brother|friend|teacher|mom|dad)) (work|study|go|have|watch|play|check|wake|use|live|like|eat|take|read|write|practice)\b/.test(v)) return 'Con he / she (o my mother, my father…) el verbo lleva -s: she works, he goes, she has.';
+        // «My father and my mother work» y «can she read» van sin -s
+        if (/(?<!\b(do|does|doesn't|does not|can|can't|will) )(?<!(\b(my [a-z]+|i|you|he|she|we|they)|(^|[.!?]\s*)[a-záéíóúñ]+) and )\b(he|she|my (mother|father|sister|brother|friend|teacher|mom|dad)) (work|study|go|have|watch|play|check|wake|use|live|like|eat|take|read|write|practice)\b/.test(v)) return 'Con he / she (o my mother, my father…) el verbo lleva -s: she works, he goes, she has.';
         return '';
     }
     function revisarRutina(boton) {
@@ -373,9 +375,46 @@
     ];
 
     /* =====================================================
+       COMPROBACIÓN BREVE: al terminar de explorar una lámina aparece una
+       pregunta; el descubrimiento se gana al responderla bien.
+       La primera opción de cada lista es la correcta (se muestran mezcladas).
+       ===================================================== */
+    const COMPROBAR = {
+        tercera: { p: 'She _____ computers on weekends. (fix)', o: ['fixes', 'fixs', 'fix'],
+            exp: 'fix termina en x, así que con she se agrega -es: fixes.', pista: 'Con she el verbo cambia. Elige fix en el constructor y mira la regla.' },
+        auxiliar: { p: 'La negativa de «He goes to class» es:', o: ['He doesn\'t go to class.', 'He doesn\'t goes to class.', 'He don\'t go to class.'],
+            exp: 'doesn\'t ya lleva la -s; el verbo queda en forma base: go.', pista: 'Con he el ayudante es does, y la -s va una sola vez.' },
+        preguntas: { p: '¿Qué pregunta se responde con <b>At noon</b>?', o: ['What time does she have lunch?', 'Where does she have lunch?', 'Who does she have lunch with?'],
+            exp: 'What time pregunta la hora: at noon, al mediodía.', pista: 'At noon es una hora. ¿Qué palabra pregunta la hora?' }
+    };
+    function pintarComprobaciones() {
+        $$('[data-comprobar]').forEach(caja => {
+            caja.hidden = !!estado.descubrimientos[caja.dataset.comprobar];
+            caja.innerHTML = `<p class="nota-mini">${I('search')} Explora la lámina: al terminar, aquí aparece una pregunta que suma 10 XP.</p>`;
+        });
+    }
+    function abrirComprobacion(id) {
+        const caja = $(`[data-comprobar="${id}"]`), d = COMPROBAR[id];
+        if (caja.hidden || $('.fila-ej', caja)) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${d.p}</span><div>${mezclar(d.o.map((o, i) => i)).map(i => `<button type="button" data-comp="${i}">${d.o[i]}</button>`).join('')}</div></div>`;
+    }
+    function responderComprobacion(boton) {
+        const caja = boton.closest('[data-comprobar]'), id = caja.dataset.comprobar, d = COMPROBAR[id], fila = $('.fila-ej', caja);
+        const ok = boton.dataset.comp === '0';
+        $$('button', fila).forEach(b => { b.classList.remove('mal'); if (ok) b.disabled = true; });
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${d.exp}` : `${I('lightbulb')} ${d.pista}`;
+        if (ok) descubrir(id, boton);
+    }
+
+    /* =====================================================
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.comp !== undefined) return responderComprobacion(b);
         if (b.dataset.uso) return elegirUso(b);
         if (b.hasAttribute('data-oir-oracion')) return voz.hablar(textoDe($('[data-oracion]')), b);
         if (b.hasAttribute('data-oir-viva')) return voz.hablar(textoDe($('[data-oracion-viva]')), b);
@@ -397,11 +436,19 @@
         acciones: { ordenar: comprobarOrden, 'revisar-rutina': revisarRutina, 'copiar-rutina': copiarRutina },
         alClic,
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
-        alIniciar: () => { pintarUsos(); pintarChips(); pintarOracion(false); pintarFrases(); pintarAux(false); pintarWh(); pintarErrores(); pintarOrdenar(); cargarRutina(); },
+        alIniciar: () => { pintarComprobaciones(); pintarUsos(); pintarChips(); pintarOracion(false); pintarFrases(); pintarAux(false); pintarWh(); pintarErrores(); pintarOrdenar(); cargarRutina(); },
         quiz: {
             preguntas: QUIZ,
             mezclarOpciones: true,
             mensajes: { alto: 'Great job! Ya usas el Simple Present con seguridad.' }
         }
+    });
+
+    /* Misiones por casos: al fallar, la pista del caso reemplaza la cuenta que escribe
+       el motor (este oyente se registra después del suyo). */
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]'), caso = b && b.closest('[data-pista]');
+        if (!caso || !b.classList.contains('mal')) return;
+        $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`).innerHTML = `${I('lightbulb')} ${caso.dataset.pista}`;
     });
 })();

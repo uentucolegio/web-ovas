@@ -17,6 +17,70 @@
     });
     const { $, $$, I, descubrir, completarMision, retro, registrar, estado } = ova;
 
+    /* ---------- Comprobación: el descubrimiento llega al responder bien ----------
+       Al terminar de explorar aparece una pregunta en [data-comprueba="id"].
+       La primera opción de cada lista es la correcta; en pantalla salen mezcladas. */
+    const COMPRUEBA = {
+        'usos': {
+            p: 'Entra una programadora nueva al equipo. ¿Qué uso del documento técnico le ayuda más?',
+            o: ['Documentar procesos de desarrollo', 'Comunicar soluciones a clientes', 'Presentar avances'],
+            bien: 'Así entiende qué se hizo y por qué.',
+            mal: 'No es clienta ni pide avances: necesita saber cómo se construyó el sistema.'
+        },
+        'tipos': {
+            p: 'La gerente tiene cinco minutos para decidir si compra un sistema. ¿Qué informe necesita?',
+            o: ['Ejecutivo', 'Laboral', 'Académico'],
+            bien: 'Resume la información clave para decidir.',
+            mal: 'Busca el informe que resume lo clave para tomar una decisión.'
+        },
+        'estructura': {
+            p: 'Aplicaste una encuesta de 40 preguntas. ¿Dónde pones el cuestionario completo?',
+            o: ['Anexos', 'Introducción', 'Conclusiones'],
+            bien: 'Es material de apoyo: en el desarrollo van solo los resultados.',
+            mal: 'Es material de apoyo muy extenso: interrumpiría la lectura.'
+        },
+        'errores': {
+            p: 'Un informe termina así: «Y eso fue todo lo que se hizo». ¿Qué error tiene?',
+            o: ['Conclusiones confusas', 'Falta de introducción', 'Exceso de subtítulos'],
+            bien: 'No sintetiza los resultados ni las ideas clave.',
+            mal: 'Mira en qué parte del informe está esa frase.'
+        },
+        'conectores': {
+            p: '«La app registra ventas. ___, genera un reporte diario.» ¿Qué conector sirve?',
+            o: ['Además', 'En resumen', 'En primer lugar'],
+            bien: 'Suma una función a la anterior.',
+            mal: 'La segunda idea se agrega a la primera: no abre ni cierra el texto.'
+        }
+    };
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), c = COMPRUEBA[id];
+        if (caja.childElementCount || ova.estado.descubrimientos[id]) return;
+        caja.classList.add('m3-caso');
+        caja.closest('section').classList.add('comprobando');
+        caja.innerHTML = `<p><b>Comprueba:</b> ${c.p}</p><div></div><p class="retro" aria-live="polite"></p>`;
+        const aviso = $('.retro', caja);
+        ova.mezclar(c.o).forEach(texto => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = texto;
+            b.addEventListener('keydown', e => { if (e.key === ' ') e.stopPropagation(); });
+            b.addEventListener('click', () => {
+                if (caja.classList.contains('resuelto')) return;
+                const ok = texto === c.o[0];
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                b.classList.add(ok ? 'ok' : 'mal');
+                aviso.className = 'retro ' + (ok ? 'ok' : 'mal');
+                aviso.textContent = ok ? `¡Correcto! ${texto.replace(/\.$/, '')}. ${c.bien}` : `Todavía no. ${c.mal} Inténtalo otra vez.`;
+                if (!ok) return;
+                descubrir(id, b);
+                caja.classList.add('resuelto');
+                caja.closest('section').classList.remove('comprobando');
+                aviso.tabIndex = -1; aviso.focus({ preventScroll: true });
+            });
+            $('div', caja).appendChild(b);
+        });
+        gsap.fromTo(caja, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .45, clearProps: 'transform,opacity' });
+    }
+
     /* ---------- Lo que escribe el estudiante se guarda en este navegador ---------- */
     const CLAVE_TEXTOS = 'ova-estructura-informes-documentos-tecnicos-textos';
     const textos = (() => { try { return JSON.parse(localStorage.getItem(CLAVE_TEXTOS)) || {}; } catch { return {}; } })();
@@ -58,14 +122,14 @@
         $('[data-uso-texto]').textContent = u.x;
         const s = $('[data-uso-senal]'); s.hidden = false; s.innerHTML = `${I('check')} ${u.s}`;
         usosVistos.add(b.dataset.uso);
-        if (usosVistos.size === USOS.length) descubrir('usos', b);
+        if (usosVistos.size === USOS.length) comprobar('usos');
     }
 
     /* =====================================================
        CONTENIDO · 3.2 Tipos de informe
        ===================================================== */
     const TIPOS = [
-        { t: 'Informe técnico', x: 'Comunica los resultados de investigaciones técnicas o científicas.' },
+        { t: 'Informe técnico', x: 'Describe y explica un proceso, un sistema o la solución de un problema técnico, con datos y recomendaciones.' },
         { t: 'Informe científico', x: 'Presenta los resultados de una investigación científica.' },
         { t: 'Informe académico', x: 'Muestra el desarrollo de un tema de estudio o un proyecto de investigación.' },
         { t: 'Informe administrativo', x: 'Evalúa o comunica el estado de una situación organizacional.' },
@@ -85,7 +149,7 @@
         $('[data-tipo-titulo]').textContent = t.t;
         $('[data-tipo-texto]').textContent = t.x;
         tiposVistos.add(b.dataset.tipo);
-        if (tiposVistos.size === TIPOS.length) descubrir('tipos', b);
+        if (tiposVistos.size === TIPOS.length) comprobar('tipos');
     }
 
     /* =====================================================
@@ -94,7 +158,7 @@
     const PARTES = [
         { t: 'Portada', items: ['Título', 'Autor(es)', 'Fecha', 'Institución o asignatura'], e: null },
         { t: 'Introducción', items: ['Contexto del tema', 'Objetivo del informe', 'Breve descripción del contenido'],
-          e: 'Ejemplo: «Este informe tiene como objetivo describir el diseño de una solución de software para la gestión de inventarios en un negocio local.»' },
+          e: 'Ejemplo: «Este informe tiene como objetivo describir el diseño de una solución de software para la gestión de inventarios en una ferretería de Montería.»' },
         { t: 'Desarrollo', items: ['Información organizada en subtítulos', 'El proceso realizado', 'La solución propuesta', 'El análisis o explicación técnica'],
           e: 'Es la parte central del documento: divide esta sección en subtítulos.' },
         { t: 'Conclusiones', items: ['Síntesis de lo tratado', 'Recomendaciones (si aplica)'],
@@ -114,7 +178,7 @@
     function siguienteParte(b) {
         parte = (parte + 1) % PARTES.length;
         pintarParte();
-        if (parte === PARTES.length - 1) descubrir('estructura', b);
+        if (parte === PARTES.length - 1) comprobar('estructura');
     }
 
     /* =====================================================
@@ -138,7 +202,7 @@
         $('[data-error-texto]').textContent = err.x;
         const r = $('[data-error-recom]'); r.hidden = false; r.innerHTML = `${I('check')} ${err.r}`;
         erroresVistos.add(b.dataset.error);
-        if (erroresVistos.size === ERRORES.length) descubrir('errores', b);
+        if (erroresVistos.size === ERRORES.length) comprobar('errores');
     }
 
     /* =====================================================
@@ -162,7 +226,7 @@
         $('[data-conector-texto]').textContent = c.x;
         const e = $('[data-conector-ejemplo]'); e.hidden = false; e.innerHTML = `${I('lightbulb')} ${c.e}`;
         conectoresVistos.add(b.dataset.conector);
-        if (conectoresVistos.size === CONECTORES.length) descubrir('conectores', b);
+        if (conectoresVistos.size === CONECTORES.length) comprobar('conectores');
     }
 
     /* =====================================================
@@ -201,14 +265,20 @@
     /* =====================================================
        ACTIVIDADES · Misión 2: esquema del informe
        ===================================================== */
+    const simple = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const NO_VERBOS = ['lugar', 'par', 'hogar', 'familiar', 'escolar', 'particular', 'similar', 'celular', 'popular', 'ayer', 'mujer', 'taller', 'alquiler', 'cualquier', 'primer', 'tercer', 'bar', 'mar'];
+    const tieneInfinitivo = s => simple(s).split(/[^a-zñ]+/).some(p => /^[a-zñ]{2,}[aei]r(lo|la|los|las|se)?$/.test(p) && !NO_VERBOS.includes(p));
+    // La conclusión repite al menos una palabra importante del tema (se comparan las primeras letras: gasto, gastos)
+    const raices = s => simple(s).split(/[^a-zñ0-9]+/).filter(p => p.length >= 4).map(p => p.slice(0, 5));
+    const retomaTema = (tema, conclusion) => { const c = raices(conclusion), t = raices(tema); return !t.length || t.some(r => c.includes(r)); };
     function chequeoEsquema() {
         const secciones = valor('secciones').split(/\n+/).filter(l => palabras(l) >= 1);
         return [
-            ['Elegiste el tema del informe', palabras(valor('tema')) >= 3],
-            ['Escribiste el título', palabras(valor('titulo')) >= 2],
-            ['Escribiste el objetivo (mínimo 6 palabras)', palabras(valor('objetivo')) >= 6],
-            ['Propusiste al menos 3 secciones para el desarrollo', secciones.length >= 3],
-            ['Escribiste la conclusión (mínimo 8 palabras)', palabras(valor('conclusion')) >= 8]
+            ['Elegiste el tema (mínimo 2 palabras)', palabras(valor('tema')) >= 2],
+            ['Escribiste el título (mínimo 3 palabras)', palabras(valor('titulo')) >= 3],
+            ['El objetivo tiene un verbo en infinitivo (describir, explicar…) y mínimo 6 palabras', palabras(valor('objetivo')) >= 6 && tieneInfinitivo(valor('objetivo'))],
+            ['Propusiste al menos 3 secciones distintas para el desarrollo', new Set(secciones.map(simple)).size >= 3],
+            ['La conclusión retoma el tema y tiene mínimo 8 palabras', palabras(valor('conclusion')) >= 8 && retomaTema(valor('tema'), valor('conclusion'))]
         ];
     }
     function pintarChequeo() {
@@ -221,9 +291,9 @@
         const lista = chequeoEsquema();
         const faltantes = lista.filter(([, ok]) => !ok);
         pintarChequeo();
-        if (faltantes.length) return retro('m2', false, `Revisa la lista de chequeo: te falta ${faltantes.length} requisito(s).`);
+        if (faltantes.length) return retro('m2', false, `Revisa la lista de chequeo. ${faltantes.length === 1 ? 'Falta 1 punto' : `Faltan ${faltantes.length} puntos`} por completar.`);
         completarMision('m2', 'arquitecto', 40, b);
-        retro('m2', true, '¡Misión completada! Tu esquema tiene título, objetivo, secciones del desarrollo y conclusión. Cópialo y compártelo con tu grupo.');
+        retro('m2', true, '¡Misión completada! Tu esquema tiene las partes pedidas. Cópialo y entrégalo: tu docente revisará el contenido.');
     }
     function textoEsquema() {
         const secciones = valor('secciones').split(/\n+/).filter(Boolean).map((s, i) => `  ${i + 1}. ${s}`).join('\n');

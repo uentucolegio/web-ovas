@@ -31,7 +31,27 @@
     /* =====================================================
        COMPONENTES
        ===================================================== */
-    /** Explorar: botones [data-ver] que cambian un panel. El descubrimiento llega al ver todas las opciones. */
+    /* Pregunta de comprobación: aparece al terminar de explorar la lámina
+       y el descubrimiento (con sus XP) llega al responderla bien. */
+    function preguntar(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c || !c.hidden) return;
+        c.hidden = false;
+        gsap.from(c, { y: 12, opacity: 0, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const c = b.closest('[data-comprueba]');
+        if (!c) return false;
+        if (c.classList.contains('resuelto')) return true;
+        const ok = b.dataset.resp === c.dataset.correcta;
+        $$('[data-resp]', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-retro', c).innerHTML = `${I(ok ? 'circle-check' : 'circle-help')} ${ok ? c.dataset.bien : c.dataset.mal}`;
+        if (ok) { c.classList.add('resuelto'); descubrir(c.dataset.comprueba, b); }
+        return true;
+    }
+
+    /** Explorar: botones [data-ver] que cambian un panel. Al ver todas las opciones aparece la pregunta de comprobación. */
     function explorar(id, opciones, descubre) {
         const caja = $(`[data-explorar="${id}"]`), panel = $('[data-panel]', caja), botones = $$('[data-ver]', caja);
         const vistas = new Set();
@@ -44,7 +64,7 @@
             if (!botones.includes(b)) return false;
             pintar(b);
             gsap.fromTo(panel, { opacity: .2, y: 8 }, { opacity: 1, y: 0, duration: .35, clearProps: 'transform,opacity' });
-            if (descubre && vistas.size === botones.length) descubrir(descubre, b);
+            if (descubre && vistas.size === botones.length) preguntar(descubre);
             return true;
         });
         alInicio.push(() => pintar(botones[0]));
@@ -321,6 +341,10 @@
             opciones: ['Uno a uno (1:1)', 'Uno a muchos (1:N)', 'Muchos a uno (N:1)', 'Muchos a muchos (N:M)'], correcta: 3,
             bien: 'Correcto: hay «muchos» en los dos lados, como usuarios y series.',
             mal: 'Fíjate en que hay «muchos» en los dos sentidos.', objetivo: 'o2' },
+        { pregunta: 'En una veterinaria, toda mascota registrada debe tener un dueño. ¿Cómo participa Mascota en la relación con Dueño?',
+          opciones: ['De forma opcional: puede registrarse sin dueño', 'De forma obligatoria: no se registra sin un dueño', 'No participa: solo el dueño importa', 'Como atributo: Mascota es un dato del dueño'], correcta: 1,
+          bien: 'Correcto: la palabra «debe» indica una restricción de participación obligatoria.',
+          mal: 'Fíjate en la palabra «debe»: ¿puede existir una mascota registrada sin dueño?', objetivo: 'o2' },
         { pregunta: 'En un diagrama, el óvalo «cédula» está subrayado. ¿Qué significa?',
             opciones: ['Que el dato es opcional', 'Que es la llave primaria de la entidad', 'Que es una relación', 'Que el dato se repite mucho'], correcta: 1,
             bien: 'Correcto: el subrayado marca el dato que identifica a cada registro sin repetirse.',
@@ -339,7 +363,7 @@
         animaciones: {
             portada: slide => registrar(gsap.fromTo($$('.portada-grid > :last-child', slide), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .2, clearProps: 'transform' }))
         },
-        alClic: b => { alPulsar.some(f => f(b)); },
+        alClic: b => { if (!responder(b)) alPulsar.some(f => f(b)); },
         alIniciar: () => alInicio.forEach(f => f()),
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Ya piensas como quien diseña una base de datos.' } }
     });

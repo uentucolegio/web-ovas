@@ -63,6 +63,12 @@
             ['Pretty good.', 'Respuesta', 'informal: bastante bien'],
             ['Not much.', 'Respuesta', 'respuesta a What\'s up?']
         ] },
+        { n: 'Introductions', ico: 'user-round', items: [
+            ['This is my classmate, Laura.', 'Neutral', 'para presentar a un compañero o amigo'],
+            ['This is Juan. He studies Software Development.', 'Neutral', 'para presentar a alguien y decir qué estudia'],
+            ['I\'d like you to meet Professor Smith.', 'Formal', 'para presentar a un profesor o a un jefe'],
+            ['Nice to meet you, too.', 'Neutral', 'para responder cuando te presentan a alguien']
+        ] },
         { n: 'Farewells', ico: 'users', items: [
             ['It was a pleasure meeting you.', 'Formal', 'para cerrar una conversación formal'],
             ['Have a nice day.', 'Formal', 'despedida cortés en cualquier momento'],
@@ -94,7 +100,7 @@
         revisarExpresiones(boton);
     }
     function revisarExpresiones(boton) {
-        if (vistaExp.momentos.size === MOMENTOS.length && vistaExp.oidas.size >= 8) descubrir('expresiones', boton);
+        if (vistaExp.momentos.size === MOMENTOS.length && vistaExp.oidas.size >= 8) abrirMini('expresiones');
     }
 
     /* =====================================================
@@ -196,7 +202,7 @@
         $('[data-wh]', boton).textContent = `${p.wh} pregunta por: ${WH[p.wh]}`;
         boton.classList.add('oido'); infoVista.add(i);
         voz.hablar(`${p.q} ${p.a}`, boton);
-        if (infoVista.size === INFO.length) descubrir('info', boton);
+        if (infoVista.size === INFO.length) abrirMini('info');
     }
 
     /* =====================================================
@@ -331,12 +337,14 @@
        MISIÓN 3 · PASO 2: preséntate (formulario y «Now…» del OVA anterior)
        ===================================================== */
     const claveTexto = 'ova-greetings-introductions-texto';
+    // «I'm Laura García.»: nombre con mayúscula después de I'm (se excluyen las nacionalidades)
+    const NOMBRE = /\bI(?:['’]m| am) (?!(?:Colombian|Canadian|American|Mexican|Brazilian|Spanish)\b)[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+(?: [A-ZÁÉÍÓÚÑ][a-záéíóúñü]+){0,3}(?=[.,!]| and\b)/;
     function medirTexto() {
         const t = $('[data-rutina]').value, v = normalizar(t);
         const frases = (t.match(/[^.!?]+[.!?]?/g) || []).filter(s => s.trim().split(/\s+/).length >= 2);
         const saludo = /\b(hello|hi|hey|good (morning|afternoon|evening))\b/.test(v) ? 1 : 0;
-        const datos = [/\b(my name|i am called|call me)\b|\b(i'm|i am) (?!(from|a|an|fine|good|great|ok|okay|happy|studying|learning|living)\b)[a-z]+[.,!]/, /\byears old\b|\bi'm \d+\b|\bi am \d+\b/, /\b(i'm|i am) from\b|\bi live in\b/, /\b(i study|i'm studying|i am studying|my major|i'm a student|i am a student|my program)\b/]
-            .filter(re => re.test(v)).length;
+        const datos = [/\b(my name|i am called|call me)\b|\b(i'm|i am) (?!(from|a|an|fine|good|great|ok|okay|happy|studying|learning|living)\b)[a-z]+[.,!]/, /\byears old\b|\bi'm \d+\b|\bi am \d+\b/, /\b(i'm|i am) from\b|\bi live in\b/, /\b(i study|i'm studying|i am studying|my major|my program)\b|\b(i'm|i am) an? ([a-z-]+ ){0,4}student\b/]
+            .filter((re, i) => re.test(v) || (i === 0 && NOMBRE.test(t))).length;
         const preguntas = (t.match(/[^.!?]+\?/g) || []).filter(s => s.trim().split(/\s+/).length >= 2).length;
         const r = { oraciones: [frases.length, 5], saludo: [saludo, 1], datos: [datos, 3], preguntas: [preguntas, 2] };
         Object.entries(r).forEach(([k, [n, meta]]) => {
@@ -390,7 +398,7 @@
     }
 
     /* =====================================================
-       EVALUACIÓN: las 6 preguntas del OVA anterior (opciones mezcladas)
+       EVALUACIÓN: las 6 preguntas del OVA anterior y una sobre presentar a otras personas (opciones mezcladas)
        ===================================================== */
     const QUIZ = [
         { pregunta: 'Which greeting is most appropriate when meeting your professor for the first time?', opciones: ['Good morning.', 'Hey!', 'What\'s up?', 'Yo!'], correcta: 0,
@@ -399,19 +407,55 @@
             bien: 'Correcto: la edad se dice con be.', mal: 'En inglés la edad va con el verbo be: I am 19 years old.', objetivo: 'o2' },
         { pregunta: 'Which question correctly asks about someone\'s age?', opciones: ['How old are you?', 'What old are you?', 'Where old are you?', 'When old are you?'], correcta: 0,
             bien: 'Correcto: How old are you?', mal: 'Para la edad se pregunta con How old: How old are you?', objetivo: 'o2' },
-        { pregunta: 'A classmate says «How are you?» What is the most natural response?', opciones: ['Fine, thanks. And you?', '(silence)', 'My name is Laura.', 'Goodbye!'], correcta: 0,
+        { pregunta: 'A classmate says «How are you?» What is the most natural response?', opciones: ['Fine, thanks. And you?', 'I\'m from Colombia.', 'My name is Laura.', 'Goodbye!'], correcta: 0,
             bien: 'Correcto: respondes y devuelves la pregunta.', mal: 'Lo natural es responder y devolver la pregunta: Fine, thanks. And you?', objetivo: 'o1' },
         { pregunta: 'Which topic is generally safe small talk when you meet someone from an English-speaking country for the first time?', opciones: ['The weather or a shared interest', 'Their salary', 'Their age', 'Their religion'], correcta: 0,
             bien: 'Correcto: son temas neutros.', mal: 'Ese tema es demasiado personal; el clima o un interés común son seguros.', objetivo: 'o1' },
         { pregunta: 'Which of these questions is correctly formed?', opciones: ['Where are you from?', 'Where you are from?', 'From where you are?', 'Are from where you?'], correcta: 0,
-            bien: 'Correcto: Wh-word + be + sujeto.', mal: 'El orden es Wh-word + be + sujeto: Where are you from?', objetivo: 'o2' }
+            bien: 'Correcto: Wh-word + be + sujeto.', mal: 'El orden es Wh-word + be + sujeto: Where are you from?', objetivo: 'o2' },
+        { pregunta: 'Your classmate Laura doesn\'t know Alex. How do you introduce her?', opciones: ['Alex, this is my classmate, Laura.', 'Alex, I am my classmate, Laura.', 'Alex, she has Laura.', 'Alex, my name is Laura.'], correcta: 0,
+            bien: 'Correcto: This is… sirve para presentar a otra persona.', mal: 'Para presentar a otra persona se usa This is… + su nombre.', objetivo: 'o1' }
     ];
+
+    /* =====================================================
+       PREGUNTA DE COMPROBACIÓN: aparece al terminar de explorar una
+       lámina; el descubrimiento se gana al responderla bien.
+       ===================================================== */
+    const MINIS = {
+        expresiones: { q: 'you introduce Laura to Alex. You say…', o: ['Alex, take care, Laura.', 'Alex, this is Laura.', 'Alex, I\'m Laura.'], r: 1, di: 'Alex, this is Laura.',
+            bien: 'Correct! This is… presenta a otra persona.', mal: 'Hablas de otra persona, no de ti. Escucha de nuevo las expresiones de Introductions.' },
+        info: { q: '«I\'m from Lorica.» answers…', o: ['What\'s your name?', 'How old are you?', 'Where are you from?'], r: 2, di: 'Where are you from? I\'m from Lorica.',
+            bien: 'Correct! Where pregunta por el lugar.', mal: 'Lorica es un lugar. ¿Qué palabra pregunta por lugares?' }
+    };
+    function pintarMinis() {
+        Object.entries(MINIS).forEach(([id, m]) => {
+            const fila = $(`[data-mini="${id}"]`), hecho = !!estado.descubrimientos[id];
+            fila.innerHTML = `<span><b>Quick question:</b> ${m.q}</span><div>${m.o.map((o, k) => `<button type="button" data-mini-op="${k}"${hecho && k === m.r ? ' class="ok"' : ''}>${o}</button>`).join('')}</div>`;
+            fila.classList.toggle('bien', hecho); fila.hidden = !hecho;
+        });
+    }
+    function abrirMini(id) {
+        const fila = $(`[data-mini="${id}"]`);
+        if (!fila.hidden) return;
+        fila.hidden = false;
+        retro(id, true, 'Ya exploraste la lámina. Responde la pregunta para ganar el descubrimiento.');
+    }
+    function elegirMini(boton) {
+        const fila = boton.closest('[data-mini]'), id = fila.dataset.mini, m = MINIS[id], ok = +boton.dataset.miniOp === m.r;
+        if (fila.classList.contains('bien')) return;
+        $$('button', fila).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        retro(id, ok, ok ? m.bien : m.mal);
+        if (ok) { voz.hablar(m.di, null); descubrir(id, boton); }
+    }
 
     /* =====================================================
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
         if (b.dataset.oir) return voz.hablar(b.dataset.oir, b);
+        if (b.dataset.miniOp !== undefined) return elegirMini(b);
         if (b.dataset.momento !== undefined) return tocarMomento(b);
         if (b.dataset.expresion !== undefined) return tocarExpresion(b);
         if (b.dataset.reg !== undefined) return elegirRegistro(b);
@@ -431,7 +475,7 @@
         alClic,
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
         alIniciar: () => {
-            pintarExpresiones(); pintarRegistro(); pintarDialogo(); pintarInfo(); pintarErrores();
+            pintarExpresiones(); pintarRegistro(); pintarDialogo(); pintarInfo(); pintarErrores(); pintarMinis();
             pintarHuecos(); pintarDetective(); cargarTexto();
         },
         quiz: {

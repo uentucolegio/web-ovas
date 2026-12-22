@@ -14,13 +14,33 @@
     const { $, $$, I, descubrir, registrar } = ova;
 
     const vistos = { claves: new Set(), integridad: new Set() };
+    /* Pregunta de comprobación: aparece al terminar de explorar la lámina
+       y el descubrimiento (con sus XP) llega al responderla bien. */
+    function preguntar(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c || !c.hidden) return;
+        c.hidden = false;
+        gsap.from(c, { y: 12, opacity: 0, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const c = b.closest('[data-comprueba]');
+        if (!c) return false;
+        if (c.classList.contains('resuelto')) return true;
+        const ok = b.dataset.resp === c.dataset.correcta;
+        $$('[data-resp]', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-retro', c).innerHTML = `${I(ok ? 'circle-check' : 'circle-help')} ${ok ? c.dataset.bien : c.dataset.mal}`;
+        if (ok) { c.classList.add('resuelto'); descubrir(c.dataset.comprueba, b); }
+        return true;
+    }
+
     function tocar(pieza) {
         pieza.classList.add('visto');
         const grupo = pieza.closest('[data-tocar]');
         if (!grupo) return;
         const id = grupo.dataset.tocar;
         vistos[id].add(pieza);
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, pieza);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) preguntar(id);
     }
 
     /* EVALUACIÓN: preguntas del OVA original */
@@ -31,10 +51,21 @@
         { pregunta: '¿Qué es una clave candidata?', opciones: ['Cualquier conjunto de atributos que identifica registros', 'Una superclave mínima sin atributos innecesarios', 'La clave foránea que referencia otra tabla'], correcta: 1, bien: 'Candidata = superclave mínima (si le quitas algo, pierde unicidad).', mal: 'La candidata es la superclave mínima; la elegida pasa a ser primaria.', objetivo: 'o2' },
         { pregunta: '¿Qué es una clave foránea (FK)?', opciones: ['Un atributo que calcula valores derivados', 'Un atributo que referencia la clave primaria de otra entidad', 'Una clave primaria alternativa'], correcta: 1, bien: 'La FK apunta a la PK de otra entidad.', mal: 'La FK referencia la PK de otra tabla: conecta entidades.', objetivo: 'o2' },
         { pregunta: '¿Qué restricción se viola si se registra un PEDIDO con código de cliente que no existe?', opciones: ['Integridad de entidad', 'Integridad referencial', 'Restricción de dominio'], correcta: 1, bien: 'Una FK huérfana = violación referencial.', mal: 'Referenciar algo inexistente viola la integridad referencial.', objetivo: 'o3' },
-        { pregunta: 'Un diagrama entidad-relación completo debe integrar, como mínimo:', opciones: ['Solo las entidades con su clave primaria', 'Entidades, atributos, relaciones, cardinalidad y claves', 'Solo las tablas con sus datos de ejemplo'], correcta: 1, bien: 'El diagrama completo reúne entidades, atributos, relaciones, cardinalidad y claves.', mal: 'Un diagrama completo integra entidades, atributos, relaciones, cardinalidad y claves.', objetivo: 'o4' }
+        { pregunta: 'Dibujas FINCA y LOTE con sus atributos, subrayas las claves y las unes con el rombo «tiene». ¿Qué falta para que el diagrama esté completo?', opciones: ['La cardinalidad junto a las líneas', 'La consulta SQL que crea las tablas', 'Los datos de una finca de ejemplo'], correcta: 0, bien: 'Sin 1 y N no se sabe cuántos lotes puede tener una finca.', mal: 'Repasa las partes del diagrama completo: entidades, atributos, relación, claves y una más.', objetivo: 'o4' }
     ];
 
+    /* Misiones: el motor resuelve los casos; aquí se explica cada respuesta.
+       Este escuchador se registra después del del motor, así que ve el caso ya resuelto. */
+    function explicarCaso(e) {
+        const b = e.target.closest('[data-opcion]'), caso = b && b.closest('.m3-caso[data-explica]');
+        if (!caso) return;
+        let ex = $('.explica', caso);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; caso.appendChild(ex); }
+        ex.innerHTML = caso.classList.contains('resuelto') ? `${I('circle-check')} ${caso.dataset.explica}` : `${I('circle-help')} ${caso.dataset.pista}`;
+    }
+
     function alClic(b) {
+        if (responder(b)) return;
         const pieza = b.closest('[data-pieza]');
         if (pieza) tocar(pieza);
     }
@@ -47,4 +78,5 @@
         alClic,
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Cardinalidad y claves dominadas!' } }
     });
+    document.addEventListener('click', explicarCaso);
 })();

@@ -103,13 +103,33 @@
         $$('.traza[data-programa]').forEach(t => { const p = PROGRAMAS[t.dataset.programa]; if (p) trazas.push(new Traza(t, p)); });
     }
 
+    /* Pregunta de comprobación: aparece al terminar de explorar la lámina
+       y el descubrimiento (con sus XP) llega al responderla bien. */
+    function preguntar(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c || !c.hidden) return;
+        c.hidden = false;
+        gsap.from(c, { y: 12, opacity: 0, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const c = b.closest('[data-comprueba]');
+        if (!c) return false;
+        if (c.classList.contains('resuelto')) return true;
+        const ok = b.dataset.resp === c.dataset.correcta;
+        $$('[data-resp]', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-retro', c).innerHTML = `${I(ok ? 'circle-check' : 'circle-help')} ${ok ? c.dataset.bien : c.dataset.mal}`;
+        if (ok) { c.classList.add('resuelto'); descubrir(c.dataset.comprueba, b); }
+        return true;
+    }
+
     /* ---------- Tarjetas que se revelan: <div data-revelar-grupo data-desc="id"> con .revela > button[data-revelar] ---------- */
     function revelar(b) {
         const tarjeta = b.closest('.revela'), grupo = b.closest('[data-revelar-grupo]');
         if (!tarjeta || tarjeta.classList.contains('abierta')) return;
         tarjeta.classList.add('abierta'); b.setAttribute('aria-expanded', 'true');
         $$('[data-oculto]', tarjeta).forEach(e => { e.hidden = false; gsap.from(e, { y: 10, opacity: 0, duration: .35 }); });
-        if (grupo && $$('.revela', grupo).every(t => t.classList.contains('abierta'))) descubrir(grupo.dataset.desc, tarjeta);
+        if (grupo && $$('.revela', grupo).every(t => t.classList.contains('abierta'))) preguntar(grupo.dataset.desc);
     }
 
     /* ---------- Práctica por casos que da un descubrimiento (no una misión) ----------
@@ -272,7 +292,7 @@
             eps,
             huecos: comprobarHuecos
         },
-        alClic: b => { clicKit(b); },
+        alClic: b => { if (!responder(b)) clicKit(b); },
         alIniciar: () => montarTrazas(PROGRAMAS),
         alEntrar: () => trazas.forEach(t => t.pausar()),
         quiz: {

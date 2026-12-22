@@ -24,6 +24,13 @@
     /** Cierra una actividad: si trae data-puntos es una misión; si no, un descubrimiento. */
     function lograr(caja, origen) {
         const { id, puntos, fin } = caja.dataset;
+        /* Explorar no da XP: abre una pregunta corta, y el descubrimiento llega al responderla bien */
+        const pregunta = !puntos && caja.dataset.comprueba === undefined && $(`[data-comprueba="${id}"]`);
+        if (pregunta) {
+            if (!pregunta.hidden) return;
+            pregunta.hidden = false; aparecer(pregunta);
+            return retro(id, true, pista('Responde la pregunta para ganar el descubrimiento.'));
+        }
         if (!puntos) { descubrir(id, origen); return retro(id, true, bien(fin)); }
         const nueva = completarMision(id, id, +puntos, origen);
         retro(id, true, bien(nueva ? fin : fin + ' Ya habías sumado el XP de esta misión.'));
@@ -132,7 +139,7 @@
     /* Evaluación: cada pregunta dice qué objetivo mide */
     const QUIZ = [
         { pregunta: '¿Cuál opción describe mejor el Aprendizaje Autónomo?',
-          opciones: ['Un método donde el docente decide todos los contenidos, tiempos y evaluaciones.', 'Un proceso en el que la persona asume la responsabilidad de su propio aprendizaje, desde el diagnóstico hasta la evaluación.', 'Un conjunto de tareas estandarizadas que se repiten de forma mecánica.', 'Un curso en línea sin necesidad de planificación personal.'], correcta: 1,
+          opciones: ['Un método donde el docente decide todos los contenidos, tiempos y evaluaciones, y el estudiante cumple cada paso en el orden indicado.', 'Un proceso en el que la persona asume la responsabilidad de su propio aprendizaje, desde el diagnóstico hasta la evaluación.', 'Un conjunto de tareas estandarizadas que se repiten de forma mecánica.', 'Un curso en línea sin necesidad de planificación personal.'], correcta: 1,
           bien: '¡Bien! La persona diagnostica, fija metas, elige estrategias y evalúa.',
           mal: 'Fíjate en quién asume la responsabilidad.', objetivo: 'o1' },
         { pregunta: '¿Qué enunciado refleja autogestión en el aprendizaje?',
@@ -148,11 +155,11 @@
           bien: '¡Bien! Es la segunda fase, después del diagnóstico.',
           mal: 'Primero se mira qué falta; después se escribe la meta.', objetivo: 'o4' },
         { pregunta: '¿Qué describe mejor la metacognición?',
-          opciones: ['Memorizar gran cantidad de información.', 'Usar exclusivamente videos como recurso.', 'Reflexionar sobre el propio proceso de aprendizaje para mejorarlo.', 'Resolver ejercicios sin revisar errores.'], correcta: 2,
+          opciones: ['Memorizar gran cantidad de información y repetirla con exactitud en las pruebas.', 'Usar exclusivamente videos como recurso.', 'Reflexionar sobre el propio proceso de aprendizaje para mejorarlo.', 'Resolver ejercicios sin revisar errores.'], correcta: 2,
           bien: '¡Correcto! Es pensar en cómo aprendes para ajustar tus estrategias.',
           mal: 'La clave es reflexionar sobre cómo aprendes.', objetivo: 'o2' },
         { pregunta: '¿Cuál acción representa el rol del estudiante en el Aprendizaje Autónomo?',
-          opciones: ['Tomar decisiones informadas sobre su proceso y buscar respuestas de manera crítica.', 'Esperar instrucciones para cada actividad.', 'Limitarse a recibir contenidos sin intervenir.', 'Evitar comunidades de aprendizaje para concentrarse solo.'], correcta: 0,
+          opciones: ['Tomar decisiones informadas sobre su proceso y buscar respuestas de manera crítica.', 'Esperar instrucciones para cada actividad y avanzar solo cuando el docente revise el paso anterior.', 'Limitarse a recibir contenidos sin intervenir.', 'Evitar comunidades de aprendizaje para concentrarse solo.'], correcta: 0,
           bien: '¡Sí! El estudiante es protagonista: decide, pregunta, indaga y aplica.',
           mal: 'El estudiante autónomo tiene un papel activo.', objetivo: 'o1' },
         { pregunta: '¿Qué función corresponde al docente como facilitador?',
@@ -160,7 +167,7 @@
           bien: '¡Bien! Orienta y comenta los avances, sin hacer el trabajo por ti.',
           mal: 'Facilitar es ayudar a avanzar, no imponer ni reemplazar.', objetivo: 'o1' },
         { pregunta: '¿Cuál es un beneficio directo del Aprendizaje Autónomo?',
-          opciones: ['Disminución de la reflexión sobre el proceso.', 'Desarrollo de habilidades transferibles (autorregulación, planificación, etc.).', 'Eliminación de la necesidad de evaluar resultados.', 'Sustituir todo aprendizaje colaborativo.'], correcta: 1,
+          opciones: ['Disminución de la reflexión sobre el proceso.', 'Desarrollo de habilidades transferibles (autorregulación, planificación, etc.).', 'Eliminación de la necesidad de evaluar resultados.', 'Sustituir todo aprendizaje colaborativo por un estudio en el que nadie más opina.'], correcta: 1,
           bien: '¡Correcto! Planificar y regularte te sirve en cualquier materia o trabajo.',
           mal: 'Un beneficio te deja habilidades; las otras opciones te las quitan.', objetivo: 'o1' },
         { pregunta: '¿Por qué saber aprender por cuenta propia es hoy más necesario que antes?',
@@ -168,7 +175,7 @@
           bien: '¡Eso es! Lo que se usa hoy puede cambiar pronto, y hay que saber ponerse al día.',
           mal: 'Piensa en la velocidad con que cambian las herramientas y los trabajos.', objetivo: 'o3' },
         { pregunta: '¿Qué práctica ejemplifica Aprendizaje Autónomo en programación web?',
-          opciones: ['Esperar a que el docente actualice el temario cada año.', 'Memorizar listados de funciones sin usarlas.', 'Desarrollar proyectos personales para aplicar nuevas tecnologías y documentación oficial.', 'Evitar comunidades como GitHub para no distraerse.'], correcta: 2,
+          opciones: ['Esperar a que el docente actualice el temario cada año.', 'Memorizar listados de funciones y de etiquetas, sin usarlas, para tenerlas listas en el próximo examen.', 'Desarrollar proyectos personales para aplicar nuevas tecnologías y documentación oficial.', 'Evitar comunidades como GitHub para no distraerse.'], correcta: 2,
           bien: '¡Bien! Los proyectos propios te hacen aplicar y actualizar lo que sabes.',
           mal: 'Busca la opción en la que la persona practica por decisión propia.', objetivo: 'o4' }
     ];

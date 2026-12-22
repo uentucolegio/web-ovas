@@ -307,7 +307,7 @@
        ===================================================== */
     const ORDEN = {
         hackathon: { mision: 'm1', insignia: 'historia', xp: 30, retro: 'm1',
-            pasos: ['Last year, my team entered a hackathon at the university.', 'First, we chose a problem: students lost their class notes.', 'Then, we designed a simple notes app on paper.',
+            pasos: ['Last year, my team entered a hackathon at the University of Córdoba.', 'First, we chose a problem: students lost their class notes.', 'Then, we designed a simple notes app on paper.',
                 'Next, we programmed the app for twenty hours.', 'After that, we presented it to the judges.', 'Finally, we won first prize!'],
             pista: n => ['La historia empieza con el contexto: last year.', 'Antes de diseñar, eligieron el problema: first.', 'Después de elegir el problema, diseñaron: then.', 'Con el diseño listo, programaron: next.', 'Al terminar de programar, lo presentaron: after that.', 'El final de la historia: finally.'][n],
             fin: '¡Historia en orden! Las palabras de secuencia te guiaron.', hecho: 'Misión completada: la historia está en orden.' }
@@ -333,13 +333,14 @@
     const LISTAS = {};
 
     const DIAS = 'monday|tuesday|wednesday|thursday|friday|saturday|sunday';
+    const MESES = 'january|february|march|april|may|june|july|august|september|october|november|december';
     const ESCRITURA = {
         requisitos: [ ['oraciones', 6, v => contarOraciones(v)],
             ['secuencia', 4, v => contarDistintos(v, /\b(first|then|next|after that|later|finally|afterwards|in the end)\b/g)],
-            ['tiempo', 2, v => contarDistintos(v, new RegExp(`\\b(yesterday|last (night|week|month|year|semester|weekend|${DIAS})|[a-z0-9]+ (minutes?|hours?|days?|weeks?|months?|years?) ago|in (19|20)\\d\\d|on (${DIAS})|at \\d{1,2}(:\\d\\d)?|this morning|in (january|february|march|april|may|june|july|august|september|october|november|december))\\b`, 'g'))],
+            ['tiempo', 2, v => contarDistintos(v, new RegExp(`\\b(yesterday|last (night|week|month|year|semester|weekend|${DIAS})|[a-z0-9]+ (minutes?|hours?|days?|weeks?|months?|years?) ago|in (19|20)\\d\\d|on (${DIAS})|on (${MESES}) \\d{1,2}(st|nd|rd|th)?|at \\d{1,2}(:\\d\\d)?|this morning|in (${MESES}))\\b`, 'g'))],
             ['conector', 1, v => /\b(when|before|after) (i|we|he|she|they|you|it|the|my|our)\b/.test(v) ? 1 : 0]],
         pistas: { oraciones: 'escribe al menos 6 oraciones', secuencia: 'usa 4 palabras de secuencia (first, then, next, after that, later, finally)', tiempo: 'usa 2 expresiones de tiempo (last week, two days ago, on Monday, at 9:00)', conector: 'une dos hechos con when, before o after (When I opened the app, it crashed)' },
-        errores: [ [new RegExp(`\\b(on|in|at) (last|yesterday)\\b`), m => `Con ${m[2]} no va preposición: escribe «${m[2]}…», sin «${m[1]}».`],
+        errores: [ [new RegExp(`\\b(on|in|at) (last (?:night|week|month|year|semester|weekend|${DIAS}|${MESES})|yesterday)\\b(?!')`), m => `Con ${m[2].split(' ')[0]} no va preposición: escribe «${m[2].split(' ')[0]}…», sin «${m[1]}».`],
             [/\bago (\d+|one|two|three|four|five|six|seven|eight|nine|ten|a) (minutes?|hours?|days?|weeks?|months?|years?)\b/, m => `Ago va después del tiempo: «${m[1]} ${m[2]} ago».`],
             [new RegExp(`\\b(in|at) (${DIAS})\\b`), m => `Con los días se usa on: «on ${m[2][0].toUpperCase() + m[2].slice(1)}».`],
             [/\b(on|at) ((19|20)\d\d)\b/, m => `Con los años se usa in: «in ${m[2]}».`],
@@ -357,8 +358,8 @@
         { pregunta: 'Complete: «I bought my first computer five years ___.»', opciones: ['ago', 'before', 'last', 'past'], correcta: 0, bien: 'Correcto: tiempo + ago.', mal: 'Hace cinco años = five years ago.', objetivo: 'o2' },
         { pregunta: 'Complete: «The meeting started ___ 10:00.»', opciones: ['at', 'in', 'on', '—'], correcta: 0, bien: 'Correcto: at con horas.', mal: 'Las horas van con at.', objetivo: 'o2' },
         { pregunta: 'Which sentence is correct?', opciones: ['We released version 2.0 last Monday.', 'We released version 2.0 on last Monday.', 'We released version 2.0 in last Monday.', 'We released version 2.0 at last Monday.'], correcta: 0, bien: 'Correcto: last sin preposición.', mal: 'Con last no se usa preposición.', objetivo: 'o2' },
-        { pregunta: 'Complete: «Microsoft was founded ___ 1975.»', opciones: ['in', 'on', 'at', 'ago'], correcta: 0, bien: 'Correcto: in con años.', mal: 'Los años van con in.', objetivo: 'o1' },
-        { pregunta: '«First, we wrote the code. ___, we tested it.» Choose the best word.', opciones: ['Then', 'Finally', 'Before', 'Ago'], correcta: 0, bien: 'Correcto: then = luego.', mal: 'El segundo paso va con then.', objetivo: 'o3' },
+        { pregunta: 'In which sentence is the time expression in the correct position?', opciones: ['We launched the app last week.', 'We launched last week the app.', 'We last week launched the app.', 'We launched the last week app.'], correcta: 0, bien: 'Correcto: la expresión de tiempo va al final.', mal: 'La expresión de tiempo va al final o al principio, no en medio de la oración.', objetivo: 'o1' },
+        { pregunta: '«First, we wrote the code. ___, we tested it.» Choose the best word.', opciones: ['Then', 'Last week', 'Before', 'Ago'], correcta: 0, bien: 'Correcto: then = luego.', mal: 'El segundo paso va con then.', objetivo: 'o3' },
         { pregunta: 'Which sentence uses «before» correctly?', opciones: ['I saved my work before I closed the laptop.', 'I saved my work before to close the laptop.', 'Before close, I saved my work.', 'I saved before my work the laptop.'], correcta: 0, bien: 'Correcto: before + sujeto + verbo.', mal: 'Después de before va sujeto + verbo o -ing, no «to».', objetivo: 'o3' },
         { pregunta: 'Which text tells a past event in a clear order?', opciones: ['First, the app crashed. Then, we checked the logs. Finally, we fixed the bug.', 'Finally, the app crashed. First, we fixed the bug. Then, we checked.', 'The app crash. We check logs. We fix bug.', 'Then first finally the app crashed.'], correcta: 0, bien: 'Correcto: first, then, finally.', mal: 'Busca el texto con pasado y secuencia lógica.', objetivo: 'o4' }
     ];

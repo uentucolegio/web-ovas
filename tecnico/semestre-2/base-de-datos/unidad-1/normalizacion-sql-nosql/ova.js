@@ -37,7 +37,27 @@
         <thead><tr>${columnas.map(c => `<th>${c}</th>`).join('')}</tr></thead>
         <tbody>${filas.map((f, n) => `<tr class="${marca(f, n)}">${f.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
-    /** Explorar: botones [data-ver] que cambian un panel. El descubrimiento llega al ver todas las opciones. */
+    /* Pregunta de comprobación: aparece al terminar de explorar la lámina
+       y el descubrimiento (con sus XP) llega al responderla bien. */
+    function preguntar(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c || !c.hidden) return;
+        c.hidden = false;
+        gsap.from(c, { y: 12, opacity: 0, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const c = b.closest('[data-comprueba]');
+        if (!c) return false;
+        if (c.classList.contains('resuelto')) return true;
+        const ok = b.dataset.resp === c.dataset.correcta;
+        $$('[data-resp]', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-retro', c).innerHTML = `${I(ok ? 'circle-check' : 'circle-help')} ${ok ? c.dataset.bien : c.dataset.mal}`;
+        if (ok) { c.classList.add('resuelto'); descubrir(c.dataset.comprueba, b); }
+        return true;
+    }
+
+    /** Explorar: botones [data-ver] que cambian un panel. Al ver todas las opciones aparece la pregunta de comprobación. */
     function explorar(id, opciones, descubre) {
         const caja = $(`[data-explorar="${id}"]`), panel = $('[data-panel]', caja), botones = $$('[data-ver]', caja);
         const vistas = new Set();
@@ -50,7 +70,7 @@
             if (!botones.includes(b)) return false;
             pintar(b);
             gsap.fromTo(panel, { opacity: .2, y: 8 }, { opacity: 1, y: 0, duration: .35, clearProps: 'transform,opacity' });
-            if (descubre && vistas.size === botones.length) descubrir(descubre, b);
+            if (descubre && vistas.size === botones.length) preguntar(descubre);
             return true;
         });
         alInicio.push(() => pintar(botones[0]));
@@ -209,7 +229,7 @@
     explorar('tipos', {
         clave: `<div class="dos"><pre class="codigo"><code><span class="linea"><span class="str">"sesion:marta"</span>  → <span class="str">"abierta"</span></span><span class="linea"><span class="str">"carrito:marta"</span> → <span class="str">"2 cuadernos"</span></span><span class="linea"><span class="str">"visitas:hoy"</span>   → <span class="num">358</span></span></code></pre><div><h3>Clave–valor · Redis</h3><p>Como un casillero: das la clave y recibes lo que hay adentro.</p><p><b>Sirve para</b> sesiones abiertas y carritos de compra.</p></div></div>`,
         documentos: `<div class="dos"><pre class="codigo"><code><span class="linea">{ <span class="str">"autor"</span>: <span class="str">"Ana"</span>,</span><span class="linea">  <span class="str">"texto"</span>: <span class="str">"¡Hola!"</span> }</span><span class="linea"> </span><span class="linea">{ <span class="str">"autor"</span>: <span class="str">"Luis"</span>,</span><span class="linea">  <span class="str">"video"</span>: <span class="str">"gol.mp4"</span>,</span><span class="linea">  <span class="str">"etiquetas"</span>: [<span class="str">"fútbol"</span>] }</span></code></pre><div><h3>Documentos · MongoDB</h3><p>Cada registro es una ficha completa, y las fichas pueden ser distintas entre sí.</p><p><b>Sirve para</b> publicaciones, catálogos y perfiles.</p></div></div>`,
-        columnas: `<div class="dos"><pre class="codigo"><code><span class="linea">sensor: rio-sinu</span><span class="linea">  hora  → <span class="num">08</span>:<span class="num">00</span> | <span class="num">09</span>:<span class="num">00</span> | <span class="num">10</span>:<span class="num">00</span></span><span class="linea">  nivel → <span class="num">2.1</span> m | <span class="num">2.3</span> m | <span class="num">2.8</span> m</span></code></pre><div><h3>Columnas · Cassandra</h3><p>Agrupa los datos por columnas y los reparte entre muchos servidores.</p><p><b>Sirve para</b> mediciones de sensores e historiales enormes.</p></div></div>`,
+        columnas: `<div class="dos"><pre class="codigo"><code><span class="linea">clave: sensor rio-sinu</span><span class="linea">  <span class="num">08</span>:<span class="num">00</span> → nivel: <span class="num">2.1</span> m</span><span class="linea">  <span class="num">09</span>:<span class="num">00</span> → nivel: <span class="num">2.3</span> m</span><span class="linea">  <span class="num">10</span>:<span class="num">00</span> → nivel: <span class="num">2.8</span> m, lluvia: sí</span></code></pre><div><h3>Familias de columnas · Cassandra</h3><p>Junta las filas que comparten una clave y reparte esos grupos entre muchos servidores. Cada fila puede tener sus propias columnas.</p><p><b>Sirve para</b> mediciones de sensores e historiales enormes.</p></div></div>`,
         grafos: `<div class="dos"><svg class="grafo" viewBox="0 0 440 200" role="img" aria-label="Ana sigue a Luis, Luis sigue a Sofía y Ana sigue a Sofía">
             <g class="arista"><line x1="80" y1="50" x2="360" y2="50"/><line x1="80" y1="50" x2="220" y2="160"/><line x1="360" y1="50" x2="220" y2="160"/><text x="220" y="40">sigue a</text><text x="106" y="118">sigue a</text><text x="334" y="118">sigue a</text></g>
             <g class="vertice"><circle cx="80" cy="50" r="38"/><text x="80" y="56">Ana</text></g><g class="vertice"><circle cx="360" cy="50" r="38"/><text x="360" y="56">Luis</text></g><g class="vertice"><circle cx="220" cy="160" r="38"/><text x="220" y="166">Sofía</text></g></svg>
@@ -360,7 +380,7 @@
         animaciones: {
             portada: slide => registrar(gsap.fromTo($$('.portada-grid > :last-child', slide), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .2, clearProps: 'transform' }))
         },
-        alClic: b => { alPulsar.some(f => f(b)); },
+        alClic: b => { if (!responder(b)) alPulsar.some(f => f(b)); },
         alIniciar: () => alInicio.forEach(f => f()),
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Ya sabes ordenar los datos y elegir dónde guardarlos.' } }
     });

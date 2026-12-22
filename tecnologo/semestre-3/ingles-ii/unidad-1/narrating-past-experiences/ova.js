@@ -269,7 +269,7 @@
                 ['arrow-right', 'so', 'resultado', 'Dice la consecuencia.<br>«The internet was slow, so I worked offline.»', 'The internet was slow, so I worked offline.'],
                 ['circle-help', 'because', 'causa', 'Dice la razón.<br>«I was happy because my app worked.»', 'I was happy because my app worked.']],
             pista: 'Toca para ver el ejemplo',
-            pregunta: ['«My laptop broke, ___ I used a computer in the library.»', ['because', 'so', 'but'], 1, 'Correct! So = resultado.', 'Usar otro computador fue la consecuencia: so.'],
+            pregunta: ['«My laptop broke, ___ I used a computer in the library.»', ['because', 'so', 'or'], 1, 'Correct! So = resultado.', 'Usar otro computador fue la consecuencia: so.'],
             fin: '¡Excelente! Unes las ideas con el conector correcto.'
         },
         sentimientos: {
@@ -299,7 +299,7 @@
             tarjetas: [ ['ban', 'I feeled → I felt', '', 'Feel es irregular: <b>felt</b>.', 'I felt happy.'],
                 ['ban', 'I am nervous yesterday → I was nervous', '', 'Los sentimientos del pasado van con <b>was</b>.', 'I was nervous yesterday.'],
                 ['ban', 'Because it was late. → I left because it was late.', '', 'Because no forma una oración sola: va unido a la idea principal.', 'I left because it was late.'],
-                ['ban', 'I was very bored → it was boring', '', 'Tú te sientes <b>bored</b>; la cosa es <b>boring</b>.', 'I was bored. The class was boring.']],
+                ['ban', 'I was very boring → I was very bored', '', 'Tú te sientes <b>bored</b>; la cosa es <b>boring</b>.', 'I was bored. The class was boring.']],
             juego: { filas: [ ['I was very nervous.', 'b'], ['I feeled happy after the test.', 'm'], ['It was a difficult day, but I didn\'t give up.', 'b'], ['Because the internet was slow.', 'm'], ['I am very happy yesterday.', 'm'], ['In the end, I learned an important lesson.', 'b']],
                 cats: [ ['b', 'Correct'], ['m', 'Wrong']], mal: 'Revisa: felt (no feeled), was para el pasado y because unido a otra idea.' },
             fin: '¡Muy bien! Evitas los errores más comunes al narrar.'
@@ -320,7 +320,7 @@
         unir: { mision: 'm2', insignia: 'conector', xp: 30, retro: 'm2',
             filas: [ ['I opened the project ___ I started to write the code.', ['and', 'but', 'because'], 0],
                 ['I practiced a lot, ___ I made some mistakes.', ['so', 'but', 'because'], 1],
-                ['The server was down, ___ we couldn\'t test the app.', ['so', 'because', 'and'], 0],
+                ['The server was down, ___ we couldn\'t test the app.', ['so', 'because', 'but'], 0],
                 ['I was happy ___ my teacher liked my project.', ['so', 'but', 'because'], 2],
                 ['I worked all night, so I was very ___ the next day.', ['tired', 'excited', 'proud'], 0],
                 ['When my app finally worked, I felt ___.', ['worried', 'relieved', 'bored'], 1],
@@ -347,7 +347,7 @@
         errores: [ [v => { const w = (v.match(/[a-z]+/g) || []).find(x => FALSOS[x]); return w ? `«${w}» no existe: es un verbo irregular. Escribe «${FALSOS[w]}».` : null; }, m => m],
             [v => { for (const o of v.split(/[.!?]+/)) { if (/\b(yesterday|last (night|week|month|year|semester|weekend)|ago|that day)\b/.test(o) && /\b(i am|i'm|we are|it is) (very )?(nervous|excited|worried|proud|frustrated|tired|happy|sad|difficult|easy)\b/.test(o)) return 'Hablas del pasado: usa was o were (I was nervous), no am / is / are.'; } return null; }, m => m],
             [v => v.split(/[.!?]+/).map(o => o.trim()).find(o => /^because\b/.test(o) && !o.includes(',')) ? 'Because no forma una oración sola: únelo a la idea principal (I was happy because…).' : null, m => m],
-            [/\b(didn't|did not) ([a-z]+ed|went|had|made|wrote|found|got|felt|lost|sent|saw)\b/, m => `Después de didn't va el verbo base: no «didn't ${m[2]}».`],
+            [/\b(didn't|did not) ((?!(?:need|succeed|proceed|exceed|feed|speed)\b)[a-z]+ed|went|had|made|wrote|found|got|felt|lost|sent|saw)\b/, m => `Después de didn't va el verbo base: no «didn't ${m[2]}».`],
             [/\bi was (very )?(boring|interesting|exciting|surprising|frustrating|tiring)\b/, m => `Para lo que sentiste usa -ed: «I was ${m[2].replace(/ing$/, 'ed').replace('tiried', 'tired').replace('surprisied', 'surprised')}».`]],
         antes: 'Primero completa el paso 1: la historia de Daniela (lámina anterior).',
         insignia: 'narrador', fin: '¡Narración lista! Cópiala y entrégala por la plataforma del curso: es tu evidencia escrita de la unidad.'
@@ -360,10 +360,10 @@
         { pregunta: 'Which part of a story tells WHEN, WHERE and WHO?', opciones: ['The beginning', 'The middle', 'The end', 'The title'], correcta: 0, bien: 'Correcto: el inicio presenta la situación.', mal: 'Cuándo, dónde y quién van al inicio.', objetivo: 'o1' },
         { pregunta: 'Which sentence is a good ending for a story?', opciones: ['In the end, I finished the project and I felt proud.', 'Last year, I started university.', 'One day, my computer broke.', 'I was a new student.'], correcta: 0, bien: 'Correcto: in the end + resultado.', mal: 'El cierre dice cómo terminó.', objetivo: 'o1' },
         { pregunta: 'Complete: «I didn\'t understand the exercise, ___ I asked my teacher.»', opciones: ['so', 'because', 'but', 'and then because'], correcta: 0, bien: 'Correcto: so = resultado.', mal: 'Preguntar fue la consecuencia: so.', objetivo: 'o2' },
-        { pregunta: 'Complete: «I was tired ___ I worked all night.»', opciones: ['because', 'so', 'but', 'and'], correcta: 0, bien: 'Correcto: because = causa.', mal: 'Trabajar toda la noche es la causa: because.', objetivo: 'o2' },
+        { pregunta: 'Complete: «I went to bed early ___ I was very tired.»', opciones: ['because', 'so', 'but', 'or'], correcta: 0, bien: 'Correcto: because = causa.', mal: 'Estar cansado es la causa de acostarse temprano: because.', objetivo: 'o2' },
         { pregunta: 'Which sentence describes a feeling in the past correctly?', opciones: ['I was nervous before the interview.', 'I am nervous before the interview yesterday.', 'I feeled nervous before the interview.', 'I was nervousing before the interview.'], correcta: 0, bien: 'Correcto: was + sentimiento.', mal: 'Pasado: I was nervous.', objetivo: 'o3' },
         { pregunta: 'Your app finally worked after many hours. How did you feel?', opciones: ['relieved', 'bored', 'worried', 'boring'], correcta: 0, bien: 'Correcto: relieved = aliviado.', mal: 'Después de un problema resuelto te sientes relieved.', objetivo: 'o3' },
-        { pregunta: 'Which is the past of «feel»?', opciones: ['felt', 'feeled', 'fell', 'feels'], correcta: 0, bien: 'Correcto: feel → felt.', mal: 'Feel es irregular: felt.', objetivo: 'o4' },
+        { pregunta: 'Which is the past of «feel»?', opciones: ['felt', 'feeled', 'fell', 'feels'], correcta: 0, bien: 'Correcto: feel → felt.', mal: 'Feel es irregular: felt.', objetivo: 'o3' },
         { pregunta: 'Which text is the best short narrative?', opciones: ['Last year, I had my first job interview. I was nervous, but I practiced a lot. In the end, I got the job.', 'I have an interview. I am nervous. I get the job.', 'Interview, nervous, job, happy.', 'Because I was nervous. And the interview.'], correcta: 0, bien: 'Correcto: pasado, conectores y un cierre.', mal: 'Busca el texto con pasado, conectores y final.', objetivo: 'o4' }
     ];
 

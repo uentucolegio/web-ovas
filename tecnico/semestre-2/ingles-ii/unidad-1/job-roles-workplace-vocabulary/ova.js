@@ -16,7 +16,7 @@
         textoInsignia: 'Badge!',
         colores: ['#f4694b', '#fda98f', '#1e293b', '#22c55e', '#fb8a6e']
     });
-    const { $, $$, I, normalizar, descubrir, completarMision, retro, registrar, estado } = ova;
+    const { $, $$, I, mezclar, normalizar, descubrir, completarMision, retro, registrar, estado } = ova;
 
     /* Pronunciación: voz en inglés del navegador para los ejemplos (la lectura
        de la página la hace elens.js). */
@@ -48,6 +48,7 @@
         { w: 'Meeting', es: 'Reunión del equipo.', ej: 'We have a meeting at nine.' },
         { w: 'Deadline', es: 'Fecha límite.', ej: 'The deadline is on Friday.' },
         { w: 'Ticket', es: 'Tarea registrada en un sistema.', ej: 'I have a new ticket today.' },
+        { w: 'Sprint', es: 'Periodo corto de trabajo del equipo, de una a cuatro semanas.', ej: 'Our sprint ends on Friday.' },
         { w: 'Bug', es: 'Error en el programa.', ej: 'Right now, I’m fixing a bug.' },
         { w: 'Deploy', es: 'Publicar una versión para los usuarios.', ej: 'We deploy the app on Mondays.' },
         { w: 'Documentation', es: 'Documentación: explica cómo funciona.', ej: 'I’m updating the documentation.' }
@@ -64,7 +65,7 @@
         $('[data-palabra-ejemplo]').textContent = p.ej;
         $('[data-palabra-chip]').innerHTML = `<b>${p.w}</b>: ${p.es}`;
         registrar(gsap.fromTo('[data-palabra-ejemplo]', { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'back.out(2)' }));
-        if (pal.vistas.size === PALABRAS.length) descubrir('palabras', $('[data-palabra-chip]'));
+        if (pal.vistas.size === PALABRAS.length) abrirComprobacion('palabras');
     }
 
     /* =====================================================
@@ -73,7 +74,7 @@
     const rolesOidos = new Set();
     function oirRol(boton) {
         rolesOidos.add(boton.dataset.rol);
-        if (rolesOidos.size === 6) descubrir('roles', boton);
+        if (rolesOidos.size === 6) abrirComprobacion('roles');
     }
 
     /* =====================================================
@@ -82,12 +83,12 @@
     const FILAS = {
         vocab: {
             datos: [
-                { t: 'Fecha límite para entregar', ops: ['meeting', 'deadline', 'release'], r: 'deadline', exp: 'The deadline is on Friday.' },
+                { t: 'Fecha límite para entregar', ops: ['meeting', 'deadline', 'sprint'], r: 'deadline', exp: 'The deadline is on Friday.' },
                 { t: 'Tarea registrada en un sistema', ops: ['feature', 'sprint', 'ticket'], r: 'ticket', exp: 'I have three tickets this week.' },
                 { t: 'Funcionalidad de una app', ops: ['feature', 'bug', 'update'], r: 'feature', exp: 'We’re testing a new feature.' },
                 { t: 'Problema o error en el código', ops: ['deadline', 'bug', 'documentation'], r: 'bug', exp: 'I’m fixing a bug in the login.' },
-                { t: 'Reunión del equipo', ops: ['ticket', 'version', 'meeting'], r: 'meeting', exp: 'The meeting starts at nine.' },
-                { t: 'Actualización o versión nueva', ops: ['update', 'issue', 'duty'], r: 'update', exp: 'The new update is ready.' }
+                { t: 'Reunión del equipo', ops: ['ticket', 'deadline', 'meeting'], r: 'meeting', exp: 'The meeting starts at nine.' },
+                { t: 'Actualización o versión nueva', ops: ['update', 'bug', 'ticket'], r: 'update', exp: 'The new update is ready.' }
             ],
             fin: '¡Bien! Ya tienes las palabras que más se oyen en un equipo tech.',
             pista: 'Lee otra vez la idea en español y piensa en la reunión diaria de un equipo.'
@@ -133,7 +134,7 @@
         { rol: 'Front-end developer', f: ['I’m a front-end developer.', 'I work on user interfaces.', 'I’m responsible for designing the forms.', 'Right now, I’m working on the login page.'] },
         { rol: 'Back-end developer', f: ['I’m a back-end developer.', 'I work on the server and the database.', 'I’m responsible for fixing bugs in the API.', 'Right now, I’m updating the database.'] },
         { rol: 'QA tester', f: ['I’m a QA tester.', 'I work on testing new features.', 'My main responsibilities are testing features and reporting bugs.', 'Right now, I’m testing the payment form.'] },
-        { rol: 'Technical support', f: ['I work in technical support.', 'I help users with technical issues.', 'I’m responsible for answering tickets.', 'At the moment, we’re fixing an issue.'] }
+        { rol: 'Technical support', f: ['I work in technical support.', 'I help users at a clinic in Montería.', 'I’m responsible for answering tickets.', 'At the moment, we’re fixing an issue.'] }
     ];
     const pres = { i: 0, vistos: new Set() };
     function pintarPresentacion(animar) {
@@ -142,7 +143,7 @@
         if (animar) {
             registrar(gsap.fromTo('[data-presentacion] .linea', { x: -18, opacity: 0 }, { x: 0, opacity: 1, duration: .35, stagger: .12, ease: 'power2.out' }));
             pres.vistos.add(pres.i);
-            if (pres.vistos.size >= 3) descubrir('presentacion', $('[data-pres-chip]'));
+            if (pres.vistos.size >= 3) abrirComprobacion('presentacion');
         }
     }
 
@@ -153,7 +154,17 @@
     const claveTexto = id => `ova-job-roles-workplace-vocabulary-texto-${id}`;
     const ROL = /\b(developer|tester|support|designer|manager|analyst|engineer|administrator|admin|architect|leader|lead|programmer|qa|scrum master|product owner)\b/;
     const VERBOS = new Set(['fix', 'test', 'update', 'deploy', 'document', 'review', 'write', 'check', 'install', 'debug', 'design', 'develop', 'code', 'run', 'report',
-        'help', 'create', 'configure', 'build', 'manage', 'plan', 'maintain', 'solve', 'upload', 'download', 'merge', 'commit', 'push', 'assign', 'attend', 'schedule', 'deliver', 'program', 'analyze', 'analyse', 'monitor', 'answer']);
+        'help', 'create', 'configure', 'build', 'manage', 'plan', 'maintain', 'solve', 'upload', 'download', 'merge', 'commit', 'push', 'assign', 'attend', 'schedule', 'deliver', 'program', 'analyze', 'analyse', 'monitor', 'answer',
+        'restart', 'search', 'connect', 'use', 'read', 'open', 'close', 'save', 'delete', 'copy', 'verify', 'start', 'stop', 'enable', 'disable', 'improve', 'repair', 'send', 'share',
+        'publish', 'explain', 'track', 'learn', 'work', 'talk', 'join', 'backup', 'optimize', 'integrate', 'assist', 'resolve', 'troubleshoot']);
+    // También son sustantivos («test case», «code editor»): en una frase solo cuentan como verbo si sigue un objeto
+    const AMBIGUOS = new Set(['test', 'code', 'design', 'report', 'update', 'build', 'plan', 'push', 'commit', 'program', 'schedule', 'document', 'review', 'search', 'work', 'track', 'start', 'copy', 'share', 'use']);
+    const OBJETO = /^(the|a|an|new|my|our|with|on|bugs?|errors?|features?|tickets?|screens?|apps?|users?|documentation|databases?)$/;
+    function esVerbo(texto, conTo) {
+        const [primera, segunda] = texto.split(/\s+/);
+        if (!VERBOS.has(primera)) return false;
+        return !segunda || conTo || !AMBIGUOS.has(primera) || OBJETO.test(segunda);
+    }
     // Una entrada válida: palabra — significado — ejemplo (separadas por —, –, | o « - »)
     function entradas(texto) {
         return texto.split(/\n/).map(l => normalizar(l)).filter(Boolean).map(l => {
@@ -162,7 +173,7 @@
             const palabra = partes[0].replace(/^to\s+/, ''), ejemplo = partes.slice(2).join(' ');
             // El ejemplo usa la palabra si contiene la raíz (4 letras) de alguna de sus palabras
             const usa = palabra.split(/[\s-]+/).filter(w => w.length >= 2).some(w => ejemplo.includes(w.slice(0, 4)));
-            const tipo = ROL.test(palabra) ? 'rol' : VERBOS.has(palabra) ? 'verbo' : 'trabajo';
+            const tipo = esVerbo(palabra, /^to\s/.test(partes[0])) ? 'verbo' : ROL.test(palabra) ? 'rol' : 'trabajo';
             return { palabra, tipo, usa, ingles: /[a-z]{2,}\s+[a-z]{2,}/.test(ejemplo) };
         }).filter(Boolean);
     }
@@ -186,7 +197,8 @@
         const resp = (t.match(/\bresponsib/g) || []).length;
         const respItems = /\bmy (main )?responsibilities are [^.]* and /.test(t) ? 2 : 0;
         const nResp = Math.max(resp >= 2 ? 2 : resp, respItems);
-        const ahora = /\b(right now|at the moment),? (i'm|i am|we're|we are) [a-z]+ing\b/.test(t);
+        // La expresión de tiempo puede ir al inicio o al final: I'm fixing a bug right now.
+        const ahora = t.split(/[.!?]/).some(o => /\b(right now|at the moment|currently)\b/.test(o) && /\b(i'm|i am|we're|we are) (currently )?[a-z]+ing\b/.test(o));
         const herramienta = /\bi use\b/.test(t);
         return [
             { req: 'palabras', n: palabras, meta: null, ok: palabras >= 90 && palabras <= 120, txt: 'palabras (de 90 a 120)' },
@@ -251,7 +263,7 @@
 
     /* =====================================================
        EVALUACIÓN: las 5 preguntas del OVA original (con la respuesta
-       correcta en distintas posiciones) + 2 nuevas. Un solo objetivo (o1).
+       correcta en distintas posiciones) + 4 nuevas. Un solo objetivo (o1).
        ===================================================== */
     const QUIZ = [
         { pregunta: 'La palabra en inglés para «fecha límite» es:', opciones: ['meeting', 'ticket', 'deadline', 'feature'], correcta: 2,
@@ -267,13 +279,54 @@
         { pregunta: 'Completa: «I’m responsible ____ updating the documentation.»', opciones: ['of', 'for', 'to', 'on'], correcta: 1,
             bien: 'Correcto: se dice «responsible for» + verbo con -ing.', mal: 'Recuerda la frase modelo: I’m responsible ___ + verbo-ing.', objetivo: 'o1' },
         { pregunta: 'Completa: «Right now, I ________ the documentation.»', opciones: ['update', 'updates', 'updating', 'am updating'], correcta: 3,
-            bien: 'Correcto: «Right now» indica una acción en progreso: am + verbo-ing.', mal: 'Con «right now» o «at the moment» se usa am/is/are + verbo-ing.', objetivo: 'o1' }
+            bien: 'Correcto: «Right now» indica una acción en progreso: am + verbo-ing.', mal: 'Con «right now» o «at the moment» se usa am/is/are + verbo-ing.', objetivo: 'o1' },
+        { pregunta: 'El equipo organiza su trabajo en periodos de dos semanas. ¿Cómo se llama cada periodo?', opciones: ['ticket', 'deploy', 'bug', 'sprint'], correcta: 3,
+            bien: 'Correcto: un sprint es un periodo corto de trabajo, de una a cuatro semanas.', mal: 'No es una tarea ni un error: es un periodo de trabajo. Repasa las palabras del trabajo.', objetivo: 'o1' },
+        { pregunta: 'La app está lista y el equipo publica la versión para los usuarios. Completa: «We ________ the app today.»', opciones: ['deploy', 'design', 'report', 'answer'], correcta: 0,
+            bien: 'Correcto: deploy es publicar una versión para los usuarios.', mal: 'Busca el verbo que significa publicar una versión.', objetivo: 'o1' }
     ];
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: al terminar de explorar una lámina aparece una
+       pregunta; el descubrimiento se gana al responderla bien.
+       La primera opción de cada lista es la correcta (se muestran mezcladas).
+       ===================================================== */
+    const COMPROBAR = {
+        palabras: { p: 'The ____ is on Friday. (fecha límite)', o: ['deadline', 'meeting', 'sprint'],
+            exp: 'deadline: el día en que la tarea debe estar lista.', pista: 'Toca otra vez Deadline, Meeting y Sprint, y compara.' },
+        roles: { p: 'Un usuario no puede entrar a su cuenta. ¿Quién lo ayuda?', o: ['Technical support', 'UI/UX designer', 'QA tester'],
+            exp: 'Technical support: I help users with technical issues.', pista: 'Busca la viñeta donde alguien dice I help users.' },
+        presentacion: { p: 'I\'m responsible for _____ the forms.', o: ['designing', 'design', 'to design'],
+            exp: 'Después de responsible for, el verbo va con -ing: designing.', pista: 'Mira la regla: ¿cómo va el verbo después de responsible for?' }
+    };
+    function pintarComprobaciones() {
+        $$('[data-comprobar]').forEach(caja => {
+            caja.hidden = !!estado.descubrimientos[caja.dataset.comprobar];
+            caja.innerHTML = `<p class="nota-mini">${I('search')} Explora la lámina: al terminar, aquí aparece una pregunta que suma 10 XP.</p>`;
+        });
+    }
+    function abrirComprobacion(id) {
+        const caja = $(`[data-comprobar="${id}"]`), d = COMPROBAR[id];
+        if (caja.hidden || $('.fila-ej', caja)) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${d.p}</span><div>${mezclar(d.o.map((o, i) => i)).map(i => `<button type="button" data-comp="${i}">${d.o[i]}</button>`).join('')}</div></div>`;
+    }
+    function responderComprobacion(boton) {
+        const caja = boton.closest('[data-comprobar]'), id = caja.dataset.comprobar, d = COMPROBAR[id], fila = $('.fila-ej', caja);
+        const ok = boton.dataset.comp === '0';
+        $$('button', fila).forEach(b => { b.classList.remove('mal'); if (ok) b.disabled = true; });
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${d.exp}` : `${I('lightbulb')} ${d.pista}`;
+        if (ok) descubrir(id, boton);
+    }
 
     /* =====================================================
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.comp !== undefined) return responderComprobacion(b);
         if (b.dataset.oir) { voz.hablar(b.dataset.oir, b); if (b.dataset.rol !== undefined) oirRol(b); return; }
         if (b.hasAttribute('data-oir-palabra')) return pal.i >= 0 && voz.hablar(PALABRAS[pal.i].ej, b);
         if (b.hasAttribute('data-oir-presentacion')) return voz.hablar(PRESENTA[pres.i].f.join(' '), b);
@@ -293,11 +346,19 @@
         // Al cambiar de diapositiva se calla la voz
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
         alIniciar: () => {
-            pintarPalabras(); pintarFilas('vocab'); pintarFilas('standup'); pintarPresentacion(false); cargarTextos();
+            pintarComprobaciones(); pintarPalabras(); pintarFilas('vocab'); pintarFilas('standup'); pintarPresentacion(false); cargarTextos();
         },
         quiz: {
             preguntas: QUIZ,
             mensajes: { alto: 'Great job! Ya te presentas con tu rol y entiendes el vocabulario de un equipo tech.' }
         }
+    });
+
+    /* Misiones por casos: al fallar, la pista del caso reemplaza la cuenta que escribe
+       el motor (este oyente se registra después del suyo). */
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]'), caso = b && b.closest('[data-pista]');
+        if (!caso || !b.classList.contains('mal')) return;
+        $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`).innerHTML = `${I('lightbulb')} ${caso.dataset.pista}`;
     });
 })();
