@@ -57,12 +57,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -120,6 +142,13 @@
     const portada = slide => registrar(gsap.fromTo($$('.codigo', slide), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .2, clearProps: 'transform' }));
 
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        vista: ['Un compañero dice: «con la vista, la consulta será más rápida». ¿Qué le respondes?', ['No: el motor hace los mismos JOIN', 'Sí: la vista ya tiene los datos guardados', 'Sí: la vista crea un índice'], 0, 'la vista ordena tu código. La velocidad la dan los índices.', '¿qué guarda una vista: datos o una consulta?'],
+        portero: ['Desde esta vista insertas una tienda nueva de Montería. ¿Qué pasa?', ['Se rechaza: la vista es de solo lectura', 'Entra solo en la vista, no en la tabla', 'Entra en la tabla clientes'], 2, 'cumple la condición de la vista, y la fila queda guardada en la tabla real.', 'la vista no guarda datos y el portero solo revisa la ciudad.'],
+        prefijo: ['Tienes un índice (ciudad, nombre). ¿Qué búsqueda aprovecha mejor su orden?', ['WHERE nombre = \'Tienda Doña Ana\'', 'WHERE ciudad = \'Lorica\'', 'Las dos por igual'], 1, 'el índice está ordenado primero por ciudad. Sin la ciudad, los nombres quedan regados.', '¿cuál es la primera columna del índice?'],
+        medir: ['¿Por qué la tercera medición leyó apenas 4 páginas?', ['Porque la tabla era más pequeña', 'Porque devolvió más filas', 'Porque todo lo que pide está en el índice'], 2, 'pidió solo id_cliente y fecha. Con el índice bastó y no tuvo que ir a la tabla.', 'compara las columnas del SELECT con las del índice.']
+    };
     const MISIONES = {
         m1: { fin: '¡Capa de vistas lista! Cada área ve lo que necesita, y solo eso.' },
         m2: { partes: 2, fin: '¡Laboratorio superado! Primero la igualdad, después el rango. Ahora compruébalo midiendo en tu computador.' },
@@ -205,7 +234,7 @@
 
     /* ---------- Lectura de un plan ---------- */
     const PLAN = [
-        ['Seq Scan · detalle_pedido', [6], 22, 'Lee completa la tabla del detalle: 22 líneas. Está entre los nodos más metidos, así que va de primero.'],
+        ['Seq Scan · detalle_pedido', [6], 22, 'Lee completa la tabla del detalle: 22 líneas. Está entre los nodos más metidos, así que empezamos a leer por aquí. Al ejecutar, el motor arma antes la tabla hash de pedidos.'],
         ['Seq Scan · pedidos', [7, 8], 10, 'Lee los 10 pedidos y los deja en una tabla <b>hash</b>, lista para buscar por código.'],
         ['Hash Join', [4, 5], 22, 'Junta cada línea con su pedido. Ningún dato se pierde: siguen siendo 22 filas.'],
         ['Seq Scan · clientes', [9, 10], 7, 'Lee los 7 clientes y arma otra tabla hash.'],
@@ -256,7 +285,7 @@
     ova.arrancar({
         animaciones: { portada },
         acciones: {
-            comprobar, arbol, plan,
+            comprobar, responder, arbol, plan,
             vista: b => { presionar(b); pintarVista(b.dataset.v); visitar('vista', b.dataset.v, 3, b); },
             vender: b => {
                 if (ventasNuevas >= 5) return pintarFoto('Con cinco ventas basta para ver la diferencia. Pulsa <b>REFRESH</b>.');

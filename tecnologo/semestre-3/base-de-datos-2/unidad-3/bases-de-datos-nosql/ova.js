@@ -61,12 +61,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -83,7 +105,7 @@
         const id = b.dataset.mision, campos = $$(`[data-huecos="${id}"] [data-ok]`);
         let primera = null, bien = 0;
         campos.forEach(c => {
-            const ok = limpio(c.dataset.ok) === limpio(c.value);
+            const ok = c.dataset.ok.split('|').some(t => limpio(t) === limpio(c.value)); // «|» separa las respuestas válidas
             c.classList.toggle('ok', ok);
             c.classList.toggle('mal', !ok);
             c.setAttribute('aria-invalid', String(!ok));
@@ -171,6 +193,13 @@
         return ver;
     };
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        cap: ['Dos taquillas venden sillas numeradas y se corta la red. Una silla no se puede vender dos veces. ¿Qué prefieres?', ['Disponibilidad', 'Consistencia', 'Las dos a la vez'], 1, 'es mejor que una taquilla espere a que venda una silla que ya no está libre.', '¿qué es peor: no responder o responder con un dato viejo?'],
+        doc: ['Un pedido tiene tres líneas. ¿Qué deja $unwind?', ['Un documento con la suma', 'Un documento sin la lista', 'Tres documentos, uno por línea'], 2, 'separa la lista para que después puedas agrupar y sumar por producto.', '«unwind» significa desenrollar la lista.'],
+        columnas: ['Ahora necesitas consultar las ventas por ciudad. ¿Qué haces en Cassandra?', ['Crear otra tabla con la ciudad como clave', 'Filtrar por ciudad en la misma tabla', 'Hacer un JOIN con clientes'], 0, 'en Cassandra se diseña una tabla para cada pregunta.', '¿qué respondió cuando buscaste por vendedor?'],
+        grafo: ['¿En cuál caso te ayuda más un grafo que una tabla?', ['Sumar las ventas del mes', 'Guardar la lista de precios', 'Seguir contactos de contactos, sin saber cuántos niveles hay'], 2, 'la pregunta está en las conexiones, y el grafo las recorre sin importar cuántas sean.', 'busca la pregunta en la que hay que pasar de uno a otro.']
+    };
     const MISIONES = {
         m1: { fin: '¡Buen diseño! Lo que se lee junto viaja junto.' },
         m2: { fin: '¡Análisis completo! Cada sistema pide algo distinto.' },
@@ -296,7 +325,7 @@
 
     ova.arrancar({
         animaciones: { portada },
-        acciones: { comprobar, ...ACC },
+        acciones: { comprobar, responder, ...ACC },
         alClic,
         alIniciar: () => [iniciarAgregado, iniciarCap, iniciarDoc, iniciarClave, iniciarColumnas, iniciarGrafo, iniciarElegir].forEach(f => f()),
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Ya sabes qué forma le queda a cada dato.' } }

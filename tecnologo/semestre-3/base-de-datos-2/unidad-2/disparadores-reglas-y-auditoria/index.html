@@ -75,7 +75,7 @@ de <span class="num">24500.00</span> a <span class="num">10000.00</span>
         <li class="entra"><i class="ico" data-icono="wrench"></i><div><b>Programar</b> disparadores que validen y normalicen datos, mantengan historiales y registren auditorías usando los registros OLD y NEW y las variables especiales del SGBD.</div></li>
         <li class="entra"><i class="ico" data-icono="puzzle"></i><div><b>Evaluar</b> cuándo conviene implementar una regla con un disparador y cuándo con una restricción, un procedimiento o la aplicación, reconociendo los riesgos de las cascadas de disparadores.</div></li>
     </ul>
-    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>7 descubrimientos</b> que suman XP.</p>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>7 descubrimientos</b> que suman XP. Explora cada lámina hasta el final: en varias aparece una pregunta corta.</p>
 </section>
 
 <!-- ============ 3. CONTENIDO ============ -->
@@ -128,6 +128,7 @@ de <span class="num">24500.00</span> a <span class="num">10000.00</span>
             <div class="panel entra"><h3>NEW · la fila como quedará</h3><div id="old-nueva"></div></div>
         </div>
         <p class="explicacion entra" id="old-texto" style="margin-top:14px" aria-live="polite"></p>
+        <div class="comprueba" data-comprueba="oldnew" aria-live="polite"></div>
     </section>
 
     <section data-anim="entrada">
@@ -176,6 +177,7 @@ de <span class="num">24500.00</span> a <span class="num">10000.00</span>
             <div class="pila"><div class="panel entra"><h3>Lo que grabó la auditoría</h3><div id="cam-json"></div></div></div>
         </div>
         <p class="explicacion entra" id="cam-texto" style="margin-top:14px" aria-live="polite"></p>
+        <div class="comprueba" data-comprueba="camara" aria-live="polite"></div>
     </section>
 
     <section data-anim="entrada">
@@ -278,7 +280,7 @@ de <span class="num">24500.00</span> a <span class="num">10000.00</span>
 <span class="kw">EXECUTE</span> <span class="kw">FUNCTION</span> fn_trg_auditoria();</code></pre>
                 <h3>2. Proteger la bitácora</h3><pre class="codigo chico" ><code><select data-ok="REVOKE" data-pista="GRANT da un permiso. ¿Cuál lo quita?" aria-label="Completa el código"><option value="">¿?</option><option>GRANT</option><option>REVOKE</option></select> <span class="kw">UPDATE</span>, <span class="kw">DELETE</span>
 <span class="kw">ON</span> auditoria <span class="kw">FROM</span> PUBLIC;</code></pre>
-                <p class="explicacion entra">Si cualquiera puede borrar la auditoría, cualquiera puede borrar sus huellas.</p></div>
+                <p class="explicacion entra">Quita también el permiso a los roles que lo tengan. El dueño de la tabla y el superusuario aún pueden borrarla: nadie debería trabajar con esas cuentas.</p></div>
                 <div class="pila entra"><h3>3. Ver cómo cambiaron los precios</h3><pre class="codigo chico" ><code><span class="kw">SELECT</span>
   datos_despues -&gt;&gt; <span class="str">'nombre'</span> <span class="kw">AS</span> producto,
   <select data-ok="datos_antes" data-pista="el precio viejo está en la copia de antes del cambio." aria-label="Completa el código"><option value="">¿?</option><option>datos_antes</option><option>datos_despues</option></select> -&gt;&gt; <span class="str">'precio'</span> <span class="kw">AS</span> precio_antes,
@@ -298,7 +300,7 @@ de <span class="num">24500.00</span> a <span class="num">10000.00</span>
         <p class="lead entra">Vuelve a cargar el script de la unidad 2 antes de empezar (está en Recursos). Entrega un archivo .sql comentado y un documento con capturas y respuestas.</p>
         <div class="retos tres-col">
             <div class="reto entra"><h3>Actividad 1. Reglas de negocio con BEFORE</h3><ol><li>Crea un disparador sobre pedidos que impida registrar fechas futuras y deje el estado con mayúscula inicial (INITCAP). Pruébalo con un caso válido y dos con fecha futura.</li><li>Crea otro sobre empleados que impida subir un salario más del 20 % en un solo cambio y que nadie sea su propio jefe.</li><li>Explica por qué esa última regla también puede ser un CHECK, y escríbelo.</li></ol><p><b>Producto esperado:</b> código, pruebas con su salida y la explicación solicitada.</p></div>
-            <div class="reto entra"><h3>Actividad 2. Inventario coherente</h3><p>Además de <code>trg_descontar_stock</code> (INSERT), crea los disparadores para que el stock se devuelva al borrar una línea y se ajuste por la diferencia al cambiar su cantidad: de 20 a 15 devuelve 5.</p><p>Luego quita de <code>sp_registrar_pedido</code> el descuento duplicado y comprueba con tres pruebas que el inventario coincide con lo esperado.</p><p><b>Producto esperado:</b> código de los disparadores, procedimiento ajustado y tabla de pruebas con el stock antes y después.</p></div>
+            <div class="reto entra"><h3>Actividad 2. Inventario coherente</h3><p>Activa <code>trg_descontar_stock</code>, que viene apagado en el script: <code>ALTER TABLE detalle_pedido ENABLE TRIGGER trg_descontar_stock;</code></p><p>Además de ese disparador (INSERT), crea los disparadores para que el stock se devuelva al borrar una línea y se ajuste por la diferencia al cambiar su cantidad: de 20 a 15 devuelve 5.</p><p>Luego quita de <code>sp_registrar_pedido</code> el descuento duplicado y comprueba con tres pruebas que el inventario coincide con lo esperado.</p><p><b>Producto esperado:</b> código de los disparadores, procedimiento ajustado y tabla de pruebas con el stock antes y después.</p></div>
             <div class="reto entra"><h3>Actividad 3. Auditoría de toda la base</h3><ol><li>Usa <code>fn_trg_auditoria</code> para auditar también productos y pedidos.</li><li>Haz cinco operaciones variadas y escribe una consulta que muestre, para cada UPDATE de productos, el nombre, el precio anterior y el nuevo, tomados del JSON.</li><li>Investiga y explica qué riesgos hay si cualquiera puede hacer UPDATE o DELETE sobre auditoria, y cómo lo resolverías.</li></ol><p><b>Producto esperado:</b> código, consulta de análisis con resultados y párrafo de reflexión.</p></div>
         </div>
     </section>

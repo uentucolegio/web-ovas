@@ -61,12 +61,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -83,7 +105,7 @@
         const id = b.dataset.mision, campos = $$(`[data-huecos="${id}"] [data-ok]`);
         let primera = null, bien = 0;
         campos.forEach(c => {
-            const ok = limpio(c.dataset.ok) === limpio(c.value);
+            const ok = c.dataset.ok.split('|').some(t => limpio(t) === limpio(c.value)); // «|» separa las respuestas válidas
             c.classList.toggle('ok', ok);
             c.classList.toggle('mal', !ok);
             c.setAttribute('aria-invalid', String(!ok));
@@ -171,6 +193,14 @@
         return ver;
     };
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        ley: ['Una tienda guarda teléfonos viejos que ya no son de sus clientes y nunca los actualiza. ¿Qué principio incumple?', ['Libertad', 'Veracidad', 'Confidencialidad'], 1, 'los datos deben ser ciertos, completos y estar al día.', 'busca el principio que pide datos al día.'],
+        sal: ['Dos personas usan la misma contraseña. ¿Por qué sus hashes son distintos?', ['Porque cada hash usa su propia sal', 'Porque una contraseña está mal escrita', 'Porque el hash se puede descifrar'], 0, 'la sal es un texto al azar que se mezcla con la contraseña antes de calcular el hash.', '¿qué texto al azar se mezcla con la clave?'],
+        cifrar: ['El vendedor solo debe reconocer al cliente por el final de su cédula. ¿Qué le das?', ['La clave de cifrado', 'Permiso sobre la tabla contactos', 'Una vista con la cédula enmascarada'], 2, 've lo necesario para reconocerlo y nunca recibe el número completo.', 'busca la opción que muestra solo una parte del dato.'],
+        permiso: ['Luz Dary autorizó el uso de sus datos, pero no tiene correo. ¿Sale en la lista para el boletín?', ['Sí: basta con que autorice', 'No: la vista también exige correo', 'Sí, si mercadeo la necesita'], 1, 'la vista pide las dos cosas: autorización y correo.', 'lee el WHERE de la vista: tiene dos condiciones.'],
+        comilla: ['¿Por qué el programa seguro devolvió 0 filas ante el ataque?', ['Porque le quitó las comillas al texto', 'Porque reconoció al atacante', 'Porque buscó una ciudad con ese texto'], 2, 'el valor viaja aparte y siempre se trata como dato, nunca como parte de la orden.', 'para el programa seguro, todo lo que escribes es el nombre de una ciudad.']
+    };
     const MISIONES = {
         m1: { fin: '¡Inventario completo! No se puede cuidar un dato que nadie sabe que existe.' },
         m2: { partes: 2, fin: '¡Contactos blindados! Cifrados, con permiso y con derecho al olvido.' },
@@ -291,7 +321,7 @@
 
     ova.arrancar({
         animaciones: { portada },
-        acciones: { comprobar, ...ACC },
+        acciones: { comprobar, responder, ...ACC },
         alClic,
         alIniciar: () => [iniciarLey, iniciarSal, iniciarCedula, iniciarCifrar, iniciarPermiso, iniciarComilla, iniciarEntrar].forEach(f => f()),
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Cuidas los datos como si fueran tuyos.' } }

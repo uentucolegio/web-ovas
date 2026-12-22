@@ -60,12 +60,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -171,6 +193,14 @@
     };
 
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        arreglo: ['Antes de vender debes revisar si alcanza el stock. ¿Cómo lo haces sin que otro venda lo mismo?', ['Leer, decidir y guardar, sin bloquear', 'Leer con FOR UPDATE, decidir y guardar', 'Guardar primero y leer después'], 1, 'la fila queda reservada desde que la lees hasta el COMMIT, así que tu decisión usa un dato vigente.', 'entre leer y guardar, nadie más debe cambiar la fila.'],
+        foto: ['Un reporte lee el mismo precio dos veces y los dos valores deben coincidir. ¿Qué nivel eliges?', ['REPEATABLE READ', 'READ COMMITTED', 'Cualquiera de los dos'], 0, 'usa una sola foto para toda la transacción.', '¿en cuál nivel cada instrucción toma una foto nueva?'],
+        reserva: ['Tu retiro termina con el error 40001. ¿Qué debe hacer el programa?', ['Repetir solo el último UPDATE', 'Dar el retiro por hecho', 'Repetir toda la transacción'], 2, 'los datos que leyó ya no sirven: vuelve a leer y decide otra vez.', 'la base canceló todo lo que habías hecho.'],
+        mapa: ['Regla: máximo 3 empleados por turno. Dos jefes agregan a alguien al mismo tiempo. ¿Qué nivel la protege?', ['READ COMMITTED', 'SERIALIZABLE', 'REPEATABLE READ'], 1, 'la regla depende de varias filas, y solo este nivel evita el sesgo de escritura.', 'es el mismo caso de la reserva rota. Mira la columna Sesgo.'],
+        fila: ['Tres auxiliares toman pedidos pendientes a la vez. Nadie debe esperar ni repetir pedido. ¿Qué usas?', ['FOR UPDATE', 'FOR UPDATE NOWAIT', 'FOR UPDATE SKIP LOCKED'], 2, 'cada quien se salta los pedidos ocupados y toma el siguiente libre.', 'uno espera, otro da error y otro sigue de largo. ¿Cuál necesitas?']
+    };
     const MISIONES = {
         m1: { fin: '¡Inventario a salvo! Y cuando algo se quede pegado, ya sabes a quién buscar.' },
         m2: { fin: '¡Laboratorio completo! Solo SERIALIZABLE descubre el sesgo, y por eso hay que estar listo para reintentar.' },
@@ -302,7 +332,7 @@
 
     ova.arrancar({
         animaciones: { portada },
-        acciones: { comprobar, ...ACC },
+        acciones: { comprobar, responder, ...ACC },
         alClic,
         alIniciar: () => [iniciarPerdida, iniciarArreglo, iniciarFoto, iniciarReserva, iniciarMapa, iniciarNudo, iniciarFila].forEach(f => f()),
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Ya puedes atender a toda la fila sin perder una venta.' } }

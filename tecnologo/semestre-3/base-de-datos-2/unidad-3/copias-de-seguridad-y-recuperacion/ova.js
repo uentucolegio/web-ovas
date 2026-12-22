@@ -61,12 +61,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -171,6 +193,15 @@
         return ver;
     };
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        perder: ['Un negocio acepta perder máximo 20 minutos de ventas. ¿Qué frecuencia eliges?', ['Cada noche', 'Cada hora', 'Cada 15 minutos'], 2, 'en el peor caso pierdes 15 minutos, menos que su RPO de 20.', 'compara el peor caso de cada opción con los 20 minutos.'],
+        copias: ['Usas copias incrementales y la del martes se dañó. ¿Puedes volver a como estaba todo el jueves?', ['No: la cadena se rompe el martes', 'Sí: basta la del jueves', 'Sí: basta la del domingo'], 0, 'cada incremental solo tiene lo que cambió desde la anterior. Sin la del martes, llegas hasta el lunes.', 'mira cuántas piezas necesita la estrategia incremental para el jueves.'],
+        regla: ['Tienes la base, una copia en el NAS y otra en un disco externo, todo en la misma oficina. ¿Qué te falta?', ['Una cuarta copia en el NAS', 'Una copia fuera del sitio', 'Nada: ya son tres'], 1, 'un robo o un incendio se llevaría las tres. Una debe estar en otro lugar.', '¿qué pasaría si roban la oficina?'],
+        incompleta: ['Recuperaste una tabla con pg_restore -t y volvieron todas las filas. ¿Qué revisas antes de terminar?', ['Que el archivo pese lo mismo', 'Que el servidor encienda', 'Que estén sus claves y restricciones'], 2, 'con -t vuelven la tabla y los datos, pero no las restricciones.', 'mira qué piezas faltaron en la primera pestaña.'],
+        segundo: ['La última venta buena fue a las 3:40:02 y el error, a las 3:40:10. ¿Hasta qué hora recuperas?', ['3:40:01', '3:40:08', '3:40:11'], 1, 'queda después de la venta y antes del error.', 'debe incluir la venta, pero no el error.'],
+        solo: ['La copia de anoche falló. ¿Por qué el programa no borra las copias viejas?', ['Porque pueden ser las únicas que sirven', 'Porque el disco está lleno', 'Porque cumplieron 7 días'], 0, 'primero hay que tener una copia nueva y buena. Solo entonces se limpian las viejas.', 'si las borra y la nueva falló, ¿qué te queda?']
+    };
     const MISIONES = {
         m1: { fin: '¡Desastres controlados! Recuperaste justo lo perdido, sin dañar lo que estaba bien.' },
         m2: { partes: 2, fin: '¡Volviste a tiempo! El pedido se salvó y el error nunca ocurrió.' },
@@ -295,7 +326,7 @@
 
     ova.arrancar({
         animaciones: { portada },
-        acciones: { comprobar, ...ACC },
+        acciones: { comprobar, responder, ...ACC },
         alClic,
         alIniciar: () => [iniciarPerder, iniciarCopias, iniciarRegla, iniciarLogfis, iniciarIncompleta, iniciarSegundo, iniciarSolo].forEach(f => f()),
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Ningún UPDATE sin WHERE te va a quitar el sueño.' } }

@@ -195,3 +195,33 @@ INSERT INTO contactos VALUES
   'analucia@correo.co','1985-03-17',true,'2025-03-10'),
  (6,6,'1067000606','Héctor Sáenz Ruiz','3001110006',
   'hsaenz@correo.co','1979-12-01',false,NULL);
+
+-- Suprime los datos personales de un contacto sin borrar la fila.
+-- Las columnas obligatorias reciben un valor que no identifica a nadie.
+-- (Probado en PostgreSQL 15.)   Uso: CALL sp_suprimir_contacto(4);
+DROP PROCEDURE IF EXISTS sp_suprimir_contacto;
+CREATE PROCEDURE sp_suprimir_contacto(p_id_contacto INTEGER)
+LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE contactos
+    SET nombre             = 'Titular suprimido',
+        cedula             = 'SUPR-' || id_contacto,
+        telefono           = NULL,
+        email              = NULL,
+        fecha_nacimiento   = NULL,
+        autoriza_datos     = false,
+        fecha_autorizacion = NULL
+    WHERE id_contacto = p_id_contacto;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'El contacto % no existe', p_id_contacto;
+    END IF;
+
+    -- Se anota que hubo una supresión, sin copiar los datos borrados
+    INSERT INTO auditoria (tabla, operacion, datos_despues)
+    VALUES ('contactos', 'SUPRESION',
+            jsonb_build_object('id_contacto', p_id_contacto));
+
+    RAISE NOTICE 'Datos personales del contacto % suprimidos', p_id_contacto;
+END;
+$$;

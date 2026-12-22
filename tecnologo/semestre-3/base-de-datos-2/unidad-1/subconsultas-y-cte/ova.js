@@ -57,12 +57,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -120,6 +142,13 @@
     const portada = slide => registrar(gsap.fromTo($$('.codigo', slide), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .2, clearProps: 'transform' }));
 
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        dentro: ['¿Qué debe entregar la subconsulta para poder escribir stock < (…)?', ['Una lista de valores', 'Una tabla con varias columnas', 'Un solo valor'], 2, 'el signo < compara contra un único valor. Si la subconsulta devolviera varias filas, daría error.', 'mira qué entregó el paso 1.'],
+        lugares: ['Quieres saber cuántos productos distintos trae, en promedio, cada pedido. ¿Dónde va la subconsulta que cuenta los productos de cada pedido?', ['En FROM', 'En WHERE', 'En SELECT'], 0, 'primero armas una tabla con un conteo por pedido y después promedias sus filas.', 'se parece al ticket promedio: primero un resultado por pedido.'],
+        trampa: ['Ahora todos los productos tienen categoría y no hay ningún NULL. ¿Qué devuelve la primera consulta, con NOT IN?', ['Cero filas', 'Mascotas', 'Un error'], 1, 'el problema no era NOT IN, sino el NULL en la lista. NOT EXISTS funciona en los dos casos.', 'sin NULL, ninguna comparación queda en «desconocido».'],
+        receta: ['¿Qué ganas al pasar de la consulta anidada a la CTE?', ['Un resultado distinto', 'Una tabla que queda guardada', 'No repetir el mismo bloque'], 2, 'cada paso se escribe una vez y tiene nombre. La CTE existe solo mientras corre la consulta.', 'cuenta cuántas veces aparece el mismo bloque en la versión anidada.']
+    };
     const MISIONES = {
         m1: { fin: '¡Los tres caminos llegan a la Vela aromática! Si puede haber NULL, confía en NOT EXISTS.' },
         m2: { fin: '¡Bien comparado! Sobre el promedio están Jorge y Sofía. Con poco stock: Queso, Fríjol, Café y Detergente.' },
@@ -180,6 +209,19 @@
         mostrar('#lug-codigo', pre(sql)); mostrar('#lug-texto', texto); mostrar('#lug-tabla', t());
     }
 
+    /* ---------- ANY y ALL ---------- */
+    const COSTOS = [ ['Arroz 5 kg', 24500], ['Queso costeño 1 kg', 22000], ['Detergente 2 kg', 21000], ['Café molido 500 g', 18900], ['Fríjol cargamanto 1 kg', 12800],
+        ['Suero atollabuey 500 g', 9500], ['Panela x4', 8400], ['Jabón en barra x3', 7600], ['Vela aromática', 6500], ['Gaseosa 1.5 L', 5200]];
+    const LISTA = {
+        ALL: [22000, '<b>Mayor que todos</b> los de la lista: basta con superar el máximo, $22.000. Solo queda el Arroz.'],
+        ANY: [9500, '<b>Mayor que al menos uno</b>: basta con superar el mínimo, $9.500. Quedan 5 productos.']
+    };
+    function pintarLista(v) {
+        mostrar('#lis-codigo', pre(`SELECT nombre, precio\nFROM productos\nWHERE precio > ${v} (\n  SELECT precio\n  FROM productos\n  WHERE id_categoria = 1);  -- Lácteos`));
+        mostrar('#lis-texto', LISTA[v][1]);
+        mostrar('#lis-tabla', tabla(['nombre', 'precio'], COSTOS, { clase: f => f[1] > LISTA[v][0] ? 'ojo' : 'fuera' }));
+    }
+
     /* ---------- NOT IN y NULL ---------- */
     const COMPARA = (conNull) => [ ['5 <> 1', 'verdadero'], ['5 <> 2', 'verdadero'], ['5 <> 3', 'verdadero'], ['5 <> 4', 'verdadero']].concat(conNull ? [ ['5 <> NULL', 'desconocido']] : []);
     const TRAMPA = {
@@ -232,6 +274,20 @@
         if (ciclo === 4) descubrir('organigrama', b);
     }
 
+    /* ---------- Serie de días ---------- */
+    const DIAS = ['WITH RECURSIVE dias AS (', "  SELECT DATE '2026-02-01' AS dia", '  UNION ALL', '  SELECT dia + 1 FROM dias', "  WHERE dia < DATE '2026-02-28'", ')', 'SELECT dia FROM dias;'];
+    const SERIE = {
+        base: [ [1], '<b>Caso base.</b> La primera fila la escribes tú: el 1 de febrero.', ['2026-02-01']],
+        paso: [ [3], '<b>Cada ciclo</b> toma el último día y le suma 1. Así aparece la fila siguiente.', ['2026-02-01', '2026-02-02', '2026-02-03', '…']],
+        fin: [ [4], '<b>La condición de parada.</b> El 28 ya no es menor que el 28, así que no sale otra fila. Son 28 en total. Sin esta línea no terminaría.', ['2026-02-01', '2026-02-02', '…', '2026-02-27', '2026-02-28']]
+    };
+    function pintarSerie(v) {
+        const [activas, texto, dias] = SERIE[v];
+        mostrar('#ser-codigo', `<pre class="codigo chico"><code>${DIAS.map((l, i) => `<span class="linea ${activas.includes(i) ? 'activa' : ''}">${pintar(l)}</span>`).join('')}</code></pre>`);
+        mostrar('#ser-texto', texto);
+        mostrar('#ser-tabla', tabla(['dia'], dias.map(d => [d]), { extra: 'grande' }));
+    }
+
     /* =====================================================
        EVALUACIÓN
        ===================================================== */
@@ -249,18 +305,20 @@
     ova.arrancar({
         animaciones: { portada },
         acciones: {
-            comprobar, correlacion, organigrama,
+            comprobar, responder, correlacion, organigrama,
             dentro: b => { presionar(b); pintarDentro(b.dataset.v); visitar('dentro', b.dataset.v, 3, b); },
             'correlacion-otra': () => { cor = 0; pintarCorrelacion(); },
             lugar: b => { presionar(b); pintarLugar(b.dataset.v); visitar('lugares', b.dataset.v, 3, b); },
+            lista: b => { presionar(b); pintarLista(b.dataset.v); },
+            serie: b => { presionar(b); pintarSerie(b.dataset.v); },
             trampa: b => { presionar(b); pintarTrampa(b.dataset.v); visitar('trampa', b.dataset.v, 3, b); },
             receta: b => { presionar(b); pintarReceta(b.dataset.v); visitar('receta', b.dataset.v, 4, b); },
             'organigrama-otra': () => { ciclo = 0; pintarOrganigrama(); }
         },
         alClic,
         alIniciar: () => {
-            pintarDentro('1'); pintarCorrelacion(); pintarLugar('WHERE'); pintarTrampa('notin'); pintarReceta('rusa'); pintarOrganigrama();
-            ['dentro', 'lugar', 'trampa', 'receta'].forEach(a => $(`[data-accion="${a}"]`).setAttribute('aria-pressed', 'true'));
+            pintarDentro('1'); pintarCorrelacion(); pintarLugar('WHERE'); pintarTrampa('notin'); pintarReceta('rusa'); pintarOrganigrama(); pintarLista('ALL'); pintarSerie('base');
+            ['dentro', 'lugar', 'trampa', 'receta', 'lista', 'serie'].forEach(a => $(`[data-accion="${a}"]`).setAttribute('aria-pressed', 'true'));
         },
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Ya sabes partir una pregunta difícil en pasos fáciles.' } }
     });

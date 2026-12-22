@@ -60,12 +60,34 @@
         $$('.pest', b.closest('.pestanas')).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         b.classList.add('vista');
     };
-    /** Un descubrimiento se gana al explorar todas sus partes. */
+    /** Al explorar todas las partes aparece una pregunta corta; el descubrimiento se gana al acertarla. */
     const visitas = {};
     const visitar = (id, parte, total, boton) => {
         (visitas[id] = visitas[id] || new Set()).add(parte);
-        if (visitas[id].size >= total) descubrir(id, boton);
+        if (visitas[id].size >= total) preguntar(id);
     };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), lamina = caja.closest('section');
+        // Si la lámina queda muy llena, la consigna (que ya se cumplió) le deja su lugar a la pregunta
+        const acomodar = () => { if (!ova.MOVIL && caja.offsetTop + caja.offsetHeight > 700) $('.lead', lamina).hidden = true; };
+        if (caja.innerHTML) return acomodar();
+        if (ova.estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>Compruébalo.</b> ${escapar(PREGUNTAS[id][0])}</p><div class="pestanas">${PREGUNTAS[id][1].map((t, n) => `<button type="button" class="pest" data-accion="responder" data-n="${n}">${escapar(t)}</button>`).join('')}</div><p class="comprueba-nota"></p>`;
+        if (ova.MOVIL) caja.scrollIntoView({ block: 'nearest' });
+        acomodar();
+        gsap.fromTo(caja, { opacity: .2 }, { opacity: 1, duration: .35 });
+    }
+    function responder(b) {
+        const caja = b.closest('.comprueba'), id = caja.dataset.comprueba, [, , correcta, bien, mal] = PREGUNTAS[id];
+        if (caja.classList.contains('acertada')) return;
+        const ok = +b.dataset.n === correcta;
+        $$('.pest', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-nota', caja).textContent = ok ? `Correcto: ${bien}` : `Todavía no. Pista: ${mal}`;
+        if (!ok) return;
+        caja.classList.add('acertada');
+        descubrir(id, b);
+    }
 
     /* ---------- Misiones: completar, ordenar y resolver casos ---------- */
     const avance = {};
@@ -171,6 +193,14 @@
     };
 
 
+    /** Pregunta de cada descubrimiento: [texto, opciones, correcta, por qué, pista]. */
+    const PREGUNTAS = {
+        corte: ['Se va la luz justo antes del COMMIT, después de la resta y la suma. Al volver, ¿cuánto hay en el banco?', ['$17.000.000', '$20.000.000', '$23.000.000'], 1, 'sin COMMIT, la resta y la suma se deshacen: el banco vuelve a como estaba.', '¿la transacción alcanzó a confirmarse?'],
+        estados: ['Una instrucción falló y todavía no escribes ROLLBACK. ¿En qué estado está la transacción?', ['Abortada', 'Confirmada', 'Fallida'], 2, 'pasa a abortada después del ROLLBACK, cuando todo se deshizo.', 'mira la segunda historia: ¿qué estado aparece antes de deshacer?'],
+        acid: ['Dos personas compran al tiempo la última boleta y solo una debe quedarse con ella. ¿Qué promesa actúa?', ['Aislamiento', 'Durabilidad', 'Atomicidad'], 0, 'cada compra debe trabajar como si estuviera sola, aunque ocurran a la vez.', 'el problema está en que ocurren al mismo tiempo.'],
+        motor: ['En MySQL falla una instrucción en medio de un traslado. ¿Qué debe hacer tu programa?', ['COMMIT, para guardar lo que salió bien', 'Nada: MySQL deshace todo', 'ROLLBACK'], 2, 'MySQL deshace solo la instrucción que falló. Lo anterior sigue pendiente hasta que decidas.', 'recuerda de dónde salieron los $9.000.000.'],
+        wal: ['La base respondió COMMIT, pero se fue la luz antes de pasar el cambio a los archivos. ¿Se pierde? (fsync está activo)', ['Sí: no llegó a los archivos', 'No: se recupera del WAL', 'Solo si era un INSERT'], 1, 'el cambio ya estaba anotado en el disco. Al encender, la base lo repite.', '¿qué se escribe antes de responder COMMIT?']
+    };
     const MISIONES = {
         m1: { fin: '¡Buen testigo! Lo que no está confirmado es privado, y si algo falla no queda nada a medias.' },
         m2: { fin: '¡Dinero seguro! El traslado y su registro viven juntos: quedan los dos o ninguno.' },
@@ -250,7 +280,7 @@
         [ [0, 1], 'Activa', '—', [], 'Nace el pedido <b>112</b>. El 111 se gastó en un intento que se deshizo: esos números no vuelven.'],
         [ [2, 3], 'Activa', '—', [L1], 'La primera línea entra bien.'],
         [ [4], 'Activa', 'antes_linea_2', [L1], 'Marcas el punto. Lo anterior queda protegido.'],
-        [ [5, 6], 'Abortada', 'antes_linea_2', [L1], 'El producto 99 no existe. La transacción queda bloqueada.', 1],
+        [ [5, 6], 'Fallida', 'antes_linea_2', [L1], 'El producto 99 no existe. La transacción queda bloqueada.', 1],
         [ [7], 'Activa', 'antes_linea_2', [L1], 'Regresas al punto: <b>la línea 1 sigue ahí</b> y la transacción revive.'],
         [ [8, 9], 'Activa', 'antes_linea_2', [L1, L3], 'Continúas con la siguiente línea como si nada.'],
         [ [10], 'Confirmada', '—', [L1, L3], '<b>El pedido quedó con sus dos líneas buenas</b>, sin repetir todo desde el comienzo.']
@@ -279,7 +309,7 @@
         { pregunta: '¿Qué es una transacción?', opciones: ['Un grupo de operaciones que se cumple completo o no se cumple', 'Una copia de seguridad diaria', 'Una tabla donde se guarda dinero', 'Una consulta que tarda mucho'], correcta: 0, bien: 'Para el negocio es una sola acción, aunque tenga varios pasos.', mal: 'Piensa en el traslado: ¿qué tienen en común la resta y la suma?', objetivo: 'o1' },
         { pregunta: 'Un pedido tiene dos líneas y la segunda falla. No queda ni el pedido ni la primera línea. ¿Qué propiedad actuó?', opciones: ['Durabilidad', 'Aislamiento', 'Atomicidad', 'Velocidad'], correcta: 2, bien: 'Todo o nada.', mal: 'Es la promesa de «todo o nada».', objetivo: 'o1' },
         { pregunta: 'La base respondió COMMIT y un segundo después se fue la luz. ¿Qué pasa con los cambios?', opciones: ['Se pierden', 'Quedan a medias', 'Hay que volver a escribirlos', 'Siguen ahí: estaban anotados en el WAL'], correcta: 3, bien: 'Eso es la durabilidad.', mal: 'COMMIT solo responde cuando el registro está en el disco.', objetivo: 'o1' },
-        { pregunta: 'En PostgreSQL falla una instrucción dentro de un BEGIN. ¿Qué puedes hacer después?', opciones: ['Seguir con las demás instrucciones', 'Terminar con ROLLBACK o volver a un SAVEPOINT', 'Confirmar lo que salió bien', 'Solo consultar datos'], correcta: 1, bien: 'La transacción queda abortada y no acepta nada más.', mal: 'Recuerda el mensaje «current transaction is aborted».', objetivo: 'o2' },
+        { pregunta: 'En PostgreSQL falla una instrucción dentro de un BEGIN. ¿Qué puedes hacer después?', opciones: ['Seguir con las demás instrucciones', 'Terminar con ROLLBACK o volver a un SAVEPOINT', 'Confirmar lo que salió bien', 'Solo consultar datos'], correcta: 1, bien: 'La transacción queda fallida y no acepta nada más.', mal: 'Recuerda el mensaje «current transaction is aborted».', objetivo: 'o2' },
         { pregunta: 'En MySQL falla la resta de un traslado y el programa ignora el error y hace COMMIT. ¿Qué ocurre?', opciones: ['MySQL deshace todo', 'MySQL repite la resta', 'Se guarda la suma sin la resta', 'La tabla queda bloqueada para siempre'], correcta: 2, bien: 'MySQL deshace solo la instrucción que falló. Haz ROLLBACK explícito.', mal: 'En MySQL la transacción sigue abierta después del error.', objetivo: 'o2' },
         { pregunta: 'Para volver al punto sin perder lo anterior: ROLLBACK ___ SAVEPOINT antes_linea_2;', respuesta: ['TO'], bien: 'ROLLBACK solo vuelve al BEGIN; con TO SAVEPOINT vuelve al punto.', mal: 'Es la palabra inglesa para «hasta».', objetivo: 'o2' },
         { pregunta: '¿Cuál es una buena práctica?', opciones: ['Dejar la transacción abierta mientras el usuario decide', 'Usar una sola transacción para todo el día', 'Ignorar los errores pequeños', 'Agrupar en cada transacción una sola acción del negocio'], correcta: 3, bien: 'Cortas y completas: un pedido, una transacción.', mal: 'Una transacción larga retiene bloqueos y hace esperar a otros.', objetivo: 'o3' },
@@ -288,7 +318,7 @@
 
     ova.arrancar({
         animaciones: { portada },
-        acciones: { comprobar, ...ACC },
+        acciones: { comprobar, responder, ...ACC },
         alClic,
         alIniciar: () => [iniciarCorte, iniciarEstados, iniciarAcid, iniciarMotor, iniciarWal, iniciarGuardado, iniciarConfirma].forEach(f => f()),
         quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Contigo la plata no se pierde por el camino.' } }
