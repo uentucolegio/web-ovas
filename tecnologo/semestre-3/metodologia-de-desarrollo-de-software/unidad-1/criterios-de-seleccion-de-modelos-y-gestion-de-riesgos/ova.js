@@ -12,7 +12,53 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, estado, mezclar, registrar } = ova;
+
+    /* ---------- Comprobación breve: el descubrimiento se gana al responder bien ---------- */
+    const COMPRUEBA = {
+        criterios: {
+            pregunta: 'Si el sistema de citas de un hospital se cae, se pierden turnos de urgencias. ¿Qué criterio está en juego?',
+            correcta: 'Criticidad y calidad esperada', otras: ['Entrega de valor', 'Participación de usuarios'],
+            bien: 'Correcto: la pregunta clave es qué ocurre si el sistema falla. Aquí el daño es alto, así que se exigen requisitos y pruebas verificables.',
+            mal: 'Piensa en qué describe el caso: ¿fechas, disponibilidad de los usuarios o el daño que causa una falla?'
+        },
+        declaracion: {
+            pregunta: '«Sin respaldo verificado, un daño del servidor borraría las citas del día». ¿De qué categoría es este riesgo?',
+            correcta: 'Operacional', otras: ['Organizacional', 'Seguridad y privacidad'],
+            bien: 'Correcto: la causa está en la operación del servicio, que no tiene respaldo ni plan de recuperación.',
+            mal: 'Mira la causa: ¿es una falla al operar el servicio, un acceso indebido o la poca disponibilidad de las personas?'
+        },
+        'matriz-5x5': {
+            pregunta: 'Un riesgo tiene P = 3 e I = 4. ¿Qué nivel le corresponde?',
+            correcta: 'Alto', otras: ['Medio', 'Crítico'],
+            bien: 'Correcto: 3 × 4 = 12, y el nivel Alto va de 10 a 15.',
+            mal: 'Multiplica P × I y busca el resultado en los rangos del inicio de la lámina.'
+        }
+    };
+
+    /** Muestra la pregunta en [data-comprueba="id"] después de explorar la lámina. */
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (!caja || caja.childElementCount || estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>${I('circle-help')} Comprueba:</b> ${q.pregunta}</p><div></div><p class="retro"></p>`;
+        const aviso = $('.retro', caja);
+        mezclar([q.correcta, ...q.otras]).forEach(texto => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = texto;
+            b.addEventListener('click', () => {
+                if (caja.classList.contains('resuelto')) return;
+                const ok = texto === q.correcta;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                b.classList.add(ok ? 'ok' : 'mal');
+                caja.classList.toggle('resuelto', ok);
+                aviso.className = 'retro ' + (ok ? 'ok' : 'mal');
+                aviso.innerHTML = `${I(ok ? 'circle-check' : 'triangle-alert')} ${ok ? q.bien : q.mal}`;
+                if (ok) descubrir(id, b);
+            });
+            $('div', caja).append(b);
+        });
+        caja.closest('section').classList.add('con-comprueba');
+    }
 
     /* ---------- 3.1 Seis criterios para caracterizar un proyecto ---------- */
     const CRITERIOS = {
@@ -61,10 +107,18 @@
         $('[data-cr-capa]').textContent = `Criterio ${crVistos.size} de 6 · Pregunta: ${d.preg}`;
         $('[data-cr-nombre]').textContent = d.nombre;
         $('[data-cr-texto]').innerHTML = d.texto;
-        if (crVistos.size === 6) descubrir('criterios', boton);
+        if (crVistos.size === 6) comprobar('criterios');
     }
 
     /* ---------- 3.2 Matriz multicriterio y análisis de sensibilidad ---------- */
+    // Calificaciones de 1 a 5 en Cambio, Integración, Valor temprano y Capacidad
+    const CALIFICACIONES = {
+        iter: 'Cambio 5 · Integración 3 · Valor 4 · Capacidad 5',
+        rup: 'Cambio 4 · Integración 5 · Valor 4 · Capacidad 3',
+        inc: 'Cambio 4 · Integración 3 · Valor 5 · Capacidad 4',
+        esp: 'Cambio 4 · Integración 5 · Valor 3 · Capacidad 2',
+        v: 'V: 2 · 3 · 1 · 3 | Cascada: 2 · 2 · 1 · 4 (mismo orden)'
+    };
     let sensActiva = false;
 
     function alternarSensibilidad(boton) {
@@ -85,11 +139,14 @@
                 { id: 'v', nombre: 'Modelo en V / Cascada', pts: '2,25 / 2,15', w: '45%', lider: false }
             ];
         $('[data-mc-lista]').innerHTML = datos.map(d =>
-            `<div class="mc-item${d.lider ? ' lider' : ''}"><div class="mc-top"><span>${d.nombre}</span><span class="mc-pts">${d.pts}</span></div><i class="barra-medidor${d.id === 'v' ? ' cap' : ''}"><i style="width:${d.w}"></i></i></div>`
+            `<div class="mc-item${d.lider ? ' lider' : ''}"><div class="mc-top"><span>${d.nombre}</span><span class="mc-pts">${d.pts}</span></div><small class="mc-cal">${CALIFICACIONES[d.id]}</small><i class="barra-medidor${d.id === 'v' ? ' cap' : ''}"><i style="width:${d.w}"></i></i></div>`
         ).join('');
         $('[data-mc-pesos]').innerHTML = sensActiva
             ? '<span class="mc-chip">Cambio: 25 %</span><span class="mc-chip cambio">Integración: 40 % (+10)</span><span class="mc-chip">Valor temprano: 25 %</span><span class="mc-chip cambio">Capacidad: 10 % (−10)</span>'
             : '<span class="mc-chip">Cambio: 25 %</span><span class="mc-chip">Integración: 30 %</span><span class="mc-chip">Valor temprano: 25 %</span><span class="mc-chip">Capacidad: 20 %</span>';
+        $('[data-mc-calculo]').innerHTML = sensActiva
+            ? '<b>RUP:</b> 0,25 × 4 + 0,40 × 5 + 0,25 × 4 + 0,10 × 3 = 1,00 + 2,00 + 1,00 + 0,30 = <b>4,30</b>'
+            : '<b>Iterativo:</b> 0,25 × 5 + 0,30 × 3 + 0,25 × 4 + 0,20 × 5 = 1,25 + 0,90 + 1,00 + 1,00 = <b>4,15</b>';
         $('[data-mc-etq]').textContent = sensActiva
             ? 'Sensibilidad aplicada · La elección cambió a RUP adaptado (4,30)'
             : 'Escenario base · Diferencia mínima de 0,05';
@@ -156,7 +213,7 @@
         $('[data-cat-causa]').textContent = d.causa;
         $('[data-cat-evento]').textContent = d.evento;
         $('[data-cat-cons]').textContent = d.cons;
-        if (catVistas.size === 6) descubrir('declaracion', boton);
+        if (catVistas.size === 6) comprobar('declaracion');
     }
 
     /* ---------- 3.4 Matriz de riesgo 5x5 ---------- */
@@ -179,7 +236,7 @@
             ? 'Tras una prueba de concepto satisfactoria, la probabilidad bajó de 4 a 2 manteniendo impacto 5 (índice 10). El riesgo residual sigue bajo seguimiento.'
             : n.texto;
         m5Celdas += 1;
-        if (esControl || m5Celdas >= 3) descubrir('matriz-5x5', boton);
+        if (esControl || m5Celdas >= 3) comprobar('matriz-5x5');
     }
 
     /* ---------- 3.5 Exposición monetaria esperada ---------- */
@@ -254,41 +311,67 @@
         if (retrasoSimulado) descubrir('respuestas', boton);
     }
 
-    /* ---------- 5. Evaluación (6 preguntas · 2 por cada objetivo o1, o2, o3) ---------- */
+    /* ---------- 5. Evaluación (8 preguntas · o1: 2, o2: 3, o3: 3) ---------- */
     const QUIZ = [
+        {
+            pregunta: 'Un trámite depende de una API sin documentación. ¿Qué criterio debes caracterizar primero y con qué evidencia?',
+            opciones: [
+                'Incertidumbre técnica, con una prueba de concepto',
+                'Entrega de valor, con las fechas clave del negocio',
+                'Participación de usuarios, con una agenda acordada',
+                'Estabilidad de requisitos, con el historial de cambios'
+            ],
+            correcta: 0,
+            bien: 'Correcto: una interfaz desconocida es incertidumbre técnica, y una prueba de concepto muestra si la integración es posible.',
+            mal: 'Pregúntate qué es lo desconocido en el caso: ¿las reglas, las fechas, los usuarios o la tecnología?',
+            objetivo: 'o1'
+        },
+        {
+            pregunta: 'Una alcaldía exige que un comité apruebe cada entrega y solo cuenta con dos desarrolladores. ¿Qué criterio describe esta situación?',
+            opciones: [
+                'Gobernanza y capacidad organizacional',
+                'Criticidad y calidad esperada',
+                'Participación de los usuarios finales',
+                'Estabilidad de los requisitos acordados'
+            ],
+            correcta: 0,
+            bien: 'Correcto: las aprobaciones obligatorias y el personal disponible son condiciones de la organización que limitan qué modelo es viable.',
+            mal: 'El caso habla de aprobaciones y de personal. ¿Qué criterio pregunta por los recursos y las autorizaciones?',
+            objetivo: 'o1'
+        },
         {
             pregunta: '¿Qué significa adaptar (tailoring) un modelo de ciclo de vida a una organización?',
             opciones: [
-                'Ajustar revisiones, artefactos, roles y entregas al contexto del proyecto sin eliminar los controles obligatorios de calidad y seguridad',
-                'Eliminar todas las pruebas y revisiones para terminar más rápido',
-                'Aplicar al pie de la letra una norma porque toda norma impone un único modelo obligatorio',
-                'Elegir el modelo más popular del mercado sin revisar restricciones ni capacidades'
+                'Ajustar roles, artefactos y revisiones sin quitar controles obligatorios',
+                'Elegir el modelo con mayor puntaje y aplicarlo completo, sin cambios',
+                'Quitar las revisiones de calidad que retrasan las entregas del proyecto',
+                'Copiar el proceso completo que le funcionó a otra organización del mismo sector'
             ],
             correcta: 0,
             bien: 'Correcto: el tailoring busca proporcionalidad técnica manteniendo siempre las evidencias y controles imprescindibles.',
             mal: 'Recuerda el principio de selección y adaptación: ¿qué se puede ajustar y qué nunca se debe eliminar?',
-            objetivo: 'o1'
+            objetivo: 'o3'
         },
         {
             pregunta: '¿Qué diferencia un riesgo de una incidencia dentro de un proyecto de software?',
             opciones: [
-                'El riesgo es un evento incierto con causa y consecuencia potencial sobre objetivos; la incidencia es un problema ya materializado',
-                'El riesgo solo ocurre en seguridad y la incidencia solo ocurre en programación',
-                'Son exactamente lo mismo y se redactan con frases generales como «problemas técnicos»',
-                'Una incidencia nunca puede originar nuevos riesgos para el proyecto'
+                'El riesgo es un evento que podría ocurrir; la incidencia ya ocurrió',
+                'El riesgo es de seguridad; la incidencia es un error de programación',
+                'El riesgo lo causa un tercero; la incidencia la causa el propio equipo',
+                'El riesgo tiene consecuencias graves; la incidencia solo tiene efectos leves'
             ],
             correcta: 0,
             bien: 'Exacto: el riesgo se anticipa y gestiona antes de ocurrir; la incidencia ya ocurrió y debe atenderse (aunque puede detonar nuevos riesgos).',
             mal: 'Piensa en el factor tiempo: uno es una posibilidad futura incierta y el otro ya sucedió.',
-            objetivo: 'o1'
+            objetivo: 'o2'
         },
         {
             pregunta: 'En una matriz multicriterio (escala 1 a 5), la alternativa A obtiene 4,15 y la B obtiene 4,10, pero B cumple mejor una integración crítica. ¿Qué debes concluir?',
             opciones: [
-                'La diferencia de 0,05 es pequeña; conviene hacer análisis de sensibilidad variando pesos y validar supuestos antes de decidir',
-                'La alternativa A tiene 4,15 % más probabilidad matemática de éxito garantizado',
-                'Se puede ignorar una restricción obligatoria de seguridad si el puntaje ponderado es alto',
-                'Los pesos no necesitan sumar 100 % ni acordarse con los interesados'
+                'Probar la sensibilidad de los pesos y validar los supuestos antes de decidir',
+                'Elegir A, porque su puntaje mayor indica más probabilidad de éxito',
+                'Elegir B, porque una sola fortaleza pesa más que el puntaje ponderado',
+                'Subir las calificaciones de A hasta que la diferencia con B sea más amplia y clara'
             ],
             correcta: 0,
             bien: 'Muy bien: la matriz transparenta criterios, pero diferencias estrechas exigen análisis de sensibilidad y juicio profesional.',
@@ -298,10 +381,10 @@
         {
             pregunta: '¿Cuál es el uso correcto y el límite principal de una matriz cualitativa de riesgo 5 × 5 (R = P × I)?',
             opciones: [
-                'Sirve para ordenar y priorizar riesgos según umbrales definidos por el equipo, pero no estima pérdidas monetarias ni probabilidades reales',
-                'Calcula el presupuesto exacto de contingencia en pesos colombianos',
-                'Reemplaza la necesidad de escalar un impacto crítico si el índice total es menor a 16',
-                'Solo se construye una vez al inicio del proyecto y nunca se vuelve a actualizar'
+                'Ordena prioridades, pero no estima dinero ni probabilidades reales',
+                'Calcula la pérdida en pesos, pero no indica qué riesgo atender primero',
+                'Mide la probabilidad real, pero no tiene en cuenta el impacto del riesgo',
+                'Descarta los riesgos con índice menor que 16, pero no los vuelve a revisar'
             ],
             correcta: 0,
             bien: 'Correcto: el producto de escalas ordinales ordena prioridades relativas; los costos reales requieren evaluación cuantitativa.',
@@ -311,10 +394,10 @@
         {
             pregunta: 'Un riesgo de fuga de datos personales tiene exposición monetaria esperada baja, pero viola una norma legal obligatoria. ¿Cómo debes decidir?',
             opciones: [
-                'Aplicar controles obligatorios de seguridad y privacidad, porque decisiones con exposición de datos o incumplimiento legal no se basan solo en el dinero',
-                'Aceptar el riesgo sin controles porque la fórmula E = p × C dio un valor bajo',
-                'Usar la exposición esperada como si fuera el costo máximo posible del incidente',
-                'Transferir el riesgo a un proveedor para quedar totalmente libre de responsabilidad'
+                'Aplicar los controles obligatorios, aunque la exposición en dinero sea baja',
+                'Aceptar el riesgo, porque la exposición E = p × C quedó dentro de lo tolerable',
+                'Transferirlo a un proveedor, que pasa a responder por todo ante la ley',
+                'Reservar un presupuesto igual a E para pagar la posible sanción'
             ],
             correcta: 0,
             bien: 'Excelente criterio ético y técnico: la exposición esperada apoya el análisis, pero nunca anula restricciones legales ni de privacidad.',
@@ -324,10 +407,10 @@
         {
             pregunta: 'En un plan adaptado de 12 semanas, un proveedor retrasa 3 semanas una integración de autenticación crítica. ¿Qué acción demuestra una adaptación justificada?',
             opciones: [
-                'Actualizar el registro de riesgos, usar un adaptador simulado solo en pruebas, reordenar trabajo independiente y no liberar autenticación sin verificación real',
-                'Liberar la autenticación a producción usando el adaptador simulado para cumplir la fecha',
-                'Detener a todo el equipo 3 semanas sin revisar el registro de riesgos ni el plan',
-                'Omitir el seguimiento porque el riesgo ya había sido mitigado en la semana 1'
+                'Reordenar tareas, simular la API solo en pruebas y actualizar el registro',
+                'Liberar con la API simulada y reemplazarla cuando el proveedor entregue',
+                'Detener al equipo tres semanas y retomar el plan original sin modificarlo',
+                'Quitar la autenticación de esta versión y no registrar el cambio, para cumplir la fecha'
             ],
             correcta: 0,
             bien: 'Sobresaliente: adaptar el proceso ante un cambio mantiene el avance en módulos independientes sin comprometer la verificación de seguridad.',

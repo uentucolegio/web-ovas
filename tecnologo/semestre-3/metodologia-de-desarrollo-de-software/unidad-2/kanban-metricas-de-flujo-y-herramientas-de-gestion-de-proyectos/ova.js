@@ -12,7 +12,59 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, estado, mezclar, registrar } = ova;
+
+    /* ---------- Comprobación breve: el descubrimiento se gana al responder bien ---------- */
+    const COMPRUEBA = {
+        tablero: {
+            pregunta: 'HU05 está lista para iniciar, pero Desarrollo está en 2/2. ¿Cuándo puede entrar?',
+            correcta: 'Cuando salga una tarjeta de Desarrollo', otras: ['Cuando alguien tenga un rato libre', 'De inmediato, subiendo el límite a 3'],
+            bien: 'Correcto: en un sistema de tracción el trabajo nuevo entra solo cuando se libera un cupo.',
+            mal: 'Recuerda la política de Desarrollo: ¿qué debe existir antes de iniciar otra historia?'
+        },
+        metricas: {
+            pregunta: 'HU04 termina el día 11, con un ciclo de 6 días. ¿Cuál es ahora el ciclo promedio de las 4 terminadas?',
+            correcta: '4,25 días', otras: ['3,67 días', '5,67 días'],
+            bien: 'Correcto: (2 + 4 + 5 + 6) ÷ 4 = 17 ÷ 4 = 4,25 días.',
+            mal: 'Suma los ciclos de HU01, HU02, HU03 y HU04 y divide entre las historias terminadas, que ahora son 4.'
+        },
+        cfd: {
+            pregunta: 'Viste cómo cambian las bandas. ¿Qué harías primero para que el trabajo vuelva a fluir?',
+            correcta: 'Apoyar las pruebas en Validación', otras: ['Iniciar más tareas en Desarrollo', 'Agregar tarjetas a Pendientes'],
+            bien: 'Correcto: la mejora se busca en la etapa que acumula trabajo. Producir más antes de ella solo alarga la espera.',
+            mal: '¿Qué banda creció y no volvió a bajar? Allí está el cuello de botella.'
+        },
+        herramientas: {
+            pregunta: 'El código ya está en GitHub y el equipo quiere ver sus pull requests en el mismo tablero. ¿Qué herramienta encaja mejor?',
+            correcta: 'GitHub Projects', otras: ['Trello', 'Jira'],
+            bien: 'Correcto: GitHub Projects vincula de forma directa las incidencias y los pull requests del repositorio.',
+            mal: 'Busca la plataforma que está en el mismo lugar que el repositorio.'
+        }
+    };
+
+    /** Muestra la pregunta en [data-comprueba="id"] después de explorar la lámina. */
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (!caja || caja.childElementCount || estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>${I('circle-help')} Comprueba:</b> ${q.pregunta}</p><div></div><p class="retro"></p>`;
+        const aviso = $('.retro', caja);
+        mezclar([q.correcta, ...q.otras]).forEach(texto => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = texto;
+            b.addEventListener('click', () => {
+                if (caja.classList.contains('resuelto')) return;
+                const ok = texto === q.correcta;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                b.classList.add(ok ? 'ok' : 'mal');
+                caja.classList.toggle('resuelto', ok);
+                aviso.className = 'retro ' + (ok ? 'ok' : 'mal');
+                aviso.innerHTML = `${I(ok ? 'circle-check' : 'triangle-alert')} ${ok ? q.bien : q.mal}`;
+                if (ok) descubrir(id, b);
+            });
+            $('div', caja).append(b);
+        });
+        caja.closest('section').classList.add('con-comprueba');
+    }
 
     /* ---------- 3.1 Tablero Kanban y políticas ---------- */
     const COLS = {
@@ -55,7 +107,7 @@
         $('[data-col-capa]').textContent = `Estado ${colVistas.size} de 4 · ${d.etq}`;
         $('[data-col-nombre]').textContent = d.nombre;
         $('[data-col-texto]').innerHTML = d.texto;
-        if (colVistas.size === 4) descubrir('tablero', boton);
+        if (colVistas.size === 4) comprobar('tablero');
     }
 
     /* ---------- 3.2 Métricas de flujo (día 10) ---------- */
@@ -79,7 +131,7 @@
         $('[data-met-icono]').innerHTML = I(d.ico);
         $('[data-met-titulo]').textContent = d.titulo;
         $('[data-met-texto]').textContent = d.texto;
-        if (metVistas.size === 5) descubrir('metricas', boton);
+        if (metVistas.size === 5) comprobar('metricas');
     }
 
     /* ---------- 3.3 CFD días 1 a 5 ---------- */
@@ -113,7 +165,7 @@
         $('[data-cfd-icono]').innerHTML = I(d.alerta ? 'triangle-alert' : 'chart-column');
         $('[data-cfd-titulo]').textContent = d.titulo;
         $('[data-cfd-texto]').textContent = d.texto;
-        if (diasVistos.has('5') || diasVistos.size >= 4) descubrir('cfd', boton);
+        if (diasVistos.has('5') || diasVistos.size >= 4) comprobar('cfd');
     }
 
     /* ---------- 3.4 Experimento de mejora y Ley de Little ---------- */
@@ -164,7 +216,7 @@
         $('[data-her-icono]').innerHTML = I(d.ico);
         $('[data-her-titulo]').textContent = d.titulo;
         $('[data-her-texto]').textContent = d.texto;
-        if (herVistas.size === 4) descubrir('herramientas', boton);
+        if (herVistas.size === 4) comprobar('herramientas');
     }
 
     /* ---------- 3.6 Scrum vs. Kanban + Integración ---------- */
@@ -200,10 +252,10 @@
         {
             pregunta: 'En un tablero con Por hacer (2 tarjetas), Desarrollo (2 tarjetas, una bloqueada), Validación (1 tarjeta) y Hecho (1 tarjeta), ¿cuál es el WIP total?',
             opciones: [
-                '3 elementos, porque solo cuentan las tarjetas iniciadas sin finalizar y el elemento bloqueado sigue contando como WIP',
-                '2 elementos, porque el elemento bloqueado sale del conteo hasta que se resuelva',
-                '5 elementos, porque Por hacer también forma parte del trabajo en curso',
-                '6 elementos, porque se suman todas las tarjetas visibles en el tablero'
+                '3: Desarrollo y Validación, incluida la tarjeta bloqueada',
+                '2: Desarrollo y Validación, sin contar la tarjeta bloqueada',
+                '5: Por hacer, Desarrollo y Validación, porque nada está terminado',
+                '6: todas las tarjetas que se ven en el tablero'
             ],
             correcta: 0,
             bien: 'Correcto: el WIP incluye todo elemento entre el punto de inicio y el de finalización, sin excluir los bloqueados.',
@@ -213,10 +265,10 @@
         {
             pregunta: 'En el tablero de ejemplo (Desarrollo 2/2, Validación 1/1), ¿qué ocurriría si se aumenta el límite de Desarrollo a 5 mientras Validación sigue completando 1 elemento a la vez?',
             opciones: [
-                'Aumentaría la acumulación en Validación y el tiempo de ciclo, sin mejorar la entrega final de valor',
-                'Se duplicaría automáticamente la velocidad de Validación y entrega al usuario',
-                'Desaparecerían los bloqueos porque habría más personas programando',
-                'Se cumpliría mejor el sistema de tracción (pull)'
+                'Habría más espera en Validación y el tiempo de ciclo subiría',
+                'Validación terminaría más tarjetas, porque recibe más trabajo',
+                'El tiempo de ciclo bajaría, porque se programan más tareas a la vez',
+                'El WIP total quedaría igual, porque el límite de Validación no cambia'
             ],
             correcta: 0,
             bien: 'Exacto: empujar más trabajo hacia un cuello de botella solo aumenta el inventario en espera y retrasa la entrega.',
@@ -226,10 +278,10 @@
         {
             pregunta: 'Una solicitud se recibe el día 1, comienza a trabajarse el día 4 y se finaliza el día 9. ¿Cuál es su lead time y cuál su tiempo de ciclo?',
             opciones: [
-                'Lead time = 8 días (desde recepción) y tiempo de ciclo = 5 días (desde inicio)',
-                'Lead time = 5 días y tiempo de ciclo = 8 días',
-                'Ambos valen 9 días porque es el día en que se cerró la tarjeta',
-                'No pueden calcularse sin saber cuántos puntos de historia tenía'
+                'Lead time de 8 días y tiempo de ciclo de 5 días',
+                'Lead time de 5 días y tiempo de ciclo de 8 días',
+                'Lead time de 9 días y tiempo de ciclo de 5 días',
+                'Lead time de 8 días y tiempo de ciclo de 3 días'
             ],
             correcta: 0,
             bien: 'Muy bien: lead time mide desde la recepción (9 − 1 = 8) y tiempo de ciclo desde el inicio del trabajo (9 − 4 = 5).',
@@ -239,40 +291,40 @@
         {
             pregunta: 'En el CFD de 5 días la banda de Validación crece de 0 a 4 elementos; además, un flujo estable tiene WIP promedio de 6 y rendimiento de 2 elementos/día. ¿Qué concluyes?',
             opciones: [
-                'Validación muestra un cuello de botella que merece investigación, y la Ley de Little estima un ciclo promedio de 3 días bajo estabilidad',
-                'El problema está en Pendientes porque llegó a cero en el día 5',
-                'La Ley de Little garantiza un tiempo de ciclo exacto de 12 días para cada tarjeta nueva',
-                'Conviene eliminar las pruebas de Validación para reducir la banda de inmediato'
+                'Validación es el cuello de botella y el ciclo promedio es de 3 días',
+                'Validación es el cuello de botella y el ciclo promedio es de 12 días',
+                'Pendientes es el cuello de botella y el ciclo promedio es de 3 días',
+                'Desarrollo es el cuello de botella y el ciclo promedio es de 0,33 días'
             ],
             correcta: 0,
             bien: 'Correcto: el ensanchamiento persistente señala acumulación en Validación y la Ley de Little relaciona promedios (6 ÷ 2 = 3 días).',
-            mal: 'Revisa el CFD (lámina 3.3) y la fórmula WIP ≈ rendimiento × ciclo (lámina 3.4).',
+            mal: 'Revisa la lámina del CFD y la fórmula WIP ≈ rendimiento × ciclo de la Ley de Little.',
             objetivo: 'o2'
         },
         {
             pregunta: 'Al configurar un tablero digital para el proyecto académico y proponer un experimento de mejora, ¿qué práctica es correcta?',
             opciones: [
-                'Usar datos simulados sin credenciales reales, definir un cambio acotado y evaluarlo con métricas sin sacrificar la calidad',
-                'Guardar contraseñas reales de la base de datos en las tarjetas para que todo el equipo acceda rápido',
-                'Dividir cada historia en cinco microtarjetas artificiales para inflar el rendimiento en el informe',
-                'Dejar que la herramienta imponga sus columnas por defecto aunque no reflejen el flujo real'
+                'Usar datos simulados y probar un cambio pequeño, medido con métricas',
+                'Guardar las claves en una tarjeta privada para que el equipo no las pierda',
+                'Dividir las historias en tarjetas mínimas para que suba el rendimiento',
+                'Cambiar varias políticas a la vez y comparar cuando termine el proyecto'
             ],
             correcta: 0,
             bien: 'Excelente: proteges la seguridad, mantienes la calidad y evalúas experimentos honestos con evidencia.',
-            mal: 'Recuerda las alertas de seguridad en herramientas (3.5) y de falsas mejoras del flujo (3.4).',
+            mal: 'Recuerda las alertas sobre seguridad en las herramientas y sobre falsas mejoras del flujo.',
             objetivo: 'o3'
         },
         {
             pregunta: '¿Cómo se relacionan Scrum y Kanban en la plataforma de préstamo de equipos y su etapa posterior de soporte?',
             opciones: [
-                'No son excluyentes: puede usarse Scrum con prácticas Kanban y límites WIP durante los Sprints, y flujo continuo en soporte de solicitudes urgentes',
-                'Son opuestos incompatibles: si se usa Kanban se deben eliminar el Product Owner y las revisiones',
-                'Kanban reemplaza por completo las historias de usuario y los criterios de aceptación',
-                'Scrum solo sirve para soporte de urgencias y Kanban solo sirve para proyectos sin métricas'
+                'Se combinan: límites de WIP en los Sprints y flujo continuo en soporte',
+                'Se usan por separado: Kanban empieza solo cuando terminan los Sprints',
+                'Se excluyen: al usar Kanban se eliminan el Product Owner y las revisiones',
+                'Se reemplazan: Kanban sustituye las historias y sus criterios de aceptación'
             ],
             correcta: 0,
             bien: 'Sobresaliente: elegir y combinar prácticas según demanda, incertidumbre y coordinación demuestra dominio completo de la Unidad 2.',
-            mal: 'Revisa la lámina de integración Scrum + Kanban (3.6): ¿son excluyentes o complementarios?',
+            mal: 'Revisa la lámina de integración de Scrum y Kanban: ¿son excluyentes o complementarios?',
             objetivo: 'o3'
         }
     ];

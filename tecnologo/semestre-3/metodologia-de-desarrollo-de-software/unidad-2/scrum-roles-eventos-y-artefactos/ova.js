@@ -12,7 +12,7 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, registrar, estado } = ova;
 
     /* ---------- 3.1 Pilares del empirismo ---------- */
     const PILARES = {
@@ -26,7 +26,7 @@
             ico: 'search',
             etq: 'Verificación frecuente con evidencia',
             nombre: 'Inspección',
-            texto: 'El equipo comprueba el avance respecto al objetivo del Sprint y examina los resultados con los usuarios para detectar desviaciones o oportunidades a tiempo.'
+            texto: 'El equipo comprueba el avance respecto al objetivo del Sprint y examina los resultados con los usuarios para detectar desviaciones u oportunidades a tiempo.'
         },
         adap: {
             ico: 'sliders-horizontal',
@@ -49,7 +49,7 @@
         $('[data-pil-capa]').textContent = `Pilar ${pilVistos.size} de 3 · ${d.etq}`;
         $('[data-pil-nombre]').textContent = d.nombre;
         $('[data-pil-texto]').textContent = d.texto;
-        if (pilVistos.size === 3) descubrir('pilares', boton);
+        if (pilVistos.size === 3) abrirComprueba('pilares');
     }
 
     /* ---------- 3.2 Scrum Team: responsabilidades ---------- */
@@ -87,7 +87,7 @@
         $('[data-rol-capa]').textContent = `Responsabilidad ${rolesVistos.size} de 3 · ${d.etq}`;
         $('[data-rol-nombre]').textContent = d.nombre;
         $('[data-rol-texto]').textContent = d.texto;
-        if (rolesVistos.size === 3) descubrir('roles', boton);
+        if (rolesVistos.size === 3) abrirComprueba('roles');
     }
 
     /* ---------- 3.3 Los cuatro eventos del Sprint ---------- */
@@ -131,7 +131,7 @@
         $('[data-ev-capa]').textContent = `Evento ${evVistos.size} de 4 · ${d.dur}`;
         $('[data-ev-nombre]').textContent = d.nombre;
         $('[data-ev-texto]').innerHTML = d.texto;
-        if (evVistos.size === 4) descubrir('eventos', boton);
+        if (evVistos.size === 4) abrirComprueba('eventos');
     }
 
     /* ---------- 3.4 Artefactos y compromisos ---------- */
@@ -169,7 +169,7 @@
         $('[data-ar-capa]').textContent = `Artefacto ${artVistos.size} de 3 · ${d.comp}`;
         $('[data-ar-nombre]').textContent = d.nombre;
         $('[data-ar-texto]').innerHTML = d.texto;
-        if (artVistos.size === 3) descubrir('artefactos', boton);
+        if (artVistos.size === 3) abrirComprueba('artefactos');
     }
 
     /* ---------- 3.5 Simulador de Definición de Hecho (DoD) ---------- */
@@ -200,7 +200,7 @@
             ? 'Aunque la pantalla permite solicitar equipos, no respetar los permisos definidos incumple la DoD. Ese elemento no entra al Incremento y vuelve al Product Backlog.'
             : 'Al verificar integración, pruebas, seguridad básica y documentación vigente, el trabajo se convierte en un Incremento utilizable que puede entregarse incluso antes de la Review.';
 
-        if (vioFallo && vioOk) descubrir('dod', boton);
+        if (vioFallo && vioOk) abrirComprueba('dod');
     }
 
     /* ---------- 3.6 Review vs. Retrospective + Caso integrador ---------- */
@@ -237,6 +237,88 @@
             ? `${I('circle-check')} <b>¡Correcto!</b> La Sprint Review sirve para inspeccionar el producto y adaptar el Product Backlog con evidencia real de estudiantes y laboratorio.`
             : `${I('triangle-alert')} <b>Cuidado:</b> el Product Backlog es emergente, no un plan cerrado. Ignorar hallazgos de la revisión rompe el empirismo de Scrum.`;
         if (ok) descubrir('cierre', boton);
+    }
+
+    /* ---------- Comprobación breve: los XP llegan al responder bien, no al abrir tarjetas ---------- */
+    const COMPRUEBA = {
+        pilares: {
+            p: 'En la revisión se vio que un filtro no sirve y el equipo cambia el orden del trabajo siguiente. ¿Qué pilar es ese cambio?',
+            ops: [
+                { t: 'Inspección', r: 'Inspeccionar fue descubrir el problema; cambiar el orden es el paso siguiente.' },
+                { t: 'Transparencia', r: 'La transparencia permitió ver el estado real; aquí ya se está actuando.' },
+                { t: 'Adaptación', r: 'Adaptar es ajustar las prioridades cuando la evidencia lo pide.', ok: true }
+            ]
+        },
+        roles: {
+            p: 'Un gerente quiere asignar tareas a cada programador. ¿Quién ayuda a la organización a entender cómo se trabaja en Scrum?',
+            ops: [
+                { t: 'Scrum Master', r: 'Establece Scrum y ayuda al equipo y a la organización a comprenderlo.', ok: true },
+                { t: 'Product Owner', r: 'Responde por el valor del producto y el orden del Product Backlog, no por enseñar el marco.' },
+                { t: 'Developers', r: 'Construyen el Incremento y organizan su propio trabajo; otra responsabilidad cuida el marco.' }
+            ]
+        },
+        eventos: {
+            p: 'El equipo acuerda automatizar una prueba que siempre olvida. ¿En qué evento se decide esa mejora de su forma de trabajar?',
+            ops: [
+                { t: 'Sprint Review', r: 'La Review inspecciona el producto con los interesados; aquí cambia la forma de trabajar.' },
+                { t: 'Sprint Retrospective', r: 'La Retrospective revisa cómo trabajó el equipo y acuerda mejoras.', ok: true },
+                { t: 'Daily Scrum', r: 'El Daily revisa el avance hacia el objetivo del Sprint y ajusta el plan del día.' }
+            ]
+        },
+        artefactos: {
+            p: '«Permitir consultar disponibilidad y registrar una solicitud» es la meta de este Sprint. ¿De qué artefacto es el compromiso?',
+            ops: [
+                { t: 'Sprint Backlog', r: 'Su compromiso es el objetivo del Sprint.', ok: true },
+                { t: 'Product Backlog', r: 'Su compromiso es el objetivo del producto, que abarca más que un Sprint.' },
+                { t: 'Incremento', r: 'Su compromiso es la Definición de Hecho, que fija la calidad.' }
+            ]
+        },
+        dod: {
+            p: 'Una función pasa las pruebas, pero su documentación está desactualizada y la DoD la exige. ¿Qué es?',
+            ops: [
+                { t: 'Un Incremento, porque funciona', r: 'Funcionar no basta: debe cumplir todas las condiciones de la DoD.' },
+                { t: 'Un Incremento parcial', r: 'Scrum no define incrementos parciales: la DoD se cumple o no se cumple.' },
+                { t: 'Trabajo sin terminar', r: 'Falta una condición de la DoD, así que todavía no es Incremento.', ok: true }
+            ]
+        }
+    };
+
+    function abrirComprueba(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (caja.classList.contains('abierta')) return;
+        caja.classList.add('abierta');
+        caja.innerHTML = `<p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div class="comprueba-ops">${q.ops.map((o, i) => `<button type="button" data-cq="${i}">${o.t}</button>`).join('')}</div>
+            <p class="comprueba-retro"></p>`;
+    }
+
+    function responderComprueba(boton) {
+        const caja = boton.closest('[data-comprueba]'), id = caja.dataset.comprueba;
+        if (caja.classList.contains('resuelta')) return;
+        const o = COMPRUEBA[id].ops[boton.dataset.cq];
+        $$('button', caja).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(o.ok ? 'ok' : 'mal');
+        $('.comprueba-retro', caja).innerHTML = o.ok
+            ? `${I('circle-check')} <b>¡Correcto!</b> ${o.r}`
+            : `${I('triangle-alert')} <b>Inténtalo otra vez.</b> ${o.r}`;
+        if (o.ok) { caja.classList.add('resuelta'); descubrir(id, boton); }
+    }
+
+    function pintarLogradas() {
+        $$('[data-comprueba]').forEach(c => {
+            if (estado.descubrimientos[c.dataset.comprueba]) c.innerHTML = `<p>${I('circle-check')} Ya ganaste los 10 XP de esta lámina. Explora de nuevo para repasar la pregunta.</p>`;
+        });
+    }
+
+    /* ---------- Misiones: el motor marca la opción; aquí se explica cada situación ---------- */
+    function explicarCaso(e) {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]');
+        if (!b || !(b.classList.contains('ok') || b.classList.contains('mal'))) return;
+        const c = b.closest('.m3-caso'), ok = b.classList.contains('ok');
+        if (c.dataset.explicado) return;
+        if (ok) c.dataset.explicado = '1';
+        const r = $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`);
+        r.innerHTML = `${ok ? c.dataset.porque : 'Pista: ' + c.dataset.pista} <b>${r.innerHTML}</b>`;
     }
 
     /* ---------- 5. Evaluación (6 preguntas · 2 por cada objetivo o1, o2, o3) ---------- */
@@ -322,7 +404,8 @@
     ];
 
     function alClic(b) {
-        if (b.dataset.pil) seleccionarPilar(b.dataset.pil, b);
+        if (b.dataset.cq) responderComprueba(b);
+        else if (b.dataset.pil) seleccionarPilar(b.dataset.pil, b);
         else if (b.dataset.rol) seleccionarRol(b.dataset.rol, b);
         else if (b.dataset.ev) seleccionarEvento(b.dataset.ev, b);
         else if (b.dataset.ar) seleccionarArtefacto(b.dataset.ar, b);
@@ -339,6 +422,7 @@
             'dod-ok': b => simularDoD('ok', b)
         },
         alClic,
+        alIniciar: pintarLogradas,
         quiz: {
             preguntas: QUIZ,
             mezclarOpciones: true,
@@ -349,4 +433,7 @@
             }
         }
     });
+
+    // Se registra después del motor: cuando corre, la opción ya está marcada como ok o mal
+    document.addEventListener('click', explicarCaso);
 })();

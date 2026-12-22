@@ -12,7 +12,59 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, estado, mezclar, registrar } = ova;
+
+    /* ---------- Comprobación breve: el descubrimiento se gana al responder bien ---------- */
+    const COMPRUEBA = {
+        principios: {
+            pregunta: 'El equipo prueba primero si el sistema externo responde a tiempo, porque es la mayor incertidumbre. ¿Qué principio aplica?',
+            correcta: 'Guiado por riesgos', otras: ['Dirigido por casos de uso', 'Adaptable al contexto'],
+            bien: 'Correcto: atiende temprano la incertidumbre de mayor impacto y decide con el resultado del experimento.',
+            mal: '¿Qué motivó el orden del trabajo: un flujo del usuario, el tamaño del equipo o una incertidumbre?'
+        },
+        disciplinas: {
+            pregunta: 'El equipo hace un piloto, capacita al personal y entrega el sistema. ¿Qué disciplina domina?',
+            correcta: 'Despliegue', otras: ['Análisis y diseño', 'Configuración y cambios'],
+            bien: 'Correcto: el piloto, la capacitación y la entrega son trabajo de Despliegue, que se concentra en Transición.',
+            mal: 'Busca la disciplina cuya curva llega al máximo en Transición.'
+        },
+        iterativo: {
+            pregunta: 'El equipo repite trabajo sin haber acordado qué quiere lograr. ¿Qué paso del bucle omitió?',
+            correcta: 'Planificar', otras: ['Evaluar y ajustar', 'Construir y probar'],
+            bien: 'Correcto: sin un objetivo medible y criterios de cierre, repetir produce retrabajo y no aprendizaje.',
+            mal: '¿En qué paso se acuerdan el objetivo y los criterios de cierre?'
+        },
+        comparador: {
+            pregunta: 'Un equipo de tres personas quiere trabajar con las cuatro fases de UP y pocos documentos. ¿Qué opción le conviene?',
+            correcta: 'OpenUP', otras: ['Cascada', 'Espiral'],
+            bien: 'Correcto: OpenUP conserva las cuatro fases de la familia UP con menos artefactos.',
+            mal: 'Busca el perfil que mantiene Inicio, Elaboración, Construcción y Transición con formalidad ligera.'
+        }
+    };
+
+    /** Muestra la pregunta en [data-comprueba="id"] después de explorar la lámina. */
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (!caja || caja.childElementCount || estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>${I('circle-help')} Comprueba:</b> ${q.pregunta}</p><div></div><p class="retro"></p>`;
+        const aviso = $('.retro', caja);
+        mezclar([q.correcta, ...q.otras]).forEach(texto => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = texto;
+            b.addEventListener('click', () => {
+                if (caja.classList.contains('resuelto')) return;
+                const ok = texto === q.correcta;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                b.classList.add(ok ? 'ok' : 'mal');
+                caja.classList.toggle('resuelto', ok);
+                aviso.className = 'retro ' + (ok ? 'ok' : 'mal');
+                aviso.innerHTML = `${I(ok ? 'circle-check' : 'triangle-alert')} ${ok ? q.bien : q.mal}`;
+                if (ok) descubrir(id, b);
+            });
+            $('div', caja).append(b);
+        });
+        caja.closest('section').classList.add('con-comprueba');
+    }
 
     /* ---------- 3.1 Los cinco principios de RUP ---------- */
     const PRINCIPIOS = {
@@ -56,7 +108,7 @@
         $('[data-pr-capa]').textContent = `${prVistos.size} de 5 inspeccionados · ${d.capa}`;
         $('[data-pr-nombre]').textContent = d.nombre;
         $('[data-pr-texto]').textContent = d.texto;
-        if (prVistos.size === 5) descubrir('principios', boton);
+        if (prVistos.size === 5) comprobar('principios');
     }
 
     /* ---------- 3.2 Fases e hitos de RUP ---------- */
@@ -128,12 +180,12 @@
         },
         imp: {
             ico: 'code-xml', tipo: 'Disciplina de ingeniería', titulo: 'Implementación y pruebas',
-            texto: 'Arranca desde Elaboración (prototipo ejecutable) y alcanza su máximo en Construcción con integración y regresión. <b>Roles:</b> desarrollador y evaluador. <b>Evidencias:</b> código, pruebas y defectos.',
+            texto: 'Tiene poca actividad en Inicio, crece en Elaboración (prototipo ejecutable) y alcanza su máximo en Construcción con integración y regresión. <b>Roles:</b> desarrollador y evaluador. <b>Evidencias:</b> código, pruebas y defectos.',
             curva: 'M16 195 C100 188, 170 135, 235 90 C295 45, 360 46, 425 130 C460 170, 485 185, 504 195 Z'
         },
         desp: {
             ico: 'rocket', tipo: 'Disciplina de ingeniería', titulo: 'Despliegue',
-            texto: 'Se prepara desde el cierre de Construcción y se concentra en Transición con el piloto, capacitación y entrega. <b>Rol:</b> responsable de liberación. <b>Evidencias:</b> plan y registro de entrega.',
+            texto: 'Tiene muy poca actividad al inicio, crece al cierre de Construcción y se concentra en Transición con el piloto, la capacitación y la entrega. <b>Rol:</b> responsable de liberación. <b>Evidencias:</b> plan y registro de entrega.',
             curva: 'M16 195 C160 192, 290 186, 360 155 C415 110, 450 48, 485 75 C495 95, 500 150, 504 195 Z'
         },
         conf: {
@@ -162,7 +214,7 @@
         $('[data-disc-tipo]').textContent = `${d.tipo} · ${discVistas.size} de 6 inspeccionadas`;
         $('[data-disc-titulo]').textContent = d.titulo;
         $('[data-disc-texto]').innerHTML = d.texto;
-        if (discVistas.size === 6) descubrir('disciplinas', boton);
+        if (discVistas.size === 6) comprobar('disciplinas');
     }
 
     /* ---------- 3.4 Bucle iterativo ---------- */
@@ -208,7 +260,7 @@
         $('[data-bucle-capa]').textContent = `${d.capa} (${bucleVistos.size}/4)`;
         $('[data-bucle-titulo]').textContent = d.titulo;
         $('[data-bucle-texto]').textContent = d.texto;
-        if (bucleVistos.size === 4) descubrir('iterativo', origen);
+        if (bucleVistos.size === 4) comprobar('iterativo');
     }
 
     function seleccionarTermino(id) {
@@ -249,7 +301,7 @@
                 '<b>Precaución:</b> Sobrecarga documental si el equipo copia todos los artefactos sin adaptarlos.',
                 '<b>Aclaración:</b> RUP no es Scrum; estructura el ciclo de vida por fases y disciplinas.'
             ],
-            m1: 'Alto (90%)', b1: '90%', m2: 'Frecuente (85%)', b2: '85%', m3: 'Configurable (75%)', b3: '75%',
+            m1: 'Alto', b1: '90%', m2: 'Frecuente', b2: '85%', m3: 'Configurable', b3: '75%',
             nota: 'iterativo no significa automáticamente ágil; todo depende de cómo se gestione la colaboración, los cambios y el control de calidad.'
         },
         openup: {
@@ -259,7 +311,7 @@
                 '<b>Precaución:</b> Exige disciplina de coordinación, integración y control de calidad.',
                 '<b>Aclaración:</b> Ideal cuando la integración crítica ya está clara o el proyecto es de escala acotada.'
             ],
-            m1: 'Medio-alto (75%)', b1: '75%', m2: 'Alta (90%)', b2: '90%', m3: 'Ligero (45%)', b3: '45%',
+            m1: 'Medio-alto', b1: '75%', m2: 'Alta', b2: '90%', m3: 'Ligero', b3: '45%',
             nota: 'OpenUP conserva las cuatro fases de RUP (Inicio, Elaboración, Construcción y Transición) con un enfoque más liviano.'
         },
         cascada: {
@@ -269,7 +321,7 @@
                 '<b>Precaución:</b> Alto costo de reproceso y actualización de trazas cuando cambian requisitos tardíos.',
                 '<b>Comparación:</b> Retrasa la validación en software ejecutable frente a un ciclo iterativo.'
             ],
-            m1: 'Tardío (40%)', b1: '40%', m2: 'Baja (25%)', b2: '25%', m3: 'Alto (90%)', b3: '90%',
+            m1: 'Tardío', b1: '40%', m2: 'Baja', b2: '25%', m3: 'Alto', b3: '90%',
             nota: 'si el alcance está cerrado y no hay incertidumbre técnica, la simplicidad secuencial puede ser más eficiente que RUP.'
         },
         espiral: {
@@ -279,7 +331,7 @@
                 '<b>Precaución:</b> Alto costo de análisis y gestión de riesgos si se aplica a proyectos sencillos.',
                 '<b>Comparación:</b> RUP adopta su gestión temprana de riesgos, pero la organiza en 4 fases con hitos definidos.'
             ],
-            m1: 'Muy alto (92%)', b1: '92%', m2: 'Por ciclo (75%)', b2: '75%', m3: 'Alto (85%)', b3: '85%',
+            m1: 'Muy alto', b1: '92%', m2: 'Por ciclo', b2: '75%', m3: 'Alto', b3: '85%',
             nota: 'la elección siempre debe justificarse con evidencia del proyecto y proporcionalidad del esfuerzo.'
         }
     };
@@ -295,7 +347,7 @@
         $('[data-cmp-m2]').textContent = d.m2; $('[data-cmp-b2]').style.width = d.b2;
         $('[data-cmp-m3]').textContent = d.m3; $('[data-cmp-b3]').style.width = d.b3;
         $('[data-cmp-nota]').innerHTML = `${I('sparkles')} <b>Recuerda:</b> ${d.nota}`;
-        if (cmpVistos.size === 4) descubrir('comparador', boton);
+        if (cmpVistos.size === 4) comprobar('comparador');
     }
 
     /* ---------- 5. Evaluación (6 preguntas · 2 por cada objetivo o1, o2, o3) ---------- */
@@ -303,10 +355,10 @@
         {
             pregunta: '¿Por qué es incorrecto afirmar que en RUP «en Inicio se documenta todo y solo en Construcción se programa»?',
             opciones: [
-                'Porque las disciplinas (requisitos, diseño, implementación y pruebas) actúan en todas las fases con distinta intensidad, no como etapas aisladas',
-                'Porque en RUP no existe la fase de Inicio ni se documentan casos de uso',
-                'Porque RUP prohíbe programar hasta llegar a la fase de Transición',
-                'Porque las nueve disciplinas se ejecutan una después de la otra igual que en cascada'
+                'Porque las disciplinas actúan en todas las fases, con distinta intensidad',
+                'Porque las nueve disciplinas se ejecutan una tras otra dentro de cada fase',
+                'Porque en Inicio solo se planifica y los requisitos se escriben en Transición',
+                'Porque en Construcción ya no se programa: solo se integran y prueban módulos'
             ],
             correcta: 0,
             bien: 'Correcto: en RUP el tiempo se organiza en fases e iteraciones, mientras las disciplinas varían en esfuerzo a lo largo de todo el ciclo.',
@@ -316,10 +368,10 @@
         {
             pregunta: '¿Qué pregunta de decisión evalúa específicamente el hito LCA (Lifecycle Architecture) al cerrar la fase de Elaboración?',
             opciones: [
-                '¿Se ha demostrado una arquitectura ejecutable viable y se han reducido o controlado los riesgos críticos?',
-                '¿El producto final ya fue capacitado y liberado a todos los usuarios finales?',
-                '¿Existe apenas una idea preliminar del problema sin haber probado ninguna decisión técnica?',
-                '¿Se cumplió la fecha del calendario sin importar si fallaron las pruebas de concurrencia?'
+                '¿Hay una arquitectura ejecutable viable y los riesgos críticos bajo control?',
+                '¿Hay acuerdo sobre el alcance, el valor y los riesgos iniciales del proyecto?',
+                '¿El producto integrado está listo para pasar a manos de los usuarios piloto?',
+                '¿El producto cumple los criterios de entrega y ya puede operar?'
             ],
             correcta: 0,
             bien: 'Exacto: el hito LCA exige evidencia real (arquitectura ejecutable y riesgos críticos controlados) antes de escalar a Construcción.',
@@ -329,10 +381,10 @@
         {
             pregunta: 'En un sistema de reservas de laboratorio, ¿cómo se relacionan casos de uso, arquitectura y riesgos durante Elaboración?',
             opciones: [
-                'Un caso de uso prioritario (reservar sin duplicidades) orienta decisiones arquitectónicas transaccionales que se validan con pruebas tempranas de concurrencia',
-                'Los casos de uso solo sirven para el manual de usuario al final del proyecto',
-                'La arquitectura se dibuja en papel y los riesgos de concurrencia se revisan únicamente en Transición',
-                'Los riesgos se eliminan escribiendo más páginas de especificación sin ejecutar código'
+                'Un caso de uso clave guía la arquitectura, que se prueba pronto con concurrencia',
+                'Los casos de uso se escriben al final, cuando la arquitectura ya está probada',
+                'La arquitectura se dibuja en Elaboración y la concurrencia se prueba en Transición',
+                'Los riesgos se cierran al documentarlos, antes de ejecutar código'
             ],
             correcta: 0,
             bien: 'Muy bien: RUP conecta casos de uso prioritarios con arquitectura ejecutable y pruebas tempranas para despejar riesgos antes de construir el resto.',
@@ -342,10 +394,10 @@
         {
             pregunta: 'Al comparar RUP, OpenUP y Scrum, ¿cuál afirmación es técnicamente precisa?',
             opciones: [
-                'OpenUP es una variante ligera de la familia UP; RUP no es Scrum, y trabajar de forma iterativa no significa automáticamente ser ágil',
-                'RUP y Scrum son exactamente el mismo marco con nombres distintos',
-                'Todo proceso iterativo es obligatoriamente ágil aunque mantenga burocracia rígida',
-                'OpenUP elimina las cuatro fases de inicio, elaboración, construcción y transición'
+                'OpenUP es una variante ligera de UP, y ser iterativo no implica ser ágil',
+                'OpenUP reemplaza las cuatro fases de UP por Sprints de duración fija',
+                'RUP y Scrum comparten roles y eventos, pero cambian los nombres',
+                'Todo proceso iterativo es ágil, aunque conserve fases, hitos y documentos formales'
             ],
             correcta: 0,
             bien: 'Correcto: RUP estructura fases y disciplinas, OpenUP lo aligera, y Scrum es un marco específico con sus propios roles y eventos.',
@@ -355,10 +407,10 @@
         {
             pregunta: 'Un equipo tiene 40 horas-persona para una iteración; reserva 8 h para integración/pruebas, 4 h para coordinación y 4 h para contingencias. Sus tareas funcionales suman 27 h. ¿Qué debe hacer?',
             opciones: [
-                'Dividir o posponer parte del trabajo para no exceder las 24 horas disponibles, protegiendo las pruebas y registrando la decisión',
-                'Comprometer las 27 horas y eliminar las 8 horas de integración y pruebas',
-                'Ignorar las contingencias y suponer que no habrá errores durante la iteración',
-                'Aprobar la iteración automáticamente aunque no se cumpla el criterio de cierre'
+                'Dividir o aplazar trabajo hasta caber en 24 h, sin tocar las pruebas',
+                'Comprometer las 27 h y tomar las 3 h que faltan de la reserva de pruebas',
+                'Comprometer las 27 h, porque el equipo dispone de 40 h en la iteración',
+                'Quitar la coordinación y las contingencias para ganar 8 h más de desarrollo'
             ],
             correcta: 0,
             bien: 'Excelente gestión: planificar con capacidad real protege la calidad y evita convertir la iteración en deuda técnica.',
@@ -366,12 +418,12 @@
             objetivo: 'o3'
         },
         {
-            pregunta: 'Una organización local con equipo pequeño necesita un sistema con requisitos parciales y una integración incierta. ¿Cuál adaptación de RUP es más justificable?',
+            pregunta: 'Una cooperativa de Planeta Rica con un equipo pequeño necesita un sistema con requisitos parciales y una integración incierta. ¿Cuál adaptación de RUP es más justificable?',
             opciones: [
-                'Adoptar RUP adaptado con foco en Elaboración para validar la integración, conservando solo artefactos verificables esenciales y recortando documentación redundante',
-                'Imponer todos los artefactos y roles completos de RUP aunque el equipo sea de 3 personas',
-                'Elegir cascada clásica sin ensayos de integración para ahorrar reuniones',
-                'Eliminar los criterios de cierre de iteración para entregar más rápido sin pruebas'
+                'Enfocarse en Elaboración para validar la integración, con pocos artefactos',
+                'Usar todos los artefactos y roles de RUP para no perder control del proyecto',
+                'Empezar por Construcción y probar la integración cuando todo esté terminado',
+                'Quitar los criterios de cierre de cada iteración para avanzar más rápido'
             ],
             correcta: 0,
             bien: 'Sobresaliente: adaptar RUP significa mantener la evidencia necesaria (arquitectura, trazabilidad y pruebas) de forma proporcional al contexto.',

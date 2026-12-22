@@ -12,7 +12,7 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, registrar, estado } = ova;
 
     /* ---------- 3.1 Áreas de Git ---------- */
     const AREAS = {
@@ -55,13 +55,13 @@
         $('[data-ar-capa]').textContent = `Área ${areasVistas.size} de 4 · ${d.etq}`;
         $('[data-ar-nombre]').textContent = d.nombre;
         $('[data-ar-texto]').innerHTML = d.texto;
-        if (areasVistas.size === 4) descubrir('areas', boton);
+        if (areasVistas.size === 4) abrirComprueba('areas');
     }
 
     /* ---------- 3.2 Comandos esenciales ---------- */
     const CMDS = {
         status: { ico: 'scan-search', etq: 'Inspección previa', titulo: 'git status', texto: 'Muestra la rama actual, archivos sin rastrear, modificados y listos en preparación. Si no hay cambios pendientes, indica un directorio de trabajo limpio.' },
-        diff: { ico: 'git-compare', etq: 'Comparación línea a línea', titulo: 'git diff', texto: 'Compara los cambios aún no preparados frente a la última versión confirmada. Agrega <code>--staged</code> para revisar lo que ya está en el índice.' },
+        diff: { ico: 'git-compare', etq: 'Comparación línea a línea', titulo: 'git diff', texto: 'Compara el directorio de trabajo con el área de preparación: muestra lo que aún no has preparado. Usa <code>git diff --staged</code> para comparar lo preparado con el último commit y <code>git diff HEAD</code> para verlo todo.' },
         add: { ico: 'plus', etq: 'Selección controlada', titulo: 'git add README.md', texto: 'Pasa el archivo al área de preparación (staging) para construir commits pequeños y coherentes en lugar de mezclar cambios sin relación.' },
         commit: { ico: 'database', etq: 'Instantánea trazable', titulo: 'git commit -m "docs: iniciar guía"', texto: 'Guarda permanentemente lo preparado en el repositorio local con hash, autor y mensaje descriptivo vinculado a la historia o tarea.' },
         log: { ico: 'scroll-text', etq: 'Consulta del historial', titulo: 'git log --oneline', texto: 'Lista commits resumidos en una línea. Puedes complementarlo con <code>git show</code> para ver el detalle exacto de un commit y con <code>--graph --all</code> para ver ramas.' }
@@ -80,7 +80,7 @@
         $('[data-cmd-icono]').innerHTML = I(d.ico);
         $('[data-cmd-titulo]').textContent = d.titulo;
         $('[data-cmd-texto]').innerHTML = d.texto;
-        if (cmdsVistos.size === 5) descubrir('comandos', boton);
+        if (cmdsVistos.size === 5) abrirComprueba('comandos');
     }
 
     /* ---------- 3.3 Grafo de ramas ---------- */
@@ -104,7 +104,7 @@
             el.classList.toggle('inactivo', req > p);
         });
         $('[data-gr-texto]').innerHTML = `${I('route')} ${GRAFO[p]}`;
-        if (grVistos.has('4') || grVistos.size === 4) descubrir('ramas', boton);
+        if (grVistos.has('4') || grVistos.size === 4) abrirComprueba('ramas');
     }
 
     /* ---------- 3.4 Resolución de conflictos ---------- */
@@ -128,7 +128,7 @@
         $('[data-cf-capa]').textContent = `Paso ${cfVistos.size} de 4 · ${d.etq}`;
         $('[data-cf-nombre]').textContent = d.nombre;
         $('[data-cf-texto]').innerHTML = d.texto;
-        if (cfVistos.size === 4) descubrir('conflictos', boton);
+        if (cfVistos.size === 4) abrirComprueba('conflictos');
     }
 
     /* ---------- 3.5 Remotos ---------- */
@@ -150,7 +150,7 @@
         $('[data-rem-icono]').innerHTML = I(d.ico);
         $('[data-rem-titulo]').textContent = d.titulo;
         $('[data-rem-texto]').innerHTML = d.texto;
-        if (remVistos.size === 3) descubrir('remotos', boton);
+        if (remVistos.size === 3) abrirComprueba('remotos');
     }
 
     /* ---------- 3.6 Caso integrador: git revert ---------- */
@@ -166,6 +166,88 @@
         if (ok) descubrir('buenas', boton);
     }
 
+    /* ---------- Comprobación breve: los XP llegan al responder bien, no al abrir tarjetas ---------- */
+    const COMPRUEBA = {
+        areas: {
+            p: 'Hiciste commit, pero tu compañera no ve el cambio en GitHub. ¿Dónde está?',
+            ops: [
+                { t: 'En preparación', r: 'Con el commit, el cambio ya salió del área de preparación.' },
+                { t: 'En el repositorio local', r: 'El commit queda en tu equipo hasta que lo publicas con git push.', ok: true },
+                { t: 'En el remoto', r: 'Al remoto llega solo después de git push.' }
+            ]
+        },
+        comandos: {
+            p: 'Editaste un archivo ya rastreado, ejecutaste <code>git add</code> y ahora <code>git diff</code> no muestra nada. ¿Por qué?',
+            ops: [
+                { t: 'Git perdió el cambio', r: 'El cambio sigue ahí: git status lo muestra como preparado.' },
+                { t: 'Ya está en el remoto', r: 'git add no publica nada; solo prepara.' },
+                { t: 'Ya está preparado', r: 'git diff compara con el área de preparación. Para verlo usa git diff --staged.', ok: true }
+            ]
+        },
+        ramas: {
+            p: 'Estás en el commit B y ejecutas <code>git switch -c</code> con un nombre nuevo. ¿Qué crea Git?',
+            ops: [
+                { t: 'Una referencia al commit B', r: 'La rama es una referencia móvil: avanza con cada commit que hagas en ella.', ok: true },
+                { t: 'Una copia del proyecto', r: 'Git no duplica los archivos; por eso crear ramas es tan rápido.' },
+                { t: 'Un repositorio en GitHub', r: 'La rama nace en tu equipo; en GitHub aparece cuando la publicas.' }
+            ]
+        },
+        conflictos: {
+            p: 'Ya acordaste la regla y quitaste los marcadores. ¿Qué sigue?',
+            ops: [
+                { t: 'git merge --abort', r: 'Eso cancela la fusión y descarta la solución que acabas de acordar.' },
+                { t: 'Probar, git add y commit', r: 'Primero compruebas el resultado y luego cierras la fusión.', ok: true },
+                { t: 'git push --force', r: 'Forzar no cierra la fusión y puede borrar trabajo ajeno en el remoto.' }
+            ]
+        },
+        remotos: {
+            p: 'Terminaste tus commits y quieres abrir la PR. ¿Qué comando va antes?',
+            ops: [
+                { t: 'git push', r: 'La plataforma necesita tu rama publicada para compararla con main.', ok: true },
+                { t: 'git fetch', r: 'git fetch solo actualiza lo que sabes del remoto; no publica tus commits.' },
+                { t: 'git pull', r: 'git pull trae cambios del remoto; tus commits seguirían solo en tu equipo.' }
+            ]
+        }
+    };
+
+    function abrirComprueba(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (caja.classList.contains('abierta')) return;
+        caja.classList.add('abierta');
+        caja.innerHTML = `<p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div class="comprueba-ops">${q.ops.map((o, i) => `<button type="button" data-cq="${i}">${o.t}</button>`).join('')}</div>
+            <p class="comprueba-retro"></p>`;
+    }
+
+    function responderComprueba(boton) {
+        const caja = boton.closest('[data-comprueba]'), id = caja.dataset.comprueba;
+        if (caja.classList.contains('resuelta')) return;
+        const o = COMPRUEBA[id].ops[boton.dataset.cq];
+        $$('button', caja).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(o.ok ? 'ok' : 'mal');
+        $('.comprueba-retro', caja).innerHTML = o.ok
+            ? `${I('circle-check')} <b>¡Correcto!</b> ${o.r}`
+            : `${I('triangle-alert')} <b>Inténtalo otra vez.</b> ${o.r}`;
+        if (o.ok) { caja.classList.add('resuelta'); descubrir(id, boton); }
+    }
+
+    function pintarLogradas() {
+        $$('[data-comprueba]').forEach(c => {
+            if (estado.descubrimientos[c.dataset.comprueba]) c.innerHTML = `<p>${I('circle-check')} Ya ganaste los 10 XP de esta lámina. Explora de nuevo para repasar la pregunta.</p>`;
+        });
+    }
+
+    /* ---------- Misiones: el motor marca la opción; aquí se explica cada situación ---------- */
+    function explicarCaso(e) {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]');
+        if (!b || !(b.classList.contains('ok') || b.classList.contains('mal'))) return;
+        const c = b.closest('.m3-caso'), ok = b.classList.contains('ok');
+        if (c.dataset.explicado) return;
+        if (ok) c.dataset.explicado = '1';
+        const r = $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`);
+        r.innerHTML = `${ok ? c.dataset.porque : 'Pista: ' + c.dataset.pista} <b>${r.innerHTML}</b>`;
+    }
+
     /* ---------- 5. Evaluación (6 preguntas · 2 por cada objetivo o1, o2, o3) ---------- */
     const QUIZ = [
         {
@@ -178,7 +260,7 @@
             ],
             correcta: 0,
             bien: 'Correcto: cada área cumple un papel claro y .gitignore solo evita incorporar archivos que aún no han sido rastreados.',
-            mal: 'Repasa las 4 áreas de Git y la advertencia sobre secretos y .gitignore en la lámina 3.1.',
+            mal: 'Repasa las 4 áreas de Git y la advertencia sobre secretos y .gitignore en la lámina «Áreas de Git y ciclo de un cambio».',
             objetivo: 'o1'
         },
         {
@@ -204,7 +286,7 @@
             ],
             correcta: 0,
             bien: 'Muy bien: git fetch te permite inspeccionar qué cambió en el remoto antes de decidir la integración.',
-            mal: 'Revisa los 3 comandos remotos en la lámina 3.5: ¿cuál actualiza sin fusionar automáticamente?',
+            mal: 'Revisa los 3 comandos remotos en la lámina «Remotos y solicitudes de incorporación (PR)»: ¿cuál actualiza sin fusionar automáticamente?',
             objetivo: 'o2'
         },
         {
@@ -217,7 +299,7 @@
             ],
             correcta: 0,
             bien: 'Correcto: resolver un conflicto requiere criterio funcional, acuerdo entre autores y verificación con pruebas.',
-            mal: 'Repasa los 4 pasos de resolución de conflictos en la lámina 3.4.',
+            mal: 'Repasa los 4 pasos de resolución de conflictos en la lámina «Fusiones y resolución de conflictos».',
             objetivo: 'o2'
         },
         {
@@ -230,7 +312,7 @@
             ],
             correcta: 0,
             bien: 'Excelente: git revert deshace el efecto del commit de forma segura y auditable en ramas compartidas.',
-            mal: 'Recuerda el caso integrador de la lámina 3.6 sobre deshacer cambios ya publicados.',
+            mal: 'Recuerda el caso integrador de la lámina «Buenas prácticas, revertir y trazabilidad» sobre deshacer cambios ya publicados.',
             objetivo: 'o3'
         },
         {
@@ -243,13 +325,14 @@
             ],
             correcta: 0,
             bien: 'Sobresaliente: las ramas cortas y las PR con evidencia protegen la estabilidad de main y facilitan la revisión.',
-            mal: 'Revisa los 4 elementos de evidencia de una PR en la lámina 3.5.',
+            mal: 'Revisa los 4 elementos de evidencia de una PR en la lámina «Remotos y solicitudes de incorporación (PR)».',
             objetivo: 'o3'
         }
     ];
 
     function alClic(b) {
-        if (b.dataset.ar) seleccionarArea(b.dataset.ar, b);
+        if (b.dataset.cq) responderComprueba(b);
+        else if (b.dataset.ar) seleccionarArea(b.dataset.ar, b);
         else if (b.dataset.cmd) seleccionarCmd(b.dataset.cmd, b);
         else if (b.dataset.gr) seleccionarGrafo(b.dataset.gr, b);
         else if (b.dataset.cf) seleccionarConflicto(b.dataset.cf, b);
@@ -262,6 +345,7 @@
             portada: slide => registrar(gsap.fromTo($$('.eslabon', slide), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .14, ease: 'back.out(1.5)', delay: .25, clearProps: 'transform' }))
         },
         alClic,
+        alIniciar: pintarLogradas,
         quiz: {
             preguntas: QUIZ,
             mezclarOpciones: true,
@@ -272,4 +356,7 @@
             }
         }
     });
+
+    // Se registra después del motor: cuando corre, la opción ya está marcada como ok o mal
+    document.addEventListener('click', explicarCaso);
 })();

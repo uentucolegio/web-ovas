@@ -12,7 +12,65 @@
         iconoDescubrimientos: 'search',
         colores: ['#0e7490', '#22d3ee', '#16a34a', '#fbbf24', '#67e8f9']
     });
-    const { $, $$, I, descubrir, registrar } = ova;
+    const { $, $$, I, descubrir, estado, mezclar, registrar } = ova;
+
+    /* ---------- Comprobación breve: el descubrimiento se gana al responder bien ---------- */
+    const COMPRUEBA = {
+        tresc: {
+            pregunta: 'Los Developers le preguntan a la bibliotecaria qué pasa cuando un equipo está en mantenimiento. ¿Qué C aplica?',
+            correcta: 'Conversación', otras: ['Tarjeta', 'Confirmación'],
+            bien: 'Correcto: dialogar aclara las reglas y excepciones que la tarjeta no detalla.',
+            mal: 'En el caso, ¿se escribe la intención, se aclara una regla o se comprueba un resultado?'
+        },
+        invest: {
+            pregunta: '«Como estudiante, quiero que la plataforma sea agradable». ¿Qué letra incumple con más claridad?',
+            correcta: 'T: Verificable', otras: ['I: Independiente', 'N: Negociable'],
+            bien: 'Correcto: «agradable» no describe un resultado observable, así que no hay una prueba que lo confirme.',
+            mal: 'Intenta escribir una prueba para «agradable». ¿Qué letra pide que esa prueba exista?'
+        },
+        division: {
+            pregunta: 'La primera entrega será «todas las tablas de la base de datos». ¿Qué tipo de corte es y qué efecto tiene?',
+            correcta: 'Horizontal: nadie puede usarla todavía', otras: ['Vertical: ya da valor al usuario', 'Horizontal: ya se puede solicitar un equipo'],
+            bien: 'Correcto: es una sola capa técnica. Hasta que se unan las reglas y la interfaz, el usuario no puede probar nada.',
+            mal: '¿La entrega atraviesa interfaz, reglas y datos, o se queda en una sola capa?'
+        },
+        criterios: {
+            pregunta: 'En un criterio, ¿qué parte es «se muestra el identificador de la solicitud»?',
+            correcta: 'Entonces: el resultado', otras: ['Dado: el contexto', 'Cuando: la acción'],
+            bien: 'Correcto: es el resultado observable que se comprueba después de la acción.',
+            mal: '¿La frase describe la situación inicial, lo que hace el usuario o lo que responde el sistema?'
+        },
+        poker: {
+            pregunta: '¿Por qué todos revelan su carta al mismo tiempo?',
+            correcta: 'Para no copiar la primera opinión', otras: ['Para acabar más rápido la reunión', 'Para elegir la carta más alta'],
+            bien: 'Correcto: así se ven las diferencias reales y se conversa sobre los supuestos de cada persona.',
+            mal: 'Recuerda qué sesgo se evita cuando cada persona elige en silencio.'
+        }
+    };
+
+    /** Muestra la pregunta en [data-comprueba="id"] después de explorar la lámina. */
+    function comprobar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if (!caja || caja.childElementCount || estado.descubrimientos[id]) return;
+        caja.innerHTML = `<p><b>${I('circle-help')} Comprueba:</b> ${q.pregunta}</p><div></div><p class="retro"></p>`;
+        const aviso = $('.retro', caja);
+        mezclar([q.correcta, ...q.otras]).forEach(texto => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = texto;
+            b.addEventListener('click', () => {
+                if (caja.classList.contains('resuelto')) return;
+                const ok = texto === q.correcta;
+                $$('button', caja).forEach(x => x.classList.remove('mal'));
+                b.classList.add(ok ? 'ok' : 'mal');
+                caja.classList.toggle('resuelto', ok);
+                aviso.className = 'retro ' + (ok ? 'ok' : 'mal');
+                aviso.innerHTML = `${I(ok ? 'circle-check' : 'triangle-alert')} ${ok ? q.bien : q.mal}`;
+                if (ok) descubrir(id, b);
+            });
+            $('div', caja).append(b);
+        });
+        caja.closest('section').classList.add('con-comprueba');
+    }
 
     /* ---------- 3.1 Las tres C ---------- */
     const TRESC = {
@@ -49,7 +107,7 @@
         $('[data-c3-capa]').textContent = `C ${c3Vistas.size} de 3 · ${d.etq}`;
         $('[data-c3-nombre]').textContent = d.nombre;
         $('[data-c3-texto]').innerHTML = d.texto;
-        if (c3Vistas.size === 3) descubrir('tresc', boton);
+        if (c3Vistas.size === 3) comprobar('tresc');
     }
 
     /* ---------- 3.2 Criterios INVEST ---------- */
@@ -75,7 +133,7 @@
         $('[data-inv-capa]').textContent = `Criterio ${invVistos.size} de 6 · ${d.etq}`;
         $('[data-inv-nombre]').textContent = d.nombre;
         $('[data-inv-texto]').textContent = d.texto;
-        if (invVistos.size === 6) descubrir('invest', boton);
+        if (invVistos.size === 6) comprobar('invest');
     }
 
     /* ---------- 3.3 División vertical vs. horizontal ---------- */
@@ -95,7 +153,7 @@
         $('[data-div-nota]').innerHTML = esVert
             ? `${I('sparkles')} <b>Historia vs. Tareas:</b> las tareas (crear endpoint, validar solapamiento, guardar y probar) describen el trabajo técnico necesario para producir la historia; no la reemplazan.`
             : `${I('triangle-alert')} <b>Límite del corte horizontal:</b> sirve para organizar tareas internas, pero ninguna capa aislada garantiza valor observable para el usuario.`;
-        if (vioHoriz) descubrir('division', boton);
+        if (vioHoriz) comprobar('division');
     }
 
     /* ---------- 3.4 Escenarios Dado-Cuando-Entonces ---------- */
@@ -133,7 +191,7 @@
         $('[data-esc-capa]').textContent = `Escenario ${escVistos.size} de 3 · ${d.etq}`;
         $('[data-esc-nombre]').textContent = d.nombre;
         $('[data-esc-texto]').innerHTML = d.texto;
-        if (escVistos.size === 3) descubrir('criterios', boton);
+        if (escVistos.size === 3) comprobar('criterios');
     }
 
     /* ---------- 3.5 Pasos de Planning Poker ---------- */
@@ -158,7 +216,7 @@
         $('[data-pk-capa]').textContent = `Paso ${pkVistos.size} de 5 · Dinámica colaborativa`;
         $('[data-pk-nombre]').textContent = d.nombre;
         $('[data-pk-texto]').textContent = d.texto;
-        if (pkVistos.size === 5) descubrir('poker', boton);
+        if (pkVistos.size === 5) comprobar('poker');
     }
 
     /* ---------- 3.6 Simulador de capacidad del Sprint ---------- */
@@ -198,10 +256,10 @@
         {
             pregunta: 'Según la técnica de las tres C y los criterios INVEST, ¿por qué conviene mejorar la historia «Como usuario quiero un sistema de préstamos moderno y seguro»?',
             opciones: [
-                'Porque el actor es genérico, el alcance es demasiado amplio y el beneficio no es verificable; debe dividirse y aclararse mediante conversación',
-                'Porque Scrum prohíbe mencionar la palabra seguridad en el Product Backlog',
-                'Porque le falta especificar el lenguaje de programación y el motor de base de datos',
-                'Porque toda historia de usuario debe ocupar al menos dos páginas de especificación formal'
+                'Porque el actor es genérico, el alcance es amplio y el beneficio no se verifica',
+                'Porque le faltan las tareas técnicas que el equipo hará durante el Sprint',
+                'Porque la seguridad no puede aparecer en una historia, solo en la Definición de Hecho',
+                'Porque no indica los puntos de historia ni la prioridad en el backlog'
             ],
             correcta: 0,
             bien: 'Correcto: una historia útil define un actor claro, un beneficio reconocible y un tamaño pequeño que pueda verificarse.',
@@ -211,10 +269,10 @@
         {
             pregunta: '¿Qué ventaja ofrece la división vertical de una épica frente a la división horizontal por capas técnicas?',
             opciones: [
-                'Cada historia atraviesa las capas necesarias y entrega una capacidad pequeña comprobable de extremo a extremo por el usuario',
-                'Elimina la necesidad de construir bases de datos o realizar pruebas técnicas',
-                'Permite entregar primero toda la base de datos en el Sprint 1 y las pantallas al final del proyecto',
-                'Convierte cada historia en una sola tarea técnica aislada'
+                'Cada historia entrega algo pequeño que el usuario puede probar completo',
+                'Cada historia corresponde a una capa, así que el trabajo se reparte mejor',
+                'Cada historia se convierte en una tarea técnica que hace una sola persona',
+                'La base de datos queda lista en el primer Sprint y las pantallas al final'
             ],
             correcta: 0,
             bien: 'Exacto: la división vertical habilita retroalimentación temprana con valor observable, mientras que una capa técnica aislada no resuelve la necesidad del usuario.',
@@ -224,10 +282,10 @@
         {
             pregunta: '¿Cuál de los siguientes enunciados corresponde a un criterio de aceptación observable y verificable?',
             opciones: [
-                'Dado un equipo reservado en ese horario, cuando se intenta solicitarlo, entonces se rechaza la operación y no se crea una solicitud',
-                'El módulo de préstamos funciona bien y resulta intuitivo para los estudiantes',
-                'El equipo redactó un informe de avances y subió los cambios al repositorio',
-                'La aplicación debe construirse con arquitectura moderna y escalable'
+                'Dado un equipo reservado en ese horario, cuando se solicita, entonces se rechaza',
+                'Dado un estudiante, cuando usa la plataforma, entonces la experiencia es buena',
+                'El equipo integró los cambios, actualizó el repositorio y redactó el informe de avance',
+                'La aplicación tiene una arquitectura moderna, segura y fácil de escalar'
             ],
             correcta: 0,
             bien: 'Muy bien: Dado–Cuando–Entonces especifica contexto, acción y resultado comprobable para diseñar pruebas.',
@@ -237,23 +295,23 @@
         {
             pregunta: '¿Cómo se diferencian un criterio de aceptación, un caso de prueba y la Definición de Hecho (DoD)?',
             opciones: [
-                'El criterio define qué debe ocurrir en una historia, el caso de prueba cómo comprobarlo y la DoD el estándar común de calidad del incremento',
-                'Son tres nombres distintos para la misma lista de tareas técnicas del desarrollador',
-                'La DoD solo aplica a la historia 1 y los criterios de aceptación solo aplican a la retrospectiva',
-                'Si se cumplen los criterios de aceptación, ya no hace falta verificar la DoD'
+                'Criterio: qué debe ocurrir. Caso: cómo comprobarlo. DoD: calidad común',
+                'Criterio: calidad común. Caso: qué debe ocurrir. DoD: cómo comprobarlo',
+                'Criterio: tareas del equipo. Caso: datos reales. DoD: aprobación del cliente',
+                'Los tres son la misma lista, escrita para públicos distintos'
             ],
             correcta: 0,
             bien: 'Correcto: los tres conceptos se complementan en la verificación, pero no se sustituyen entre sí.',
-            mal: 'Repasa la cadena Criterio → Prueba → DoD en la lámina 3.4.',
+            mal: 'Repasa la cadena Criterio → Prueba → DoD en la lámina «Criterios observables, pruebas y DoD».',
             objetivo: 'o2'
         },
         {
-            pregunta: '¿Qué representan los puntos de historia en Planning Poker y qué práctica incorrecta debe evitarse?',
+            pregunta: '¿Qué representan los puntos de historia en Planning Poker y qué no debe hacerse con ellos?',
             opciones: [
-                'Representan tamaño relativo (esfuerzo, complejidad e incertidumbre); no deben usarse como productividad individual ni para comparar equipos',
-                'Son una equivalencia exacta y universal en horas hombre para calificar el rendimiento de cada desarrollador',
-                'Son un requisito obligatorio de la Guía Scrum 2020 que reemplaza el objetivo del Sprint',
-                'Indican únicamente cuántas pantallas visuales tiene una historia'
+                'El tamaño relativo; no se usan para medir personas ni comparar equipos',
+                'Las horas exactas; no se cambian después de la primera estimación',
+                'El valor para el negocio; no se asignan a las historias más pequeñas',
+                'La productividad de cada Developer; no se muestran al Product Owner ni al equipo'
             ],
             correcta: 0,
             bien: 'Excelente: los puntos ayudan a conversar supuestos y dimensionar relativamente, nunca a medir personas ni comparar escalas distintas.',
@@ -261,12 +319,12 @@
             objetivo: 'o3'
         },
         {
-            pregunta: 'Un equipo promedia 11 puntos por Sprint (10, 12 y 11). Con HU01=3, HU02=5, HU03=3 y HU04=5, ¿qué decisión de planificación es más acertada?',
+            pregunta: 'Un equipo promedia 11 puntos por Sprint (10, 12 y 11). En orden de prioridad, HU01 = 3, HU02 = 5, HU03 = 3 y HU04 = 5. ¿Qué selección inicial es más acertada?',
             opciones: [
-                'Analizar HU01, HU02 y HU03 (11 puntos) como selección inicial coherente y reducir la expectativa si surge una ausencia o dependencia sin resolver',
-                'Seleccionar las cuatro historias (16 puntos) porque el promedio histórico garantiza que se completarán',
-                'Ordenar el backlog únicamente de la historia más pequeña a la más grande sin considerar el valor',
-                'Imponer la selección sin consultar la capacidad real de los Developers'
+                'HU01, HU02 y HU03, y bajar la expectativa si falta alguien del equipo',
+                'HU01, HU02, HU03 y HU04, porque el promedio garantiza que se terminarán',
+                'HU01, HU03 y HU04, porque también suman 11 y el orden no importa',
+                'HU02 y HU04, porque conviene empezar siempre por las historias más grandes'
             ],
             correcta: 0,
             bien: 'Sobresaliente: el promedio histórico sirve como guía inicial junto con el valor, el objetivo del Sprint y la capacidad real del equipo.',
