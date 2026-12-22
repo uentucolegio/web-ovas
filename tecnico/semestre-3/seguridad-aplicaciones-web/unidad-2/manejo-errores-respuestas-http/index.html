@@ -53,7 +53,7 @@
     </section>
     <section data-anim="entrada">
         <h2 class="entra"><i class="ico" data-icono="lightbulb"></i> ¿Para qué sirve?</h2>
-        <p class="lead entra">En auditorías a entidades colombianas es común encontrar stack traces en producción. El manejo de errores está subestimado.</p>
+        <p class="lead entra">Todavía hay sitios que muestran stack traces en producción. ¿Has visto alguno en una página colombiana?</p>
         <div class="tarjetas-3">
             <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="eye-off"></i></span><h3>Para no filtrar</h3><p>Responder sin revelar información técnica.</p></div>
             <div class="tarjeta fragment fade-up"><span class="tarjeta-icono"><i class="ico" data-icono="list-ordered"></i></span><h3>Para comunicar</h3><p>Usar el código HTTP correcto y una respuesta JSON estándar.</p></div>
@@ -75,7 +75,7 @@
         <li class="entra"><i class="ico" data-icono="scroll-text"></i><div><b>Establecer</b> prácticas de logging seguro que registren la información necesaria para diagnóstico sin comprometer datos sensibles, cerrando así el conjunto de competencias de seguridad backend desarrolladas a lo largo de la Unidad 2.</div></li>
         <li class="entra"><i class="ico" data-icono="search"></i><div><b>Justificar</b> la importancia de incluir un identificador único de petición (request ID) en las respuestas de error, considerando su valor para el proceso de soporte técnico a usuarios finales.</div></li>
     </ul>
-    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>5 descubrimientos</b> que suman XP.</p>
+    <p class="pista entra"><i class="ico" data-icono="search"></i> En el contenido hay <b>5 descubrimientos</b> que suman XP: explora cada lámina y responde la pregunta que aparece en algunas.</p>
 </section>
 
 <!-- =========================================================
@@ -87,6 +87,7 @@
         <h2 class="entra"><i class="ico" data-icono="eye-off"></i> Lo que filtra un mensaje de error</h2>
         <p class="lead entra">El mismo error, visto por el usuario. Cambia el modo.</p>
         <div class="alternar-k entra" data-alternar="filtrar"></div>
+        <div class="comprueba" data-reto="filtrar" role="group" aria-label="Pregunta de comprobación" aria-live="polite"></div>
     </section>
     <section data-anim="entrada">
         <span class="descubre-chip" data-desc-cuenta>Descubrimientos 0/5</span>
@@ -94,18 +95,20 @@
         <p class="lead entra">El primer dígito ya dice qué pasó. Toca cada familia.</p>
         <div class="revela  entra" data-revela="familias" style="--cols:5"></div>
         <p class="nota entra"><i class="ico" data-icono="lightbulb"></i> A veces conviene responder 404 en lugar de 403 a un recurso ajeno: así no se confirma que existe.</p>
+        <div class="comprueba" data-reto="familias" role="group" aria-label="Pregunta de comprobación" aria-live="polite"></div>
     </section>
     <section data-anim="entrada">
         <span class="descubre-chip" data-desc-cuenta>Descubrimientos 0/5</span>
         <h2 class="entra"><i class="ico" data-icono="code-xml"></i> Respuesta de error estándar</h2>
         <p class="lead entra">Un middleware centralizado de Express: todas las rutas responden los errores con la misma estructura.</p>
-        <div class="traza compacta entra"><pre class="codigo" data-codigo="json"><code><span class="linea"><span class="kw">const</span> { randomUUID } = <span class="kw">require</span>(<span class="str">'crypto'</span>);</span><span class="linea"><span class="kw">function</span> manejadorErrores(err, req, res, next) { <span class="cm">// va después de todas las rutas</span></span><span class="linea">  <span class="kw">const</span> requestId = randomUUID();</span><span class="linea">  logger.error({ requestId, ruta: req.originalUrl, detalle: err.stack });</span><span class="linea">  <span class="kw">const</span> status = err.status || 500;</span><span class="linea">  res.status(status).json({ success: <span class="kw">false</span>, error: {</span><span class="linea">    code: err.code || <span class="str">'INTERNAL_SERVER_ERROR'</span>,</span><span class="linea">    message: status &lt; 500 ? err.message : <span class="str">'Ocurrió un error inesperado.'</span>,</span><span class="linea">    field: err.field || <span class="kw">null</span>,</span><span class="linea">    timestamp: <span class="kw">new</span> Date().toISOString(),</span><span class="linea">    request_id: requestId } });</span><span class="linea">}</span></code></pre><div class="traza-panel"><div class="consola" data-consola="json" aria-live="polite"></div></div><p class="traza-nota" data-codigo-nota="json">Pulsa Ejecutar: llega un registro con un correo inválido.</p><div class="traza-botones"><button type="button" class="btn" data-codigo-paso="json"><i class="ico" data-icono="play"></i> Ejecutar</button></div></div>
+        <div class="traza compacta entra"><pre class="codigo" data-codigo="json"><code><span class="linea"><span class="kw">const</span> { randomUUID } = <span class="kw">require</span>(<span class="str">'crypto'</span>);</span><span class="linea"><span class="kw">function</span> manejadorErrores(err, req, res, next) { <span class="cm">// va después de todas las rutas</span></span><span class="linea">  <span class="kw">const</span> requestId = randomUUID();</span><span class="linea">  logger.error({ requestId, ruta: req.originalUrl, detalle: err.stack });</span><span class="linea">  <span class="kw">const</span> status = err.status || 500;</span><span class="linea">  res.status(status).json({ success: <span class="kw">false</span>, error: {</span><span class="linea">    code: status &lt; 500 &amp;&amp; err.code ? err.code : <span class="str">'INTERNAL_SERVER_ERROR'</span>,</span><span class="linea">    message: status &lt; 500 ? err.message : <span class="str">'Ocurrió un error inesperado.'</span>,</span><span class="linea">    field: err.field || <span class="kw">null</span>,</span><span class="linea">    timestamp: <span class="kw">new</span> Date().toISOString(),</span><span class="linea">    request_id: requestId } });</span><span class="linea">}</span></code></pre><div class="traza-panel"><div class="consola" data-consola="json" aria-live="polite"></div></div><p class="traza-nota" data-codigo-nota="json">Pulsa Ejecutar: llega un registro con un correo inválido.</p><div class="traza-botones"><button type="button" class="btn" data-codigo-paso="json"><i class="ico" data-icono="play"></i> Ejecutar</button></div></div>
     </section>
     <section data-anim="entrada">
         <span class="descubre-chip" data-desc-cuenta>Descubrimientos 0/5</span>
         <h2 class="entra"><i class="ico" data-icono="scroll-text"></i> Logging seguro</h2>
         <p class="lead entra">El log es para diagnosticar, no para guardar secretos. Compara.</p>
         <div class="alternar-k entra" data-alternar="logging"></div>
+        <div class="comprueba" data-reto="logging" role="group" aria-label="Pregunta de comprobación" aria-live="polite"></div>
     </section>
     <section data-anim="entrada">
         <span class="descubre-chip" data-desc-cuenta>Descubrimientos 0/5</span>
@@ -122,6 +125,7 @@
             <div class="ficha"><b data-arbol-titulo>Toca un código</b><p data-arbol-texto>Recorre el árbol desde arriba y toca el código al que llegas.</p></div>
         </div>
         <p class="nota entra"><i class="ico" data-icono="target"></i> Aplicarlo siempre igual permite que el cliente confíe en el código sin inspeccionar el cuerpo.</p>
+        <div class="comprueba" data-reto="arbol" role="group" aria-label="Pregunta de comprobación" aria-live="polite"></div>
     </section>
 </section>
 
