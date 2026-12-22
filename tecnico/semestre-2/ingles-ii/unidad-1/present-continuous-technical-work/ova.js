@@ -16,7 +16,7 @@
         textoInsignia: 'Badge!',
         colores: ['#f4694b', '#fda98f', '#1e293b', '#22c55e', '#fb8a6e']
     });
-    const { MOVIMIENTO, $, $$, I, normalizar, descubrir, completarMision, retro, registrar, estado } = ova;
+    const { MOVIMIENTO, $, $$, I, mezclar, normalizar, descubrir, completarMision, retro, registrar, estado } = ova;
 
     /* Pronunciación: voz en inglés del navegador para los ejemplos (la lectura
        de la página la hace elens.js). */
@@ -109,7 +109,7 @@
             registrar(gsap.fromTo('[data-oracion] .aux', { y: -22, scale: 1.8, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .5, ease: 'back.out(2.5)' }));
             registrar(gsap.fromTo('[data-oracion] .sufijo', { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: .45, delay: .15, ease: 'back.out(2.5)' }));
             cons.vistos.add(s.be);
-            if (cons.vistos.size === 3) descubrir('estructura', $('[data-regla-chip]'));
+            if (cons.vistos.size === 3) abrirComprobacion('estructura');
         }
     }
 
@@ -125,7 +125,7 @@
     const EXPLICA_ING = {
         gen: v => `${v.b} → ${formaIng(v)}: solo agregas -ing.`,
         e: v => `${v.b} → ${formaIng(v)}: termina en -e, así que la quitas.`,
-        doble: v => `${v.b} → ${formaIng(v)}: consonante + vocal + consonante, la última se duplica.`
+        doble: v => `${v.b} → ${formaIng(v)}: consonante + vocal + consonante y última sílaba fuerte, así que se duplica.`
     };
     const orto = { v: -1, reglas: new Set() };
     function pintarVerbosIng() {
@@ -144,7 +144,7 @@
         if (animar) {
             registrar(gsap.fromTo('[data-ing] .sufijo', { y: -24, scale: 2, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .5, stagger: .12, ease: 'back.out(2.5)' }));
             orto.reglas.add(v.r);
-            if (orto.reglas.size === 3) descubrir('ortografia', $('[data-ing-chip]'));
+            if (orto.reglas.size === 3) abrirComprobacion('ortografia');
         }
     }
 
@@ -214,7 +214,7 @@
         pintarAux(true);
         if (aux.modo !== 'afirmativa') {
             aux.vistos[aux.modo] = true;
-            if (aux.vistos.negativa && aux.vistos.pregunta) descubrir('transformar', boton);
+            if (aux.vistos.negativa && aux.vistos.pregunta) abrirComprobacion('transformar');
         }
     }
 
@@ -224,7 +224,7 @@
     const oidas = new Set();
     function oirVineta(boton) {
         oidas.add(boton.dataset.vineta);
-        if (oidas.size === 4) descubrir('vocabulario', boton);
+        if (oidas.size === 4) abrirComprobacion('vocabulario');
     }
 
     /* =====================================================
@@ -257,8 +257,12 @@
         const ls = lineas(texto);
         const problema = l => /\b(i'm|i am|we're|we are)\s+having\s+(an?\s+)?(issue|problem|trouble)/.test(l);
         const yo = ls.filter(l => /\b(i'm|i am)\s+(not\s+)?[a-z]+ing\b/.test(l) && !problema(l)).length;
-        const otra = ls.filter(l => /\b(he|she)(\s+is|'s)\s+(not\s+)?[a-z]+ing\b/.test(l)).length;
-        const equipo = ls.filter(l => /\b(we're|we are)\s+(not\s+)?[a-z]+ing\b/.test(l) && !problema(l)).length;
+        // Otra persona: he, she, un nombre propio (Carlos is testing…) o my classmate, my boss…
+        const NO_PERSONA = /^(it|this|that|there|here|what|who|where|when|why|how|everything|nothing|something|today|now|git|server|team)$/i;
+        const nombrePropio = l => { const m = l.match(/(?:^|[\s,])([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)(?:\s+is|['’]s)\s+(?:not\s+|currently\s+)?[a-z]+ing\b/); return !!m && !NO_PERSONA.test(m[1]); };
+        const otra = texto.split(/\n/).filter(l => !/…|\.\.\./.test(l) && (nombrePropio(l) ||
+            /\b(he|she|my (classmate|partner|teammate|friend|boss|leader|teacher|coworker|colleague))(\s+is|'s)\s+(not\s+)?[a-z]+ing\b/.test(normalizar(l)))).length;
+        const equipo = ls.filter(l => /\b(we're|we are|(my|our|the) team(\s+is|\s+are|'s))\s+(not\s+)?[a-z]+ing\b/.test(l) && !problema(l)).length;
         const dif = ls.filter(problema).length;
         const n = texto.split(/\n/).filter(l => l.trim()).length;
         return [
@@ -341,14 +345,53 @@
             bien: 'Correcto: palabra wh- + are + you + working + on?', mal: 'Con palabras wh- el orden es: What + am/is/are + sujeto + verbo-ing.', objetivo: 'o1' },
         { pregunta: 'We are ___ (run) the tests now.', respuesta: ['running'],
             bien: 'Correcto: run termina en consonante + vocal + consonante, así que la n se duplica: running.', mal: 'Fíjate en la regla de la doble consonante (run → ru-n-n-ing).', objetivo: 'o1' },
-        { pregunta: 'She ___ (review) the code right now.', respuesta: ['is reviewing', "'s reviewing"],
+        { pregunta: 'She ___ (review) the code right now.', respuesta: ['is reviewing', "'s reviewing", "she's reviewing", 'she is reviewing'],
             bien: 'Correcto: she + is + reviewing (o she’s reviewing).', mal: 'Escribe las dos palabras: el auxiliar para she y el verbo con -ing.', objetivo: 'o1' }
     ];
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: al terminar de explorar una lámina aparece una
+       pregunta; el descubrimiento se gana al responderla bien.
+       La primera opción de cada lista es la correcta (se muestran mezcladas).
+       ===================================================== */
+    const COMPROBAR = {
+        estructura: { p: 'They _____ deploying the update.', o: ['are', 'is', 'am'],
+            exp: 'they va con are: They are deploying the update.', pista: 'Elige They en el constructor y mira qué forma de be aparece.' },
+        ortografia: { p: 'plan + -ing se escribe:', o: ['planning', 'planing', 'planeing'],
+            exp: 'plan termina en consonante + vocal + consonante: se duplica la n.', pista: 'Toca plan y mira la última letra.' },
+        transformar: { p: 'Convierte en pregunta: He is testing the feature.', o: ['Is he testing the feature?', 'Does he testing the feature?', 'Is testing he the feature?'],
+            exp: 'is pasa al inicio y el resto queda igual.', pista: 'Para preguntar no se usa does: is pasa al inicio, antes de he.' },
+        vocabulario: { p: '«Ella está revisando el código»:', o: ['She\'s reviewing the code.', 'She\'s updating the code.', 'She reviewing the code.'],
+            exp: 'reviewing es revisando, y she\'s trae el is.', pista: 'Escucha la viñeta Revisión: necesitas is y el verbo revisar.' }
+    };
+    function pintarComprobaciones() {
+        $$('[data-comprobar]').forEach(caja => {
+            caja.hidden = !!estado.descubrimientos[caja.dataset.comprobar];
+            caja.innerHTML = `<p class="nota-mini">${I('search')} Explora la lámina: al terminar, aquí aparece una pregunta que suma 10 XP.</p>`;
+        });
+    }
+    function abrirComprobacion(id) {
+        const caja = $(`[data-comprobar="${id}"]`), d = COMPROBAR[id];
+        if (caja.hidden || $('.fila-ej', caja)) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${d.p}</span><div>${mezclar(d.o.map((o, i) => i)).map(i => `<button type="button" data-comp="${i}">${d.o[i]}</button>`).join('')}</div></div>`;
+    }
+    function responderComprobacion(boton) {
+        const caja = boton.closest('[data-comprobar]'), id = caja.dataset.comprobar, d = COMPROBAR[id], fila = $('.fila-ej', caja);
+        const ok = boton.dataset.comp === '0';
+        $$('button', fila).forEach(b => { b.classList.remove('mal'); if (ok) b.disabled = true; });
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${d.exp}` : `${I('lightbulb')} ${d.pista}`;
+        if (ok) descubrir(id, boton);
+    }
 
     /* =====================================================
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.comp !== undefined) return responderComprobacion(b);
         if (b.dataset.oir) { voz.hablar(b.dataset.oir, b); if (b.dataset.vineta !== undefined) oirVineta(b); return; }
         if (b.hasAttribute('data-oir-oracion')) { const s = SUJETOS[cons.s], t = TAREAS[cons.t]; return voz.hablar(`${s.t} ${s.be} ${t.ing} ${t.c}.`, b); }
         if (b.hasAttribute('data-oir-ing')) return voz.hablar(orto.v < 0 ? 'working' : formaIng(VERBOS_ING[orto.v]), b);
@@ -374,12 +417,20 @@
         // Al cambiar de diapositiva se calla la voz
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
         alIniciar: () => {
-            pintarChat(); pintarChips(); pintarOracion(false); pintarVerbosIng(); pintarIng(false);
+            pintarComprobaciones(); pintarChat(); pintarChips(); pintarOracion(false); pintarVerbosIng(); pintarIng(false);
             pintarFrases(); pintarAux(false); cargarTextos();
         },
         quiz: {
             preguntas: QUIZ,
             mensajes: { alto: 'Great job! Ya reportas tu trabajo en present continuous con seguridad.' }
         }
+    });
+
+    /* Misiones por casos: al fallar, la pista del caso reemplaza la cuenta que escribe
+       el motor (este oyente se registra después del suyo). */
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]'), caso = b && b.closest('[data-pista]');
+        if (!caso || !b.classList.contains('mal')) return;
+        $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`).innerHTML = `${I('lightbulb')} ${caso.dataset.pista}`;
     });
 })();

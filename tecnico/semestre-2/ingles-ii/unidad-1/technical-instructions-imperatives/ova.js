@@ -105,7 +105,7 @@
             registrar(gsap.fromTo('[data-imperativo] .verbo-imp', { y: -18, scale: 1.6 }, { y: 0, scale: 1, duration: .5, delay: .5, ease: 'back.out(2.5)' }));
             }
             imp.vistos.add(imp.i);
-            if (imp.vistos.size === IMPERATIVOS.length) descubrir('imperativo', $('[data-imperativo]'));
+            if (imp.vistos.size === IMPERATIVOS.length) abrirComprobacion('imperativo');
         }
     }
 
@@ -115,7 +115,7 @@
     const avisosOidos = new Set();
     function oirAviso(boton) {
         avisosOidos.add(boton.dataset.aviso);
-        if (avisosOidos.size === 3) descubrir('negativos', boton);
+        if (avisosOidos.size === 3) abrirComprobacion('negativos');
     }
 
     /* =====================================================
@@ -132,7 +132,7 @@
         pintarPasos();
         const li = $$('[data-pasos] li')[pasoVisible - 1];
         registrar(gsap.fromTo(li, { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: .4, ease: 'back.out(2)' }));
-        if (pasoVisible === 5) descubrir('secuencia', boton);
+        if (pasoVisible === 5) abrirComprobacion('secuencia');
     }
 
     /* =====================================================
@@ -175,7 +175,9 @@
     const claveTema = 'ova-technical-instructions-imperatives-tema';
     const VERBOS = new Set(['open', 'click', 'select', 'choose', 'scroll', 'type', 'search', 'copy', 'paste', 'save', 'close', 'install', 'update', 'run', 'start', 'stop',
         'restart', 'configure', 'connect', 'check', 'verify', 'enable', 'disable', 'create', 'rename', 'move', 'delete', 'download', 'upload', 'go', 'write', 'press',
-        'enter', 'find', 'wait', 'log', 'sign', 'add', 'drag', 'drop', 'name', 'use', 'make', 'put', 'do', 'follow', 'attach', 'confirm', 'accept']);
+        'enter', 'find', 'wait', 'log', 'sign', 'add', 'drag', 'drop', 'name', 'use', 'follow', 'attach', 'confirm', 'accept',
+        'navigate', 'execute', 'remove', 'extract', 'unzip', 'change', 'read', 'test', 'launch', 'set', 'replace', 'browse', 'build', 'clone', 'insert', 'send', 'share', 'refresh',
+        'review', 'edit', 'turn', 'right', 'double', 'look', 'cancel', 'exit', 'import', 'export', 'print', 'scan', 'plug', 'unplug', 'activate', 'fill', 'keep']);
     const CONECTOR = /^(first|then|next|after that|finally)\b,?\s*/;
     function medirM3(texto) {
         const pasos = texto.split(/\n/).map(l => normalizar(l)).filter(l => /^\d+\s*[.)-]\s*\S/.test(l)).map(l => l.replace(/^\d+\s*[.)-]\s*/, ''));
@@ -265,18 +267,55 @@
             bien: 'Correcto: en una instrucción va el verbo base: Run.', mal: 'En instrucciones no se usa -ing, -s ni «to»: solo el verbo base.', objetivo: 'o1' },
         { pregunta: '¿Cuál instrucción es más clara?', opciones: ['Click “Settings” and select “Extensions”.', 'Put it there.', 'Do it now.', 'Make it good.'], correcta: 0,
             bien: 'Correcto: dice exactamente qué hacer y dónde.', mal: '«Do», «make» y «put it there» son ambiguos. Busca verbos específicos.', objetivo: 'o1' },
-        { pregunta: '¿Cuál secuencia está mejor organizada?', opciones: ['Finally open the terminal. Then first run the command.', 'Run the command. First check. Then finally.', 'First open the terminal. Then run the command. Finally check the result.', 'Open terminal. Because run. Next.'], correcta: 2,
+        { pregunta: '¿Cuál secuencia está mejor organizada?', opciones: ['Finally, open the terminal. Then, first run the command.', 'Run the command. First, check. Then, finally.', 'First, open the terminal. Then, run the command. Finally, check the result.', 'Open terminal. Because run. Next.'], correcta: 2,
             bien: 'Correcto: First, Then y Finally ordenan los pasos con lógica.', mal: 'Una secuencia organizada sigue el orden First → Then → Finally.', objetivo: 'o1' },
         { pregunta: 'Elige la forma amable: «______ restart VS Code.»', opciones: ['Please', 'Please to', 'Please you', 'Pleased'], correcta: 0,
             bien: 'Correcto: «Please» va antes del verbo base, sin «to» ni sujeto.', mal: 'La cortesía se agrega con «Please» + verbo base.', objetivo: 'o1' },
-        { pregunta: 'Completa la advertencia con el verbo «delete»: «______ the project folder.»', respuesta: ['don\'t delete', 'do not delete'],
+        { pregunta: 'Completa la advertencia con don’t y el verbo «delete»: «______ the project folder.»', respuesta: ['don\'t delete', 'do not delete'],
             bien: 'Correcto: Don’t + delete (verbo base).', mal: 'Para advertir usa Don’t + el verbo en forma base.', objetivo: 'o1' }
     ];
+
+    /* =====================================================
+       COMPROBACIÓN BREVE: al terminar de explorar una lámina aparece una
+       pregunta; el descubrimiento se gana al responderla bien.
+       La primera opción de cada lista es la correcta (se muestran mezcladas).
+       ===================================================== */
+    const COMPROBAR = {
+        imperativo: { p: '¿Cuál es una instrucción en imperativo?', o: ['Check the console.', 'You check the console.', 'Checking the console.'],
+            exp: 'Verbo en forma base y sin you: Check the console.', pista: 'El imperativo empieza con el verbo en forma base, sin you ni -ing.' },
+        negativos: { p: '«No borres el archivo»:', o: ['Don\'t delete the file.', 'Not delete the file.', 'Doesn\'t delete the file.'],
+            exp: 'Don\'t + verbo en forma base: Don\'t delete.', pista: 'Mira la regla de esta lámina: la advertencia siempre empieza igual.' },
+        secuencia: { p: '¿Qué conector anuncia el <b>último</b> paso?', o: ['Finally', 'Next', 'First'],
+            exp: 'Finally cierra la secuencia: después no hay más pasos.', pista: 'Vuelve a ver los pasos: ¿qué palabra abre el último?' }
+    };
+    function pintarComprobaciones() {
+        $$('[data-comprobar]').forEach(caja => {
+            caja.hidden = !!estado.descubrimientos[caja.dataset.comprobar];
+            caja.innerHTML = `<p class="nota-mini">${I('search')} Explora la lámina: al terminar, aquí aparece una pregunta que suma 10 XP.</p>`;
+        });
+    }
+    function abrirComprobacion(id) {
+        const caja = $(`[data-comprobar="${id}"]`), d = COMPROBAR[id];
+        if (caja.hidden || $('.fila-ej', caja)) return;
+        caja.innerHTML = `<div class="fila-ej"><span>${d.p}</span><div>${mezclar(d.o.map((o, i) => i)).map(i => `<button type="button" data-comp="${i}">${d.o[i]}</button>`).join('')}</div></div>`;
+    }
+    function responderComprobacion(boton) {
+        const caja = boton.closest('[data-comprobar]'), id = caja.dataset.comprobar, d = COMPROBAR[id], fila = $('.fila-ej', caja);
+        const ok = boton.dataset.comp === '0';
+        $$('button', fila).forEach(b => { b.classList.remove('mal'); if (ok) b.disabled = true; });
+        boton.classList.add(ok ? 'ok' : 'mal');
+        fila.classList.toggle('bien', ok); fila.classList.toggle('mal', !ok);
+        let ex = $('.explica', fila);
+        if (!ex) { ex = document.createElement('p'); ex.className = 'explica'; fila.appendChild(ex); }
+        ex.innerHTML = ok ? `${I('check')} ${d.exp}` : `${I('lightbulb')} ${d.pista}`;
+        if (ok) descubrir(id, boton);
+    }
 
     /* =====================================================
        EVENTOS PROPIOS DEL OVA
        ===================================================== */
     function alClic(b) {
+        if (b.dataset.comp !== undefined) return responderComprobacion(b);
         if (b.dataset.oir) { voz.hablar(b.dataset.oir, b); if (b.dataset.aviso !== undefined) oirAviso(b); return; }
         if (b.hasAttribute('data-oir-imperativo')) { const e = IMPERATIVOS[imp.i]; return voz.hablar(`${e.v} ${e.resto.replace(/[“”]/g, '')}`, b); }
         if (b.dataset.elige) return elegirFila(b);
@@ -302,11 +341,19 @@
         // Al cambiar de diapositiva se calla la voz
         alEntrar: () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
         alIniciar: () => {
-            pintarFilas('claras'); pintarFilas('verbos'); pintarImperativo(false); pintarPasos(); pintarOrden(); cargarTexto();
+            pintarComprobaciones(); pintarFilas('claras'); pintarFilas('verbos'); pintarImperativo(false); pintarPasos(); pintarOrden(); cargarTexto();
         },
         quiz: {
             preguntas: QUIZ,
             mensajes: { alto: 'Great job! Ya das instrucciones técnicas claras, ordenadas y con advertencias.' }
         }
+    });
+
+    /* Misiones por casos: al fallar, la pista del caso reemplaza la cuenta que escribe
+       el motor (este oyente se registra después del suyo). */
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-mision-casos] [data-opcion]'), caso = b && b.closest('[data-pista]');
+        if (!caso || !b.classList.contains('mal')) return;
+        $(`[data-retro="${b.closest('[data-mision-casos]').dataset.misionCasos}"]`).innerHTML = `${I('lightbulb')} ${caso.dataset.pista}`;
     });
 })();
