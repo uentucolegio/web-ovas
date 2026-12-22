@@ -1,1 +1,173 @@
-(()=>{'use strict';const ova=OVA.crear({clave:'ova-algebra-lineal-matrices-inversas-determinantes-v1',xpMax:114,descubrimientos:['d1','d2','d3'],xpDescubrimiento:8,iconoDescubrimientos:'sparkles',textoInsignia:'¡Ruta completada!',colores:['#22c55e','#14b8a6','#fde047','#7dd3fc']});const{$,$$,descubrir,completarMision,retro,registrar}=ova;const n=v=>{const x=Number(String(v??'').trim().replace(',','.'));return Number.isFinite(x)?x:NaN};const f=x=>{if(!Number.isFinite(x))return '—';return (Math.abs(x)<1e-9?0:Math.round(x*10000)/10000).toString().replace('-', '−')};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function field(id,label,value){return '<label>'+label+'<input id="'+id+'" type="text" inputmode="decimal" value="'+value+'"></label>'}function controls(){const t='determinant';let h='<div class="controls">';if(t==='vector')h+=field('v-x','v₁',3)+field('v-y','v₂',4);else if(t==='matrixOps')h+=field('a11','A₁₁',1)+field('a12','A₁₂',2)+field('a21','A₂₁',3)+field('a22','A₂₂',4)+field('b11','B₁₁',2)+field('b12','B₁₂',0)+field('b21','B₂₁',1)+field('b22','B₂₂',2);else if(t==='systems')h+=field('a11','a₁₁',1)+field('a12','a₁₂',1)+field('a21','a₂₁',1)+field('a22','a₂₂',-1)+field('rhs1','b₁',2)+field('rhs2','b₂',0);else if(t==='determinant')h+=field('a11','a₁₁',2)+field('a12','a₁₂',1)+field('a21','a₂₁',1)+field('a22','a₂₂',1)+field('a13','a₁₃',0)+field('a23','a₂₃',1)+field('a31','a₃₁',3)+field('a32','a₃₂',0)+field('a33','a₃₃',2);else if(t==='transform'||t==='decomp'||t==='eigen')h+=field('a11','a₁₁',2)+field('a12','a₁₂',1)+field('a21','a₂₁',1)+field('a22','a₂₂',1);else if(t==='vector3')h+=field('u1','u₁',1)+field('u2','u₂',0)+field('u3','u₃',0)+field('w1','w₁',0)+field('w2','w₂',1)+field('w3','w₃',0);else if(t==='equation')h+=field('eq-a','a',3)+field('eq-b','b',2)+field('eq-c','c',14)+field('ineq','valor de prueba',-4);else if(t==='functions')h+=field('fx','x',2);else if(t==='logic')h+='<label>p<select id="lp"><option value="1">Verdadera</option><option value="0">Falsa</option></select></label><label>q<select id="lq"><option value="1">Verdadera</option><option value="0">Falsa</option></select></label>';else if(t==='sets')h+=field('set-a','A (separa con comas)','ana,beto,cata')+field('set-b','B (separa con comas)','beto,dani');else if(t==='complex')h+=field('z1r','Re(z₁)',2)+field('z1i','Im(z₁)',3)+field('z2r','Re(z₂)',1)+field('z2i','Im(z₂)',-1);else if(t==='series')h+=field('first','a₁',3)+field('step','d o r',2)+field('terms','n',5);else if(t==='limits')h+='<label>Sucesión<select id="seq"><option value="harmonic">1/n</option><option value="power">2ⁿ</option><option value="osc">(−1)ⁿ</option></select></label>'+field('terms','n',20);h+='</div><button class="btn" type="button" data-accion="calcular">Calcular</button>';return h}function val(id){return n($('#'+id)?.value)}function calculate(){const t='determinant';let out='';if(t==='vector'){const x=val('v-x'),y=val('v-y');out='<h3>Resultado</h3><p>v = ('+f(x)+', '+f(y)+') · norma ‖v‖ = <b>'+f(Math.hypot(x,y))+'</b></p><p>Interpretación: longitud del vector en el plano.</p>'}else if(t==='matrixOps'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22'),e=val('b11'),g=val('b12'),h=val('b21'),i=val('b22');out='<h3>Producto A·B</h3>'+mat([[a*e+b*h,a*g+b*i],[c*e+d*h,c*g+d*i]])+'<p>Cada entrada combina una fila de A con una columna de B; solo es válido si las dimensiones son compatibles.</p>'}else if(t==='vector3'){const u=[val('u1'),val('u2'),val('u3')],w=[val('w1'),val('w2'),val('w3')];const dot=u[0]*w[0]+u[1]*w[1]+u[2]*w[2],nu=Math.hypot(...u),nw=Math.hypot(...w),ang=(nu===0||nw===0)?NaN:Math.acos(Math.min(1,Math.max(-1,dot/(nu*nw))))*180/Math.PI;const cross=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];out='<h3>Lectura geométrica</h3><p>u·w = <b>'+f(dot)+'</b> · ángulo ≈ <b>'+f(ang)+'°</b></p><p>u×w = <b>('+cross.map(f).join(', ')+')</b>; su norma representa el área del paralelogramo.</p><p>Si el producto escalar es cero, los vectores son ortogonales.</p>'}else if(t==='systems'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22'),r1=val('rhs1'),r2=val('rhs2'),det=a*d-b*c;let text='';if(Math.abs(det)>1e-9){const x=(r1*d-b*r2)/det,y=(a*r2-r1*c)/det;text='<p>det(A)='+f(det)+' → solución única: <b>x='+f(x)+', y='+f(y)+'</b>.</p><p>Verificación: '+f(a*x+b*y)+'='+f(r1)+' y '+f(c*x+d*y)+'='+f(r2)+'.</p>'}else{const same=Math.abs(a*r2-c*r1)<1e-9&&Math.abs(b*r2-d*r1)<1e-9;text='<p>det(A)=0 → '+(same?'sistema compatible indeterminado (infinitas soluciones posibles).':'sistema incompatible (las restricciones se contradicen).')+'</p>'}out='<h3>Resolución y clasificación</h3>'+text}else if(t==='determinant'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22'),e=val('a13'),g=val('a23'),h=val('a31'),i=val('a32'),j=val('a33'),det2=a*d-b*c,det3=a*(g*j-i*g)+0;const det3c=a*(val('a22')*j-i*val('a32'))-b*(val('a21')*j-i*val('a31'))+e*(val('a21')*val('a32')-val('a22')*val('a31'));out='<h3>Determinantes e inversa</h3><p>Para la submatriz 2×2: det₂=ad−bc=<b>'+f(det2)+'</b></p><p>Para la matriz 3×3: det₃ por cofactores = <b>'+f(det3c)+'</b></p>'+(Math.abs(det2)>1e-9?'<p>La inversa 2×2 existe: A⁻¹=1/det₂·[[d,−b], [−c,a]].</p>':'<p>La submatriz 2×2 no tiene inversa porque su determinante es cero.</p>')}else if(t==='decomp'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22');if(Math.abs(a)<1e-9)out='<p>El pivote a₁₁ es cero: intercambia filas antes de factorizar.</p>';else{const l=c/a,u=d-l*b;out='<h3>Factorización LU</h3><p>L=[[1,0],['+f(l)+',1]] · U=[['+f(a)+','+f(b)+'],[0,'+f(u)+']]</p><p>Comprobación: L·U reconstruye A.</p>'}}else if(t==='eigen'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22'),tr=a+d,det=a*d-b*c,disc=tr*tr-4*det;out='<h3>Lectura espectral</h3><p>tr(A)='+f(tr)+' · det(A)='+f(det)+'</p>'+(disc<0?'<p>El discriminante es negativo: los valores propios no son reales.</p>':'<p>λ₁,₂ = ('+f(tr)+' ± √'+f(disc)+')/2 → <b>'+f((tr+Math.sqrt(disc))/2)+', '+f((tr-Math.sqrt(disc))/2)+'</b></p>')}else if(t==='transform'){const a=val('a11'),b=val('a12'),c=val('a21'),d=val('a22'),det=a*d-b*c;out='<h3>Transformación</h3><p>det(A)=<b>'+f(det)+'</b>: el área se multiplica por '+f(Math.abs(det))+(det<0?' y cambia la orientación.':'.')+'</p><svg viewBox="0 0 260 150" role="img" aria-label="Esquema de transformación"><path d="M30 120L90 120L90 60Z" fill="#bbf7d0" stroke="#166534" stroke-width="3"/><path d="M150 120L'+(150+a*30)+' '+(120+c*30)+'L'+(150+b*30)+' '+(120+d*30)+'Z" fill="#99f6e4" stroke="#0f766e" stroke-width="3"/></svg>'}else if(t==='equation'){const a=val('eq-a'),b=val('eq-b'),c=val('eq-c'),test=val('ineq');const sol=(c-b)/a;out='<h3>Solución y verificación</h3><p>'+f(a)+'x + '+f(b)+' = '+f(c)+' → x = <b>'+f(sol)+'</b></p><p>El valor de prueba '+f(test)+' '+( -2*test>6?'cumple x < −3.':'se evalúa sustituyendo en la desigualdad.')+'</p>'}else if(t==='functions'){const x=val('fx');out='<h3>Comparación en x='+f(x)+'</h3><p>Polinómica x²−2x+3 = <b>'+f(x*x-2*x+3)+'</b>; exponencial 2ˣ = <b>'+f(2**x)+'</b>; log₂(x) = <b>'+f(x>0?Math.log2(x):NaN)+'</b>.</p><p>El dominio de log₂(x) exige x&gt;0.</p>'}else if(t==='logic'){const p=Boolean(Number($('#lp').value)),q=Boolean(Number($('#lq').value));out='<h3>Fila de la tabla</h3><p>p='+p+' · q='+q+' · p∧q=<b>'+ (p&&q)+'</b> · p→q=<b>'+(!p||q)+'</b> · p↔q=<b>'+ (p===q)+'</b></p>'}else if(t==='sets'){const A=new Set($('#set-a').value.split(',').map(s=>s.trim()).filter(Boolean)),B=new Set($('#set-b').value.split(',').map(s=>s.trim()).filter(Boolean));const un=[...new Set([...A,...B])],inter=[...A].filter(x=>B.has(x)),dif=[...A].filter(x=>!B.has(x)),cart=[...A].flatMap(x=>[...B].map(y=>'('+x+','+y+')'));out='<h3>Operaciones</h3><p>A∪B={'+un.join(', ')+'}</p><p>A∩B={'+inter.join(', ')+'} · A−B={'+dif.join(', ')+'}</p><p>A×B tiene '+cart.length+' pares: '+cart.join(' ')+'</p>'}else if(t==='complex'){const r=val('z1r')+val('z2r'),i=val('z1i')+val('z2i');out='<h3>Suma y módulo</h3><p>z₁+z₂ = <b>'+f(r)+' '+(i>=0?'+ ':'− ')+f(Math.abs(i))+'i</b></p><p>Módulo = √('+f(r)+'² + '+f(i)+'²) = <b>'+f(Math.hypot(r,i))+'</b></p>'}else if(t==='series'){const a=val('first'),ratio=val('step'),nT=Math.max(1,Math.round(val('terms')));const ar=a+nT-1*ratio,geo=Math.abs(ratio-1)>1e-9?a*(ratio**nT-1)/(ratio-1):a*nT;out='<h3>Serie acumulada</h3><p>Con a₁='+f(a)+', parámetro='+f(ratio)+' y n='+nT+':</p><p>Aritmética: aₙ='+f(a+(nT-1)*ratio)+' · suma='+f(nT*(2*a+(nT-1)*ratio)/2)+'</p><p>Geométrica: suma='+f(geo)+'</p>'}else if(t==='limits'){const nT=Math.max(1,Math.round(val('terms'))),kind=$('#seq').value;let text=kind==='harmonic'?'1/n = '+f(1/nT)+' y se aproxima a 0.':kind==='power'?'2ⁿ = '+f(2**nT)+' y crece sin límite.':'(−1)ⁿ alterna y no converge.';out='<h3>Observación para n='+nT+'</h3><p>'+text+'</p>'}$('#lab-output').innerHTML=out}function mat(m){return '<table class="matrix" aria-label="matriz"><tbody>'+m.map(r=>'<tr>'+r.map(v=>'<td>'+f(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}function action(b){const a=b.dataset.accion;if(a==='calcular')calculate();if(a==='descubrir'){descubrir(b.dataset.id,b);retro(b.dataset.id,true,'Descubrimiento guardado: relacionaste representación, cálculo e interpretación.')}if(a==='mision'){completarMision(b.dataset.id,b.dataset.id,30,b);retro(b.dataset.id,true,'Misión acreditada: justificaste una acción matemática.')}if(a==='guardar-reflexion'){const t=$('#reflexion').value.trim();retro('reflexion',Boolean(t),t?'Conclusión guardada en este navegador.':'Escribe una conclusión antes de guardar.');if(t)localStorage.setItem('ova-matrices-inversas-determinantes-reflexion',t)}}const QUIZ = [{"pregunta":"¿Qué indica det(A) ≠ 0 para una matriz cuadrada?","opciones":["Que A es invertible","Que A es necesariamente diagonal","Que A no tiene entradas negativas","Que A es rectangular"],"correcta":0,"bien":"Un determinante distinto de cero garantiza la existencia de la inversa.","mal":"Relaciona invertibilidad con el valor cero o no cero del determinante.","objetivo":"o1"},{"pregunta":"Para A=[[2,1],[3,4]], ¿cuál es det(A)?","opciones":["11","5","−5","8"],"correcta":1,"bien":"det(A)=2·4−1·3=5.","mal":"Usa ad−bc para una matriz 2×2.","objetivo":"o2"},{"pregunta":"Al calcular un determinante 3×3 por cofactores, ¿qué se hace?","opciones":["Multiplicar solo la diagonal principal","Sumar todas las entradas sin signos","Expandir por una fila o columna con signos alternados","Dividir cada entrada por tres"],"correcta":2,"bien":"La expansión por cofactores combina entradas, menores y signos alternados.","mal":"No confundas la regla de Sarrus con una suma directa.","objetivo":"o2"},{"pregunta":"Si A=[[a,b],[c,d]] y det(A)=ad−bc≠0, ¿qué matriz es A⁻¹?","opciones":["(ad−bc)[[d,−b],[−c,a]]","[[a,b],[c,d]]/2","[[d,b],[c,a]]","(1/(ad−bc))[[d,−b],[−c,a]]"],"correcta":3,"bien":"La fórmula intercambia a,d, cambia signos de b,c y divide por el determinante.","mal":"Revisa cada paso de la fórmula de la inversa 2×2.","objetivo":"o3"},{"pregunta":"En AX=B, cuando A es invertible, ¿cómo se obtiene X?","opciones":["X=AB⁻¹ siempre","X=A⁻¹B","X=A+B","X=B−A"],"correcta":1,"bien":"Multiplicar a la izquierda por A⁻¹ produce A⁻¹AX=A⁻¹B y queda X=A⁻¹B.","mal":"Despeja X multiplicando por la inversa en el lado correcto.","objetivo":"o4"},{"pregunta":"Una matriz con det(A)=0 se interpreta como:","opciones":["Invertible con dos inversas","Ortogonal necesariamente","Singular; no tiene inversa y sus restricciones son dependientes","Una matriz identidad"],"correcta":2,"bien":"El determinante cero implica singularidad y pérdida de invertibilidad.","mal":"El caso cero es justamente la excepción para aplicar la fórmula de la inversa.","objetivo":"o5"},{"pregunta":"¿Qué comprobación confirma una inversa calculada?","opciones":["A·A⁻¹=A","A+A⁻¹=0 siempre","det(A)=0","A·A⁻¹=I"],"correcta":3,"bien":"El producto de una matriz invertible por su inversa es la identidad.","mal":"Busca la propiedad que define a la matriz inversa.","objetivo":"o3"},{"pregunta":"Si det(A)=0 en un modelo AX=B, ¿qué afirmación es segura?","opciones":["No puede usarse X=A⁻¹B; hay que analizar compatibilidad por otro método","Siempre hay solución única","B debe ser la matriz identidad","La solución se obtiene dividiendo por cero"],"correcta":0,"bien":"La fórmula con A⁻¹ no está disponible; el sistema requiere otro análisis.","mal":"Primero decide si existe la inversa antes de despejar con ella.","objetivo":"o5"}];;;$$('[data-accion="calcular"]').forEach(b=>b.addEventListener('click',calculate));const ctrl=$('#lab-controls');ctrl.innerHTML=controls();$$('[data-accion]').forEach(b=>b.addEventListener('click',()=>action(b)));ova.arrancar({animaciones:{portada:s=>registrar(gsap.fromTo($('.pizarra',s),{rotation:-2,opacity:0},{rotation:0,opacity:1,duration:.6}))},alClic:action,quiz:{preguntas:QUIZ,mezclarOpciones: true,mensajes:{alto:'¡Excelente! Puedes explicar el procedimiento.',medio:'Buen avance: revisa los pasos y reintenta.',bajo:'Repasa la representación, el cálculo y la interpretación.'}}});})();
+(() => {
+    'use strict';
+
+    const ova = OVA.crear({
+        clave: 'ova-algebra-lineal-matrices-inversas-determinantes-v2', // v2: las misiones y los descubrimientos ahora se comprueban
+        xpMax: 114, // 3 misiones de 30 + 3 descubrimientos de 8
+        descubrimientos: ['d1', 'd2', 'd3'],
+        xpDescubrimiento: 8,
+        iconoDescubrimientos: 'sparkles',
+        textoInsignia: '¡Ruta completada!',
+        colores: ['#22c55e', '#14b8a6', '#fde047', '#7dd3fc']
+    });
+    const { $, $$, mezclar, descubrir, completarMision, registrar } = ova;
+    /* Dos respuestas muy seguidas dejaban el aviso casi invisible: se limpia la animación anterior */
+    const retro = (id, ok, html) => {
+        const r = $(`[data-retro="${id}"]`);
+        gsap.killTweensOf(r); gsap.set(r, { clearProps: 'all' });
+        ova.retro(id, ok, html);
+    };
+    const CLAVE_CONCLUSION = 'ova-matrices-inversas-determinantes-reflexion';
+
+    const K = {
+        retos: {
+            d1: {"q": "A = [[2,4],[1,2]]. ¿Tiene inversa?", "ops": [["No, porque det(A) = 0", "¡Bien! 2·2 − 4·1 = 0: A es singular."], ["Sí, porque es cuadrada", "Ser cuadrada no basta: calcula ad − bc."], ["Sí, porque det(A) = 8", "8 sale de sumar. La fórmula resta: 2·2 − 4·1."]]},
+            d2: {"q": "Con las filas (1, 2, 3), (4, 5, 6) y (7, 8, 9), ¿qué pasa?", "ops": [["El determinante es 0: es singular", "¡Bien! 1·(−3) − 2·(−6) + 3·(−3) = −3 + 12 − 9 = 0. No tiene inversa."], ["El determinante es 0: es invertible", "El valor está bien, pero con 0 no hay inversa."], ["El determinante no es 0: es invertible", "Escríbela en el laboratorio y revisa los signos + − +."]]},
+            d3: {"q": "Un taller plantea x + y = 4 y 2x + 2y = 8. ¿Qué concluyes?", "ops": [["Hay infinitas soluciones", "¡Bien! det = 0 y la segunda ecuación es el doble de la primera."], ["No hay solución", "det = 0, pero las ecuaciones no se contradicen: 8 es el doble de 4."], ["Hay una sola solución", "El determinante es 1·2 − 1·2 = 0: no puede haber una sola."]]}
+        },
+        misiones: {
+            m1: {"tipo": "preguntas", "fin": "¡Misión cumplida! El caso ya es una ecuación matricial.", "preguntas": [{"q": "Si las filas son las máquinas y las columnas, hamacas y mochilas, ¿cuál es A?", "ops": [["[[2,1],[1,1]]", "¡Bien! Máquina 1: 2 y 1 horas. Máquina 2: 1 y 1."], ["[[2,1],[7,4]]", "7 y 4 son las horas disponibles: van en B."], ["[[1,2],[1,1]]", "En la máquina 1, la hamaca gasta 2 horas y la mochila 1."]]}, {"q": "¿Qué debes revisar antes de usar X = A⁻¹B?", "ops": [["Que det(A) no sea cero", "¡Bien! Sin inversa, la fórmula no existe."], ["Que B no tenga ceros", "B puede tener ceros. Lo que importa es que exista A⁻¹."], ["Que det(A) sea positivo", "Puede ser negativo: basta con que no sea cero."]]}]},
+            m2: {"tipo": "numeros", "fin": "¡Misión cumplida! X = [[1,−1],[−1,2]]·[7, 4] = [3, 1]. Comprueba: 2·3 + 1 = 7 y 3 + 1 = 4.", "retos": [{"q": "¿Cuánto vale <b>det(A)</b>?", "r": 1, "pista": "2·1 − 1·1."}, {"q": "¿Cuántas <b>hamacas</b> puede hacer?", "r": 3, "pista": "Primera fila de A⁻¹ por B: 1·7 − 1·4."}, {"q": "¿Cuántas <b>mochilas</b> puede hacer?", "r": 1, "pista": "Segunda fila de A⁻¹ por B: −1·7 + 2·4."}, {"q": "Otra matriz: ¿cuánto vale el determinante de [[1,0,2],[0,3,1],[1,1,1]]?", "r": -4, "pista": "1·(3·1 − 1·1) − 0 + 2·(0·1 − 3·1)."}]},
+            m3: {"tipo": "clasifica", "fin": "¡Misión cumplida! El determinante avisa y las ecuaciones confirman.", "cats": [["una", "Una"], ["inf", "Infinitas"], ["nin", "Ninguna"]], "filas": [["3x + 2y = 8 &nbsp;y&nbsp; x + 4y = 6", "una", "det = 3·4 − 2·1 = 10, distinto de cero.", "Calcula 3·4 − 2·1."], ["x + 3y = 2 &nbsp;y&nbsp; 3x + 9y = 6", "inf", "det = 0 y la segunda es el triple de la primera.", "det = 0. ¿6 también es el triple de 2?"], ["x − y = 1 &nbsp;y&nbsp; 2x − 2y = 5", "nin", "det = 0 y se contradicen: el doble de 1 es 2, no 5.", "det = 0. Multiplica la primera por 2 y compara."], ["AX = B con <b>det(A) = −8</b>", "una", "Es negativo, pero no es cero: hay inversa.", "¿El determinante es cero?"]]}
+        }
+    };
+
+    /* Lee un número con coma o punto decimal; vacío o texto no valen */
+    const num = v => { const t = String(v ?? '').trim().replace(/−/g, '-').replace(',', '.').replace(/\s*°$/, ''); return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? +t : NaN; };
+    const val = id => num($('#' + id).value);
+    /* Escribe un número con coma decimal y sin errores de redondeo */
+    const f = x => (Math.abs(x) < 1e-9 ? 0 : Math.round(x * 10000) / 10000).toString().replace('-', '−').replace('.', ',');
+    const FALTA = '<p>Escribe un número en cada campo. Puedes usar coma o punto decimal.</p>';
+
+    /* =====================================================
+       COMPROBACIONES Y MISIONES (configuradas en K)
+       retos: pregunta breve de cada descubrimiento; aparece tras explorar
+       misiones: preguntas (la primera opción es la correcta; se mezclan),
+       numeros (respuestas escritas) y clasifica (cada fila a su categoría)
+       ===================================================== */
+    const animar = (el, desde, hasta) => { if (el && el.offsetParent) registrar(gsap.fromTo(el, desde, hasta)); };
+    const sacudir = b => gsap.fromTo(b, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+
+    function pedirComprobacion(id) {
+        const c = $(`[data-reto="${id}"]`); if (!c || !c.hidden) return false;
+        c.hidden = false;
+        animar(c, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4 });
+        return true;
+    }
+    /* Botón «Comprobar lo que aprendí»: muestra la pregunta y le pasa el foco */
+    function comprobar(b) {
+        const id = b.dataset.id;
+        if (pedirComprobacion(id)) { b.hidden = true; $(`[data-reto="${id}"]`).focus({ preventScroll: true }); }
+    }
+    function pintarReto(id, r) {
+        const c = $(`[data-reto="${id}"]`); if (!c) return;
+        c.tabIndex = -1;
+        c.innerHTML = `<p class="reto-q">${r.q}</p><div class="reto-ops">${mezclar(r.ops.map((o, i) => ({ t: o[0], i }))).map(o => `<button type="button" class="reto-op" data-reto-op="${id}|${o.i}">${o.t}</button>`).join('')}</div><p class="retro" data-reto-retro="${id}" aria-live="polite"></p>`;
+    }
+    function responderReto(b) {
+        const [id, i] = b.dataset.retoOp.split('|'), o = K.retos[id].ops[+i], ok = +i === 0;
+        $$(`[data-reto-op^="${id}|"]`).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        const r = $(`[data-reto-retro="${id}"]`);
+        r.className = 'retro ' + (ok ? 'ok' : 'mal'); r.innerHTML = o[1];
+        if (!ok) return sacudir(b);
+        $$(`[data-reto-op^="${id}|"]`).forEach(x => { x.disabled = true; });
+        descubrir(id, b);
+    }
+
+    function pintarMisiones() {
+        Object.entries(K.misiones).forEach(([id, m]) => {
+            const c = $(`[data-mision="${id}"]`); if (!c) return;
+            if (m.tipo === 'preguntas') c.innerHTML = m.preguntas.map((p, k) => `<div class="pregunta-mision" data-pregunta="${k}"><h3>${k + 1}. ${p.q}</h3>
+                ${mezclar(p.ops.map((o, i) => ({ t: o[0], i }))).map(o => `<button type="button" class="pregunta-op" data-op-mision="${o.i}">${o.t}</button>`).join('')}<p class="explica" aria-live="polite"></p></div>`).join('');
+            if (m.tipo === 'clasifica') c.innerHTML = m.filas.map((f, k) => `<div class="fila-k" data-fila-k="${k}"><span>${f[0]}</span><div>${m.cats.map(([v, n]) => `<button type="button" data-cat="${v}">${n}</button>`).join('')}</div></div>`).join('');
+            if (m.tipo === 'numeros') c.innerHTML = m.retos.map((r, k) => `<label class="reto-tiza"><span class="reto-num">${k + 1}</span><span>${r.q}</span><input type="text" inputmode="decimal" autocomplete="off" data-num="${k}" aria-label="Respuesta del reto ${k + 1}"></label>`).join('') + `<div><button type="button" class="btn" data-num-comprobar="${id}">Comprobar</button></div>`;
+        });
+    }
+    function cerrarMision(id, el) {
+        const m = K.misiones[id], nueva = completarMision(id, id, 30, el);
+        retro(id, true, nueva ? m.fin : '¡Correcto! Ya habías completado esta misión.');
+    }
+    function comprobarNumeros(b) {
+        const id = b.dataset.numComprobar, m = K.misiones[id], malos = [];
+        $$('[data-num]', $(`[data-mision="${id}"]`)).forEach(inp => {
+            const r = m.retos[+inp.dataset.num], v = num(inp.value), ok = Math.abs(v - r.r) <= (r.tol || 1e-6);
+            inp.classList.toggle('ok', ok); inp.classList.toggle('mal', !ok);
+            if (!ok) malos.push(+inp.dataset.num);
+        });
+        if (malos.length) return retro(id, false, `Revisa ${malos.length === 1 ? 'el reto' : 'los retos'} ${malos.map(k => k + 1).join(', ')}. ${m.retos[malos[0]].pista}`);
+        cerrarMision(id, b);
+    }
+    function responderPregunta(b) {
+        const caja = b.closest('[data-pregunta]'), grupo = b.closest('[data-mision]'), id = grupo.dataset.mision, m = K.misiones[id];
+        const i = +b.dataset.opMision, ok = i === 0;
+        $$('.pregunta-op', caja).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.explica', caja).innerHTML = m.preguntas[+caja.dataset.pregunta].ops[i][1];
+        if (!ok) sacudir(b);
+        else { caja.classList.add('resuelta'); $$('.pregunta-op', caja).forEach(x => { x.disabled = true; }); }
+        const bien = $$('.resuelta', grupo).length;
+        if (bien === m.preguntas.length) cerrarMision(id, b);
+        else retro(id, ok, `Aciertos: ${bien} de ${m.preguntas.length}`);
+    }
+    function elegirCategoria(b) {
+        const fila = b.closest('[data-fila-k]'), grupo = b.closest('[data-mision]'), id = grupo.dataset.mision, m = K.misiones[id];
+        const f = m.filas[+fila.dataset.filaK], ok = b.dataset.cat === f[1];
+        $$('button', fila).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal'); fila.classList.toggle('bien', ok);
+        if (ok) $$('button', fila).forEach(x => { x.disabled = true; }); else sacudir(b);
+        const bien = $$('.fila-k.bien', grupo).length;
+        if (bien === m.filas.length) cerrarMision(id, b);
+        else retro(id, ok, ok ? `${f[2]} <small>(${bien} de ${m.filas.length})</small>` : f[3]);
+    }
+    function alClic(b) {
+        if (b.dataset.retoOp) responderReto(b);
+        else if (b.dataset.opMision !== undefined) responderPregunta(b);
+        else if (b.dataset.cat) elegirCategoria(b);
+        else if (b.dataset.numComprobar) comprobarNumeros(b);
+    }
+
+    /* Conclusión del reto final: solo se guarda en este navegador, no suma XP */
+    function leerConclusion() { try { $('#reflexion').value = localStorage.getItem(CLAVE_CONCLUSION) || ''; } catch { /* sin almacenamiento */ } }
+    function guardarConclusion() {
+        const t = $('#reflexion').value.trim();
+        if (t) { try { localStorage.setItem(CLAVE_CONCLUSION, t); } catch { /* sin almacenamiento */ } }
+        retro('reflexion', Boolean(t), t ? 'Conclusión guardada en este navegador.' : 'Escribe una conclusión antes de guardar.');
+    }
+
+    /* =====================================================
+       LABORATORIO
+       ===================================================== */
+    const mat = m => `<table class="matrix" aria-label="Matriz"><tbody>${m.map(r => `<tr>${r.map(v => `<td>${f(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    function calcular() {
+        const [a, b, e, c, d, g, h, i, j] = ['a11', 'a12', 'a13', 'a21', 'a22', 'a23', 'a31', 'a32', 'a33'].map(val), out = $('#lab-output');
+        if ([a, b, c, d, e, g, h, i, j].some(Number.isNaN)) { out.innerHTML = FALTA; return; }
+        const t1 = a * (d * j - g * i), t2 = -b * (c * j - g * h), t3 = e * (c * i - d * h), det3 = t1 + t2 + t3, det2 = a * d - b * c, par = v => (v < 0 ? `(${f(v)})` : f(v));
+        out.innerHTML = `<h3>Matriz 3×3</h3><p>det(A) = ${f(t1)} + ${par(t2)} + ${par(t3)} = <b>${f(det3)}</b> → ${Math.abs(det3) > 1e-9 ? 'es invertible.' : 'es singular: no tiene inversa.'}</p>
+            <h3>Esquina 2×2: [[${f(a)}; ${f(b)}], [${f(c)}; ${f(d)}]]</h3><p>det = ${f(a)}·${par(d)} − ${par(b)}·${par(c)} = <b>${f(det2)}</b></p>`
+            + (Math.abs(det2) > 1e-9 ? `<p>Su inversa es:</p>${mat([[d / det2, -b / det2], [-c / det2, a / det2]])}` : '<p>Esta parte no tiene inversa porque su determinante es cero.</p>');
+        pedirComprobacion('d2');
+    }
+
+    /* =====================================================
+       EVALUACIÓN: cada pregunta dice qué objetivo mide (ova.json)
+       ===================================================== */
+    const QUIZ = [
+        {"pregunta": "¿Qué indica det(A) ≠ 0 para una matriz cuadrada?", "opciones": ["Que A es invertible", "Que A es necesariamente diagonal", "Que A no tiene entradas negativas", "Que A es rectangular"], "correcta": 0, "bien": "Un determinante distinto de cero garantiza la existencia de la inversa.", "mal": "Relaciona invertibilidad con el valor cero o no cero del determinante.", "objetivo": "o1"},
+        {"pregunta": "Para A=[[2,1],[3,4]], ¿cuál es det(A)?", "opciones": ["11", "5", "−5", "8"], "correcta": 1, "bien": "det(A)=2·4−1·3=5.", "mal": "Usa ad−bc para una matriz 2×2.", "objetivo": "o2"},
+        {"pregunta": "Al calcular un determinante 3×3 por cofactores, ¿qué se hace?", "opciones": ["Multiplicar solo la diagonal principal", "Sumar todas las entradas sin signos", "Expandir por una fila o columna con signos alternados", "Dividir cada entrada por tres"], "correcta": 2, "bien": "La expansión por cofactores combina entradas, menores y signos alternados.", "mal": "No confundas la regla de Sarrus con una suma directa.", "objetivo": "o2"},
+        {"pregunta": "Si A=[[a,b],[c,d]] y det(A)=ad−bc≠0, ¿qué matriz es A⁻¹?", "opciones": ["(ad−bc)[[d,−b],[−c,a]]", "[[a,b],[c,d]]/2", "[[d,b],[c,a]]", "(1/(ad−bc))[[d,−b],[−c,a]]"], "correcta": 3, "bien": "La fórmula intercambia a,d, cambia signos de b,c y divide por el determinante.", "mal": "Revisa cada paso de la fórmula de la inversa 2×2.", "objetivo": "o3"},
+        {"pregunta": "En AX=B, cuando A es invertible, ¿cómo se obtiene X?", "opciones": ["X=AB⁻¹ siempre", "X=A⁻¹B", "X=A+B", "X=B−A"], "correcta": 1, "bien": "Multiplicar a la izquierda por A⁻¹ produce A⁻¹AX=A⁻¹B y queda X=A⁻¹B.", "mal": "Despeja X multiplicando por la inversa en el lado correcto.", "objetivo": "o4"},
+        {"pregunta": "Una matriz con det(A)=0 se interpreta como:", "opciones": ["Invertible con dos inversas", "Ortogonal necesariamente", "Singular; no tiene inversa y sus restricciones son dependientes", "Una matriz identidad"], "correcta": 2, "bien": "El determinante cero implica singularidad y pérdida de invertibilidad.", "mal": "El caso cero es justamente la excepción para aplicar la fórmula de la inversa.", "objetivo": "o5"},
+        {"pregunta": "¿Qué comprobación confirma una inversa calculada?", "opciones": ["A·A⁻¹=A", "A+A⁻¹=0 siempre", "det(A)=0", "A·A⁻¹=I"], "correcta": 3, "bien": "El producto de una matriz invertible por su inversa es la identidad.", "mal": "Busca la propiedad que define a la matriz inversa.", "objetivo": "o3"},
+        {"pregunta": "Si det(A)=0 en un modelo AX=B, ¿qué afirmación es segura?", "opciones": ["No puede usarse X=A⁻¹B; hay que analizar compatibilidad por otro método", "Siempre hay solución única", "B debe ser la matriz identidad", "La solución se obtiene dividiendo por cero"], "correcta": 0, "bien": "La fórmula con A⁻¹ no está disponible; el sistema requiere otro análisis.", "mal": "Primero decide si existe la inversa antes de despejar con ella.", "objetivo": "o5"}
+    ];
+
+    ova.arrancar({
+        animaciones: { portada: s => registrar(gsap.fromTo($('.pizarra', s), { rotation: -2, opacity: 0 }, { rotation: 0, opacity: 1, duration: .6 })) },
+        acciones: { calcular, comprobar, 'guardar-reflexion': guardarConclusion },
+        alClic,
+        alIniciar: () => { Object.entries(K.retos).forEach(([id, r]) => pintarReto(id, r)); pintarMisiones(); leerConclusion(); },
+        quiz: { preguntas: QUIZ, mezclarOpciones: true, mensajes: { alto: '¡Excelente! Puedes explicar el procedimiento.', medio: 'Buen avance: revisa los pasos y reintenta.', bajo: 'Repasa la representación, el cálculo y la interpretación.' } }
+    });
+})();
