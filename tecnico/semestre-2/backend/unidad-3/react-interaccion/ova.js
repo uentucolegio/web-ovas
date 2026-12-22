@@ -25,29 +25,18 @@
         boton.classList.add('abierto');
         abiertosEv.add(+boton.dataset.ev);
         if (MOVIMIENTO) registrar(gsap.from($('p', boton), { opacity: 0, y: 8, duration: .35 }));
-        if (abiertosEv.size === 4) descubrir('eventos', boton);
+        if (abiertosEv.size === 4) preguntar('eventos');
     }
 
     /* =====================================================
-       3.2–3.4 Estado, useState y useEffect (carriles)
-       ===================================================== */
-    const vistosCarriles = new Set();
-    function tocarCarril(carril) {
-        carril.classList.add('abierto');
-        vistosCarriles.add(carril);
-        if (MOVIMIENTO) registrar(gsap.from($('p', carril), { opacity: 0, y: 8, duration: .35 }));
-        if (vistosCarriles.size >= 3) descubrir('hooks', carril);
-    }
-
-    /* =====================================================
-       3.5 Los tres errores comunes (tocables)
+       3.6 Los tres errores comunes (tocables)
        ===================================================== */
     const abiertosEr = new Set();
     function tocarError(boton) {
         boton.classList.add('abierto');
         abiertosEr.add(+boton.dataset.er);
         if (MOVIMIENTO) registrar(gsap.from($('p', boton), { opacity: 0, y: 8, duration: .35 }));
-        if (abiertosEr.size === 3) descubrir('errores', boton);
+        if (abiertosEr.size === 3) preguntar('errores');
     }
 
     /* =====================================================
@@ -134,14 +123,14 @@
             opciones: ['useState(valor, setValor)', 'const [valor, setValor] = useState(0)', 'const valor = useState(0)', 'useState = [valor, setValor]'], correcta: 1,
             bien: 'useState devuelve un array con dos elementos: el valor actual y la función para actualizarlo.',
             mal: 'useState devuelve [valor, setValor]: usa destructuring para obtenerlos.', objetivo: 'o3' },
-        { pregunta: '¿Qué pasa cuando cambias el estado con setState?',
+        { pregunta: '¿Qué pasa cuando cambias el estado con su función set, por ejemplo setContador?',
             opciones: ['Nada', 'React vuelve a renderizar el componente automáticamente', 'Se recarga toda la página', 'Se borra la memoria'], correcta: 1,
             bien: 'Cuando cambia el estado, React detecta el cambio y vuelve a renderizar el componente.',
             mal: 'Al cambiar el estado, React repinta solo el componente, sin recargar la página.', objetivo: 'o1' },
         { pregunta: '¿Cuál es el error en este código? usuario.nombre = "Carlos" (donde usuario es estado)',
             opciones: ['No hay error', 'No puedes modificar el estado directamente, debes usar setUsuario', 'Falta un punto y coma', 'El nombre debe estar en mayúsculas'], correcta: 1,
             bien: 'Nunca modifiques el estado directamente: siempre usa la función set que te da useState.',
-            mal: 'El estado solo se actualiza con su función set: setUsuario({ nombre: "Carlos" }).', objetivo: 'o5' },
+            mal: 'El estado solo se actualiza con su función set: setUsuario({ ...usuario, nombre: "Carlos" }).', objetivo: 'o5' },
         { pregunta: '¿Para qué sirve useEffect?',
             opciones: ['Para crear estilos CSS', 'Para ejecutar código en momentos específicos como cuando el componente aparece', 'Para crear componentes', 'Para validar formularios'], correcta: 1,
             bien: 'useEffect ejecuta código cuando el componente se monta, cuando cambian valores o cuando se desmonta.',
@@ -164,12 +153,47 @@
             mal: 'La escritura en un input se detecta con onChange.', objetivo: 'o2' }
     ];
 
+    /* =====================================================
+       COMPROBACIÓN BREVE: el descubrimiento no llega por abrir,
+       sino por responder bien la pregunta que aparece al final.
+       ===================================================== */
+    const COMPRUEBA = {
+        eventos: { p: 'quieres contar las letras de un comentario mientras la persona escribe. ¿Qué evento usas?',
+            o: ['<code>onClick</code>', '<code>onChange</code>', '<code>onSubmit</code>'], c: 1,
+            bien: '<code>onChange</code> se dispara con cada cambio del texto.',
+            mal: 'Ese evento llega con un clic o al enviar. Necesitas uno que ocurra con cada letra.' },
+        hooks: { p: 'quieres pedir los datos cada vez que cambie <code>municipio</code>. ¿Qué lista usas?',
+            o: ['<code>[]</code>', '<code>[municipio]</code>', 'Ninguna lista'], c: 1,
+            bien: 'El efecto corre al aparecer el componente y cada vez que cambia <code>municipio</code>.',
+            mal: '<code>[]</code> corre solo al inicio y sin lista corre en cada render. El efecto depende de un valor.' },
+        errores: { p: '<code>usuario</code> tiene nombre y correo. ¿Cuál cambia el nombre sin perder el correo?',
+            o: ['<code>usuario.nombre = \'Ana\'</code>', '<code>setUsuario({ nombre: \'Ana\' })</code>', '<code>setUsuario({ ...usuario, nombre: \'Ana\' })</code>'], c: 2,
+            bien: '<code>...usuario</code> copia el correo y luego se cambia el nombre.',
+            mal: 'Una de esas no repinta la pantalla y la otra borra el correo. Hay que copiar los demás datos.' }
+    };
+    function preguntar(id) {
+        const caja = $(`[data-comprueba="${id}"]`), q = COMPRUEBA[id];
+        if ($('.comprueba', caja)) return;
+        caja.innerHTML = `<div class="m3-caso comprueba"><p>${I('circle-help')} <b>Comprueba:</b> ${q.p}</p>
+            <div>${q.o.map((t, i) => `<button type="button" data-resp="${i}">${t}</button>`).join('')}</div><p class="explica"></p></div>`;
+        if (MOVIMIENTO) registrar(gsap.from(caja.firstChild, { opacity: 0, y: 10, duration: .35 }));
+    }
+    function responder(boton) {
+        const caso = boton.closest('.comprueba'), id = boton.closest('[data-comprueba]').dataset.comprueba, q = COMPRUEBA[id];
+        if (caso.classList.contains('resuelto')) return;
+        const ok = +boton.dataset.resp === q.c;
+        $$('button', caso).forEach(b => b.classList.remove('mal'));
+        boton.classList.add(ok ? 'ok' : 'mal');
+        caso.classList.toggle('resuelto', ok);
+        $('.explica', caso).innerHTML = ok ? `${I('circle-check')} ${q.bien}` : `${I('circle-help')} ${q.mal} Inténtalo de nuevo.`;
+        if (ok) descubrir(id, boton);
+    }
+
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (b.dataset.resp !== undefined) return responder(b);
         if (b.dataset.ev !== undefined) return tocarEvento(b);
         if (b.dataset.er !== undefined) return tocarError(b);
-        const carril = b.closest && b.closest('.carril.tocable');
-        if (carril) return tocarCarril(carril);
     }
 
     ova.arrancar({
@@ -181,7 +205,7 @@
             'copiar-m3': copiarM3
         },
         alClic,
-        alIniciar: () => { cargarTextos(); },
+        alIniciar: () => { cargarTextos(); preguntar('hooks'); },
         quiz: {
             mezclarOpciones: true,
             preguntas: QUIZ,
