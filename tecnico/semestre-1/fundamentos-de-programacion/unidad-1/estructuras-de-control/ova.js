@@ -268,7 +268,7 @@
             vars: ['nota', 'condición'],
             descCaminos: 'anidados', minCaminos: 3,
             pista: (k, n) => `Clasificaciones obtenidas: ${k} de ${n}. Prueba con notas de distintos rangos.`,
-            lineas: [kw('Inicio'), `    ${kw('Leer')} nota`, `    ${kw('Si')} (nota >= 90) ${kw('Entonces')}`, `        ${kw('Escribir')} ${str("'Excelente'")}`, `    ${kw('SiNo Si')} (nota >= 80) ${kw('Entonces')}`, `        ${kw('Escribir')} ${str("'Sobresaliente'")}`, `    ${kw('SiNo Si')} (nota >= 70) ${kw('Entonces')}`, `        ${kw('Escribir')} ${str("'Aprobado'")}`, `    ${kw('SiNo')}`, `        ${kw('Escribir')} ${str("'Reprobado'")}`, `    ${kw('FinSi')}`, kw('Fin')],
+            lineas: [kw('Inicio'), `    ${kw('Leer')} nota`, `    ${kw('Si')} (nota >= 90) ${kw('Entonces')}`, `        ${kw('Escribir')} ${str("'Excelente'")}`, `    ${kw('SiNo Si')} (nota >= 80) ${kw('Entonces')}`, `        ${kw('Escribir')} ${str("'Sobresaliente'")}`, `    ${kw('SiNo Si')} (nota >= 70) ${kw('Entonces')}`, `        ${kw('Escribir')} ${str("'Aprobado'")}`, `    ${kw('SiNo')}`, `        ${kw('Escribir')} ${str("'Reprobado'")}`, `    ${kw('FinSi')}`, `    ${kw('FinSi')}`, `    ${kw('FinSi')}`, kw('Fin')],
             pasos: t => {
                 const n = dato(t, 'nota');
                 if (isNaN(n)) return invalido(1);
@@ -285,8 +285,8 @@
                     if (c) { res = txt; p.push({ linea: linea + 1, salida: txt, nota: `Escribe ${txt}.` }); break; }
                 }
                 if (res === 'Reprobado') p.push({ linea: 8, nota: 'Ninguna condición se cumplió: entra al SiNo final.' }, { linea: 9, salida: 'Reprobado', nota: 'Escribe Reprobado.' });
-                p.push({ linea: 10, nota: 'Termina la estructura.' });
-                p.push({ linea: 11, camino: res, nota: `Fin. Resultado: <b>${res}</b>.` });
+                p.push({ linea: 12, nota: 'Terminan los tres Si: cada uno se cierra con su propio FinSi.' });
+                p.push({ linea: 13, camino: res, nota: `Fin. Resultado: <b>${res}</b>.` });
                 return p;
             }
         },
@@ -294,7 +294,7 @@
             vars: ['dia'],
             descCaminos: 'segun', minCaminos: 2,
             pista: (k, n) => `Caminos recorridos: ${k} de ${n}. Prueba con un día de la lista y con uno que no esté.`,
-            lineas: [kw('Inicio'), `    ${kw('Leer')} dia`, `    ${kw('Según')} dia ${kw('hacer')}`, `        1: ${kw('Escribir')} ${str("'Lunes'")}`, `        2: ${kw('Escribir')} ${str("'Martes'")}`, `        3: ${kw('Escribir')} ${str("'Miércoles'")}`, `        ${kw('De Otro Modo')}: ${kw('Escribir')} ${str("'Día no válido'")}`, `    ${kw('FinSegún')}`, kw('Fin')],
+            lineas: [kw('Inicio'), `    ${kw('Leer')} dia`, `    ${kw('Según')} dia ${kw('hacer')}`, `        1: ${kw('Escribir')} ${str("'Lunes'")}`, `        2: ${kw('Escribir')} ${str("'Martes'")}`, `        3: ${kw('Escribir')} ${str("'Miércoles'")}`, `        ${kw('De Otro Modo')}: ${kw('Escribir')} ${str("'Día fuera de la lista'")}`, `    ${kw('FinSegún')}`, kw('Fin')],
             pasos: t => {
                 const d = dato(t, 'dia');
                 if (isNaN(d)) return invalido(1);
@@ -305,7 +305,7 @@
                     if (d === k) { valido = true; p.push({ linea: 2 + k, salida: nombres[k - 1], nota: `¿dia == ${k}? <b>Sí</b>: ejecuta este caso.` }); break; }
                     p.push({ linea: 2 + k, nota: `¿dia == ${k}? No: pasa al siguiente caso.` });
                 }
-                if (!valido) p.push({ linea: 6, salida: 'Día no válido', nota: 'Ningún caso coincidió: ejecuta <b>De Otro Modo</b>.' });
+                if (!valido) p.push({ linea: 6, salida: 'Día fuera de la lista', nota: 'Ningún caso coincidió: ejecuta <b>De Otro Modo</b>.' });
                 p.push({ linea: 7, nota: 'Termina la estructura Según.' });
                 p.push({ linea: 8, camino: valido ? 'valido' : 'otro', nota: 'Fin. Según evaluó <b>una sola variable</b> contra varios valores.' });
                 return p;
@@ -343,7 +343,7 @@
         { pregunta: 'Para clasificar una nota en Excelente, Sobresaliente, Aprobado o Reprobado según varios rangos, ¿qué estructura es más adecuada?', opciones: ['Estructura secuencial', 'Condicional simple (Si) sola', 'Condicionales múltiples (SI anidados)', 'Ninguna estructura de control'], correcta: 2, bien: 'Correcto: hay más de dos caminos y cada uno depende de un rango.', mal: 'Cuenta cuántos resultados posibles hay.', objetivo: 'o4' },
         { pregunta: '¿Cuándo conviene usar la estructura SEGÚN en lugar de varios SI anidados?', opciones: ['Cuando no hay ninguna condición que evaluar', 'Cuando se comparan valores de variables distintas entre sí', 'Cuando se evalúa una misma variable contra una lista de valores posibles', 'Cuando el algoritmo no requiere estructuras de control'], correcta: 2, bien: 'Exacto: Según compara una sola variable contra varios valores.', mal: 'Recuerda el ejemplo de los días: ¿cuántas variables se comparaban?', objetivo: 'o4' },
         { pregunta: 'En el algoritmo Si (nota >= 3.0) Entonces Escribir Aprobado, SiNo Escribir Reprobado, ¿qué escribe si la nota es 2.8?', opciones: ['Aprobado', 'Reprobado', 'No escribe nada', 'Aprobado y Reprobado'], correcta: 1, bien: 'Correcto: 2.8 >= 3.0 es falso, así que se ejecuta el camino del SiNo.', mal: 'Evalúa la condición con 2.8 y recuerda que la doble siempre ejecuta un camino.', objetivo: 'o3' },
-        { pregunta: 'En el algoritmo Según dia con los casos 1, 2 y 3 y la opción De Otro Modo, ¿qué escribe si dia vale 5?', opciones: ['Lunes', 'Miércoles', 'Día no válido', 'No escribe nada'], correcta: 2, bien: 'Exacto: ningún caso coincide con 5, así que se ejecuta De Otro Modo.', mal: 'Compara 5 con cada caso de la lista. ¿Coincide con alguno?', objetivo: 'o4' }
+        { pregunta: 'En el algoritmo Según dia con los casos 1, 2 y 3 y la opción De Otro Modo, ¿qué escribe si dia vale 5?', opciones: ['Lunes', 'Miércoles', 'Día fuera de la lista', 'No escribe nada'], correcta: 2, bien: 'Exacto: ningún caso coincide con 5, así que se ejecuta De Otro Modo.', mal: 'Compara 5 con cada caso de la lista. ¿Coincide con alguno?', objetivo: 'o4' }
     ];
 
     ova.arrancar({

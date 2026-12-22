@@ -76,6 +76,26 @@
         }
     };
     const NOTA_SEL = { eps: '[data-eps-nota]', propiedades: '[data-prop-nota]', estructuras: '[data-est-nota]' };
+    /* Pregunta de comprobación: aparece al terminar de explorar la lámina
+       y el descubrimiento (con sus XP) llega al responderla bien. */
+    function preguntar(id) {
+        const c = $(`[data-comprueba="${id}"]`);
+        if (!c || !c.hidden) return;
+        c.hidden = false;
+        gsap.from(c, { y: 12, opacity: 0, duration: .4, clearProps: 'transform,opacity' });
+    }
+    function responder(b) {
+        const c = b.closest('[data-comprueba]');
+        if (!c) return false;
+        if (c.classList.contains('resuelto')) return true;
+        const ok = b.dataset.resp === c.dataset.correcta;
+        $$('[data-resp]', c).forEach(x => x.classList.remove('mal'));
+        b.classList.add(ok ? 'ok' : 'mal');
+        $('.comprueba-retro', c).innerHTML = `${I(ok ? 'circle-check' : 'circle-help')} ${ok ? c.dataset.bien : c.dataset.mal}`;
+        if (ok) { c.classList.add('resuelto'); descubrir(c.dataset.comprueba, b); }
+        return true;
+    }
+
     function tocar(boton) {
         const grupo = boton.closest('[data-tocar]');
         if (!grupo) return;
@@ -87,7 +107,7 @@
             nota.innerHTML = NOTAS[id][boton.dataset.pieza];
             if (MOVIMIENTO) gsap.fromTo(nota, { y: 8, opacity: .4 }, { y: 0, opacity: 1, duration: .35 });
         }
-        if (vistos[id].size === $$('[data-pieza]', grupo).length) descubrir(id, boton);
+        if (vistos[id].size === $$('[data-pieza]', grupo).length) preguntar(id);
     }
 
     /* =====================================================
@@ -97,9 +117,9 @@
     function medirM3() {
         const t = $('[data-algo]').value, n = norm(t);
         const pasos = (t.match(/^\s*\d+[\.\)]\s+/gm) || []).length;
-        const entrada = /(pedir|solicitar|leer|ingresar|recibir|digitar|teclear)/.test(n);
-        const proceso = /(calcular|dividir|multiplicar|sumar|restar|residuo|modulo|\/|\*)/.test(n);
-        const salida = /(mostrar|imprimir|escribir|presentar|informar|resultado)/.test(n) && /horas?/.test(n);
+        const entrada = /\b(pedir|pide|pido|solicitar|solicita|leer|lee|leo|ingresar|ingresa|recibir|recibe|digitar|digita|teclear|teclea)\b/.test(n);
+        const proceso = /\b(calcular|calcula|calculo|dividir|divide|divido|multiplicar|multiplica|sumar|suma|restar|resta|residuo|modulo)\b|\d\s*[\/*]|[\/*]\s*\d/.test(n);
+        const salida = /\b(mostrar|muestra|muestro|imprimir|imprime|escribir|escribe|presentar|presenta|informar|informa|resultado)\b/.test(n) && /horas?/.test(n);
         return [
             { req: 'pasos', ok: pasos >= 8, em: `${Math.min(pasos, 8)}/8`, falta: 'numerar al menos 8 pasos (1., 2., 3.…)' },
             { req: 'entrada', ok: entrada, em: entrada ? 'sí' : '—', falta: 'pedir la entrada (los minutos) con un verbo como «pedir» o «leer»' },
@@ -187,9 +207,9 @@
         { pregunta: '¿Qué relación es correcta?', opciones: ['Algoritmo = código en un lenguaje; Programa = pasos en español', 'Algoritmo = solución lógica; Programa = implementación en un lenguaje', 'Algoritmo = diagrama; Programa = tabla', 'Algoritmo y programa son lo mismo'], correcta: 1,
             bien: 'Correcto. Algoritmo = solución lógica; programa = implementación en un lenguaje.',
             mal: 'Algoritmo y programa no son lo mismo: el programa es el algoritmo codificado.', objetivo: 'o1' },
-        { pregunta: 'La estructura secuencial se caracteriza por:', opciones: ['Repetir pasos hasta que se cumpla una condición', 'Elegir entre dos caminos según una condición', 'Ejecutar pasos en orden, uno después del otro', 'Ejecutar pasos al azar'], correcta: 2,
-            bien: 'Correcto. La estructura secuencial ejecuta pasos en orden, uno después del otro.',
-            mal: 'Repetir o decidir pertenece a otras estructuras; secuencial es «paso a paso».', objetivo: 'o3' },
+        { pregunta: 'Quieres un algoritmo en lenguaje natural para saber cuánto cuestan varias empanadas. ¿Cuál está bien redactado?', opciones: ['1. Muestra el total. 2. Pide la cantidad. 3. Pide el precio.', '1. Pide el precio y la cantidad. 2. Haz la cuenta como sepas. 3. Termina.', '1. Pide el precio y la cantidad. 2. Multiplica precio por cantidad. 3. Muestra el total.', '1. Multiplica precio por cantidad. 2. Muestra el total.'], correcta: 2,
+          bien: 'Correcto. Pide los datos, dice exactamente qué calcular y muestra el resultado, en ese orden.',
+          mal: 'Revisa que pida los datos, diga con precisión qué calcular y muestre el resultado, en orden.', objetivo: 'o3' },
         { pregunta: '¿Cuál es un ejemplo de estructura condicional?', opciones: ['«Pedir dos números, sumarlos y mostrar el resultado»', '«Sumar tres valores y dividir entre 3»', '«Si la compra es ≥ 100.000, aplicar descuento; si no, no»', '«Mostrar el promedio»'], correcta: 2,
             bien: 'Correcto. Es condicional porque usa una condición (si… entonces… si no…).',
             mal: 'Una condicional decide entre caminos según una condición.', objetivo: 'o3' },
@@ -203,6 +223,7 @@
 
     /* Botones propios del OVA que no son data-accion */
     function alClic(b) {
+        if (responder(b)) return;
         if (b.closest('[data-pieza]')) return tocar(b);
     }
 
